@@ -113,9 +113,9 @@ export default defineComponent({
     ]
 
     function getMetadataBlock(result: any,type: string){
-      if( !Array.isArray(result.data)) return result.data
-      if( result.data.length == 1) return result.data[0]
-      return  result.data.find(block => block.type == type) ?? null
+      if( !Array.isArray(result.data)) return result.data.type != type ? null : result.data
+      if( result.data.length == 1) return result.data[0].type != type ? null : result.data[0]
+      return result.data.find(block => block.type == type) ?? null
     }
 
     const allow_skip = computed(() => getParameters.value.allow_skip && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
@@ -175,7 +175,7 @@ export default defineComponent({
           localisation: words.map((word, index) => ({
             data: {
               text: [
-                index === 0 || /(^[-']|[-']$)/.test(words[index - 1]) 
+                index === 0 || /(^[-']|[-']$)/.test(words[index - 1])
                   ? word
                   : ` ${word}`
               ]
@@ -198,7 +198,7 @@ export default defineComponent({
       const globalSummary = block?.localisation?.[0]?.data?.text[0] && block?.localisation?.[0]?.type == "global-summary"
         ? [normalizeAndSplit(block?.localisation?.[0])]
         : []
-      
+
       const subLocs = _.sortBy(
         block?.localisation?.[0]?.sublocalisations?.localisation || [],
         el => unixToTimestamp(el?.tcin)
@@ -206,7 +206,7 @@ export default defineComponent({
 
       return [...globalSummary, ...subLocs]
     })
-    
+
     const result = computed(() => {
       if(allFetched.value){
       return (annotationInfo.value == null)

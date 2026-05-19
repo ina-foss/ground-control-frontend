@@ -75,7 +75,7 @@ export default defineComponent({
             'init-STREAMedia',
             {
               formatForSave: (data,block,meta)=>{
-                if(!data.find( d => d.type == 'timline') && data.length == 1 ) {
+                if(!data.find( d => d.type == 'timeline')) {
                   data.push({...data[0],localisation:[{sublocalisations:{localisation:[]}}],type:'timeline'})
                 }
                return data
