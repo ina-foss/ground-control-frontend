@@ -763,7 +763,9 @@ function createSpanService (){
     span.isSegment = true
 
     deletedNum.value = null
-
+    if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
+      createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
+    }
     initPluginValues(pluginList.value)
   }
 
