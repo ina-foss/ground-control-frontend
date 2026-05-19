@@ -180,9 +180,9 @@ export default defineComponent({
                   : ` ${word}`
               ]
             },
-            tcin: index,
+            tcin: (index + 1)/obj.data.text[0].length,
             tclevel: obj.tclevel,
-            tcout: index + 1
+            tcout: (index + 2)/obj.data.text[0].length
           }))
         },
         tcin: obj.tcin,
