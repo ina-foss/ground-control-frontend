@@ -59,7 +59,7 @@
       @unselect="handleSelection"
     />
       <div
-          v-if="annotation_type === 'span'"
+          v-if="!isEvaluatedSpan && annotation_type === 'span'"
           class="absolute left-1/2 -translate-x-1/2 z-[5] flex items-center gap-2 text-sm font-medium"
           style="top: 82px;"
       >
