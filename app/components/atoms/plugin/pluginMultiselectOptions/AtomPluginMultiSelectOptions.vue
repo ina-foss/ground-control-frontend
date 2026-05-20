@@ -3,7 +3,7 @@
 
       <div class="col-span-2">
 
-        <TransitionGroup name="group" tag="div">
+        <TransitionGroup name="group" tag="div" class="flex flex-col gap-4">
 
     <div v-for="(row, index) in rows"
          :key="row.id"
@@ -90,7 +90,7 @@
 .intervenant-row-wrapper {
   display: flex;
   flex-direction: column;
-  margin-bottom: 1rem;
+  //margin-bottom: 1rem;
 }
 .action-cell {
   display: flex;
@@ -121,7 +121,7 @@
 }
 
 .intervenant-row {
-  margin-bottom: 1rem;
+  //margin-bottom: 1rem;
   align-items: start;
   display: flex;
   gap: 0.4rem;

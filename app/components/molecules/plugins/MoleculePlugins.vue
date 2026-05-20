@@ -1,6 +1,6 @@
 <template>
-      <plugin-wrapper  class="flex flex-col gap-5  ">
-        <main-plugins-wrapper class="flex flex-col gap-5" v-if="tidiedPluginList[zone] && Object.keys(tidiedPluginList[zone]).length !==0">
+      <plugin-wrapper  class="flex flex-col gap-0  ">
+        <main-plugins-wrapper class="flex flex-col gap-0" v-if="tidiedPluginList[zone] && Object.keys(tidiedPluginList[zone]).length !==0">
           <plugin-iterator v-for="(plugin,index) in tidiedPluginList[zone]" class="flex flex-col gap-3 ">
             <div class="" >
               <component :is="selectComponent(plugin).component" v-bind="selectComponent(plugin).props" v-model:plugin-value="pluginValues[readPluginValues(plugin)]" :index="index" :textSpan="textSpan" @update:plugin-value="pluginChangeValue(plugin,$event)" :error="showErrorMessage?.[plugin.name]" >

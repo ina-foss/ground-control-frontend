@@ -3,7 +3,7 @@
 
     <div class="flex items-center justify-between gap-2">
       <span class="truncate text-[#484848] text-[17.5px] font-bold">{{ pluginName }}</span>
-      <div class="flex gap-2 items-center">
+      <div class="flex gap-5 items-center">
         <a
           v-if="selectedValue?.link"
           :href="selectedValue?.link"

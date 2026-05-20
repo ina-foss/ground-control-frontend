@@ -3,7 +3,7 @@
 
       <div class="col-span-2">
 
-        <TransitionGroup name="intervenant" tag="div">
+        <TransitionGroup name="intervenant" tag="div" class="flex flex-col gap-4">
           <div
               v-for="(intervenant, index) in intervenants"
               :key="intervenant._id"
@@ -64,7 +64,6 @@
 <style scoped>
 
 .intervenant-row {
-  margin-bottom: 1rem;
   display: flex;
   align-items: center;
   gap: 0.4rem;

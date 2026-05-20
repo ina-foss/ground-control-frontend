@@ -124,8 +124,8 @@
   },
   "actions": {
     "add": "Add",
-    "modify": "Edit",
     "edit": "Edit",
+    "modify": "Edit",
     "archive":"Archive",
     "finish":"Finish",
     "unarchive":"Unarchive",
