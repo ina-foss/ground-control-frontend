@@ -30,7 +30,7 @@ export default defineComponent({
 
     const annotationRegister = useAnnotationTypeRegistry()
 
-    const splitOverride = () => {
+    function splitOverride  () {
       if(selectedSegment.value == undefined) return
       if (selectedSegment.value.group == 2) {
         const currentTime = timelineManager.video.callSeek() * 1000;
@@ -44,7 +44,22 @@ export default defineComponent({
     onMounted(async () => {
       try {
             player.value = await usePlayer();
-            timelineManager = useTimeline({items: extractVideoSegments(block),handlers:{"split":splitOverride}});
+            timelineManager = useTimeline({
+              items: extractVideoSegments(block),
+              shortcuts:{
+                "s": splitOverride
+              },
+              options:{
+                editable: { remove: true },
+                onRemove : (item,callback) =>  {
+                  if(item.end && item.group == 2){
+                    const items = timelineManager.segmentManager.getSegmentsByTime((item.end as Date).getTime(), item.group)
+                    timelineManager.segmentManager.fusionItems(items)
+                  }
+                  callback(null)
+                }
+              }
+            });
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
             timelineManager.on('select', (event) => {
@@ -116,7 +131,7 @@ export default defineComponent({
     function callbackReportSplitting(id: number) {
       const splittedSegment = timelineManager.items.get(id);
 
-      if (splittedSegment.group == 3) return; // if the event emited from splittig the third row, don't spit again
+      if (splittedSegment.group == 3) return; // if the event emited from splittig the third row, don't split again
 
       const targetSegment = timelineManager.segmentManager.getSegmentsByTime(
         splittedSegment.start,
@@ -132,7 +147,7 @@ export default defineComponent({
     function callbackReportFusion(tc: number,newItem: any){
       if(newItem.group == 3) return
       const segments = timelineManager.segmentManager.getSegmentsByTime(tc,3)
-      timelineManager.segmentManager.fusionItems(...segments)
+      timelineManager.segmentManager.fusionItems(segments)
     }
 
 

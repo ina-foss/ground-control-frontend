@@ -3,7 +3,7 @@
  */
 
 import {DataSet} from 'vis-data'
-import { Timeline } from "vis-timeline/standalone"
+import { Timeline, type TimelineOptions } from "vis-timeline/standalone"
 import {createTimelineOptions, INITIAL_GROUPS} from './timeline-config';
 import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
 // import {BusinessError, ErrorCode} from './errors.js';
@@ -21,7 +21,8 @@ import type {PluginAutocompleteValueDto} from "~/api/generate";
 
 export type TimelineParameters =  {
   items?: Segment[],
-  handlers : Record<string,void> | undefined
+  shortcuts : Record<string,()=>void> | undefined
+  options: Partial<TimelineOptions>
 }
 
 type TimelineEvent = {
@@ -71,10 +72,10 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
     initTimeline( parameters?: TimelineParameters,){
         const mediaDurationMs = this.video.getDuration()
         this.initDatasets(mediaDurationMs,parameters?.items);
-        this.timeline = this.createTimelineElement(mediaDurationMs);
+        this.timeline = this.createTimelineElement(mediaDurationMs,parameters?.options);
         this.videoSync = new VideoSync(this.elements.video,this.timeline,this.elements,this.video);
         this.segmentManager = new SegmentManager(this.items,this.timeline,this.videoSync)
-        this.initShortcuts(parameters?.handlers)
+        this.initShortcuts(parameters?.shortcuts)
         this.forwardAllEvents(this.segmentManager,this)
         this.timeline.on('select',(event) => this.emit('select',event))
         this.timeline.on('',(event) => this.emit('select',event))
@@ -111,33 +112,24 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.items = new DataSet(alreadySavedSegnment?.length ? alreadySavedSegnment :  [...fillingTimelineItems.keys()]);
     }
 
-    createTimelineElement(duration: number) {
+    createTimelineElement(duration: number,options: Partial<TimelineOptions>) {
         // const checkOverlap = (item) => this.segmentManager?.checkOverlap(item) ?? false;
-        const options = createTimelineOptions(false,duration);
+        const timelineOptions = createTimelineOptions(false,duration,options)
         if(!this.elements.container) throw new Error('vis-timeline could not be loaded, missing timeline container')
         return  new Timeline(
             this.elements.container,
             this.items,
             this.groups,
-            options
+            timelineOptions
         );
     }
 
-    initShortcuts(handlers?: Record<string,void>){
-        this.keyboard = new KeyboardShortcuts({
-            togglePlayPause: this.videoSync.togglePlayPause,
-            // setTcIn:  this.quickCreate.setTcIn(),
-            // setTcOut: this.quickCreate.setTcOut(),
-            // canSetTcOut: this.quickCreate.isActive(),
-            addSegment:this.addSegment,
-            duplicate: this.duplicateSelected,
-            split: this.splitSelected,
-            deleteSegment: this.deleteSelected,
-            // save: this.saveData(),
-            seekBackward: this.videoSync.seekRelative(-5),
-            seekForward:this.videoSync.seekRelative(5),
-            ...(handlers ?? {})
-        });
+    initShortcuts(shortcuts?: Record<string,()=>void>){
+    if(shortcuts){
+        this.keyboard = new KeyboardShortcuts(
+            shortcuts
+        );
+    }
   }
 
     initModules() {

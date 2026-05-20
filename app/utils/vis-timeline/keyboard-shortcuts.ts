@@ -4,10 +4,10 @@
 
 export default class KeyboardShortcuts {
 
-  public handlers: Record<string,()=>void>
+  public shortcuts: Record<string,()=>void>
 
-   constructor(handlers: Record<string,()=>void>) {
-        this.handlers = handlers;
+   constructor(shortcuts: Record<string,()=>void>) {
+        this.shortcuts = shortcuts;
         this.init()
     }
 
@@ -15,6 +15,7 @@ export default class KeyboardShortcuts {
         // first remove listener
         document.removeEventListener('keydown', (e) => this.handleKeydown(e));
         // then add it
+        // OPTIM: delete the listener when no longer needed. Ex: changing page, or when the component is unmounted
         document.addEventListener('keydown', (e) => this.handleKeydown(e));
     }
 
@@ -33,38 +34,39 @@ export default class KeyboardShortcuts {
     }
 
     isInputFocused(target: HTMLElement) {
-        return target.tagName === 'INPUT' || target.tagName === 'SELECT';
+        return target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable ;
     }
 
     getHandler(key: string, ctrlKey : boolean){
-        const {
-            togglePlayPause,
-            setTcIn,
-            setTcOut,
-            addSegment,
-            duplicate,
-            split,
-            deleteSegment,
-            save,
-            seekBackward,
-            seekForward,
-            canSetTcOut
-        } = this.handlers;
+        // const {
+        //     togglePlayPause,
+        //     setTcIn,
+        //     setTcOut,
+        //     addSegment,
+        //     duplicate,
+        //     split,
+        //     deleteSegment,
+        //     save,
+        //     seekBackward,
+        //     seekForward,
+        //     canSetTcOut
+        // } = this.handlers;
 
-        const shortcuts = {
-            ' ': togglePlayPause,
-            'i': setTcIn,
-            'o': () => canSetTcOut() && setTcOut(),
-            'n': addSegment,
-            'd': duplicate,
-            's': ctrlKey ? save : split,
-            'delete': deleteSegment,
-            'backspace': deleteSegment,
-            'arrowleft': seekBackward,
-            'arrowright': seekForward
-        };
 
-        return shortcuts[key];
+        // const shortcuts = {
+        //     ' ': togglePlayPause,
+        //     'i': setTcIn,
+        //     'o': () => canSetTcOut() && setTcOut(),
+        //     'n': addSegment,
+        //     'd': duplicate,
+        //     's': ctrlKey ? save : split,
+        //     'delete': deleteSegment,
+        //     'backspace': deleteSegment,
+        //     'arrowleft': seekBackward,
+        //     'arrowright': seekForward
+        // };
+
+        return this.shortcuts[key];
     }
 }
 

@@ -10,7 +10,7 @@ export const INITIAL_GROUPS = [
     { id: 3, content: "Autres", style: "color: blue" },
 ];
 
-export function createTimelineOptions(checkOverlapFn, duration: number): TimelineOptions {
+export function createTimelineOptions(checkOverlapFn, duration: number, options: Partial<TimelineOptions>): TimelineOptions {
     return {
         selectable: true,
         height: "100%",
@@ -52,6 +52,7 @@ export function createTimelineOptions(checkOverlapFn, duration: number): Timelin
         },
         onUpdate: (item, callback) =>{
             callback(item)
-        }
+        },
+        ...options
     };
 }

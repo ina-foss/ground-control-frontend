@@ -111,11 +111,9 @@ onMounted(async () => {
 })
 
 const comment = ref('')
-const panel = ref(null)
 
 function handleClearComment() {
   comment.value = ''
-  panel.value.toggle()
 }
 
 function handleCreateComment() {

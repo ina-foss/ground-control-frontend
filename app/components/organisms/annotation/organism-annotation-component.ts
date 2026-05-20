@@ -443,7 +443,7 @@ export default defineComponent({
       const timecodeMs = (typeof tc == 'number') ? tc * 1000 : unixToTimestamp(tc) * 1000
       const segments = useTimeline().segmentManager.getSegmentsByTime(timecodeMs,1)
 
-      useTimeline().segmentManager.fusionItems(...segments)
+      useTimeline().segmentManager.fusionItems(segments)
 
     }
 

@@ -66,7 +66,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
 
     add(startTime, duration = 10000) {
         const newItem = {
-            id: this.idCounter++,
             group: this.selectedGroup,
             content: `Segment ${this.idCounter}`,
             start: startTime,
@@ -87,7 +86,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         }
 
         const newItem = {
-            id: this.idCounter++,
             group: this.selectedGroup,
             content: `Segment ${this.idCounter}`,
             start: startTime,
@@ -113,7 +111,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
             const item = this.items.get(id);
             const duration = new Date(item.end).getTime() - new Date(item.start).getTime();
             const newItem = {
-                id: this.idCounter++,
                 group: item.group,
                 content: `${item.content} (copie)`,
                 start: new Date(item.end).getTime() + 1000,
@@ -151,7 +148,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
 
         const newItem = {
             ...item,
-            id: this.idCounter++,
+            id: null,
             start: newEnd,
             end: finalEnd
         };
@@ -163,7 +160,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
     }
 
     // TODO: revoir les parametres, et faire en sorte que ca marche pour plus que 2  ;)
-    fusionItems(...segments : any[] ){
+    fusionItems(segments : Segment[] ){
       if(segments.length > 2) throw new Error("fusion isn't implement for more than 2 segment")
       if(segments.length < 2) throw new Error("Tried to fusion only one items, required at least 2", {cause: segments})
       const [leftSegment, rightSegment] = segments.sort(
