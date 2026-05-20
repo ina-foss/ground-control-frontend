@@ -155,7 +155,8 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
 
         this.items.add(newItem);
 
-       this.emit("split",newItem.id)
+
+        this.emit("split",newItem.id)
         return newItem;
     }
 
