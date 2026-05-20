@@ -193,7 +193,8 @@
         "description_status": "Completed",
         "description_part2": "and locked."
       }
-    }
+    },
+    "lastUpdated": "Last updated:"
   },
   "toast": {
     "exportDone": {

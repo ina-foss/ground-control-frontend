@@ -181,7 +181,8 @@
         "description_status": "Terminée",
         "description_part2": "et verrouillée."
       }
-    }
+    },
+    "lastUpdated": "Dernier enregistrement :"
   },
   "toast": {
     "exportDone": {
