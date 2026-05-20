@@ -36,24 +36,10 @@ export default defineComponent({
       emit('update:pluginValue', newVal)
     })
 
-    const selectedValue= computed(() => {
-        debugger
-      const test=Object.values(span?.value.plugins ?? {})
-        .find(values => values?.[0]?.plugin_id)?.[0]
-
-      const plugins = span?.value.plugins ?? {};
-      const pluginLists = Object.values(plugins);
-      const matchingList = pluginLists.find(values => values?.[0]?.plugin_id);
-      const firstPlugin = matchingList?.[0];
-
-      console.log('plugins:', plugins);
-      console.log('pluginLists:', pluginLists);
-      console.log('matchingList:', matchingList);
-      console.log('firstPlugin:', firstPlugin);
-
-        return Object.values(span?.value.plugins ?? {})
+    const selectedValue= computed(() =>
+        Object.values(span?.value.plugins ?? {})
           .find(values => values?.[0]?.plugin_id)?.[0]
-      }
+
     )
 
     function onEdit() {
