@@ -655,6 +655,27 @@ export default defineComponent({
       spanService.applySpan(span)
       tagOverlayPanel.value?.hide()
     }
+
+    const hasSpansToVerify = computed(() => {
+      const spanService = useSpanService()
+      const { spanArray, mainPluginIndex, mainPluginId } = spanService
+
+      return spanArray.value.some((span) => {
+        if (!span?.nodes) return false
+        if (span.verified) return false
+
+        const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
+        if (!mainPlugin) return false
+
+        if (mainPlugin.available_plugins?.length !== 0) {
+          const pluginName = mainPlugin.available_plugins?.[span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id]
+          const pluginConfig = pluginList.value.find(x => x.name == pluginName)
+          return pluginConfig?.display_config?.is_verifiable === true
+        } else {
+          return mainPlugin.display_config?.is_verifiable === true
+        }
+      })
+    })
   provide('spanService',spanService)
 
   provide('plugin-config', config)
@@ -728,7 +749,8 @@ export default defineComponent({
     spanService,
     tagPluginName,
     onEditFromPophover,
-    onRemoveFromPophover
+    onRemoveFromPophover,
+    hasSpansToVerify
   }
 },
 })
