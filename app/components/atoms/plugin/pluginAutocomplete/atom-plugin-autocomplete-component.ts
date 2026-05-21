@@ -77,6 +77,7 @@ export default defineComponent({
           else{
             parsedImage = [];
           }
+
           return {
             ...item,
             plugin_id: plugin.value.id,
@@ -207,6 +208,21 @@ export default defineComponent({
         document.getElementById('autocomplete-input').removeEventListener('keydown', keydownHandler, { capture: true });
       }
     });
+
+    const normalizeImage = (img?: string) => {
+      if (!img) {
+        return '/icons/icons-svg/icons-svg/no-image-placeholder.svg'
+      }
+
+      const match = img.match(/#\/media\/File:(.+)$/)
+
+      if (match) {
+        return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(match[1])}`
+      }
+
+      return img
+    }
+
     return {
       value,
       options,
@@ -229,7 +245,8 @@ export default defineComponent({
       showChips,
       selectedValue,
       testOptions: filteredOptions,
-      t
+      t,
+      normalizeImage
     }
   }
 })

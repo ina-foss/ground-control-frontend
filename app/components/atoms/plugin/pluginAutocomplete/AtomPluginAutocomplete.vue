@@ -39,7 +39,7 @@
         <chip-wrapper class="flex items-center rounded-full bg-surface-100 max-w-full p-1 justify-around gap-2 px-4 ">
             <img
                 v-if="!slotProps.value.image?.includes('icons')"
-                :src="slotProps.value.image"
+                :src="normalizeImage(slotProps.value.image)"
                 alt="icon"
                 class="h-10 object-contain"
             >
