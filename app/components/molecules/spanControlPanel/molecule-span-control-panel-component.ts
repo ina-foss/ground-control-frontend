@@ -118,7 +118,7 @@ export default defineComponent({
 
     const visibleSpanOnlyArray = computed<Span[]>(()=>
        spanOnlyArray.value
-          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item, spanFilter.value)))
+          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item.ext_id, spanFilter.value.ext_id)))
           .filter((span: Span) => !spanLinkFilter.value ||
               (spanLinkFilter.value.value == 'linked' &&  _.some(groupArray.value.map(group=>group.spans),spanGroupArray=>{
                 return _.some(spanGroupArray,spanGroup => spanGroup.spanId == span.id)  } ) ) ||
