@@ -1,7 +1,7 @@
 <template>
   <Drawer
 v-model:visible="visibleRight"  :header="t('player.config.title')" position="left"
-           class="shadow-xl rounded-lg border border-gray-300 "  :style="{ height: '35vh', width:'fit-content', marginLeft: '18px',marginTop:'310px' }">
+           class="shadow-xl rounded-lg border border-gray-300 dark:border-surface-700"  :style="{ height: '35vh', width:'fit-content', marginLeft: '18px',marginTop:'310px' }">
     <div class="card flex justify-center">
       <div class="flex flex-col gap-4">
         <div v-for="category of categories" :key="category.key" class="flex items-center gap-2">

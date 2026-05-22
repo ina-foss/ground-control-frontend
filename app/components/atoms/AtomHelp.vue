@@ -7,7 +7,7 @@
     </div>
     <Drawer
 v-model:visible="visibleRight" header="Raccourcis clavier" position="right"
-             class="shadow-xl rounded-lg border border-gray-300 "  :style="{ height: '75vh', width:'fit-content', marginRight: '30px' }">
+             class="shadow-xl rounded-lg border border-gray-300 dark:border-surface-700"  :style="{ height: '75vh', width:'fit-content', marginRight: '30px' }">
 
         <ul class="-m-4 my-2">
           <li v-for="(shortcut,index) in shortcutList" :key="index" class="flex justify-between items-center p-2 border-b last:border-b-0">

@@ -1,6 +1,6 @@
 <template>
   <Dialog
-    :visible="dialogVisible" modal :header="t('taskForm.dialog.title')" :style="{ width: 'fit-content' }" class="bg-white"
+    :visible="dialogVisible" modal :header="t('taskForm.dialog.title')" :style="{ width: 'fit-content' }" class="bg-white dark:bg-surface-900"
     @hide="$emit('refreshData')" @after-hide="deleteDialog = false" @update:visible="emits('toggle-dialog')">
     <Tabs v-model:value="activeTab">
       <TabList>
@@ -271,7 +271,7 @@ const onReaderLoad = (event) => {
   try {
     const parsed = JSON.parse(event.target.result)
     const normalized = Array.isArray(parsed) ? parsed : [parsed]
-    fileData.value.push(...normalized)  
+    fileData.value.push(...normalized)
   } catch (error) {
     console.error('Error parsing JSON:', error)
     $handleApiError(error)

@@ -1,6 +1,6 @@
 <template>
   <nav
-    class="flex border border-gray-100 rounded-sm py-3 px-2 text-sm text-gray-600 dark:text-white"
+    class="flex border border-gray-100 dark:border-surface-700 rounded-sm py-3 px-2 text-sm text-gray-600 dark:text-white"
   >
     <ol class="inline-flex items-center">
       <li

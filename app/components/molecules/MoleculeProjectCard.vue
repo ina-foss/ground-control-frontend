@@ -2,7 +2,7 @@
   <div
     class="w-full max-w-screen max-h-[220px] px-3 py-1 rounded-md transition-all"
     :class="{
-      'cursor-pointer hover:shadow-xl hover:scale-105 bg-white': isClickable,
+      'cursor-pointer hover:shadow-xl hover:scale-105 bg-white dark:bg-surface-900': isClickable,
       'cursor-not-allowed bg-[#A6A6A640]': !isClickable
      }"
     @click="handleCardClick"
@@ -112,7 +112,7 @@
             project.description.slice(1)
           }}
         </div>
-        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white">
+        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white dark:bg-surface-900">
           <span class="status-circle"/>
           <div>
             <p class="font-bold">{{ t('project.noPendingTasks') }}</p>
@@ -126,8 +126,7 @@
         class=" w-full flex justify-between pl-2 py-2 text-sm">
         <p
           v-if="project.created_at != null"
-          class="self-center font-bold"
-          style="color: #212529"
+          class="self-center font-bold text-gray-800 dark:text-surface-100"
         >
           {{ $application.formatDate(project.created_at) }}
         </p>

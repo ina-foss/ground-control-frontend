@@ -3,7 +3,7 @@
       :visible="dialogVisible"
       modal
       :style="{ width: '50%',height:'fit'}"
-      class="bg-white"
+      class="bg-white dark:bg-surface-900"
       @after-hide="deleteDialog = false"
       @update:visible="emits('toggle-dialog')">
     <template #header>

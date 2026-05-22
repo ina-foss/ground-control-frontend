@@ -1,7 +1,7 @@
 <template xmlns="http://www.w3.org/1999/html">
   <div :style="`${dynamicStyle(computeColor(topicIndex).hex)} `" ref="segment" :tcin="phrase.tcin" :data-drag-over="isDragOver"  @dragstart="startDrag"
     @dragover="computeDrag" @dragenter="previewDrop" @dragleave="handleDragLeave" @drop="handleDrop" @dragend="endDrag"
-    :class="`bg-gray-300 transition-all ${index == 0 ? '!mt-0': ''}  group relative mt-3 max-w-[700px] last:gap-0 px-sm pt-sm ${topicIndex == undefined || isTopicsLastSegment ? 'pb-sm' : ''} flex flex-col ${topicIndex == 0 ? 'text-gray-400' : ''} ${isTopicFirstSegment || topicIndex == undefined ? 'rounded-t-lg ' : ' scroll-mt-16'} ${isTopicsLastSegment ? 'rounded-b-lg' : ''} `">
+    :class="`bg-gray-300 dark:bg-surface-700 transition-all${index == 0 ? '!mt-0': ''}  group relative mt-3 max-w-[700px] last:gap-0 px-sm pt-sm ${topicIndex == undefined || isTopicsLastSegment ? 'pb-sm' : ''} flex flex-col ${topicIndex == 0 ? 'text-gray-400 dark:text-surface-500' : ''} ${isTopicFirstSegment || topicIndex == undefined ? 'rounded-t-lg ' : ' scroll-mt-16'} ${isTopicsLastSegment ? 'rounded-b-lg' : ''} `">
     <div v-if="isTopicFirstSegment" ref="firstSegmentPadding" :class="`flex transition-all  justify-center items-center h-[40px] sticky top-0  w-fit`">
     </div>
     <div v-if="isTopicFirstSegment" ref="titleContainer"
@@ -80,7 +80,7 @@ v-for="(chip, index) in chipList" :key="chip.label" :label="chip.label" :removab
       </Button>
     </div>
     <div
-      :class="`bg-white relative p-3 ${isTopicFirstSegment? 'mt-[10px]' : ' '} z-40 isolate  text-sm col-auto grow rounded-md cursor-pointer transition-all relative hover:shadow-lg `"
+      :class="`bg-white dark:bg-surface-900 relative p-3${isTopicFirstSegment? 'mt-[10px]' : ' '} z-40 isolate  text-sm col-auto grow rounded-md cursor-pointer transition-all relative hover:shadow-lg `"
       @mouseup="$emit('on-segment-click', { tcin: phrase.tcin, tcout: phrase.tcout, index: index})">
       <AtomTranscriptionSpan v-if="annotation_type=='auto-summary'" :key="index" :local="phrase"  @mouseup="emit('create-span',$event)" />
         <p v-else class="customText">{{ $props.phrase.data?.text[0] }}</p>

@@ -34,7 +34,7 @@
                       <span-filter v-if="mainPluginId && hasVerifiablePlugin" class="flex items-center gap-2 pr-3" @click.stop>
                         {{t('project.statusPlaceholder')}}
                         <Button
-                            :class="showUnverifiedOnly ? '' : '!bg-white !border-surface-300 !text-gray-700'"
+                            :class="showUnverifiedOnly ? '' : '!bg-white dark:!bg-surface-900 !border-surface-300 !text-gray-700 dark:!text-surface-200'"
                             :label="showUnverifiedOnly ? t('plugin.status.toBeVerified') : t('plugin.status.all')"
                             severity="primary"
                             :outlined="!showUnverifiedOnly"

@@ -1,6 +1,6 @@
 <template>
   <div class=" text-sm flex justify-center bg-black text-white h-[70px] w-full  items-center" >
-    <p class="pl-2 font-normal absolute left-0 text-sm text-left text-gray-400">v{{ config.version }} ({{data?.version}}) </p>
+    <p class="pl-2 font-normal absolute left-0 text-sm text-left text-gray-400 dark:text-surface-500">v{{ config.version }} ({{data?.version}}) </p>
     <div class="centered-icon flex grow relative justify-center">
       <AtomLogo size="md" />
     </div>

@@ -29,7 +29,7 @@ style="border: 1px solid #0057FF; color: #0057FF;background-color: white;font-we
         <span
 v-for="(phrase, index) in transcriptions"
 :key="index" style="color: white;background-color: #212529"
-              class="rounded w-full text-gray-100 relative p-2  scroll-mt-5 ">
+              class="rounded w-full text-gray-100 dark:text-surface-800 relative p-2 scroll-mt-5">
                   <Tag
 style="border: 1px solid #3379FF; color: #3379FF;background-color: white;font-weight: bold"
                        severity="info" class="h-7 self-center my-1 "
@@ -43,7 +43,7 @@ icon="pi pi-check" :outlined="true" rounded  style="scale: 0.8;color: black;back
         </span>
       </div>
       <!-- Selected transcription and Result  -->
-      <div class="w-full bg-white flex-col items-center rounded p-2 ">
+      <div class="w-full bg-white dark:bg-surface-900 flex-col items-center rounded p-2">
         <div class="flex pb-2 items-center " style="color: black">
           <h2 class="pr-3">
             Résultat : </h2>
@@ -67,7 +67,7 @@ v-if="editTranscriptionTag != ' '"
     </div>
 
     <!-- In READING mode  -->
-    <span v-else :class="`rounded-lg  scroll-mt-5 bg-white p-2 ${textColor} customText`">
+    <span v-else :class="`rounded-lg scroll-mt-5 bg-white dark:bg-surface-900 p-2${textColor} customText`">
       <p v-if="editedTranscription.text == ''" class="" >
         {{ transcriptions[0].data.text[0] }}
       </p>

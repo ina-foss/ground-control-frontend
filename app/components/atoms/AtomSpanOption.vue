@@ -2,7 +2,7 @@
   <div class=" rounded-lg w-full">
     <Accordion value="0" class="w-full rounded" >
       <AccordionPanel>
-        <AccordionHeader class="!bg-white hover:!bg-white rounded !border-t-transparent !border-l-transparent !border-r-transparent ">Affichage</AccordionHeader>
+        <AccordionHeader class="!bg-white dark:!bg-surface-900 hover:!bg-white dark:hover:!bg-surface-900 rounded !border-t-transparent !border-l-transparent !border-r-transparent">Affichage</AccordionHeader>
         <AccordionContent class="!border-transparent">
           <div class="flex flex-col gap-[10px] text-title ">
             <div v-if="span != undefined" class="flex justify-between items-center self-stretch py-1 ">

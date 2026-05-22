@@ -12,7 +12,7 @@
 
             <!-- Informations générales -->
             <section class="flex flex-col gap-3">
-              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('plugin.editor.generalInfo') }}</h3>
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-surface-400 uppercase tracking-wider">{{ t('plugin.editor.generalInfo') }}</h3>
               <div class="grid grid-cols-2 gap-3">
                 <div class="flex flex-col gap-1">
                   <label class="text-sm font-medium">{{ t('plugin.fields.name') }}</label>
@@ -45,7 +45,7 @@
 
             <!-- Configuration des données -->
             <section class="flex flex-col gap-3">
-              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('plugin.editor.configData') }}</h3>
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-surface-400 uppercase tracking-wider">{{ t('plugin.editor.configData') }}</h3>
               <div class="flex flex-col gap-3">
                 <div class="flex flex-col gap-1">
                   <label class="text-sm font-medium">{{ t('plugin.fields.configType') }}</label>
@@ -65,7 +65,7 @@
                           size="small"
                           severity="secondary"
                           text
-                          :class="activeOptionalColumns.has(col) ? '!text-primary-600' : '!text-gray-400'"
+                          :class="activeOptionalColumns.has(col) ? '!text-primary-600' : '!text-gray-400 dark:!text-surface-500'"
                           @click="toggleOptionalColumn(col)"
                         />
                         <Button icon="pi pi-plus" :label="t('plugin.editor.addRow')" size="small" severity="secondary" @click="addStaticRow" />
@@ -78,6 +78,7 @@
                       data-key="_rowIndex"
                       size="small"
                       class="text-xs"
+                      :pt="{ row: { class: 'hover:bg-primary-50 dark:hover:bg-primary-900/40' } }"
                       @row-edit-save="onRowEditSave"
                     >
                       <Column v-for="col in visibleStaticColumns" :key="col" :field="col" :header="col" style="min-width: 80px">
@@ -134,10 +135,10 @@
 
                 <!-- Clés de réponse -->
                 <div class="flex flex-col gap-2">
-                  <label class="text-sm font-semibold text-gray-600">{{ t('plugin.editor.responseKeys') }}</label>
+                  <label class="text-sm font-semibold text-gray-600 dark:text-surface-300">{{ t('plugin.editor.responseKeys') }}</label>
                   <div class="grid grid-cols-2 gap-2">
                     <div v-for="key in responseKeyFields" :key="key.field" class="flex flex-col gap-1">
-                      <label class="text-xs text-gray-500">{{ key.label }}</label>
+                      <label class="text-xs text-gray-500 dark:text-surface-400">{{ key.label }}</label>
                       <InputText
                         v-model="form.config_data[key.field]"
                         class="w-full"
@@ -154,7 +155,7 @@
 
             <!-- Configuration d'affichage -->
             <section class="flex flex-col gap-3">
-              <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('plugin.editor.displayConfig') }}</h3>
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-surface-400 uppercase tracking-wider">{{ t('plugin.editor.displayConfig') }}</h3>
               <div class="grid grid-cols-2 gap-3">
                 <div class="flex flex-col gap-1">
                   <label class="text-sm font-medium">{{ t('plugin.fields.label') }}</label>
@@ -186,7 +187,7 @@
               <Divider class="!my-0" />
               <section class="flex flex-col gap-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ t('plugin.editor.availablePlugins') }}</h3>
+                  <h3 class="text-xs font-semibold text-gray-500 dark:text-surface-400 uppercase tracking-wider">{{ t('plugin.editor.availablePlugins') }}</h3>
                   <Button icon="pi pi-plus" size="small" severity="secondary" text @click="addAvailablePlugin" />
                 </div>
                 <div
@@ -195,11 +196,11 @@
                   class="flex gap-2 items-center"
                 >
                   <InputText v-model="entry.key" :placeholder="t('plugin.editor.availablePluginKey')" class="flex-1 text-sm" size="small" />
-                  <span class="text-gray-400 text-sm">→</span>
+                  <span class="text-gray-400 dark:text-surface-500 text-sm">→</span>
                   <InputText v-model="entry.value" :placeholder="t('plugin.editor.availablePluginValue')" class="flex-1 text-sm" size="small" />
                   <Button icon="pi pi-trash" severity="danger" text size="small" @click="removeAvailablePlugin(idx)" />
                 </div>
-                <p v-if="!availablePluginsEntries.length" class="text-xs text-gray-400 italic">{{ t('plugin.editor.noAvailablePlugins') }}</p>
+                <p v-if="!availablePluginsEntries.length" class="text-xs text-gray-400 dark:text-surface-500 italic">{{ t('plugin.editor.noAvailablePlugins') }}</p>
               </section>
             </template>
 
@@ -208,7 +209,7 @@
               <Divider class="!my-0" />
               <section class="flex flex-col gap-3">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  <h3 class="text-xs font-semibold text-gray-500 dark:text-surface-400 uppercase tracking-wider">
                     {{ t('plugin.editor.children') }} ({{ form.children?.length ?? 0 }})
                   </h3>
                   <Button icon="pi pi-plus" :label="t('plugin.editor.addChild')" size="small" severity="secondary" @click="addChild" />

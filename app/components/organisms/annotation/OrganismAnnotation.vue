@@ -75,7 +75,7 @@
           class="absolute left-1/2 -translate-x-1/2 z-[5] flex items-center gap-2 text-sm font-medium"
           style="top: 82px;"
       >
-        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-sm font-semibold">
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-surface-900 text-sm font-semibold">
         <span>{{ t('project.statusPlaceholder') }}</span>
 
       <span

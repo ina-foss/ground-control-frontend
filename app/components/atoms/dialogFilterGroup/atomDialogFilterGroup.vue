@@ -6,7 +6,7 @@
       :dismissable-mask="false"
       @update:visible="(value) => emit('update:visible', value)"
   >
-    <div class="flex items-start gap-2 text-gray-800">
+    <div class="flex items-start gap-2 text-gray-800 dark:text-surface-100">
               <span
                   class="pi pi-exclamation-triangle text-red-500 text-2xl mt-1"
               />

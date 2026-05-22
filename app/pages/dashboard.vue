@@ -2,7 +2,7 @@
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
     <div
       :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
-      <label class="text-primary font-semibold p-2">{{ t('project.title') }}</label>
+      <label class="font-semibold p-2">{{ t('project.title') }}</label>
       <Select
         :key="$i18n.locale"
         v-model="selectedStatus"
@@ -112,15 +112,25 @@ provide('refreshProject', refresh)
   padding: 0 12px ;
 }
 
+:root.dark .custom-paginator .paginator-button {
+  color: var(--grey-200);
+}
+
 .custom-paginator .paginator-button:hover {
   background-color: #0C7DA2;
   border-radius: 50%;
+  color: #ffffff;
 }
 .custom-paginator .paginator-button:focus {
   color: #006180;
 }
 .custom-paginator .paginator-button:active {
   color: #006180;
+}
+
+:root.dark .custom-paginator .paginator-button:focus,
+:root.dark .custom-paginator .paginator-button:active {
+  color: var(--active);
 }
 .custom-dropdown .p-dropdown-label  {
   color: red;

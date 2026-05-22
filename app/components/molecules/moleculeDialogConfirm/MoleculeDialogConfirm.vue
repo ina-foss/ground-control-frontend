@@ -3,18 +3,18 @@
     :visible="visible"
     modal
     :closable="true"
-    class="bg-white rounded-md"
+    class="bg-white dark:bg-surface-900 rounded-md"
     :style="{ width: '35rem' }"
     @update:visible="$emit('update:visible', $event)"
   >
     <template v-if="title" #header>
-      <h3 class="text-lg font-semibold text-gray-800">
+      <h3 class="text-lg font-semibold text-gray-800 dark:text-surface-100">
         {{ title }}
       </h3>
     </template>
     <div
       v-if="message || description || $slots.description || $slots.message"
-      class="flex gap-4 pt-4 pb-[20px] px-0 text-sm text-gray-700">
+      class="flex gap-4 pt-4 pb-[20px] px-0 text-sm text-gray-700 dark:text-surface-200">
       <i
         v-if="withExclamation"
         class="pi pi-exclamation-triangle text-red-500 mt-1"
@@ -28,7 +28,7 @@
         </div>
         <div
           v-if="$slots.description || description"
-          class="text-gray-600 whitespace-pre-line pt-2"
+          class="text-gray-600 dark:text-surface-300 whitespace-pre-line pt-2"
         >
           <slot name="description">
             {{ description }}

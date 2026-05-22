@@ -1,8 +1,8 @@
 <template>
   <div class=" rounded-lg w-full ">
-    <Accordion  value="0" class="w-full !bg-white rounded" >
+    <Accordion  value="0" class="w-full !bg-white dark:!bg-surface-900 rounded" >
       <AccordionPanel>
-        <AccordionHeader class="!bg-white hover:!bg-white rounded !border-t-transparent !border-l-transparent !border-r-transparent ">Synchronisation</AccordionHeader>
+        <AccordionHeader class="!bg-white dark:!bg-surface-900 hover:!bg-white dark:hover:!bg-surface-900 rounded !border-t-transparent !border-l-transparent !border-r-transparent">Synchronisation</AccordionHeader>
         <AccordionContent class="!border-transparent ">
           <div class="flex flex-col gap-[10px] text-title">
             <div class="flex justify-between items-center self-stretch py-1 ">

@@ -2,7 +2,7 @@
   <div class="w-full rounded-lg text-title">
         <Accordion value="0" class="w-full rounded ">
           <AccordionPanel>
-            <AccordionHeader class="!bg-white hover:!bg-white rounded !border-t-transparent !border-l-transparent !border-r-transparent ">
+            <AccordionHeader class="!bg-white dark:!bg-surface-900 hover:!bg-white dark:hover:!bg-surface-900 rounded !border-t-transparent !border-l-transparent !border-r-transparent">
               <span class="-pr-2">Commentaires</span>
               <span v-if="comments?.length > 0" class="bg-[#B3DDF4] text-white rounded-xl flex justify-center items-center h-[1.5rem] w-[1.5rem]" >{{comments?.length}}</span>
               <span v-if="comments?.length == 0" class="bg-disabled text-white rounded-xl flex justify-center items-center h-[1.5rem] w-[1.5rem]" >{{comments?.length}}</span>
@@ -47,10 +47,10 @@ v-if="item.created_by === userEmail" style="height: 22px; padding:0 0 0 0;margin
                               </span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="font-bold text-[10px] text-gray-800 whitespace-nowrap shrink-0">
+                                <span class="font-bold text-[10px] text-gray-800 dark:text-surface-100 whitespace-nowrap shrink-0">
                                   {{ item.created_by }}
                                 </span>
-                              <span class="ml-auto font-medium text-[10px] text-gray-800 whitespace-nowrap shrink-0">
+                              <span class="ml-auto font-medium text-[10px] text-gray-800 dark:text-surface-100 whitespace-nowrap shrink-0">
                                   {{ $application.formatDate(item.created_at) }}
                                 </span>
                             </div>

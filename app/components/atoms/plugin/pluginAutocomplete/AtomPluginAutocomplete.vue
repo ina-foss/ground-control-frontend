@@ -17,7 +17,7 @@
       @complete="handleFilter"
       @dropdown-click="onDropdownOpen">
       <template #option="slotProps">
-        <div class="flex items-start space-x-2 overflow-auto gap-2 ">
+        <div class="flex items-start space-x-2 w-[450px] overflow-auto gap-2 ">
           <img
               v-if="slotProps.option.image"
               :src="slotProps.option.image"
@@ -28,7 +28,7 @@
             <span class="font-medium text-gray-900">
               {{ slotProps.option.label }}
             </span>
-            <span v-if="slotProps.option.description" class="text-xs text-gray-400">
+            <span v-if="slotProps.option.description" class="text-xs text-gray-400 dark:text-surface-500">
               {{ slotProps.option.description }}
             </span>
           </div>
@@ -44,10 +44,10 @@
                 class="h-10 object-contain"
             >
           <chip-content class="flex flex-col justify-center min-w-0 flex-1 ">
-              <span class="font-medium text-gray-900 truncate">
+              <span class="font-medium text-gray-900 dark:text-surface-0 truncate">
                 {{ slotProps.value.label }}
               </span>
-              <span class="font-medium text-gray-500 truncate flex-none text-[10px] ">
+              <span class="font-medium text-gray-500 dark:text-surface-400 truncate flex-none text-[10px]">
                 {{ slotProps.value.description }}
               </span>
           </chip-content>
@@ -61,11 +61,11 @@
       class="absolute right-7 -translate-y-1/2 flex items-center"
     >
       <a
-      :href="pluginValue[0].link"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="flex items-center p-2 rounded-[4px] gap-2 outline outline-1 outline-[#003A4C] no-underline"
-      @click.stop
+        :href="pluginValue[0].link"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center gap-1 text-sm font-bold text-gray-600 dark:text-surface-300 hover:text-black"
+        @click.stop
       >
       <img
           alt="wikidata icon"
@@ -82,7 +82,7 @@
         :href="pluginValue[0].link"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex items-center gap-1 text-sm font-bold text-gray-600 hover:text-blue-50"
+        class="flex items-center gap-1 text-sm font-bold text-gray-600 dark:text-surface-300 hover:text-blue-50"
         @click.stop
       >
         <i :class="iconClass" style="font-size: 21px;"/>
@@ -117,10 +117,10 @@
               >
 
               <div class="flex flex-col">
-                <span class="font-medium text-gray-900">
+                <span class="font-medium text-gray-900 dark:text-surface-0">
                   {{ slotProps.option.label }}
                 </span>
-                <span v-if="slotProps.option.description" class="text-xs text-gray-400">
+                <span v-if="slotProps.option.description" class="text-xs text-gray-400 dark:text-surface-500">
                   {{ slotProps.option.description }}
                 </span>
               </div>
@@ -137,10 +137,10 @@
                     class="h-10 object-contain"
                 >
                 <chip-text class="flex flex-col max-w-[150px]">
-                  <span class="font-medium text-gray-900 truncate">
+                  <span class="font-medium text-gray-900 dark:text-surface-0 truncate">
                     {{ slotProps.value.label }}
                   </span>
-                  <span class="font-medium text-gray-500 truncate text-[10px] ">
+                  <span class="font-medium text-gray-500 dark:text-surface-400 truncate text-[10px]">
                     {{ slotProps.value.description }}
                   </span>
                 </chip-text>

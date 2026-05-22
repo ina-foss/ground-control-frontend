@@ -193,7 +193,7 @@ export type ConfigData = {
      * Client Secret
      */
     client_secret?: string | null;
-    [key: string]: unknown | PluginConfigType | string | DataTypeEnum | string | null | string | null | string | null | undefined;
+    [key: string]: unknown;
 };
 
 /**
@@ -712,9 +712,7 @@ export type PlayerParameters = {
     headers?: {
         [key: string]: string;
     };
-    [key: string]: unknown | string | number | {
-        [key: string]: string;
-    } | undefined;
+    [key: string]: unknown;
 };
 
 /**

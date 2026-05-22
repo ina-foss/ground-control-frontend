@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full border-gray-100 rounded-lg border shadow-lg p-4 bg-white  flex flex-col">
+  <div class="w-full border-gray-100 dark:border-surface-700 rounded-lg border shadow-lg p-4 bg-white dark:bg-surface-900 flex flex-col">
     <div class="w-full">
       <b>Résultats</b>
       <Divider
@@ -9,7 +9,7 @@
         }
       }" />
         <div v-if="typeof focusSpan == 'undefined'">Aucune sélection</div>
-        <div v-else class="border-gray-200  p-2 flex flex-col start-0  gap-2">
+        <div v-else class="border-gray-200 dark:border-surface-700 p-2 flex flex-col start-0 gap-2">
           <div class=" inline-flex items-start justify-start gap-2" >
           <div :class="` ${computeColorByLabel(labels,spanRefArray[focusSpan].label).full} text-${textColorPicker(computeColorByLabel(labels,spanRefArray[focusSpan].label).hex)}  rounded-xl min-w-6 h-6 flex justify-center items-center transition-all duration-500`" >
             {{ focusSpan+1}}
@@ -36,7 +36,7 @@
       </Divider>
 
         <div v-if="spanRefArray.length == 0">Aucune annotation créée</div>
-        <div v-else class="border-gray-200 border-[1px] p-2 text-nowrap flex flex-col start-0 overflow-y-auto max-h-[300px] ">
+        <div v-else class="border-gray-200 dark:border-surface-700 border-[1px] p-2 text-nowrap flex flex-col start-0 overflow-y-auto max-h-[300px]">
         <div  v-for="(span,index) in spanRefArray" :key="index" class="flex flex-row hover:bg-surface-200 w-full py-2 justify-start gap-2 cursor-pointer" @click="emit('focusSpan',{index: index})" >
           <div  :class="` ${computeColorByLabel(labels,span.label).full} text-${textColorPicker(computeColorByLabel(labels,span.label).hex)}  rounded-xl min-w-6 h-6  flex justify-center items-center `" ><div  >{{ index +1 }}</div></div>
                {{span.text}}
@@ -48,7 +48,7 @@
         <b>Relations ({{relationArray.length}})</b>
       </Divider>
       <div v-if="relationArray.length == 0">Aucune relation créée</div>
-      <div v-else class="border-gray-200 border-[1px] text-nowrap flex flex-col">
+      <div v-else class="border-gray-200 dark:border-surface-700 border-[1px] text-nowrap flex flex-col">
         <div v-for="(relation,index) in relationArray" :key="index" class="flex  justify-center items-center gap-3">
           <div  :class="` ${computeColor(relation.from).full} text-${textColorPicker(computeColor(relation.from).hex)} flex items-center justify-center rounded-xl min-w-6 h-6  `"  >{{ relation.from +1 }}</div>
           <i class="pi pi-arrow-right"/>
