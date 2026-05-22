@@ -20,6 +20,7 @@ import { storeToRefs } from "pinia";
 import OrganismAnnotation from "~/components/organisms/annotation/OrganismAnnotation.vue";
 import { Annotation } from "~/api/generate/"
 import {getHandler, patchDataBeforeSaving} from "~/composables/useAnnotationTypeRegistry"
+import annotationFlow from "~/middleware/annotationFlow";
 
 const refresh = useRefreshStore();
 const route = useRoute();
@@ -34,6 +35,10 @@ const { fetchAnnotations } = refresh;
 let timeAnnotationStart;
 const data = ref(getData);
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+
+definePageMeta({
+  middleware:[annotationFlow],
+});
 
 
 function normalizeAnnotation(result: any){
@@ -116,14 +121,19 @@ const {
         task_id: data.value.id
       },
       query: {
-        user_email: route.query.email || userEmail.value,
+        user_email: route.query.email,
         direction: "out"
       }
     }),
   {
     server: false,
+    immediate: false,
   },
 );
+
+if(route.query.email){
+  refresh_out();
+}
 
 const pluginStore = usePluginStore();
 
@@ -362,7 +372,7 @@ const handleSubmit = async (event, action) => {
   }
 
   if (
-    mode != "read" &&
+    mode == "edit" &&
     data.value.status != Status.ARCHIVED &&
     data.value.status != Status.SKIPPED
   ) {

@@ -18,6 +18,7 @@
         class="hover:!bg-primary"
         @click="dialogVisible = true"
       />
+      <AtomAnnotationModeBadge v-if="$route.path.includes('tasks')" />
       <MoleculeFormProject :dialog-visible="dialogVisible" @toggle-dialog="dialogVisible = false" />
     </div>
     <div class="flex items-center" >

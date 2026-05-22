@@ -129,7 +129,6 @@
       breakpoint="300px"
       column-resize-mode="fit"
       data-key="id"
-      @cell-edit-complete="onCellEditComplete"
       @row-click="onRowClick"
     >
       <template #empty>
@@ -426,7 +425,10 @@ style="color: #0B7698 !important;
               style="width: 12rem"
             >
               <template #body="{ data: nestedData }">
-                <AnnotatorVisualizer :userHasAnnotationReview="isTaskReviewer" :annotationList="nestedData.annotations" @avatar-click="event=> email_clicked = event "   />
+                <div @click.stop class="w-fit">
+                  <AnnotatorVisualizer :user-has-annotation-review="isTaskReviewer" :annotation-list="nestedData.annotations"
+                    @avatar-click="event=> navigateToTask(nestedData.id,'read',event)"   />
+                </div>
               </template>
             </Column>
             <Column
@@ -951,6 +953,7 @@ const status_map = useStatusMap();
 const route = useRoute();
 const refreshStore = useRefreshStore();
 const toast = useToast();
+const {userEmail} = useAuth()
 const instructionPopover = ref();
 let instructionData = "";
 const { $application } = useService();
@@ -959,7 +962,6 @@ const { getTasks } = storeToRefs(refreshStore)
 const dialogVisible = ref(false)
 const showDialogConfig = ref(false)
 const deleteModal = reactive({ visible: false, data: {}, loading: false })
-const clickedRowData = ref(null)
 const formStepClick = ref()
 const loadingExport = ref(false)
 const buttonMenu = ref()
@@ -1414,23 +1416,25 @@ const onFilesSelected = (files: File[]) => {
   if (!selectedStepId.value) return
 }
 
-let email_clicked: string | undefined;
-const handleRowClick = (event : string | {originalEvent: MouseEvent , data: TaskWithIdDto } ) => {
-  // callback when the event is triggered by the Task
-  if (event.data?.status === "draft") return;
-  clickedRowData.value = event.data;
-  if (editMode.value === false)
-    navigateToTask(clickedRowData.value.id,
-    (clickedRowData.value.status === Status.DONE ||
-    clickedRowData.value.status === Status.SKIPPED ||
-    clickedRowData.value.status === Status.ARCHIVED)
-    ? 'read' : 'edit',
-      email_clicked,);
-    email_clicked = undefined
+function canTaskBeEdited (task:TaskWithIdDto) {
+  if(task.status === Status.DONE || task.status === Status.SKIPPED || task.status === Status.ARCHIVED)  return false
+  return true
+}
+
+const handleRowClick = (event: {originalEvent: MouseEvent , data: TaskWithIdDto } ) => {
+  // callback when the event is triggered by clicking the row
+
+  if (event.data?.status === Status.DRAFT ) return;
+
+  // only apply `read` mode if the task have the right status, orhterwise `edit`
+  const targetMode = canTaskBeEdited(event.data) ? 'edit' : 'read'
+
+  navigateToTask(event.data.id, targetMode,userEmail );
+
 };
 
-const onCellEditComplete = () => {
-  editMode.value = false
+const consultTask = (annotation_id: number) => {
+  navigateToTask(annotation_id, "read")
 }
 
 const onExpirationDateChange = async (value: Date, row: any) => {
@@ -1452,9 +1456,6 @@ const onExpirationDateChange = async (value: Date, row: any) => {
   }
 }
 
-const consultTask = (annotation_id: number) => {
-  navigateToTask(annotation_id, email_clicked, "read")
-}
 </script>
 <style scoped>
 .table-border-left {
