@@ -28,7 +28,7 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
           primaryBackground: 'var(--link)',
           primaryHoverBackground: 'var(--hover)',
           primaryActiveBackground: 'var(--active)',
-          primaryBorderColor: 'var(--link)',
+          // primaryBorderColor: 'var(--link)',
           primaryHoverBorderColor: 'var(--hover)',
           primaryActiveBorderColor: 'var(--active)',
           primaryColor: 'var(--neutral-color)',
@@ -242,11 +242,12 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
       padding: 'var(--button-padding)',
       colorScheme: {
         light: {
-          color: 'var(--link)',
           background: 'var(--surface-color)',
-          checkedBackground: 'var(--link)',
+          uncheckedBackground: 'var(--surface-color)',
+          checkedBackground: 'var(--primary-color)',
           checkedBorderColor: 'var(--link)',
-          borderColor: 'var(--link)',
+          checkedColor: 'var(--neutral-color)',
+          borderColor: 'var(--hover)',
         },
         dark: {
           color: 'var(--link)',
@@ -363,7 +364,7 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
       paddingX: 'var(--space-sm)',
       colorScheme: {
         light: {
-          background: 'var(--surface-color)',
+          background: 'var(--secondary-color)',
           separatorColor: 'var(--disabled)',
           itemColor: 'var(--text-color)',
           itemHoverColor: 'var(--link)',

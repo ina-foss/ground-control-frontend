@@ -96,7 +96,7 @@
                     :video-src="videoSrc"
                     :media_type="media_type"
                     :media_params="data.media?.player_parameters"
-                    :locals="locals"
+                    :locals="pureTranscriptions"
                     @scroll-to-segment="handleVideoTimelineClick"
                   />
                 </SplitterPanel>
@@ -139,7 +139,7 @@
                 :video-src="videoSrc"
                 :media_type="media_type"
                 :media_params="data.media?.player_parameters"
-                :locals="locals"
+                :locals="pureTranscriptions"
                 @scroll-to-segment="handleVideoTimelineClick"
               ><MoleculeTabs :withTC="false" ref="tabsRef" v-bind="tabsProps" /></MoleculeAnnotationLeftPanel>
             </SplitterPanel>
@@ -157,7 +157,7 @@
                 :video-src="videoSrc"
                 :media_type="media_type"
                 :media_params="data.media?.player_parameters"
-                :locals="locals"
+                :locals="pureTranscriptions"
                 @scroll-to-segment="handleVideoTimelineClick"
               ><MoleculeTabs ref="tabsRef" v-bind="tabsProps" />
             </MoleculeAnnotationLeftPanel>

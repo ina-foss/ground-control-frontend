@@ -218,8 +218,11 @@ export default defineComponent({
 
   const pureTranscriptions = computed(()=>{
       const block = getMetadataBlock(result.value, typeBlock.value)
-      return sortBy(block.localisation[0].sublocalisations.localisation.filter(el=>el != null && el.data),(el)=>unixToTimestamp(el.tcin))
+      const transcriptions = block.localisation[0].sublocalisations.localisation
+      const pureTranscription = sortBy(transcriptions.filter(el=>el != null && el.data),(el)=>unixToTimestamp(el.tcin))
+      return pureTranscription
   })
+
 
   const transcriptions = computed(() => { // format array to have all transcription version in the same array element
     const res = []
@@ -457,6 +460,7 @@ export default defineComponent({
   const handleSkip = () => emit('skip-annotation', { locals: {}, options: { showToast: true } })
 
   onMounted(async () => {
+
     try {
       const player = await usePlayer()
       const data = amaliaTranscriptionData.value
