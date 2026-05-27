@@ -75,6 +75,29 @@ export default defineComponent({
       }
     })
 
+    const highlightWordDiv = (wordDiv: Element) => {
+      const text = extractTextFromSpan(wordDiv)
+      const regex = new RegExp(`(${selectedSearch.value})`, "gi");
+      if (!regex?.test(text)) return
+
+      const splittedText = text.split(regex)
+      const textNode = [...wordDiv.childNodes].filter(node => node.nodeType == 3).pop()
+      textNode?.remove()
+      splittedText.forEach((substring, index) => {
+        if (index % 2) {
+          const mark = document.createElement('mark')
+          mark.innerText = substring
+          mark.classList.add('highlight')
+          mark.style.backgroundColor = '#0b7698'
+          mark.style.color = 'white'
+          wordDiv.appendChild(mark)
+        } else {
+          wordDiv.appendChild(document.createTextNode(substring))
+        }
+      })
+      iterableSegment.value.push(wordDiv); // Ajouter le mot surligné à la liste
+    }
+
     const highlightResults = () => {
       document.querySelectorAll(".highlight").forEach(mark => {
         const parent = mark.parentNode;
@@ -111,31 +134,7 @@ export default defineComponent({
             }
           } else {
             const words = span?.querySelectorAll('.inline-block');
-            words.forEach((wordDiv) => {
-              const text = extractTextFromSpan(wordDiv)
-              const regex = new RegExp(`(${selectedSearch.value})`, "gi");
-              if (regex?.test(text)) {
-                const splittedText = text.split(regex)
-                const textNode = [...wordDiv.childNodes].filter(node=>node.nodeType == 3).pop()
-                textNode?.remove()
-                splittedText.forEach((substring,index)=>{
-                  if(index%2){
-                    const mark = document.createElement('mark')
-                    mark.innerText = substring
-                    mark.classList.add('highlight')
-                    mark.style.backgroundColor = '#0b7698'
-                    mark.style.color = 'white'
-                    wordDiv.appendChild(mark)
-                    }
-                  else{
-                    wordDiv.appendChild(document.createTextNode(substring))
-                  }
-                })
-                // newTextNode.innerHTML = text.replace(regex, '<mark class="highlight" style="background-color: #0b7698; color: white;">$1</mark>');
-                iterableSegment.value.push(wordDiv); // Ajouter le mot surligné à la liste
-                // iterableSegmentSpan.value.push(span); // Ajouter le bloc contenant le mot surligné à la liste
-              }
-            });
+            words.forEach(highlightWordDiv);
           }
 
         }

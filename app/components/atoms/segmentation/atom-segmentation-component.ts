@@ -1,5 +1,3 @@
-import commentIcon from '/icons/icons-svg/icons-svg/comment-icon.svg';
-
 import _, { remove } from 'lodash'
 import { defineExpose } from 'vue';
 import AtomPluginBlock from '~/components/atoms/plugin/pluginBlock/AtomPluginBlock.vue';
@@ -9,6 +7,8 @@ import AtomTranscriptionSpan from "~/components/atoms/AtomTranscriptionSpan.vue"
 import type {PluginAutocompleteValueDTO} from "~/api/generate"
 import {DisplayZone, AnnotationType} from "~/api/generate"
 import {parseRgba} from '~/utils/color'
+
+const commentIcon = '/icons/icons-svg/icons-svg/comment-icon.svg';
 
 export default defineComponent({
   name: "AtomSegmentation",

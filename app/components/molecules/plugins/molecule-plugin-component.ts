@@ -152,18 +152,16 @@ export default defineComponent({
     )
 
     const showLabelInput = computed(() => {
-      if(!isForResearch.value) {
-        if (!mainPluginIndex.value) return true
-        const selected = pluginValues[mainPluginIndex.value]?.[0]
-        if (!selected || selected.editable ==="") return false
-        labelTitle.value=selected.editable
-        if(selected){
-          if(currentSpan?.label && currentSpan?.label !== "")defaultLabel.value=currentSpan.label
-          else {
-            defaultLabel.value=selected.copyable ==='false'? "":cleanText(textSpan)
+      if (isForResearch.value) return true
+      if (!mainPluginIndex.value) return true
+      const selected = pluginValues[mainPluginIndex.value]?.[0]
+      if (!selected || selected.editable === "") return false
 
-          }
-        }
+      labelTitle.value = selected.editable
+      if (currentSpan?.label && currentSpan?.label !== "") {
+        defaultLabel.value = currentSpan.label
+      } else {
+        defaultLabel.value = selected.copyable === 'false' ? "" : cleanText(textSpan)
       }
       return true
     })

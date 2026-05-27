@@ -116,15 +116,25 @@ export default defineComponent({
             .sort((a : Span,b : Span)=> unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin))
     )
 
+    const isSpanLinked = (span: Span) =>
+        _.some(groupArray.value.map(group => group.spans), spanGroupArray =>
+            _.some(spanGroupArray, spanGroup => spanGroup.spanId == span.id))
+
+    const isSpanUnlinked = (span: Span) =>
+        groupArray.value.map(group => group.spans).every(spanGroupArray =>
+            every(spanGroupArray, spanGroup => spanGroup.spanId != span.id))
+
+    const matchesSpanLinkFilter = (span: Span) => {
+      if (!spanLinkFilter.value) return true
+      if (spanLinkFilter.value.value == 'linked') return isSpanLinked(span)
+      if (spanLinkFilter.value.value == 'unlinked') return isSpanUnlinked(span)
+      return false
+    }
+
     const visibleSpanOnlyArray = computed<Span[]>(()=>
        spanOnlyArray.value
           .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item.ext_id, spanFilter.value.ext_id)))
-          .filter((span: Span) => !spanLinkFilter.value ||
-              (spanLinkFilter.value.value == 'linked' &&  _.some(groupArray.value.map(group=>group.spans),spanGroupArray=>{
-                return _.some(spanGroupArray,spanGroup => spanGroup.spanId == span.id)  } ) ) ||
-              (spanLinkFilter.value.value == 'unlinked' && groupArray.value.map(group=>group.spans).every(spanGroupArray =>{
-                return every(spanGroupArray ,spanGroup=> spanGroup.spanId != span.id) } ) )
-          )
+          .filter(matchesSpanLinkFilter)
            // filter for status to verify
            .filter((span: Span) => {
              if (!showUnverifiedOnly.value) return true
@@ -163,15 +173,24 @@ export default defineComponent({
           .filter(span=> span && span.spans)
     )
 
+    const isGroupFilled = (group) =>
+        group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
+            group.spans.some(span => _.isEqual(span?.role, role)))
+
+    const isGroupUnfilled = (group) =>
+        group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
+            group.spans.every(span => !_.isEqual(span?.role, role)))
+
+    const matchesGroupFilledFilter = (group) => {
+      if (!groupFilledFilter.value) return true
+      if (groupFilledFilter.value.value == 'filled') return isGroupFilled(group)
+      if (groupFilledFilter.value.value == 'unfilled') return isGroupUnfilled(group)
+      return false
+    }
+
     const visibleGroupArray =computed(()=>
       groupArray.value
-          .filter(group=>{
-            return !groupFilledFilter.value ||
-                (groupFilledFilter.value.value == 'filled' && group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
-                    group.spans.some(span => _.isEqual(span?.role ,role) ) ) ) ||
-                (groupFilledFilter.value.value == 'unfilled' && group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
-                    group.spans.every(span => !_.isEqual(span?.role, role) ) ) )
-          })
+          .filter(matchesGroupFilledFilter)
           .filter(span=> !groupFilter.value || _.some(span.plugins?.[mainGroupPluginIndex.value], item=> item.id == groupFilter.value.id)
           )
     )

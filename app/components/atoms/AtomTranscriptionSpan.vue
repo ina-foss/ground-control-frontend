@@ -105,40 +105,34 @@ let currentSelection : Node[]
   * @param spanId ID of the span being modified
   **/
 function reccWordDiff(startNode: Node | Node[], pin: 'start' | 'end', direction: 'shrink'|'extend',spanId: number) : Node[] {
-  let nextNode
+  const nodes = Array.isArray(startNode) ? startNode : [startNode]
+  const currentNode = nodes[nodes.length-1]
 
-  const currentNode = Array.isArray(startNode) ? startNode[startNode.length-1] : startNode
+  // when extending the end / shrinking the start we walk backwards, otherwise forwards
+  const goBackward = (direction == 'extend' && pin == 'end') || (direction == 'shrink' && pin == 'start')
 
   // find the next node based on parameters
-  if( (direction == 'extend' && pin == 'end') || (direction == 'shrink' && pin == 'start' )
-  ){
-    nextNode = currentNode.previousSibling as Element
-  }
-  else nextNode = currentNode.nextSibling as Element
-
+  let nextNode = (goBackward ? currentNode.previousSibling : currentNode.nextSibling) as Element
 
   // handle being at the end of a segment
   if (nextNode.nodeType == Node.TEXT_NODE ) {
-      nextNode = currentNode.parentElement?.parentElement
+      nextNode = currentNode.parentElement?.parentElement as Element
   }
 
   // when changing segment, chose either to start with the first word or the last one
   if(currentNode.nodeName == "TRANSCRIPTION-CONTAINER"){
-    nextNode = nextNode?.lastChild
-    nextNode = ((pin == 'end' && direction == 'extend') || (pin == 'start' && direction == 'shrink') ) ? nextNode?.lastElementChild : nextNode?.firstElementChild
+    nextNode = nextNode?.lastChild as Element
+    nextNode = (goBackward ? nextNode?.lastElementChild : nextNode?.firstElementChild) as Element
   }
 
-  if (
-    (direction == 'extend' && pin =='end' && nextNode.querySelector(`bg${spanId}`) ) ||
-    (direction == 'extend' && pin =='start' && nextNode.querySelector(`bg${spanId}`) ) ||
-    (direction == 'shrink' && pin =='end' && !nextNode.querySelector(`bg${spanId}`) ) ||
-    (direction == 'shrink' && pin =='start' && !nextNode.querySelector(`bg${spanId}`) )
- ){
-    return Array.isArray(startNode) ? startNode : [startNode]
+  // stop once the next node has crossed the span border (pin side is irrelevant here)
+  const insideSpan = Boolean(nextNode.querySelector(`bg${spanId}`))
+  if ((direction == 'extend' && insideSpan) || (direction == 'shrink' && !insideSpan)) {
+    return nodes
   }
 
   // Reccursive call by adding the nextNode in the final array
-  return  reccWordDiff(Array.isArray(startNode) ? startNode.concat([nextNode as Node]) : [startNode].concat([nextNode as Node]) ,pin,direction,spanId)
+  return reccWordDiff(nodes.concat([nextNode as Node]) ,pin,direction,spanId)
 }
 
 const addSpanPrewiev = (event : DragEvent) =>{

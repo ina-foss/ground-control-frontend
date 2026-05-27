@@ -45,19 +45,23 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
     constructor( parameters? : TimelineParameters ) {
         super()
         this.elements = this.getElements();
+        this.init(parameters)
+  }
+
+  private init( parameters? : TimelineParameters ) {
         const playerOrPromise = usePlayer()
         if( playerOrPromise instanceof Promise){
-          playerOrPromise.then((instance)=>{
-            this.video = instance
-            this.elements = this.getElements();
-            this.initTimeline(parameters)
-          })
+          playerOrPromise.then((instance)=> this.setupWithPlayer(instance, parameters))
         }
         else{
-            this.video = playerOrPromise
-            this.elements = this.getElements();
-            this.initTimeline(parameters)
+            this.setupWithPlayer(playerOrPromise, parameters)
         }
+  }
+
+  private setupWithPlayer( instance: AmaliaPlayerService, parameters? : TimelineParameters ) {
+        this.video = instance
+        this.elements = this.getElements();
+        this.initTimeline(parameters)
   }
 
   forwardAllEvents(source: EventEmitter, target: EventEmitter) {

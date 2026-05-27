@@ -129,18 +129,7 @@ export default class AmaliaPlayerService {
     };
     this.playerConfiguration.dataSources = [];
     if (mediaType != '') {
-      if (mediaType === 'video') {
-        this.playerConfiguration.player.ratio = aspectRatio;
-      } else {
-        this.updateControlbarConfig('backward-5seconds');
-        this.updateControlbarConfig('forward-5seconds');
-        this.updateControlbarConfig('aspectRatio');
-      }
-      if(customConfig){
-        customConfig.forEach(x=>{
-          this.updateControlbarConfig(x);
-        })
-      }
+      this.configureControlBar(mediaType, aspectRatio, customConfig)
     }
     if ((thumbnailBaseUrl && thumbnailBaseUrl !== '')) {
       this.playerConfiguration.thumbnail.baseUrl = `${thumbnailBaseUrl}?width=320`;
@@ -157,6 +146,19 @@ export default class AmaliaPlayerService {
     }
 
   }
+  private configureControlBar(mediaType?: string, aspectRatio?: string, customConfig?: Array<string>) {
+    if (mediaType === 'video') {
+      this.playerConfiguration.player.ratio = aspectRatio;
+    } else {
+      this.updateControlbarConfig('backward-5seconds');
+      this.updateControlbarConfig('forward-5seconds');
+      this.updateControlbarConfig('aspectRatio');
+    }
+    if (customConfig) {
+      customConfig.forEach(x => this.updateControlbarConfig(x))
+    }
+  }
+
   private configPlayerAudio(waveformUrl: string): void {
     this.playerConfiguration.dataSources.push({ 'url': waveformUrl + '?canal=0&format=1024&mid=waveform-1024-0' });
     this.playerConfiguration.dataSources.push({ 'url': waveformUrl + '?canal=1&format=1024&mid=waveform-1024-1' });

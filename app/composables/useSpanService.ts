@@ -159,73 +159,72 @@ function createSpanService (){
   }
 
 
+  function addPluginItems(groupedByPlugin: any, pluginKey: string, pluginArray: any) {
+    if (!groupedByPlugin[pluginKey]) {
+      groupedByPlugin[pluginKey] = []
+    }
+    if (!Array.isArray(pluginArray) || pluginArray.length === 0) return
+
+    pluginArray.forEach(pluginItem => {
+      // Cherche si ce plugin existe déjà
+      const existing = groupedByPlugin[pluginKey].find(
+          entry => entry[0]?.id === pluginItem.id
+      )
+
+      if (existing) {
+        // Incrémente le compteur existant
+        existing[1].count++
+      } else {
+        // Crée une nouvelle entrée
+        groupedByPlugin[pluginKey].push([pluginItem, { count: 1 }])
+      }
+    })
+  }
+
   function countByPlugin(data:any){
     const groupedByPlugin = {}
     data.value.forEach(item => {
-      if(item != undefined && item.plugins?.length != 0){
+      if (item == undefined || item.plugins?.length == 0) return
       const plugins = item.plugins
-        if (!plugins) return
+      if (!plugins) return
 
-        Object.keys(plugins).forEach(pluginKey => {
-          if (!groupedByPlugin[pluginKey]) {
-            groupedByPlugin[pluginKey] = []
-          }
-
-          const pluginArray = plugins[pluginKey]
-          if (!Array.isArray(pluginArray) || pluginArray.length === 0) return
-
-          pluginArray.forEach(pluginItem => {
-            // Cherche si ce plugin existe déjà
-            const existing = groupedByPlugin[pluginKey].find(
-                entry => entry[0]?.id === pluginItem.id
-            )
-
-            if (existing) {
-              // Incrémente le compteur existant
-              existing[1].count++
-            } else {
-              // Crée une nouvelle entrée
-              groupedByPlugin[pluginKey].push([pluginItem, { count: 1 }])
-            }
-          })
-        })
-    }
+      Object.keys(plugins).forEach(pluginKey =>
+        addPluginItems(groupedByPlugin, pluginKey, plugins[pluginKey]))
     })
     return groupedByPlugin
   }
 
-  function removeSpanFromDOM(span: Span){
-    if (span.plugins !== undefined) {
-      const countedData = countByPlugin(spanArray)
-      const currentPluginArray = span?.plugins[mainPluginIndex.value]
-      const currentPlugin = currentPluginArray?.[0]
+  function decrementPluginCount(span: Span) {
+    if (span.plugins === undefined) return
+    const countedData = countByPlugin(spanArray)
+    const currentPlugin = span?.plugins[mainPluginIndex.value]?.[0]
+    if (!currentPlugin) return
 
-      if (currentPlugin) {
-        // Trouver la clé du plugin dans countedData qui contient ce plugin
-        const pluginKey = Object.keys(countedData).find(key =>
-            countedData[key].some(entry => entry[0].id === currentPlugin.id)
-        )
+    // Trouver la clé du plugin dans countedData qui contient ce plugin
+    const pluginKey = Object.keys(countedData).find(key =>
+        countedData[key].some(entry => entry[0].id === currentPlugin.id)
+    )
+    if (!pluginKey) return
 
-        if (pluginKey) {
-          // Récupèrer l'entrée correspondante dans countedData
-          const entryInCountedData = countedData[pluginKey].find(
-              entry => entry[0].id === currentPlugin.id
-          )
+    // Récupèrer l'entrée correspondante dans countedData
+    const entryInCountedData = countedData[pluginKey].find(
+        entry => entry[0].id === currentPlugin.id
+    )
 
-          // Trouver l'index dans pluginOptionsListTest
-          const existingIndex = createdPluginOptionsList.value.findIndex(
-              p => p.id === currentPlugin.id
-          )
+    // Trouver l'index dans pluginOptionsListTest
+    const existingIndex = createdPluginOptionsList.value.findIndex(
+        p => p.id === currentPlugin.id
+    )
+    if (existingIndex === -1) return
 
-          if (existingIndex !== -1) {
-            if (entryInCountedData[1].count === 1) {
-              createdPluginOptionsList.value.splice(existingIndex, 1)
-            }
-            entryInCountedData[1].count--
-          }
-        }
-      }
+    if (entryInCountedData[1].count === 1) {
+      createdPluginOptionsList.value.splice(existingIndex, 1)
     }
+    entryInCountedData[1].count--
+  }
+
+  function removeSpanFromDOM(span: Span){
+    decrementPluginCount(span)
 
     const tag = document.querySelector(`tag[spanid="${span.id}"]`)
     if( tag ) tag.remove()

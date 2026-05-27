@@ -519,8 +519,27 @@ export default defineComponent({
     window.dispatchEvent(new Event('resize'));
   }
 
+  const handleSpacebar = (event) => {
+    if (annotation_type !== 'span') {
+      // ctrl => création rupture après, sinon avant
+      navigateWithkeyboard(0, !event.ctrlKey);
+      return;
+    }
+    currentTime.value = $amalia.callSeek();
+    if (currentTime.value === 0 && isPlaying.value === false) {
+      isPlaying.value = true
+    } else if (currentTime.value > 0) {
+      isPlaying.value = !isPlaying.value
+    }
+    if (isPlaying.value === false) {
+      $amalia.onPause()
+    } else {
+      $amalia.onPlay()
+    }
+  }
+
   const globalKeydown=(event) =>{
-    if((event.key && event.target.tagName != "INPUT") && (event.key && event.target.tagName != "TEXTAREA") ){
+    if(event.key && event.target.tagName != "INPUT" && event.target.tagName != "TEXTAREA"){
       const key = event.key.toUpperCase();
         switch (key) {
           case "W"://recule de 10
@@ -554,28 +573,7 @@ export default defineComponent({
             options.value.number_segment = !options.value.number_segment;
             break;
           case (" "): // Gérer l'espace
-            if(annotation_type === 'span'){
-                currentTime.value = $amalia.callSeek();
-                if(currentTime.value===0 && isPlaying.value===false){
-                    isPlaying.value=true
-                }else
-                if(currentTime.value>0){
-                    isPlaying.value=!isPlaying.value
-                }
-                if(isPlaying.value===false){
-                    $amalia.onPause()
-                }
-                else{
-                    $amalia.onPlay()
-                }
-            }else{
-              if (event.ctrlKey) { //creation rupture apres
-                navigateWithkeyboard(0,false);
-              }
-              else{ //creation rupture avant
-                navigateWithkeyboard(0,true);
-              }
-            }
+            handleSpacebar(event);
             break;
           default:
         }
@@ -593,27 +591,24 @@ export default defineComponent({
 
   const navigateWithkeyboard = (param,action) => {
     const elementWithTestClass  = getSelectedSegment();
-    if (bestIndex >= 0) {
-      bestIndex = (elementWithTestClass && bestIndex < moleculeAnnotationRef.value?.listRefs.length - 1) ?
-        bestIndex + param : bestIndex;
-      if (elementWithTestClass && bestIndex === moleculeAnnotationRef.value?.listRefs.length - 1) {
-        bestIndex = bestIndex + param
-      }
-      if (bestIndex > moleculeAnnotationRef.value?.listRefs.length - 1) {
-        bestIndex = moleculeAnnotationRef.value?.listRefs.length - 1
-      }
-      if (bestIndex < 0) {
-        bestIndex = 0
-      }
-      if(moleculeAnnotationRef.value && action === true){
-        moleculeAnnotationRef.value.handleSegmentation({index: bestIndex})
-      }
-      else if(moleculeAnnotationRef.value &&  action === false){
-        moleculeAnnotationRef.value.handleSegmentation({index: bestIndex-1})
-      }
-      handleSegmentClick({tcin: locals.value[bestIndex].tcin, tcout: '0', index: bestIndex})
-    }
+    if (bestIndex < 0) return;
 
+    const lastIndex = moleculeAnnotationRef.value?.listRefs.length - 1
+    bestIndex = (elementWithTestClass && bestIndex < lastIndex) ?
+      bestIndex + param : bestIndex;
+    if (elementWithTestClass && bestIndex === lastIndex) {
+      bestIndex = bestIndex + param
+    }
+    if (bestIndex > lastIndex) {
+      bestIndex = lastIndex
+    }
+    if (bestIndex < 0) {
+      bestIndex = 0
+    }
+    if (moleculeAnnotationRef.value && action !== null) {
+      moleculeAnnotationRef.value.handleSegmentation({index: action === true ? bestIndex : bestIndex - 1})
+    }
+    handleSegmentClick({tcin: locals.value[bestIndex].tcin, tcout: '0', index: bestIndex})
   }
 
   onUnmounted(()=>{

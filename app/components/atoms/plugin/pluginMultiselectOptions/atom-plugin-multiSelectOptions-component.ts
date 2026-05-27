@@ -73,6 +73,21 @@ export default defineComponent({
             return row
         }
 
+        function buildRowFromItem(item: any) {
+            const row: any = {
+                id: nextId++,
+                showType: false
+            }
+
+            groups.value.forEach(group => {
+                row[group] = (optionsByGroup.value[group] || []).filter(opt =>
+                    item[group]?.includes(opt.id)
+                )
+            })
+
+            return row
+        }
+
         const initOptions = () => {
 
             rawOptions.value = parseDataSource(
@@ -95,20 +110,7 @@ export default defineComponent({
 
                 if (!pluginValue.value) return
                 if (!Array.isArray(pluginValue.value)) return
-                rows.value = pluginValue.value?.map((item: any) => {
-                    const row: any = {
-                        id: nextId++,
-                        showType: false
-                    }
-
-                    groups.value.forEach(group => {
-                        row[group] = (optionsByGroup.value[group] || []).filter(opt =>
-                            item[group]?.includes(opt.id)
-                        )
-                    })
-
-                    return row
-                })
+                rows.value = pluginValue.value.map(buildRowFromItem)
             },
             { immediate: true }
         )
