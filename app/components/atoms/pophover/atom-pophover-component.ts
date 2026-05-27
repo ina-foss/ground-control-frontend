@@ -13,7 +13,7 @@ export default defineComponent({
       default: Status.PENDING
     },
     span: {
-      type: Object as PropType<any>,
+      type: Object as PropType<Span>,
       default: null
     },
     pluginName: {
@@ -26,6 +26,8 @@ export default defineComponent({
     const { pluginValue, pluginName, span } = toRefs(props)
     const { t } = useI18n()
 
+    const {getPluginList} = storeToRefs(usePluginStore())
+
     const status = ref<Status.PENDING | Status.VERIFIED>(pluginValue.value)
 
     watch(pluginValue, (newVal) => {
@@ -36,11 +38,10 @@ export default defineComponent({
       emit('update:pluginValue', newVal)
     })
 
-    const selectedValue= computed(() =>
-        Object.values(span?.value.plugins ?? {})
-          .find(values => values?.[0]?.plugin_id)?.[0]
-
-    )
+    const selectedValue= computed(() =>{
+      const nameVerifiablePlugin = getPluginList.value.find(plugin=>plugin.display_config?.is_verifiable)?.data_property
+      return Object.entries(span.value.plugins).find(a=> a[0] == nameVerifiablePlugin)[1][0]
+    })
 
     function onEdit() {
       emit('edit', span.value)

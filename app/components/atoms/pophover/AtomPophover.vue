@@ -29,7 +29,7 @@
     </div>
 
     <!--plugin sélectionnée -->
-    <div v-if="selectedValue?.link"
+    <div v-if="selectedValue"
       class="w-full inline-flex items-start justify-start gap-3 bg-surface-100 rounded-lg px-4 py-4 py-1.5"
     >
       <img

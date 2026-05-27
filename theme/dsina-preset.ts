@@ -754,12 +754,16 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
     scrollpanel: {
       colorScheme: {
         light: {
-          barBackground: 'var(--grey-300)',
-          barHoverBackground: 'var(--grey-400)',
+          bar: {
+            background: '{primary.500}',
+            hoverBackground: 'var(--hover)',
+          }
         },
         dark: {
-          barBackground: 'var(--grey-700)',
-          barHoverBackground: 'var(--grey-600)',
+          bar: {
+            background: 'var(--grey-700)',
+            hoverBackground: 'var(--grey-600)',
+          }
         }
       }
     },
