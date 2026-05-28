@@ -71,6 +71,7 @@ export default defineComponent({
     const moleculeAnnotationRef = ref()
     const { pluginList } = storeToRefs(usePluginStore())
     const isPlayerFocused = ref(false)
+    const { getPluginList} = storeToRefs(usePluginStore())
     const handleFocusElement = ({ div }:{div: HTMLDivElement}) => {
         const index = _.findIndex(moleculeAnnotationRef.value.listRefs,(el)=> el == div)
         index != -1 ? scrollToSegment({bestIndex: index}) : div.scrollIntoView({'behavior': 'smooth', 'block' : 'center'})
@@ -627,9 +628,11 @@ export default defineComponent({
       spanService.tagContextMenuEvent.value = null
     })
 
-    const tagPluginName = computed(() =>
-      Object.values(spanService.tagContextMenuSpan.value?.plugins ?? {})
-        .find(values => values?.[0])?.[0]?.label ?? ''
+    const tagPluginName = computed(() =>{
+      const nameMainPlugin = getPluginList.value.find(plugin=>plugin.display_config?.main_plugin)?.data_property
+      return Object.entries(spanService.tagContextMenuSpan.value?.plugins ?? {})
+        .find(([name,value]) => name == nameMainPlugin )?.[1]?.[0]?.label ?? ''
+    }
     )
 
     function onStatusUpdate(newStatus: string) {
