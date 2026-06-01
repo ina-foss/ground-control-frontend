@@ -6,9 +6,10 @@
       <div class="h-fit"> <!-- Assuming the breadcrumbs have a height of 70px (16rem) -->
         <AtomBreadcrumbs />
       </div>
-      <main class="flex-grow w-full text-text bg-secondary">
+      <main class="flex-grow w-full text-text bg-secondary overflow-hidden h-full">
         <slot />
       </main>
+      <MoleculeFooter />
     </div>
   </div>
 </template>
@@ -18,7 +19,7 @@
 <script setup>
 import MoleculeHeader from '~/components/molecules/MoleculeHeader.vue';
 import AtomBreadcrumbs from "~/components/atoms/AtomBreadcrumbs.vue";
-
+import MoleculeFooter from "~/components/molecules/MoleculeFooter.vue";
 </script>
 
 <style >
@@ -51,5 +52,9 @@ import AtomBreadcrumbs from "~/components/atoms/AtomBreadcrumbs.vue";
   }
   .p-tooltip-right .p-tooltip-arrow {
     border-right-color: #595959 !important;
+  }
+  html, body {
+    height: 100%;
+    overflow: hidden;
   }
 </style>

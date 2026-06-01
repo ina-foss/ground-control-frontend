@@ -76,10 +76,6 @@ describe('dashboard.vue', () => {
   })
 
 
-  it("renders the Footer component",async ()=>{
-    expect(wrapper.findComponent(MoleculeFooter).exists()).toBe(true)
-  })
-
   it('should display project', async () => {
     expect(wrapper.findComponent(MoleculeProjectCard).exists()).toBe(true)
     expect(wrapper.findAllComponents(MoleculeProjectCard).length).toBe(2)

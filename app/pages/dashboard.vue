@@ -59,12 +59,10 @@
         @update:first="refresh"
       />
     </div>
-    <MoleculeFooter />
   </div>
 </template>
 
 <script setup>
-import MoleculeFooter from '~/components/molecules/MoleculeFooter.vue';
 import {useRefreshStore} from '../stores/refresh';
 import {storeToRefs} from 'pinia'
 import {Permission} from "../api/generate";
