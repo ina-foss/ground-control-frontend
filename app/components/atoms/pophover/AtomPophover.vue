@@ -33,7 +33,7 @@
       class="w-full inline-flex items-start justify-start gap-3 bg-surface-100 rounded-lg px-4 py-4 py-1.5"
     >
       <img
-        v-if="selectedValue?.image"
+        v-if="selectedValue?.image && selectedValue?.image !=='/icons/icons-svg/icons-svg/no-image-placeholder.svg'"
         :src="selectedValue?.image"
         :alt="selectedValue?.label"
         class="w-15 h-15 object-cover shrink-0 "

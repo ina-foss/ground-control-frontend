@@ -10,10 +10,10 @@
          class="intervenant-row-wrapper"
     >
       <div class="intervenant-row">
-            <plugin-title v-if="$slots.default " class="basis-[90px] shrink-0 ">
+            <plugin-title v-if="$slots.default " class="basis-[90px] shrink-0 pt-1">
               <slot  />
             </plugin-title>
-      <p class="pt-2"> {{ index + 1 }}</p>
+      <p class="pt-3"> {{ index + 1 }}</p>
 
         <Button
             v-if="groups.length"

@@ -9,10 +9,10 @@
               :key="intervenant._id"
               class="intervenant-row"
           >
-            <plugin-title v-if="$slots.default" class="basis-[90px] shrink-0">
+            <plugin-title v-if="$slots.default" class="basis-[90px] shrink-0 pb-2">
               <slot  />
             </plugin-title>
-            <p class="pt-2"> {{ index + 1 }}</p>
+            <p> {{ index + 1 }}</p>
 
             <InputText
                 v-model="intervenant.nom"
@@ -30,7 +30,7 @@
                 @update:model-value="updateIntervenant(intervenant._id)"
             />
 
-            <div class="action-cell pt-1">
+            <div class="action-cell">
 
               <Button
                   v-if="index === intervenants.length - 1"
