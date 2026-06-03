@@ -301,7 +301,9 @@ const createTaskFromUpload = async () => {
             instruction: instruction.value,
             data_type: TaskDataType.AMALIA,
             status: Status.DRAFT,
-            expiration_date: endDate.value,
+            expiration_date: endDate.value
+              ? endDate.value.toISOString().slice(0, 19).replace('T', ' ')
+              : null,
             lead_time: null,
             step_id: stepObject.id,
             media_id: media.id
