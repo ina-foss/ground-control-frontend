@@ -1277,7 +1277,7 @@ const clickButtonMenu = (event, step) => {
   buttonMenu.value.toggle(event)
 }
 
-const exportOut = async (step: StepDetailDto , group : 'task' | 'all' | 'one', mode? : 'dump' | "importLike" = "importLike" )   => {
+const exportOut = async (step: StepDetailDto , group : 'task' | 'all' | 'one', mode : 'dump' | "importLike" = "importLike" )   => {
   const tasks = step.tasks;
   loadingExport.value = true;
   const annos = {};

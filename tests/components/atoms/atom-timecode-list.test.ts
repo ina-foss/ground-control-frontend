@@ -2,6 +2,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import AtomTimecodeList from '@/components/atoms/AtomTimecodeList.vue';
 import { vi,it } from 'vitest';
 import { ref } from 'vue';
+import { mockNuxtImport } from '@nuxt/test-utils/runtime';
 
 
 vi.mock('@/composables/useTimecodeHistory', () => ({
@@ -10,33 +11,16 @@ vi.mock('@/composables/useTimecodeHistory', () => ({
   }),
 }));
 
-vi.mock('#app', () => ({
-  useNuxtApp: () => ({
-    $application: {
-      timestampToUnix: (val: string) => val,
-      unixToTimestamp: (val: number) => val.toString(),
-    },
-  }),
+mockNuxtImport('useService', () => () => ({
+  $application: {
+    timestampToUnix: (val: string) => val,
+    unixToTimestamp: (val: number) => val.toString(),
+  },
 }))
 
-vi.mock('#imports', async () => {
-  const actual = await vi.importActual<any>('#imports');
-  return {
-    ...actual,
-    useService: () => ({
-      $application: {
-        timestampToUnix: (val: string) => val,
-        unixToTimestamp: (val: number) => val.toString(),
-      },
-    }),
-  }
-});
-
-vi.mock('nuxt/app', () => ({
-  useFetch: vi.fn(() => ({
-    data: ref('https://mocked-thumbnail-url.com/thumb.jpg'),
-  })),
-}));
+mockNuxtImport('useFetch', () => () => ({
+  data: ref('https://mocked-thumbnail-url.com/thumb.jpg'),
+}))
 
 describe('AtomTimecodeList.vue', () => {
   let mockConsumeTimecode: ReturnType<typeof vi.fn>;

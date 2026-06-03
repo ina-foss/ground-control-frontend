@@ -16,11 +16,15 @@ vi.mock('@/composables/useService', () => ({
   })
 }))
 
-vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: pushMock
-  })
-}))
+vi.mock('vue-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('vue-router')>()
+  return {
+    ...actual,
+    useRouter: () => ({
+      push: pushMock
+    })
+  }
+})
 
 describe('silent-refresh.vue', () => {
   beforeEach(async()=>{

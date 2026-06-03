@@ -87,7 +87,7 @@ export default class ApplicationService {
    * @param time
    * @returns {string}
    */
-  public timestampToUnix(timeArg: number | string, isMillisecond? =false): string {
+  public timestampToUnix(timeArg: number | string, isMillisecond = false): string {
     const  {getTcOffset} = useTcOffset();
     let time : number
     if ( typeof timeArg == "string" ){

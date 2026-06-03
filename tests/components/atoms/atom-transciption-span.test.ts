@@ -1,38 +1,73 @@
-import {expect, describe, it }  from 'vitest'
+import {expect, describe, it, vi, beforeEach }  from 'vitest'
 import AtomTranscriptionSpan  from '@/components/atoms/AtomTranscriptionSpan.vue'
 import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
 import { mockedTransciptionsWithoutTopics } from '../../mock'
+import useSpanService  from '~/composables/useSpanService'
 import type { VueWrapper } from '@vue/test-utils';
+import {Tag, Button} from 'primevue'
+import { ref, reactive } from 'vue';
 
-mockNuxtImport('useSpanService', async()=>{
-  const actual = await vi.importActual('~/composables/useSpanService')
-  return ()=>({
-    ...actual.default(),
-      spanArray : ref([
-        {id:0,plugins:[],label:"None"},
-        {id:1,plugins:[],nodes:[],label:"span 1"}
-      ])
+vi.mock('~/composables/useSpanService', () => ({
+  default: () => ({
+    dragData: reactive({
+      pin_position: undefined,
+      spanid: undefined
+    }),
+    spanArray: ref([
+      { id: 0, plugins: [], label: "None" },
+      { id: 1, plugins: [], nodes: [], label: "span 1" }
+    ]),
+    segmentForm: ref({
+      open: vi.fn()
+    }
+    )
   })
-})
+}))
 
-describe('Atom Transcription Span',()=> {
+describe('Atom Transcription Span in evaluated mode',()=> {
 
   let wrapper : VueWrapper
-
-  vi.doMock('~/composables/useSpanService', () => ({
-    default: () => ({
-      dragData: reactive({
-        pin_position: undefined,
-        spanid: undefined
-      }),
-      spanArray: ref([{id:0,plugins:[],label:"None"},{id:1,plugins:[],nodes:[],label:"span 1"}]),
-      handleDrop: vi.fn()
-    })
-  }))
 
   beforeEach(async()=>{
 
     wrapper = await mountSuspended(AtomTranscriptionSpan,{
+      attachTo: document.body,
+      props:{
+        local: mockedTransciptionsWithoutTopics[0],
+        isEvaluatedSpan: true
+      },
+    })
+
+  })
+
+  it('should mount the component',async ()=>{
+    expect(wrapper.exists()).toBeTruthy()
+    expect(wrapper.text()).toContain('Il est 20h')
+  })
+
+  it('should open the segment form', async() => {
+    const button = wrapper.findAllComponents(Button)[0]
+
+    const openMock = vi.spyOn(wrapper.vm.segmentForm,'open')
+
+    await button.trigger('click')
+
+    expect(openMock).toHaveBeenCalledWith({span: expect.objectContaining( {id: 2, nodes : expect.any(Array), tcin: wrapper.vm.firstTcin, tcout: wrapper.vm.lastTcout}), event: expect.any(MouseEvent) })
+
+
+  })
+
+})
+
+
+describe('Atom Transcription Span in regular mode ',()=> {
+
+  let wrapper : VueWrapper
+
+  beforeEach(async()=>{
+
+    wrapper = await mountSuspended(AtomTranscriptionSpan,{
+      attachTo: document.body,
       props:{
         local: mockedTransciptionsWithoutTopics[0]
       },
@@ -46,8 +81,24 @@ describe('Atom Transcription Span',()=> {
     expect(wrapper.text()).toContain('Il est 20h')
   })
 
+  it('should trigger the event when clicking word and tag',async()=>{
+    const tag = wrapper.findComponent(Tag)
+    expect(wrapper.emitted('handleWordClick')).toBeFalsy()
+    await tag.trigger('click')
+    expect(wrapper.emitted('handleWordClick')).toBeTruthy()
+    expect(wrapper.emitted('handleWordClick')[0][0])?.toEqual({tcin: mockedTransciptionsWithoutTopics[0].tcin, tcout: mockedTransciptionsWithoutTopics[0].tcout, event: expect.anything() })
+
+    const word = wrapper.findAll('div').at(100)
+
+    await word.trigger('click')
+
+    expect(wrapper.emitted('handleWordClick')[1][0])?.toEqual({tcin: Number(word.element.getAttribute('tcin')), tcout: Number(word.element.getAttribute('tcout')), event: expect.anything() })
+
+
+  })
+
   it('should extend the selection to the right ',async ()=>{
-    const { dragData } = useSpanService()
+    const { dragData } = wrapper.vm
     const word = wrapper.findAll('div').at(100)
     word?.element.appendChild(document.createElement('bg1'))
     wrapper.vm.spanArray[1].nodes[0] = word?.element
@@ -72,7 +123,7 @@ describe('Atom Transcription Span',()=> {
   })
 
   it('should extend the selection to the left ',async ()=>{
-    const { dragData } = useSpanService()
+    const { dragData } = wrapper.vm
     const word = wrapper.findAll('div').at(100)
     word?.element.appendChild(document.createElement('bg1'))
     wrapper.vm.spanArray[1].nodes[0] = word?.element
@@ -95,7 +146,7 @@ describe('Atom Transcription Span',()=> {
   })
 
   it('should decrease the selection to the left ',async ()=>{
-    const {dragData} = useSpanService()
+    const { dragData } = wrapper.vm
     const word1 = wrapper.findAll('div').at(100)
     word1?.element.appendChild(document.createElement('bg1'))
     const word2 = wrapper.findAll('div').at(101)
@@ -122,7 +173,7 @@ describe('Atom Transcription Span',()=> {
   })
 
   it('should decrease the selection to the right ',async ()=>{
-    const {dragData} = useSpanService()
+    const { dragData } = wrapper.vm
     const word1 = wrapper.findAll('div').at(100)
     word1?.element.appendChild(document.createElement('bg1'))
     const word2 = wrapper.findAll('div').at(101)
@@ -149,5 +200,4 @@ describe('Atom Transcription Span',()=> {
   })
 
 })
-
 

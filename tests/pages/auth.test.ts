@@ -1,6 +1,8 @@
-import {vi,it,expect} from "vitest";
+import { vi, it, expect, beforeAll, describe } from "vitest"
 import { mount } from '@vue/test-utils'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import Auth from '@/pages/auth.vue'
+
 vi.mock('@/composables/useService', () => ({
   useService: () => ({
     $auth: {
@@ -9,14 +11,17 @@ vi.mock('@/composables/useService', () => ({
   })
 }))
 
-const navigateTo = vi.fn()
-vi.stubGlobal('navigateTo', navigateTo)
+const { navigateTo } = vi.hoisted(() => ({ navigateTo: vi.fn() }))
+mockNuxtImport('navigateTo', () => navigateTo)
 
 describe('Auth.vue', () => {
-  const wrapper = mount(Auth, {
-  })
-  it('show loading message', async () => {
+  let wrapper: ReturnType<typeof mount>
 
+  beforeAll(() => {
+    wrapper = mount(Auth)
+  })
+
+  it('show loading message', async () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toContain('Loading authentication...')
   })

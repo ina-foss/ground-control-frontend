@@ -72,7 +72,7 @@ interface Label {
 /**
  * @param reset True to reset the topicList array
   **/
-export function useTopicList(reset?: boolean = false) {
+export function useTopicList(reset: boolean = false) {
   if(reset) {
     resetTopicList()
   }

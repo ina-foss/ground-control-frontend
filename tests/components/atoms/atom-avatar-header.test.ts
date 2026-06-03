@@ -2,12 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AtomAvatarHeader from '@/components/atoms/AtomAvatarHeader.vue'
 import { createI18n } from 'vue-i18n'
+
 // Mocks
-vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: vi.fn()
-  })
-}))
 vi.mock('vue', async (original) => {
   const actual = await original()
   return {

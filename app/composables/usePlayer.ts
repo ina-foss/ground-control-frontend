@@ -10,7 +10,7 @@ let initPromise: Promise<AmaliaPlayerService> | null = null
  * // or
  * usePlayer().then(player=>player.onplay())
  */
-export const usePlayer = ((...params?)=>{
+export const usePlayer = ((...params)=>{
   // if called with parameters
   // create the instance and return it when ready
   if(params?.length){

@@ -5,9 +5,13 @@ import {getApplicationConfiguration, initApplicationConfiguration} from '../../a
 global.fetch = vi.fn()
 const useRuntimeConfig = vi.fn();
 
-vi.mock('#app', () => ({
-    useRuntimeConfig
-}))
+vi.mock('#app', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('#app')>()
+    return {
+        ...actual,
+        useRuntimeConfig
+    }
+})
 
 global.targetWindow = {
     stop: vi.fn()

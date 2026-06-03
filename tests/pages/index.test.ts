@@ -3,11 +3,15 @@ import Index from '@/pages/index.vue'
 import { vi } from 'vitest'
 
 const pushMock = vi.fn()
-vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: pushMock
-  })
-}))
+vi.mock('vue-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('vue-router')>()
+  return {
+    ...actual,
+    useRouter: () => ({
+      push: pushMock
+    })
+  }
+})
 
 
 

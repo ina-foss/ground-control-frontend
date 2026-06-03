@@ -27,7 +27,10 @@ describe('PersistenceManager',()=>{
     const testPM = new PersistenceManager(storageValue, storageKey);
     const testPMWithZod = new PersistenceManager(storageValue,storageKey,TestSchema)
 
-    afterEach(()=>localStorage.clear())
+    afterEach(()=>{
+      localStorage.clear()
+      vi.restoreAllMocks()
+    })
 
     it('should return a correct instance', () => {
       expect(testPM instanceof PersistenceManager).toBe(true);

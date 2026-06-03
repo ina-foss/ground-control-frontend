@@ -4,7 +4,6 @@ import {useOptions} from '~/stores/annotation-options'
 import {usePluginStore} from "~/stores/plugins";
 import {computeColorByLabel, useI18n} from '#imports'
 import {getColorWithOpacity} from "~/utils/color";
-const nuxtApp = useNuxtApp()
 
 export type PluginAutocompleteValueWithMetadata = PluginAutocompleteValueDTO & {
   metadata?: Record<string, any> | null;
@@ -15,6 +14,7 @@ let spanServiceInstance : ReturnType<typeof createSpanService> | null = null
 function createSpanService (){
 
   // ----- Imports ------
+  const nuxtApp = useNuxtApp()
   const { t } = useI18n()
   const { $application } = useService()
   const { extractTextFromSpan } = $application

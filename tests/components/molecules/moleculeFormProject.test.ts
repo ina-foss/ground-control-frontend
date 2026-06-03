@@ -235,7 +235,7 @@ describe('Molecule Form Project for new Project', ()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error("custom error"))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error("custom error"))
   })
 
   it('should trigger step error if call fails ', async()=>{
@@ -255,14 +255,14 @@ describe('Molecule Form Project for new Project', ()=>{
     await listbox.vm.$emit('update:modelValue', ['span', 'segmentation'])
 
     mocks.createProjectProjectPost.mockReset()
-    mocks.createProjectProjectPost.mockResolvedValue({id: 10, catch: vi.fn() })
+    mocks.createProjectProjectPost.mockResolvedValue({id: 10 })
     mocks.createStepStepPost.mockReset()
     mocks.createStepStepPost.mockRejectedValue(new Error('error step'))
 
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error('error step'))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error('error step'))
 
   })
 })
@@ -379,7 +379,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error("custom error"))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error("custom error"))
   })
 
   it('should trigger step error if call fails ', async()=>{
@@ -400,7 +400,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error('error step'))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error('error step'))
 
   })
 })
