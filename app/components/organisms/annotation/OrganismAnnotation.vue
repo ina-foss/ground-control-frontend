@@ -270,6 +270,7 @@
       :plugin-value="spanService.tagContextMenuSpan.value?.verified ? Status.VERIFIED : Status.PENDING"
       :span="spanService.tagContextMenuSpan.value"
       :plugin-name="tagPluginName"
+      :is-annotation-editable="isAnnotationEditable"
       @update:plugin-value="onStatusUpdate"
       @remove="onRemoveFromPophover"
       @edit="onEditFromPophover"

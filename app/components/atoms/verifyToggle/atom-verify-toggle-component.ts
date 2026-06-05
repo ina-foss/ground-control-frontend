@@ -7,12 +7,13 @@ export default defineComponent({
     emits: ['update:pluginValue'],
     props: {
         pluginValue: { type: String as PropType<Status.PENDING | Status.VERIFIED>,  default: Status.PENDING},
-        pendingVerifiedStatus: { type: String as PropType<Status.PENDING | Status.VERIFIED>,  default: Status.PENDING}
+        pendingVerifiedStatus: { type: String as PropType<Status.PENDING | Status.VERIFIED>,  default: Status.PENDING},
+        isAnnotationEditable: { type: Boolean, default: false },
     },
 
     setup(props, {emit}) {
 
-        const { pluginValue,pendingVerifiedStatus } = toRefs(props)
+        const { pluginValue,pendingVerifiedStatus,isAnnotationEditable } = toRefs(props)
         const { t } = useI18n()
 
         const status = ref<Status.PENDING | Status.VERIFIED>(pendingVerifiedStatus.value)
@@ -34,7 +35,8 @@ export default defineComponent({
             pluginValue,
             status,
             options,
-            t
+            t,
+            isAnnotationEditable
         }
     },
 })

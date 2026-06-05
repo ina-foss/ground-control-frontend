@@ -76,7 +76,7 @@ const {fetchProjects} = refreshStore
 const {getProjectNumber} = storeToRefs(refreshStore)
 const first = ref(0)
 const selectedStatus = ref(null);
-const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 16)
+const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 9)
 const { t,locale } = useI18n()
 // On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
 const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value),{server:false})

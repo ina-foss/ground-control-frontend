@@ -17,7 +17,7 @@
       @complete="handleFilter"
       @dropdown-click="onDropdownOpen">
       <template #option="slotProps">
-        <div class="flex items-start space-x-2 w-[450px] overflow-auto gap-2 ">
+        <div class="flex items-start space-x-2 w-[100%] overflow-auto gap-2">
           <img
               v-if="slotProps.option.image"
               :src="slotProps.option.image"

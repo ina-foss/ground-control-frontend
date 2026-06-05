@@ -1,7 +1,7 @@
 <template>
   <molecule-span-wrapper class="flex h-full w-full">
     <Splitter class="h-full" state-storage='local' state-key="ground-control-span">
-      <SplitterPanel class="bg-secondary" :size="45"> 
+      <SplitterPanel class="bg-secondary" :size="45">
         <div :class="` flex flex-col h-full relative `">
           <div>
             <AtomSearch class='hidden'  :spans="spanArray" />
@@ -26,7 +26,7 @@
           </div>
         </div>
       </SplitterPanel>
-      <SplitterPanel class="bg-secondary" :size="55" :min-size="30"> 
+      <SplitterPanel class="bg-secondary" :size="55" :min-size="30">
         <div class="flex flex-col items-center w-full h-full gap-10 overflow-hidden ">
                   <Tabs value="span" class="w-full h-full flex flex-col">
                     <TabList  >

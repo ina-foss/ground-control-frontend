@@ -20,6 +20,7 @@
         </a>
 
         <button
+            v-if="isAnnotationEditable"
           class="text-black text-sm font-bold underline bg-transparent border-none p-0 cursor-pointer"
           @click="onEdit"
         >
@@ -46,7 +47,7 @@
           class="text-xs text-surface-500 w-full break-words"
         >{{ selectedValue?.description }}</span>
       </div>
-      <i class="pi pi-times-circle text-surface-400 cursor-pointer text-sm shrink-0"
+      <i v-if="isAnnotationEditable" class="pi pi-times-circle text-surface-400 cursor-pointer text-sm shrink-0"
          @click="onRemove" />
     </div>
 
@@ -55,6 +56,7 @@
     <AtomVerifyToggle
       v-model:plugin-value="status"
       :pendingVerifiedStatus="pluginValue"
+      :is-annotation-editable="isAnnotationEditable"
     />
     </div>
 

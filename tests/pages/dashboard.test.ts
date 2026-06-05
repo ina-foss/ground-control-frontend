@@ -94,7 +94,7 @@ describe('dashboard.vue', () => {
   })
 
   it('should change the max number of project on window size', async ()=>{
-    expect(wrapper.vm.paginatorSize).toBe(16) // default value
+    expect(wrapper.vm.paginatorSize).toBe(9) // default value
     global.innerWidth = 2600
     global.dispatchEvent(new Event('resize')) // change window width
     wrapper = await mountSuspended(Dashboard)
@@ -128,7 +128,7 @@ describe('Paginator', () => {
     await wrapper.vm.$nextTick()
     await flushPromises()
 
-    expect(paginator.props('first')).toBe(16)
+    expect(paginator.props('first')).toBe(9)
     expect(refreshProject).toHaveBeenCalled()
 
   })

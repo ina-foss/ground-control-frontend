@@ -20,10 +20,14 @@ export default defineComponent({
       type: String,
       default: ''
     },
+    isAnnotationEditable: {
+      type: Boolean,
+      default: false
+    },
   },
 
   setup(props, { emit }) {
-    const { pluginValue, pluginName, span } = toRefs(props)
+    const { pluginValue, pluginName, span,isAnnotationEditable } = toRefs(props)
     const { t } = useI18n()
 
     const {getPluginList} = storeToRefs(usePluginStore())
@@ -63,7 +67,8 @@ export default defineComponent({
       pluginName,
       onEdit,
       t,
-      onRemove
+      onRemove,
+      isAnnotationEditable
     }
   },
 })

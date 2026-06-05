@@ -7,6 +7,7 @@
         option-label="label"
         option-value="value"
         :allow-empty="false"
+        :class="{ 'pointer-events-none': !isAnnotationEditable }"
         class="verification-selector"
     >
       <template #option="{ option }">

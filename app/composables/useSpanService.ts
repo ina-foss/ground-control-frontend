@@ -571,7 +571,7 @@ function createSpanService (){
         const tcin = nodes[0].getAttribute('tcin')
         const tcout = nodes[nodes.length-1].getAttribute('tcout')
         if(!tcin || !tcout) return throwSpanError()
-          
+
         const id = unref(spanCount.value)
         return {span: {id, nodes,tcin,tcout, deletedItems:0, plugins: [] } }
       }
@@ -682,6 +682,14 @@ function createSpanService (){
   function appendAllSpansToDOM(){
     spanArray.value.forEach((span) =>{
       if( isSpan(span) ){
+        span.verified = false
+        span.nodes = ExtractNodesFromCurrentSelection()
+        const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
+        const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
+        if(selectedAvailablePluginName){
+          const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
+          span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
+        }
         selectSpanNodes(span)
         applySpan(addNodesToSpan(span))
       }
