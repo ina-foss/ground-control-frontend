@@ -239,11 +239,7 @@ const submitExistantAnnotation = (action, timeSpent, options) => {
             life: 5000,
           });
         }
-        isAdmin.value ? setTimeout(() => {
-          window.location.reload();
-        }, 1000): navigateTo({
-          path: "/dashboard",
-        }) ;
+        navigateTo({ path: `/projects/${route.query.project_id}` }) ;
       }
     })
     .then(() => {
