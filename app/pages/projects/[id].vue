@@ -297,14 +297,7 @@ style="color: #0B7698 !important;
                 />
               </template>
               <template #body="{ data: nestedData }">
-                <p
-                  class="cursor-text"
-                  v-tooltip="
-                    nestedData.status === Status.DRAFT
-                      ? `Soit sûr d'avoir la permission et activer la tâche pour la commencer`
-                      : null
-                  "
-                >
+                <p>
                   {{ nestedData.name }}
                 </p>
               </template>
@@ -565,7 +558,7 @@ style="color: #0B7698 !important;
                 <Button
                   severity="primary"
                   outlined
-                  style="height: 32px; padding: 0; margin: auto; color: #1e90ff"
+                  style="height: 32px; width: 32px; border-radius: 9999px; padding: 0; margin: auto;"
                   text
                   rounded
                   title="Consulter la tâche"
@@ -576,6 +569,7 @@ style="color: #0B7698 !important;
                     alt="View Icon"
                     style="height: 30px;
                     width: 20px;"
+                    
                     />
                 </Button>
               </template>
@@ -694,7 +688,7 @@ style="color: #0B7698 !important;
                   outlined
                   :disabled="nestedData.status == Status.ARCHIVED"
                   @click="showDeleteTaskModal(nestedData)"
-                  style="height: 22px; padding: 0; margin: auto; color: #0c7da2"
+                  style="height: 32px; width:32px; border-radius: 9999px; padding: 0; margin: auto;"
                   text
                   rounded
                   title="Supprimer la tâche"

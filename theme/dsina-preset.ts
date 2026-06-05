@@ -19,37 +19,78 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
   },
   components: {
     button: {
-      borderRadius: 'var(--radius-sm)',
-      paddingY: 'var(--space-xs)',
-      paddingX: 'var(--space-sm)',
-      iconOnlyWidth: '24px',
+      root: {
+        borderRadius: 'var(--radius-sm)',
+        paddingY: 'var(--space-xs)',
+        paddingX: 'var(--space-sm)',
+        iconOnlyWidth: '24px',
+      }, 
       colorScheme: {
         light: {
-          primaryBackground: 'var(--link)',
-          primaryHoverBackground: 'var(--hover)',
-          primaryActiveBackground: 'var(--active)',
-          // primaryBorderColor: 'var(--link)',
-          primaryHoverBorderColor: 'var(--hover)',
-          primaryActiveBorderColor: 'var(--active)',
-          primaryColor: 'var(--neutral-color)',
-          contrastHoverBackground: 'var(--hover-contrast)',
-          outlinedPrimaryActiveBackground: 'var(--active-contrast)',
-          outlinedPrimaryBorderColor: 'var(--link)',
-          outlinedPrimaryColor: 'var(--link)',
+          root: {
+            primary: {
+              background: 'var(--link)',
+              hoverBackground: 'var(--hover)',
+              activeBackground: 'var(--active)',
+              borderColor: 'var(--link)',
+              hoverBorderColor: 'var(--hover)',
+              activeBorderColor: 'var(--active)',
+              color: 'var(--neutral-color)',
+            },
+            contrast: {
+              hoverBackground: 'var(--hover-contrast)',
+            },
+            outlilned: {
+              primary: {
+                activeBackground: 'var(--active-contrast)',
+                borderColor: 'var(--link)',
+                color: 'var(--link)',
+              }
+            },
+            text: {
+              primary: {
+                hoverBackground: 'var(--extra-1-hover-contrast)',
+              },  
+              danger: {
+                hoverBackground: 'var(--extra-4-hover-contrast)',
+              },
+            }
+          }
         },
         dark: {
-          primaryBackground: 'var(--link)',
-          primaryHoverBackground: 'var(--hover)',
-          primaryActiveBackground: 'var(--active)',
-          primaryBorderColor: 'var(--link)',
-          primaryHoverBorderColor: 'var(--hover)',
-          primaryActiveBorderColor: 'var(--active)',
-          primaryColor: 'var(--neutral-color)',
-          contrastHoverBackground: 'var(--hover-contrast)',
-          outlinedPrimaryActiveBackground: 'var(--active-contrast)',
-          outlinedPrimaryBorderColor: 'var(--link)',
-          outlinedPrimaryColor: 'var(--link)',
-          outlinedPrimaryHoverBackground: 'var(--hover-contrast)',
+          root: {
+            primary: {
+              background: "var(--link)",
+              hoverBackground: "var(--hover)",
+              activeBackground: "var(--active)",
+              borderColor: "var(--link)",
+              hoverBorderColor: "var(--hover)",
+              activeBorderColor: "var(--active)",
+              color: "var(--neutral-color)"
+            },
+            contrast: {
+              hoverBackground: "var(--hover-contrast)"
+            },
+            outlined: {
+              primary: {
+                activeBackground: "var(--active-contrast)",
+                borderColor: "var(--link)",
+                color: "var(--link)",
+                hoverBackground: "var(--hover-contrast)"
+              }
+            },
+            link: {
+              color: "var(--link)",
+              hoverColor: "var(--hover)"
+            },
+             text: {
+              primary: {
+                color: "var(--link)",
+                hoverColor: "var(--hover)",
+                hoverBackground: "var(--hover-contrast)"
+              }
+            }
+          }
         }
       }
     },

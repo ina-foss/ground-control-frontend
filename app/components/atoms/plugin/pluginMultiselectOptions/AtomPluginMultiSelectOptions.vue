@@ -90,7 +90,7 @@
 .intervenant-row-wrapper {
   display: flex;
   flex-direction: column;
-  //margin-bottom: 1rem;
+  /* margin-bottom: 1rem; */
 }
 .action-cell {
   display: flex;
@@ -121,7 +121,7 @@
 }
 
 .intervenant-row {
-  //margin-bottom: 1rem;
+  /* margin-bottom: 1rem; */
   align-items: start;
   display: flex;
   gap: 0.4rem;

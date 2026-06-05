@@ -95,6 +95,9 @@
   --extra-9: #a8e9a7;
   --extra-10: #004940;
 
+  --extra-1-hover-contrast: color-mix(in srgb, var(--link), transparent 90%);
+  --extra-4-hover-contrast: color-mix(in srgb, var(--extra-4), transparent 84%);
+
   --space-xs: 8px;
   --space-sm: 12px;
   --space-md: 16px;
