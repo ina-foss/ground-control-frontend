@@ -64,7 +64,8 @@
         :href="pluginValue[0].link"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex items-center gap-1 text-sm font-bold text-gray-600 dark:text-surface-300 hover:text-black"
+        role="button"
+        class="flex items-center p-2 rounded-[4px] gap-2 outline outline-1 outline-[#003A4C] no-underline"
         @click.stop
       >
       <img
