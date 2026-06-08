@@ -8,7 +8,7 @@ export default defineComponent({
     props: {
         pluginValue: { type: String as PropType<Status.PENDING | Status.VERIFIED>,  default: Status.PENDING},
         pendingVerifiedStatus: { type: String as PropType<Status.PENDING | Status.VERIFIED>,  default: Status.PENDING},
-        isAnnotationEditable: { type: Boolean, default: false },
+        isAnnotationEditable: { type: Boolean, default: true },
     },
 
     setup(props, {emit}) {
