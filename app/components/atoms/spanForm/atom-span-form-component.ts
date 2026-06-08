@@ -151,7 +151,7 @@ export default defineNuxtComponent({
          !Object.values(pluginComponent.value.checkPluginValues({check_all: isGroup.value}) ?? {} ).every(value=>value)
          ||
          // validation for deletedNum when isForResearch is false (with suppression plugin selected)
-         (!isForResearch.value  &&  pluginSelected.value !== '' && (nodesCount.value > 1
+         (!isForResearch.value  && (nodesCount.value > 1
            || !deletedNum.value || deletedNum.value === 0))
        ) {
          showErrorMessage.value = pluginComponent.value.checkPluginValues({check_all: isGroup.value})
