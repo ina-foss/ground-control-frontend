@@ -1,34 +1,46 @@
 import _ from 'lodash'
-import {TypePlugin} from '~/api/generate'
+import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto} from '~/api/generate'
 import {useOptions} from '~/stores/annotation-options'
 import {usePluginStore} from "~/stores/plugins";
-import { useI18n } from '#imports'
-const nuxtApp = useNuxtApp()
+import {computeColorByLabel, useI18n} from '#imports'
+import {getColorWithOpacity} from "~/utils/color";
 
+export type PluginAutocompleteValueWithMetadata = PluginAutocompleteValueDTO & {
+  metadata?: Record<string, any> | null;
+};
 
 let spanServiceInstance : ReturnType<typeof createSpanService> | null = null
 
 function createSpanService (){
 
+  // ----- Imports ------
+  const nuxtApp = useNuxtApp()
   const { t } = useI18n()
-  const {options} = useOptions()
-
   const { $application } = useService()
-  const { hexToRgba,computeColorByLabel,computeColor,extractTextFromSpan} = $application
-  const spanMenu = ref()
-  const spanControlPanelMenu = ref()
-  const op = ref()
+  const { extractTextFromSpan } = $application
+
   // ----- Plugin Store ------
+  const { options } = useOptions()
   const pluginStore = usePluginStore()
   const { pluginList } = storeToRefs(pluginStore)
-  const pluginOptionsList = computed(()=>pluginStore.pluginOptionsList)
-  const createdPluginOptionsList = ref([])
 
+  // ----- Types ------
+  type pluginValues= Record<string,PluginAutocompleteValueDTO[]>
+
+  interface State {
+    selection: Selection | null,
+    range: Range | null
+  }
+
+  // ----- Refs ------
   const spanClicked = ref(false)
   const spanArray = ref<Array<AnySpan | null>>([{id:0,label:"", plugins: []}])
-  //const spanArray = ref<Array<Span | SpanGroup | VirtualSpan | null>>([{id:0,label:"", plugins: []}])
+  const spanMenu = ref()
+  const spanControlPanelMenu = ref()
+  const spanControlPanelMenuSegment = ref()
+  const op = ref()
+  const createdPluginOptionsList = ref([])
   const linkMode = ref(false)
-  const spanCount = computed<number>(()=>spanArray.value.length)
   const newFocus = ref<number | undefined>()
   const spanMenuSelected = ref<number | undefined>(undefined)
   const spanRole = ref<number | undefined>(undefined)
@@ -38,43 +50,93 @@ function createSpanService (){
   const defaultLabel = ref()
   const deletedNum=ref<number>()
   const spanForm = ref()
-  const dragData = reactive<{pin_position: string | undefined, spanid: number | undefined}>({
-    pin_position : undefined,
-    spanid : undefined,
-  })
+  const segmentForm = ref()
+  const spansChanged = ref(false)
+
   const contextMenuOptions = ref([{label:  t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})},{id:1, label:t('contextMenu.editBounds'), command:(event)=>showDragPin(event)},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],suppression: true}) }])
   const contextControlPanelMenuOptions = ref([{label: t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value})},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value,suppression: true}) }])
-
-  type pluginValues= Record<string,PluginAutocompleteValueDTO[]>
+  const contextMenuOptionsSegment = ref([{
+    label: t('contextMenu.editProperties'),
+    command: ()=>segmentForm.value?.open({span:spanArray.value[spanMenuSelected.value],
+    role:spanRole,
+    selectedGroup:selectedGroupVirtual.value,
+    mainGroupPluginIndex:mainGroupPluginIndexVirtual.value})}
+    ,{id:2, label: t('contextMenu.delete'),
+      command: ()=>segmentForm.value?.open({span:spanArray.value[spanMenuSelected.value],
+        role:spanRole,selectedGroup:selectedGroupVirtual.value,
+        mainGroupPluginIndex:mainGroupPluginIndexVirtual.value,
+        suppression: true}) }])
+  const tagContextMenuEvent = ref<MouseEvent | null>(null)
+  const tagContextMenuSpan = ref<any>(null)
   const pluginValues = reactive<pluginValues>({})
+  const state: State = reactive({
+    selection: null,
+    range: null
+  })
+
+
+  // ------ Computed -------
+  const pluginOptionsList = computed(()=>pluginStore.pluginOptionsList)
 
   const mainPluginId = computed(()=>{
       return pluginList?.value?.find(plugin=>plugin.display_config?.main_plugin == true)?.id  || undefined
   })
 
+  const mainGroupPluginId = computed(()=>{
+    return pluginList.value?.find(plugin=>plugin.display_zone == 'group_modal')?.id || undefined
+  })
+
+  const mainPluginIndex = computed(()=>{
+    if(mainPluginId.value) {
+      const mainPlugin = pluginList.value.find(plugin=>plugin.id == mainPluginId.value)
+      return readPluginValues(mainPlugin)
+    }
+    return undefined
+  })
+
+  const mainGroupPluginIndex = computed(()=>{
+    if(mainPluginId.value) {
+      const mainGroupPlugin = pluginList.value.find(plugin=>plugin.id == mainGroupPluginId.value)
+      return readPluginValues(mainGroupPlugin)
+    }
+    return undefined
+  })
+
+  const mainPluginValueOccurence = computed(()=>{
+    return spanArray.value.map(span =>{
+         if (isSpan(span) || isVirtualSpan(span)) return span?.plugins[mainPluginIndex.value]?.[0]
+    })
+      .reduce((acc: PluginAutocompleteValueDTO[],value: PluginAutocompleteValueDTO )=>{
+        if(!acc.includes(value) && value) acc.push(value)
+        return acc
+      },[]) as PluginAutocompleteValueDTO[]
+  })
+
+  const mainGroupPluginValueOccurence = computed(()=>{
+    return spanArray.value.map(span=>{
+         if (isSpanGroup(span)) return span?.plugins[mainGroupPluginIndex.value]?.[0]
+    })
+      .reduce((acc: PluginAutocompleteValueDTO[],value: PluginAutocompleteValueDTO )=>{
+        if(!acc.includes(value) && value) acc.push(value)
+        return acc
+      },[]) as PluginAutocompleteValueDTO[]
+  })
+
+  const spanCount = computed<number>(()=>spanArray.value.length)
+
+  const dragData = reactive<{pin_position: string | undefined, spanid: number | undefined}>({
+    pin_position : undefined,
+    spanid : undefined,
+  })
+
+  const isForResearch = computed(()=>{
+    return !!(pluginList?.value?.find(plugin => plugin.display_zone === "group_modal")?.id)
+  })
+
+  // ----- Functions -----
   function focusGroup({groupId}: {groupId: number}) {
     newFocus.value = groupId
   }
-
-  watch( ()=>mainPluginId.value,
-    (value)=> {
-      // store value for this task in localStorage
-      // keep other task stored value
-      const savedList : Array<any> = JSON.parse(localStorage.getItem('mainPluginId')) ?? []
-      const existingValue = savedList.find(e=>e.taskId == useRoute().params.id)
-      if(existingValue) existingValue.value = value
-      else savedList.push({taskId: useRoute().params.id, value})
-      localStorage.setItem('mainPluginId',JSON.stringify(savedList) )
-
-      spanArray.value.forEach(span=>{
-        if(span){
-          affectPluginValues(span.plugins)
-          if (span.tcin) applySpan(span.id)
-        }
-      })
-    },
-    {immediate: false}
-  )
 
   function initPluginValues (iterator? :Array<PluginWithIdDto>){
     if (!Array.isArray(iterator)) return
@@ -89,13 +151,6 @@ function createSpanService (){
     return plugin.data_property ? plugin.data_property : `plugin-${plugin.id}`
   }
 
-  const mainPluginIndex = computed(()=>{
-    if(mainPluginId.value) {
-      const mainPlugin = pluginList.value.find(plugin=>plugin.id == mainPluginId.value)
-      return readPluginValues(mainPlugin)
-    }
-    return undefined
-  })
 
   function affectPluginValues(values : pluginValues){
    if(values){
@@ -103,82 +158,79 @@ function createSpanService (){
     }
   }
 
-  const isForResearch = computed(()=>{
-    return !!(pluginList?.value?.find(plugin => plugin.display_zone === "group_modal")?.id)
-  })
 
-   function countByPlugin(data:any){
-     const groupedByPlugin = {}
-     data.value.forEach(item => {
-       if(item != undefined && item.plugins?.length != 0){
-       const plugins = item.plugins
-         if (!plugins) return
+  function addPluginItems(groupedByPlugin: any, pluginKey: string, pluginArray: any) {
+    if (!groupedByPlugin[pluginKey]) {
+      groupedByPlugin[pluginKey] = []
+    }
+    if (!Array.isArray(pluginArray) || pluginArray.length === 0) return
 
-         Object.keys(plugins).forEach(pluginKey => {
-           if (!groupedByPlugin[pluginKey]) {
-             groupedByPlugin[pluginKey] = []
-           }
+    pluginArray.forEach(pluginItem => {
+      // Cherche si ce plugin existe déjà
+      const existing = groupedByPlugin[pluginKey].find(
+          entry => entry[0]?.id === pluginItem.id
+      )
 
-           const pluginArray = plugins[pluginKey]
-           if (!Array.isArray(pluginArray) || pluginArray.length === 0) return
+      if (existing) {
+        // Incrémente le compteur existant
+        existing[1].count++
+      } else {
+        // Crée une nouvelle entrée
+        groupedByPlugin[pluginKey].push([pluginItem, { count: 1 }])
+      }
+    })
+  }
 
-           pluginArray.forEach(pluginItem => {
-             // Cherche si ce plugin existe déjà
-             const existing = groupedByPlugin[pluginKey].find(
-                 entry => entry[0]?.id === pluginItem.id
-             )
+  function countByPlugin(data:any){
+    const groupedByPlugin = {}
+    data.value.forEach(item => {
+      if (item == undefined || item.plugins?.length == 0) return
+      const plugins = item.plugins
+      if (!plugins) return
 
-             if (existing) {
-               // Incrémente le compteur existant
-               existing[1].count++
-             } else {
-               // Crée une nouvelle entrée
-               groupedByPlugin[pluginKey].push([pluginItem, { count: 1 }])
-             }
-           })
-         })
-     }
-     })
-     return groupedByPlugin
-   }
+      Object.keys(plugins).forEach(pluginKey =>
+        addPluginItems(groupedByPlugin, pluginKey, plugins[pluginKey]))
+    })
+    return groupedByPlugin
+  }
+
+  function decrementPluginCount(span: Span) {
+    if (span.plugins === undefined) return
+    const countedData = countByPlugin(spanArray)
+    const currentPlugin = span?.plugins[mainPluginIndex.value]?.[0]
+    if (!currentPlugin) return
+
+    // Trouver la clé du plugin dans countedData qui contient ce plugin
+    const pluginKey = Object.keys(countedData).find(key =>
+        countedData[key].some(entry => entry[0].id === currentPlugin.id)
+    )
+    if (!pluginKey) return
+
+    // Récupèrer l'entrée correspondante dans countedData
+    const entryInCountedData = countedData[pluginKey].find(
+        entry => entry[0].id === currentPlugin.id
+    )
+
+    // Trouver l'index dans pluginOptionsListTest
+    const existingIndex = createdPluginOptionsList.value.findIndex(
+        p => p.id === currentPlugin.id
+    )
+    if (existingIndex === -1) return
+
+    if (entryInCountedData[1].count === 1) {
+      createdPluginOptionsList.value.splice(existingIndex, 1)
+    }
+    entryInCountedData[1].count--
+  }
 
   function removeSpanFromDOM(span: Span){
-    if (span.plugins !== undefined) {
-      const countedData = countByPlugin(spanArray)
-      const currentPluginArray = span?.plugins[mainPluginIndex.value]
-      const currentPlugin = currentPluginArray?.[0]
-
-      if (currentPlugin) {
-        // Trouver la clé du plugin dans countedData qui contient ce plugin
-        const pluginKey = Object.keys(countedData).find(key =>
-            countedData[key].some(entry => entry[0].id === currentPlugin.id)
-        )
-
-        if (pluginKey) {
-          // Récupèrer l'entrée correspondante dans countedData
-          const entryInCountedData = countedData[pluginKey].find(
-              entry => entry[0].id === currentPlugin.id
-          )
-
-          // Trouver l'index dans pluginOptionsListTest
-          const existingIndex = createdPluginOptionsList.value.findIndex(
-              p => p.id === currentPlugin.id
-          )
-
-          if (existingIndex !== -1) {
-            if (entryInCountedData[1].count === 1) {
-              createdPluginOptionsList.value.splice(existingIndex, 1)
-            }
-            entryInCountedData[1].count--
-          }
-        }
-      }
-    }
+    decrementPluginCount(span)
 
     const tag = document.querySelector(`tag[spanid="${span.id}"]`)
     if( tag ) tag.remove()
     if(span.nodes){
       span.nodes.forEach((node: HTMLDivElement)=>{
+        node.style.backgroundColor = null
         node.querySelectorAll('border').forEach(border=>border.remove())
         node.querySelectorAll(`bg${span.id}`).forEach(border=>border.remove())
         node.querySelectorAll('pinWrapper').forEach(pin=>pin.remove())
@@ -232,7 +284,6 @@ function createSpanService (){
       span.tcin = span.nodes[0].getAttribute('tcin')
       span.tcout = span.nodes[span.nodes.length - 1].getAttribute('tcout')
       deletedNum.value = span.deletedItems
-      affectPluginValues(span.plugins)
       applySpan(span)
       newFocus.value = null
     }
@@ -257,56 +308,18 @@ function createSpanService (){
 
   }
 
-  function decolorSpan(group){
-    if(!group) return
-
-
-    // List des id de spans qui appartiennent au group selectionne
-    const spanIdList : Array<any> = group.spans.map(a=>a.spanId)
-    // Spans auxquels on enleve leur couleur
-    const targetSpans = spanArray.value.filter(span => !spanIdList.includes(span?.id) && span?.tcin )
-
-
-    targetSpans.forEach(span=>{
-      if(span.nodes && span.nodes.length > 0){
-        span.nodes.forEach((node,index)=>{
-          node.style.backgroundColor = 'var(--grey-200)'
-          node.querySelectorAll(`bg${span.id}`).forEach(border=>border.remove())
-          if(index == 0)  node.querySelector('tag').style.backgroundColor = 'var(--grey-200)'
-        })
-      }
-    })
-  }
-
-  function recolorSpan(group){
-    let targetSpans
-    if(group){
-      // List des id de spans qui appartiennent au group selectionne
-      const spanIdList : Array<any> = group.spans.map(a=>a.spanId)
-      // Spans auxquels on remet leur couleur
-       targetSpans = spanArray.value.filter(span => !spanIdList.includes(span?.id) && span?.tcin )
-    }
-    else targetSpans = spanArray.value.filter(span=> span?.nodes)
-    targetSpans.forEach(span=>{
-      affectPluginValues(span.plugins)
-      applySpan(span.id)
-    })
-  }
-
-  function createSpanColorPalette(pluginId: number | undefined, pluginValue: any, opacity? : number = 0.25){
+  function createSpanColorPalette(pluginId: number | undefined, pluginValue: any, opacity : number = 0.25){
     const index = pluginList.value.findIndex(plugin=>plugin.id == pluginId)
+    if(index !== -1){
     const [plugin, options]= [pluginList.value[index], pluginOptionsList.value[index]]
-    if(pluginList && plugin && pluginValue && pluginValue.length){
-      if(plugin.type == TypePlugin.LISTITEMS  || ( plugin.type == TypePlugin.AUTOCOMPLETE && plugin.config_data.type == 'get plugin' ) ) {
-        return hexToRgba(computeColorByLabel(options?.data.map(option=>option.label),pluginValue.map(value=>value.label)).hex,opacity)
-      }
-      else if(plugin.type == TypePlugin.AUTOCOMPLETE && plugin.config_data.type == 'post plugin'){
-        const seed = pluginValue?.map(value=>value.label.split('').reduce((acc,value)=>acc+=value.charCodeAt(0),0)).reduce((acc,value)=>acc+=value,0)
-        return hexToRgba(computeColor(seed).hex,opacity)
-      }
-      else return `rgba(213,32,123)`
+    if(options.data.length <= DEFAULT_COLOR_CYLCLING.length){ // absolute color based only on plugin
+      return getAbsolutePluginColor(pluginValue,options,plugin,opacity)
     }
-    else return `rgba(170,170,170,${opacity})`
+    else{ // color depends on already picked plugin values
+      return getRelativePluginColor(pluginValue,mainPluginId.value == pluginId ? mainPluginValueOccurence.value : mainGroupPluginValueOccurence.value, opacity)
+    }
+    }
+    else return getColorWithOpacity(opacity)
   }
 
   function applySpan(spanOrId : number | Span){
@@ -324,7 +337,6 @@ function createSpanService (){
     }
 
     if (!span) return
-    span.plugins = _.cloneDeep(pluginValues)
     removeSpanFromDOM(span)
     span.deletedItems = deletedNum.value ? markRaw(deletedNum.value) : span.deletedItems
     span.label = (()=>{
@@ -333,14 +345,91 @@ function createSpanService (){
       else if (!span.label) return markRaw(defaultLabel.value)
     })()
     deletedNum.value = null
-    const color = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value])
 
-    if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === ((span?.plugins[mainPluginIndex.value]?.[0]).id))) {
+    if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
     }
 
-    const borderColor = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value],1)
     span.nodes.forEach((element: HTMLDivElement,elementIndex:number)=>{
+       styleNode(element,span, elementIndex)
+    })
+    initPluginValues(pluginList.value)
+  }
+
+  function styleHeadNode(element: HTMLDivElement, bgElement: HTMLDivElement, color:string, borderColor: string, span: Span, plugins: PluginAutocompleteValueDTO[] ){
+    const spanId = span.id
+    bgElement.classList.add('border-l-2')
+    bgElement.style.borderRadius = "4px 0px 0px 4px"
+    const tag = document.createElement('tag')
+    const tag_label = plugins? plugins[0]?.tag_label:"Span"
+    tag.innerText = tag_label || plugins?.map(spanPlugin=>spanPlugin.label).join(', ') || ''
+    tag.classList.add('absolute',  'px-2', 'py-1' , 'font-bold', 'top-[-20px]', 'text-[0.75rem]', 'cursor-pointer', 'leading-[0.8]', 'truncate' , 'w-max','max-w-[80px]','border-2', 'rounded', 'text-text')
+    tag.style.left= '0px'
+    tag.draggable = true
+    tag.style.backgroundColor = color
+    tag.style.borderColor = borderColor
+    tag.setAttribute('spanId',spanId)
+    tag.style.zIndex= '50'
+
+    //  Pastille verte/jaune
+    const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
+    const isVerifiable = (() => {
+      if (!mainPlugin) return false
+      if (mainPlugin.available_plugins && Object.keys(mainPlugin.available_plugins).length !== 0) {
+        const pluginName = mainPlugin.available_plugins?.[plugins?.[0]?.ext_id]
+        const pluginConfig = pluginList.value.find(p => p.name == pluginName)
+        return pluginConfig?.display_config?.is_verifiable ?? false
+      }
+      return mainPlugin?.display_config?.is_verifiable ?? false
+    })()
+
+    if (isVerifiable) {
+      const dot = document.createElement('span')
+      const isVerified = span.verified
+      dot.style.display = 'inline-block'
+      dot.style.width = '8px'
+      dot.style.height = '8px'
+      dot.style.marginRight = '2px'
+      dot.style.borderRadius = '50%'
+      dot.style.flexShrink = '0'
+      dot.style.backgroundColor = '#FCDB00'
+      dot.style.border ='1px solid black'
+      if(!isVerified){
+        tag.prepend(dot)
+      }
+    }
+
+    element.appendChild(tag)
+    tag.addEventListener('dragstart',event=> {
+      event.dataTransfer.setData('span',spanId)
+    })
+    tag.addEventListener('contextmenu', (event: MouseEvent) => {
+      event.stopPropagation()
+      event.preventDefault()
+      if(isVerifiable) {
+        tagContextMenuEvent.value = event
+        tagContextMenuSpan.value = span
+      }
+    })
+    const tagCoord = tag.getBoundingClientRect()
+
+    // Check for existing tag being overlap by the new tag on the LEFT side
+    let elements = document.elementsFromPoint(tagCoord.x,tagCoord.y)
+    const overlapingTags = elements.filter(element => element.tagName == "TAG" && element != tag )
+    avoidOverlap(tag,overlapingTags)
+
+    // Check for existing tag being overlap by the new tag on the RIGHT side
+    elements = document.elementsFromPoint(tagCoord.right+50,tagCoord.y)
+    const overlapingEndTags = elements.filter(element => element.tagName == "TAG" && element != tag )
+    if(overlapingEndTags.length > 0 )
+    if(overlapingEndTags.length >0 ) avoidOverlap(overlapingEndTags[0],[tag])
+}
+
+  function styleNode(element: HTMLDivElement, span: Span, nodeIndex: number ){
+      if (span?.isSegment) return
+      const spanId = span.id
+      const color = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value])
+      const borderColor = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value],1)
       const bgElement = document.createElement(`bg${spanId}`)
       bgElement.classList.add('absolute', 'min-w-full', 'h-[16px]','left-0','top-[-2px]','mix-blend-multiply','py-2','pointer-events-none')
       // add context menu listener to the word element
@@ -359,43 +448,12 @@ function createSpanService (){
       element.style.lineHeight = '14px'
       element.style.userSelect = 'text'
       element.classList.add('relative')
-      if(elementIndex == span.nodes.length-1) {
+      if(nodeIndex == span.nodes.length-1) {
         bgElement.classList.add('border-r-2','pr-4')
         bgElement.style.borderRadius = "0px 4px 4px 0px"
       }
-      if(elementIndex == 0) {
-        bgElement.classList.add('border-l-2')
-        bgElement.style.borderRadius = "4px 0px 0px 4px"
-        const tag = document.createElement('tag')
-        const tag_label = span.plugins[mainPluginIndex.value][0]?.tag_label
-        tag.innerText = tag_label || span.plugins[mainPluginIndex.value]?.map(spanPlugin=>spanPlugin.label).join(', ') || ''
-        tag.classList.add('absolute',  'px-2', 'py-1' , 'font-bold', 'top-[-20px]', 'text-[0.75rem]', 'cursor-pointer', 'leading-[0.8]', 'truncate' , 'w-max','max-w-[80px]','border-2', 'rounded', 'text-text')
-        tag.style.left= '0px'
-        tag.draggable = true
-        tag.style.backgroundColor = color
-        tag.style.borderColor = borderColor
-        tag.setAttribute('spanId',spanId)
-        tag.style.zIndex= '50'
-        element.appendChild(tag)
-        tag.addEventListener('dragstart',event=> {
-          event.dataTransfer.setData('span',spanId)
-        })
-        tag.addEventListener('contextmenu', (event )=>{
-          spanMenuSelected.value = spanId
-          spanMenu.value.show(event)
-          })
-        const tagCoord = tag.getBoundingClientRect()
-
-        // Check for existing tag being overlap by the new tag on the LEFT side
-        let elements = document.elementsFromPoint(tagCoord.x,tagCoord.y)
-        let overlapingTags = elements.filter(element => element.tagName == "TAG" && element != tag )
-        avoidOverlap(tag,overlapingTags)
-
-        // Check for existing tag being overlap by the new tag on the RIGHT side
-        elements = document.elementsFromPoint(tagCoord.right+50,tagCoord.y)
-        let overlapingEndTags = elements.filter(element => element.tagName == "TAG" && element != tag )
-        if(overlapingEndTags.length > 0 )
-        if(overlapingEndTags.length >0 ) avoidOverlap(overlapingEndTags[0],[tag])
+      if(nodeIndex == 0) {
+        styleHeadNode(element,bgElement,color,borderColor,span, span.plugins[mainPluginIndex.value])
       }
       // Apply radius on every corner for 1 word span
       if(span.nodes.length == 1) bgElement.style.borderRadius = "4px"
@@ -411,8 +469,6 @@ function createSpanService (){
           }
         }
       }
-    })
-    initPluginValues(pluginList.value)
   }
 
   /**
@@ -465,6 +521,7 @@ function createSpanService (){
         rightDragPin.appendChild(visualPin)
         span.appendChild(rightDragPin)
       }
+      spansChanged.value = true
     })
 
     originalEvent.stopPropagation()
@@ -487,36 +544,10 @@ function createSpanService (){
 
   function extractTextFromSpanNodes(nodesArray: Array<Node> | null): string | null {
     if (!nodesArray) return null;
-    return nodesArray.map(node => extractTextFromSpan(node)).join(' ');
+    return nodesArray.map(node => extractTextFromSpan(node)).join(' ')
+      .replace(/ ?([-–—''']) ?/g, '$1')
   }
 
-  watch(()=>newFocus.value,(newValue, oldValue)=>{
-    if(oldValue != undefined){
-      const oldElementArray = spanArray.value[oldValue]?.nodes
-      if(!oldElementArray){ // on deselectionne un groupe
-        recolorSpan(spanArray.value[oldValue])
-      }
-    }
-    if(newValue != undefined){
-      const elementArray = spanArray.value[newValue]?.nodes
-      if(!elementArray) { // On a selectionne un groupe
-          decolorSpan(spanArray.value[newValue])
-      }
-    }
-  })
-
-
-
-  interface State {
-    selection: Selection | null,
-    range: Range | null
-  }
-
-  const state: State = reactive({
-    selection: null,
-    range: null
-
- })
 
   /**
    * Callback invoked after text has been highlighted in dedicated area
@@ -528,15 +559,20 @@ function createSpanService (){
       event?.stopPropagation()
       if( options.unlabelled_span || labelSelected.value.length != 0 ) {
         const nodes = ExtractNodesFromCurrentSelection() as Element[]
-        if(nodes.length == 0) {
-          const error = new Error(t("error.title.impossibleAction"),{cause: t("span.highlight.errors.emptySpan")})
+        const throwSpanError = () => {
+          const error = new Error(
+            t('error.title.impossibleAction'),
+            { cause: t('span.highlight.errors.emptySpan') }
+          )
           nuxtApp.$handleApiError(error)
-          throw  error
+          throw error
         }
+        if(nodes.length == 0) return throwSpanError()
         const tcin = nodes[0].getAttribute('tcin')
         const tcout = nodes[nodes.length-1].getAttribute('tcout')
-        const id = unref(spanCount.value)
+        if(!tcin || !tcout) return throwSpanError()
 
+        const id = unref(spanCount.value)
         return {span: {id, nodes,tcin,tcout, deletedItems:0, plugins: [] } }
       }
     }
@@ -581,27 +617,38 @@ function createSpanService (){
    * @return {Node[]} The array of `Node` that represent one span
    */
   function ExtractNodesFromCurrentSelection() : Node[] {
-        state.selection = window.getSelection()
-        state.range = state.selection.getRangeAt(0)
-        if(state.range.commonAncestorContainer.parentNode?.tagName == 'TAG') return
-        if(state.range.commonAncestorContainer.nodeType == 3 ) {
-            state.range.setEndAfter(state.selection.focusNode)
-            state.range.setStartBefore(state.selection.anchorNode?.parentNode)
-        }
-        state.selection.removeAllRanges()
+    const selection = window.getSelection()
+    if (!selection || selection.rangeCount === 0) return []
+    const range = selection.getRangeAt(0)
+    let container = range.commonAncestorContainer as HTMLElement
+    while (container && container.nodeName !== "SPAN-TRANSCRIPTION-WRAPPER" && container.firstElementChild?.nodeName !== "TRANSCRIPTION-CONTAINER") {
+      container = container.parentNode as HTMLElement
+    }
 
-        const selectedNodes: Node[] = []
-        const treeWalker = document.createTreeWalker(
-          state.range.commonAncestorContainer,
+    if (!container) return []
+    selection.removeAllRanges()
+
+    const selectedNodes: Node[] = []
+
+      const treeWalker = document.createTreeWalker(
+          container,
           NodeFilter.SHOW_ELEMENT,
           {
             acceptNode: (node) => {
               // On parcourt uniquement les noeuds qui intersectionnent la selection de l'utilisateur
-              if (state.range.intersectsNode(node) ) {
+              if (range.intersectsNode(node)) {
                 // Si le noeud est un wrapper on le skip et on passe a ses descendants
-                if(node.nodeName == 'TRANSCRIPTION-CONTAINER' || node.nodeName ==  "SPAN-TRANSCRIPTION-WRAPPER") return NodeFilter.FILTER_SKIP
-                // Si le noeud est une div, on le parcourt, sinon (tag, border, bg... ) on le rejette
-                return node.nodeName == 'DIV' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+                if (node.nodeName === "SPAN-TRANSCRIPTION-WRAPPER" ||node.nodeName === "TRANSCRIPTION-CONTAINER") {
+                  return NodeFilter.FILTER_SKIP
+                }
+                if (
+                  node instanceof Element &&
+                  node.hasAttribute("data-ignore-selection")
+                ) {
+                  return NodeFilter.FILTER_REJECT
+                }
+                //Si le noeud est une div, on le parcourt, sinon (tag, border, bg... ) on le rejette
+                return node.nodeName === "DIV" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
               }
               return NodeFilter.FILTER_REJECT
             }
@@ -635,8 +682,15 @@ function createSpanService (){
   function appendAllSpansToDOM(){
     spanArray.value.forEach((span) =>{
       if( isSpan(span) ){
+        span.verified = false
+        span.nodes = ExtractNodesFromCurrentSelection()
+        const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
+        const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
+        if(selectedAvailablePluginName){
+          const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
+          span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
+        }
         selectSpanNodes(span)
-        affectPluginValues(span.plugins)
         applySpan(addNodesToSpan(span))
       }
     })
@@ -685,11 +739,50 @@ function createSpanService (){
 
   }
 
+  function capitalizeFirstLetter(text: string | undefined) {
+    if (!text) return '';
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  const resetSpansChanged = () => {
+    spansChanged.value = false
+  }
+
+  function applySpanNoColor(spanOrId: number | Span) {
+    let span: Span
+    let spanId: number
+
+    if (typeof spanOrId === "number") {
+      spanId = spanOrId
+      span = spanArray.value[spanId]
+    } else {
+      span = spanOrId
+      spanId = span.id
+    }
+
+    if (!span) return
+
+    removeSpanFromDOM(span)
+
+    span.deletedItems = deletedNum.value ?? span.deletedItems
+
+    span.label = defaultLabel.value ?? span.label
+    span.isSegment = true
+
+    deletedNum.value = null
+    if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
+      createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
+    }
+    initPluginValues(pluginList.value)
+  }
+
   return{
-    focusGroup, recolorSpan,decolorSpan, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, computeColorByLabel,  newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, defaultLabel, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
-    affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin
+    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, defaultLabel, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
+    affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
+    spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan
   }
 }
+
 
 
 /**

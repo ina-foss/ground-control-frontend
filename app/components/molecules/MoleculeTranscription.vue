@@ -43,7 +43,7 @@
 <script setup>
 import AtomTrancription from '../atoms/AtomTrancription.vue';
 import AtomVideoOption from '../atoms/atom-video-option.vue'
-import {Status as AnnotationStatus} from '../../api/generate';
+import {Status as Status} from '../../api/generate';
 const emits = defineEmits(['on-segment-click'])
 let isChanged = false
 const carouselRef = ref()
@@ -64,7 +64,7 @@ const {transcriptions, algos, userAnnotations, status} = defineProps({
   },
   status: {
     type: String,
-    default: AnnotationStatus.DRAFT
+    default: Status.DRAFT
   }
 })
 const localChanges = ref([]) // store all the annotations confirmed by user before submitting
@@ -134,7 +134,21 @@ const transcriptionFunction = () => {
   return locals
 }
 
-defineExpose({locals: localChanges, listRefs: transcriptionsRef, annotationFunction: transcriptionFunction, carouselNavTo: carouselNavTo  })
+const registerAnnotation = useAnnotationTypeRegistry()
+
+onMounted(()=>{
+    registerAnnotation(
+    'transcription',
+    {
+      formatForSave: (_locals,block,_meta) => {
+        const patched = _.cloneDeep(block)
+        patched.localisation[0].sublocalisations.localisation = transcriptionFunction()
+        return patched
+    }
+  })
+})
+
+defineExpose({locals: localChanges, listRefs: transcriptionsRef, carouselNavTo: carouselNavTo  })
 
 </script>
 <style scoped lang="postcss">

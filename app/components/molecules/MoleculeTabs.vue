@@ -1,33 +1,29 @@
   <template>
     <div class="card flex-grow h-0 max-h-full  pb-3">
 
-      <Tabs :value="0" scrollable class="card h-full rounded-b-lg !bg-white">
+      <Tabs :value="0" scrollable class="card h-full rounded-b-lg !bg-white dark:!bg-surface-900">
         <TabList >
-          <Tab  v-if="tabs.length > 0" v-for="(tab,index) in tabs" :key="index" :value="index" class="!bg-white">
+          <Tab  v-for="(tab,index) in tabs" v-if="tabs.length > 0" :key="index" :value="index" class="!bg-white dark:!bg-surface-900">
             {{ tab.title }}
           </Tab>
-          <Tab class="!bg-white" :value="(tabs.length > 0 && tabs.length==2)?2:(tabs.length > 0 && tabs.length==1)?1:0">Derniers Timecodes</Tab>
-          <Tab v-if="transcriptions" class="!bg-white" :value="4">Résumé</Tab>
-          <Tab v-if="transcriptions" class="!bg-white" :value="5">Phrases</Tab>
+          <Tab v-if="withTC" class="!bg-white dark:!bg-surface-900" :value="(tabs.length > 0 && tabs.length==2)?2:(tabs.length > 0 && tabs.length==1)?1:0">Derniers Timecodes</Tab>
+          <Tab v-if="transcriptions" class="!bg-white dark:!bg-surface-900" :value="4">Résumé</Tab>
+          <Tab v-if="transcriptions" class="!bg-white dark:!bg-surface-900" :value="5">Phrases</Tab>
         </TabList>
         <ScrollPanel class="h-full" :dt="{
-      bar : {
-        background: 'var(--primary-color)',
-        size:'3px'
-      },
       barY:{
         style : 'right: -10px;'
         }
     }">
       <TabPanels  class=" md:block flex-grow h-0 max-h-full">
-        <TabPanel v-if="tabs.length > 0" v-for="(tab,index) in tabs" :key="index" :value="index">
+        <TabPanel v-for="(tab,index) in tabs" v-if="tabs.length > 0" :key="index" :value="index" class="p-sm">
             <AtomMarkdown :content="tab.text"/>
         </TabPanel>
         <TabPanel :value="(tabs.length > 0 && tabs.length==2)?2:(tabs.length > 0 && tabs.length==1)?1:0">
-          <AtomTimecodeList class="pb-4" :thumbnailUrl="data.media.player_parameters?.thumbnail_base_url"/>
+          <AtomTimecodeList class="pb-4" :thumbnail-url="data?.media?.player_parameters?.thumbnail_base_url"/>
         </TabPanel>
         <TabPanel v-if="transcriptions" :value="4">
-            <MoleculeTranscription ref="moleculeAnnotationRef" :transcriptions="transcriptions" :userAnnotations="userAnnotations" :status="status"  />
+            <MoleculeTranscription ref="moleculeAnnotationRef" :transcriptions="transcriptions" :user-annotations="userAnnotations" :status="status"  />
         </TabPanel>
         <TabPanel v-if="transcriptions" :value="5">
           <Carousel
@@ -56,7 +52,7 @@ import AtomMarkdown from "../atoms/AtomMarkdown.vue";
 import AtomTimecodeList from "../atoms/AtomTimecodeList.vue";
 import AtomSentence from "../atoms/sentence/AtomSentence.vue"
 import MoleculeTranscription from "./MoleculeTranscription.vue"
-import {Status as AnnotationStatus} from '../../api/generate';
+import {Status as Status} from '../../api/generate';
 
 const carouselRef = ref()
 const currentPage = computed(()=>carouselRef.value.d_page)
@@ -95,7 +91,7 @@ const tabs=ref<tabItem[]>([])
 const props = defineProps({
   status: {
     type: String,
-    default: AnnotationStatus.DRAFT
+    default: Status.DRAFT
   },
   data: {
     type: Object,
@@ -109,6 +105,10 @@ const props = defineProps({
     type: Array,
     default: () => []
   },
+  withTC: {
+    type: Boolean,
+    default: true
+  }
 })
 
 const  { transcriptions } = props

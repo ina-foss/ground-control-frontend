@@ -2,11 +2,12 @@
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
     <div
       :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
-      <label class="text-primary font-semibold p-2">{{ t('project.title') }}</label>
+      <label class="font-semibold p-2">{{ t('project.title') }}</label>
       <Select
-        appendTo="body"
+        :key="$i18n.locale"
         v-model="selectedStatus"
-        :options="statusOptions"
+        append-to="body"
+        :options="status_map"
         option-label="label"
         class="w-fit items-center h-[33px]"
         :placeholder="t('project.statusPlaceholder')"
@@ -58,25 +59,25 @@
         @update:first="refresh"
       />
     </div>
-    <MoleculeFooter />
   </div>
 </template>
 
 <script setup>
-import MoleculeFooter from '~/components/molecules/MoleculeFooter.vue';
 import {useRefreshStore} from '../stores/refresh';
 import {storeToRefs} from 'pinia'
-import {Permission, ProjectService} from "../api/generate";
-import MoleculeProjectCard from "../app/components/molecules/MoleculeProjectCard.vue";
+import {Permission} from "../api/generate";
+import MoleculeProjectCard from "~/components/molecules/MoleculeProjectCard.vue";
+import {useStatusMap} from "~/helpers/statusMap";
 import { useI18n } from '#imports'
 
+const status_map = useStatusMap();
 const refreshStore = useRefreshStore()
 const {fetchProjects} = refreshStore
 const {getProjectNumber} = storeToRefs(refreshStore)
 const first = ref(0)
 const selectedStatus = ref(null);
-const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 16)
-const { t } = useI18n()
+const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 9)
+const { t,locale } = useI18n()
 // On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
 const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value),{server:false})
 
@@ -85,15 +86,6 @@ localStorage.setItem('breadcrumbItems', null);
 const { $application } = useService();
 
 const roleCreateProject = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_CREATE));
-
-const statusOptions = [
-  { value: "draft", label: t('project.status.draft'), colorText: "#FFF", colorBg:"#757575"},
-  { value: "pending", label: t('project.status.pending'), colorText: "#000", colorBg:"#FFC107" },
-  { value: "in-progress", label: t('project.status.in-progress'), colorText: "#000", colorBg:"#F9D621" },
-  { value: "done", label: t('project.status.done'), colorText: "#000", colorBg:"#9ADC82" },
-  { value: "skipped", label: t('project.status.skipped'), colorText: "#FFF", colorBg:"#EF4444" },
-  { value: "archived", label: t('project.status.archived'), colorText: "#000", colorBg:"#B3DDF4" },
-];
 
 const filteredProjects = computed(() => {
   if (!data.value) return []
@@ -118,15 +110,25 @@ provide('refreshProject', refresh)
   padding: 0 12px ;
 }
 
+:root.dark .custom-paginator .paginator-button {
+  color: var(--grey-200);
+}
+
 .custom-paginator .paginator-button:hover {
   background-color: #0C7DA2;
   border-radius: 50%;
+  color: #ffffff;
 }
 .custom-paginator .paginator-button:focus {
   color: #006180;
 }
 .custom-paginator .paginator-button:active {
   color: #006180;
+}
+
+:root.dark .custom-paginator .paginator-button:focus,
+:root.dark .custom-paginator .paginator-button:active {
+  color: var(--active);
 }
 .custom-dropdown .p-dropdown-label  {
   color: red;

@@ -1,41 +1,40 @@
-import _ from 'lodash'
-import AtomPluginItemslist from "../pluginItemsList/AtomPluginItemslist.vue";
+import _, {isEqual} from 'lodash'
+import AtomPluginItemslist from "../plugin/pluginItemsList/AtomPluginItemslist.vue";
 import {usePluginStore} from '~/stores/plugins'
-import {DisplayZone} from '~/api/generate'
-import { useI18n } from '#imports'
+import {Status, useI18n} from '#imports'
+import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atom-dialog-filter-group-component";
+import { cleanText } from '~/utils/span';
+import AtomVerifyToggle from "~/components/atoms/verifyToggle/atom-verify-toggle-component";
+
 
 export default defineNuxtComponent({
   name:'AtomSpanForm',
-  emits:['new-group'],
-  components: {AtomPluginItemslist},
+  methods: {isEqual},
+  components: {AtomVerifyToggle, AtomDialogFilterGroup, AtomPluginItemslist},
+  emits:['new-group','update:spansChanged'],
+  props: {
+    segmentModal: {
+      type: Boolean,
+      default: false
+    }
+  },
   setup(props,{emit,expose}) {
-
-    let currentSpan = ref<AnySpan | undefined>()
+    const { segmentModal } = props
+    const currentSpan = ref<AnySpan | undefined>()
     const { t } = useI18n()
     const textSpan=ref()
     const visible = ref()
-    const labelTitle = ref()
+    const showErrorMessage = ref(false)
     const nodesCount=ref<number>()
     const suppWarning = computed(() =>
       t('spanForm.suppressionWarning')
     )
     const {getPluginList} = storeToRefs(usePluginStore())
     const { selectComponent } = usePluginStore()
-    let filteredPlugins=[]
-    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan, defaultLabel ,newFocus,isForResearch,deletedNum, mainPluginIndex } = useSpanService()
-    const {$application} = useService()
-    const tidiedPluginList = computed(()=>{
-      const listPlugin= getPluginList.value
-      const childIds = new Set(
-          listPlugin.flatMap(plugin => plugin.children?.map(child => child.id) ?? [])
-      );
-       filteredPlugins = listPlugin.filter(plugin => !childIds.has(plugin.id));
-      return Object.groupBy( filteredPlugins,({display_zone})=>display_zone)
-    })
-    const showErrorMessage = ref(false)
+    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan, defaultLabel ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor } = useSpanService()
 
+    const pluginComponent = ref()
 
-    const {computeColor} = $application
     const showContext = computed(()=>nodes.value.length == 0)
     const isGroup = computed(()=>isSpanGroup(currentSpan.value))
     const expandedContext = ref(false)
@@ -54,84 +53,13 @@ export default defineNuxtComponent({
     })
 
 
-    onMounted(()=>{
-      initPluginValues(getPluginList.value)
-    })
-
-
-    function pluginChangeValue(plugin: PluginWithIdDto,event){
-      if( (plugin.display_config.main_plugin || isGroup.value ) && event.length != 0 && event[0] != null   ) showErrorMessage.value = false
-      else if( (plugin.display_config.main_plugin || isGroup.value) && ( event.length == 0 || event[0] == null)) showErrorMessage.value = true
-    }
-
-    let nodes = ref<Nodes[]>([])
-    let prevNodes = ref<Nodes[]>([])
-    let nextNodes = ref<Nodes[]>([])
+    const nodes = ref<Nodes[]>([])
+    const prevNodes = ref<Nodes[]>([])
+    const nextNodes = ref<Nodes[]>([])
 
     const deleteLayout = ref(false)
-    let pluginSelected=ref('');
+    const pluginSelected=ref('');
 
-    const extIdMap = computed(()=>{
-      const newVal = pluginValues
-      const firstObj = Array.isArray(newVal) ? newVal[0] ?? {} : newVal ?? {};
-      const result = Object.entries(firstObj).reduce<Record<string, string>>((acc, [dataProperty, value]) => {
-        const val = Array.isArray(value) ? value[0] : value;
-        acc[dataProperty] = "";
-        if (val && typeof val === "object" && "ext_id" in val) {
-          acc[dataProperty] = val.ext_id;
-        }
-        return acc;
-      }, {})
-      return result
-    })
-
-
-    const childPluginMap = computed(()=>{
-      const result = {}
-      Object.entries(extIdMap.value).forEach(([dataProperty, extId]) => {
-        const usedPlugin = getPluginList.value?.find(
-          plugin =>{
-            return readPluginValues(plugin) === dataProperty
-          }
-        );
-        if (usedPlugin?.available_plugins && usedPlugin.children?.length !== 0) {
-          const pName = (usedPlugin.available_plugins as Record<string, any>)[extId];
-          if (pName) {
-            const childrenPlugin = getPluginList.value?.find(plugin => plugin.name === pName);
-            if (childrenPlugin) {
-              if (!result[dataProperty]) {
-                result[dataProperty] = [];
-                pluginSelected.value = "";
-              }
-              result[dataProperty].push(childrenPlugin);
-            } else {
-              pluginSelected.value = pName;
-            }
-          }
-          else{
-            pluginSelected.value = "";
-          }
-        }
-      });
-      return result
-    })
-
-    const showLabelInput = computed(() => {
-      if(!isForResearch.value) {
-        if (!mainPluginIndex.value) return true
-        const selected = pluginValues[mainPluginIndex.value]?.[0]
-        if (!selected || selected.editable ==="") return false
-        labelTitle.value=selected.editable
-        if(selected){
-          if(currentSpan.value?.label && currentSpan.value.label !== "")defaultLabel.value=currentSpan.value?.label
-          else {
-            defaultLabel.value=selected.copyable ==='false'? "":(textSpan.value)?.replace(/^[.,';\s]+|[.,';\s]+$/g, " ").trim()
-
-          }
-        }
-      }
-      return true
-    })
 
     function expandContext() {
       expandedContext.value = true
@@ -143,7 +71,7 @@ export default defineNuxtComponent({
 
     function createGroup() {
       const spanId = spanArray.value.length
-      let spanGroup = {
+      const spanGroup = {
         plugins: _.cloneDeep(pluginValues),
         id : spanId,
         label: defaultLabel.value,
@@ -156,8 +84,8 @@ export default defineNuxtComponent({
 
     function createSpan () {
       if(nodes.value.length > 0){ // real spans
-        applySpan(currentSpan.value)
         spanArray.value[currentSpan.value.id] = currentSpan.value
+        segmentModal? applySpanNoColor(currentSpan.value) : applySpan(currentSpan.value)
       }
     }
     function createSpanVirtuel(){
@@ -197,44 +125,55 @@ export default defineNuxtComponent({
       virtualSpanCategory.value = false
       defaultLabel.value=null
       spanArray.value[currentSpan.value.id] = currentSpan.value
+
     }
 
-    /**
-     * Callback after clicking on the "Confirmed" button
-     */
-    function handleConfirmationButton (){
-      if (
-        //validation for virtual span case (check every plugin in the form with label)
-        (isVirtual.value && (!virtualSpanCategory.value ||  !defaultLabel.value) )
-       ||
-        // validation for group case (check every plugin in the form)
-        isGroup.value && tidiedPluginList.value[DisplayZone.GROUP_MODAL]?.every( groupPlugin =>
-          pluginValues[readPluginValues(groupPlugin)].length == 0 ||
-          pluginValues[readPluginValues(groupPlugin)][0]?.id == ''
-        )
+     /**
+      * Callback after clicking on the "Confirmed" button
+      */
+     function handleConfirmationButton (){
+       if(currentSpan.value)
+       {
+         currentSpan.value.plugins = _.cloneDeep(pluginValues)
+         const verifiableKey = Object.keys(pluginComponent.value?.verifyStatus ?? {})[0]
+         currentSpan.value.verified = pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED
+       }
+       showErrorMessage.value = false
+
+       // When delete modal, don't check for validation
+       if (deleteLayout.value) {
+         deleteSpan(currentSpan.value)
+       }
+       else if (
+         //validation for virtual span case (check every plugin in the form with label)
+         (isVirtual.value && (!virtualSpanCategory.value ||  !defaultLabel.value) )
         ||
-        // validation for span case (with mainPlugin only)
-        ( mainPluginIndex.value && !isGroup.value && (pluginValues[mainPluginIndex.value].length == 0 || !pluginValues[mainPluginIndex.value][0] ) )
-        ||
-        // validation for deletedNum when isForResearch is false (with suppression plugin selected)
-        (!isForResearch.value && childPluginMap.value &&  pluginSelected.value !== '' && (nodesCount.value > 1
-          || !deletedNum.value || deletedNum.value === 0))
-      ) showErrorMessage.value = true
-      else{
-        showErrorMessage.value = false
-        if (deleteLayout.value) {
-          deleteSpan(currentSpan.value)
-        } else if (isGroup.value) {
-          createGroup()
-        } else if(isVirtual.value){
-          createSpanVirtuel()
-        }
-          else {
-          createSpan()
-        }
-          close()
-      }
-    }
+         !Object.values(pluginComponent.value.checkPluginValues({check_all: isGroup.value}) ?? {} ).every(value=>value)
+         ||
+         // validation for deletedNum when isForResearch is false (with suppression plugin selected)
+         (!isForResearch.value  &&  pluginSelected.value !== '' && (nodesCount.value > 1
+           || !deletedNum.value || deletedNum.value === 0))
+       ) {
+         showErrorMessage.value = pluginComponent.value.checkPluginValues({check_all: isGroup.value})
+       }
+       else{
+         if (isGroup.value) {
+           createGroup()
+         } else if(isVirtual.value){
+           createSpanVirtuel()
+         }
+           else {
+           createSpan()
+         }
+           emit('update:spansChanged', true)
+           close()
+       }
+
+       // Close the modal if no error
+       if(!showErrorMessage.value) close()
+     }
+
+    const pendingVerifiedStatus = ref<Status.PENDING | Status.VERIFIED>(Status.PENDING)
 
     /**
       * Open the span form in a Primevue Dialog
@@ -254,13 +193,14 @@ export default defineNuxtComponent({
       // labelSelected.value = spanArray.value[spanId]?.type ?? []
       nodes.value = span.nodes ?? []
       textSpan.value=extractTextFromSpanNodes(nodes.value)
-      defaultLabel.value =  (span?.label ?? textSpan.value)?.replace(/^[.,';\s]+|[.,';\s]+$/g, " ").trim()
+      defaultLabel.value =  cleanText(span?.label ?? textSpan.value)
       nodesCount.value = nodes.value.length
       if(isSpan(span)){
         prevNodes.value = reccursiveSibling(nodes.value[0], -20 )
         nextNodes.value = reccursiveSibling(nodes.value[nodes.value.length-1], 20 )
       }
       if(suppression) deleteLayout.value = suppression
+      pendingVerifiedStatus.value = span.verified ? Status.VERIFIED : Status.PENDING
       visible.value = true
     }
 
@@ -282,16 +222,16 @@ export default defineNuxtComponent({
     expose({open})
 
     return {
+      handleConfirmationButton,
       computeColorByLabel,
       visible,
       labelSelected,
-      handleConfirmationButton,
-      createSpan,
       nodes,
       prevNodes,
       nextNodes,
       close,
       computeColor,
+      showErrorMessage,
       defaultLabel,
       isGroup,
       showContext,
@@ -306,15 +246,11 @@ export default defineNuxtComponent({
       deletedNum,
       nodesCount,
       suppWarning,
-      tidiedPluginList,
       selectComponent,
       pluginValues,
       pluginSelected,
-      childPluginMap,
       textSpan,
       readPluginValues,
-      showErrorMessage,
-      pluginChangeValue,
       extractTextFromSpanNodes,
       selectedGroupValue,
       mainGroupPluginIndexValue,
@@ -322,10 +258,12 @@ export default defineNuxtComponent({
       isVirtual,
       unauthorizedVirtualSpan,
       authorizedTypeList,
-      showLabelInput,
-      labelTitle,
       getPluginList,
-      t
+      pluginComponent,
+      t,
+      pendingVerifiedStatus,
+      currentSpan,
+      segmentModal
     }
   },
 })

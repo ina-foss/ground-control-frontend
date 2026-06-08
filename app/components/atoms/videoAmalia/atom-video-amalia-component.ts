@@ -1,7 +1,8 @@
 import _ from 'lodash';
-import { useService,useI18n } from '#imports';
+import {useService, useI18n} from '#imports';
 import { ref,watch } from 'vue';
-import settingIcon from '/icons/icons-svg/icons-svg/setting-icon.svg';
+import AmaliaPlayerService from '~/services/amalia-player-service';
+import { usePlayer } from '~/composables/usePlayer';
 
 export default defineComponent({
   name: "AtomVideoAmalia",
@@ -10,6 +11,9 @@ export default defineComponent({
     media_params: {
       type: Object,
       default: () => null
+    },
+    media_type: {
+      type: String as PropType<MediaType>
     },
     locals: {
       type: Object,
@@ -26,17 +30,40 @@ export default defineComponent({
   },
   setup(props, { emit,expose }) {
 
-    const {$amalia, $application} = useService()
-    const { media_params,locals,videoSrc } = toRefs(props)
+    const settingIcon = '/icons/icons-svg/icons-svg/setting-icon.svg'
+
+    let $amalia : AmaliaPlayerService
+    const {$application} = useService()
+    const { media_params,media_type,locals,videoSrc } = toRefs(props)
     const { t } = useI18n();
     const myplayer = ref()
     let lastIndex = 0
-    let dynamicSrc = ref()
-    let dynamicTumbnails = ref()
-    let downloadUrl = ref()
-    let waveformUrl = ref()
+    const dynamicSrc = ref()
+    const dynamicTumbnails = ref()
+    let dynamicBackwardsSrc = ref()
+    const downloadUrl = ref()
+    const waveformUrl = ref()
     const {unixToTimestamp} = $application
     const {getHistory, consumeTimecode} = useTimecodeHistory()
+
+    const categories = ref([]);
+    const selectedCategories = ref([]);
+
+
+    let amaliaOptionPM
+
+    function retrieveLocalStorage() {
+      const localStorageValues = amaliaOptionPM.get()?.items;
+      if (localStorageValues) selectedCategories.value = localStorageValues;
+    };
+
+    watch(
+      () => selectedCategories.value,
+      (value) => {
+        amaliaOptionPM.save(value);
+      },
+      {deep:true}
+    );
 
     const timecodeHistory = getHistory
 
@@ -60,41 +87,33 @@ export default defineComponent({
     const isCompact = ref(false)
     let observer: ResizeObserver | null = null
 
-    const visibleRight = ref(false);
-    const categories = ref([]);
-    const audioCategories = computed(() => [
-      { name: t('player.config.audio.backwardSecond'), key: "backward-second" },
-      { name: t('player.config.audio.forwardSecond'), key: "forward-second" }
-    ]);
+  const visibleRight = ref(false);
+  const audioCategories = computed(() => [
+    { name: t('player.config.audio.backwardSecond'), key: "backward-second" },
+    { name: t('player.config.audio.forwardSecond'), key: "forward-second" }
+  ]);
 
-    const videoCategories = computed(() => [
-      { name: t('player.config.video.backward5Seconds'), key: "backward-5seconds" },
-      { name:  t('player.config.video.forward5Seconds'), key: "forward-5seconds" },
-      { name: t('player.config.video.backwardFrame'), key: "backward-frame" },
-      { name: t('player.config.video.forwardFrame'), key: "forward-frame" },
-      { name: t('player.config.video.slowBackward'), key: "slow-backward" },
-      { name: t('player.config.video.slowForward'), key: "slow-forward" }
-    ]);
-    const selectedCategories = ref([]);
+
+  const videoCategories = computed(() => [
+    { name: t('player.config.video.backward5Seconds'), key: "backward-5seconds" },
+    { name:  t('player.config.video.forward5Seconds'), key: "forward-5seconds" },
+    { name: t('player.config.video.backwardStart'), key: "backward-start" },
+    { name: t('player.config.video.forwardEnd'), key: "forward-end" },
+    { name: t('player.config.video.forward'), key: "forward" }
+  ]);
 
     watch([selectedCategories, visibleRight], async () => {
       const unselectedCategories=categories.value.filter(cat => !selectedCategories.value.includes(cat.key)).map(cat => cat.key);
-      if (visibleRight.value === false) {
-        await Promise.all([hlsPlayer(), playerParams()]).then(()=>{
-
-          if (dynamicSrc.value) {
-            myplayer.value.removeChild(myplayer.value.firstChild);
-            myplayer.value?.appendChild($amalia.createPlayer('PLAYER', dynamicSrc.value, media_params.value, dynamicTumbnails?.value || "", downloadUrl?.value || "", getMediaType(videoSrc),waveformUrl?.value ||"",unselectedCategories))
-          }
-        });
+      if (visibleRight.value === false && $amalia && $amalia.reloadConfig)  {
+        $amalia.reloadConfig(unselectedCategories)
       }
     }, { deep: true });
 
 
     onMounted(async () => {
-      await Promise.all([hlsPlayer(), playerParams()]).then(()=>{
+      await Promise.all([hlsPlayer(), playerParams()]).then(async ()=>{
         if (dynamicSrc.value) {
-          const mediaType = getMediaType(videoSrc);
+          const mediaType = getMediaType(videoSrc.value);
 
           if (mediaType === 'audio') {
             categories.value = audioCategories.value;
@@ -102,7 +121,15 @@ export default defineComponent({
             categories.value = videoCategories.value;
           }
           selectedCategories.value = categories.value.map(cat => cat.key);
-          myplayer.value?.appendChild($amalia.createPlayer('PLAYER', dynamicSrc.value, media_params.value, dynamicTumbnails?.value || "", downloadUrl?.value || "", getMediaType(videoSrc),waveformUrl?.value ||"")) // add amalia player once src is ready
+          amaliaOptionPM = usePersistence(
+                `ground-control-amalia-${mediaType}-preference`,
+                selectedCategories.value,
+              );
+          retrieveLocalStorage()
+
+          const unselectedCategories=categories.value.filter(cat => !selectedCategories.value.includes(cat.key)).map(cat => cat.key);
+          $amalia = await usePlayer(myplayer.value,'PLAYER', dynamicSrc.value, media_params.value, dynamicTumbnails?.value || "", getMediaType(videoSrc.value),waveformUrl?.value ||"",dynamicBackwardsSrc?.value || "",media_type?.value || null, unselectedCategories)
+
         }
       });
       if (!actionsRef.value) return
@@ -124,9 +151,14 @@ export default defineComponent({
     }
 
     const hlsPlayer = async () => {
-      const content = await fetchVideoStream(videoSrc)
-      const src = `data:application/vnd.apple.mpegurl;base64,${content}`
-      dynamicSrc.value = src
+      if(media_type.value ===MediaType.HLS){
+        const content = await fetchVideoStream(videoSrc)
+        const src = `data:application/vnd.apple.mpegurl;base64,${content}`
+        dynamicSrc.value = src
+      }
+      else{
+        dynamicSrc.value = videoSrc.value
+      }
     }
 
     async function fetchVideoStream(url) {
@@ -136,7 +168,9 @@ export default defineComponent({
     }
 
     const getMediaType=(url:string)=>{
-      const parsedUrl = new URL(url.value);
+      const parsedUrl = new URL(url);
+      if(media_type.value ===MediaType.MP4) return 'video'
+      if(media_type.value ===MediaType.MP3) return 'audio'
       return parsedUrl.searchParams.get("typemedia")??""
     }
 
@@ -144,11 +178,11 @@ export default defineComponent({
       if (media_params.value?.thumbnail_base_url) {
         dynamicTumbnails.value = await fetchRedirectUrl(media_params.value?.thumbnail_base_url)
       }
-      if (media_params.value?.download_base_url) {
-        downloadUrl.value = await fetchRedirectUrl(media_params.value?.download_base_url)
-      }
       if (media_params.value?.waveform_base_url) {
         waveformUrl.value = await fetchRedirectUrl(media_params.value?.waveform_base_url)
+      }
+      if (media_params.value?.backwardsSrc_url) {
+        dynamicBackwardsSrc.value = await fetchRedirectUrl(media_params.value?.backwardsSrc_url)
       }
     }
 
@@ -169,7 +203,7 @@ export default defineComponent({
           $application.unixToTimestamp(locals.value[mid].tcin) >= currentTime ? endIndex = mid : startIndex = mid
         }
 
-        let bestIndex = currentTime < $application.unixToTimestamp(locals.value[endIndex].tcin) ? startIndex : endIndex
+        const bestIndex = currentTime < $application.unixToTimestamp(locals.value[endIndex].tcin) ? startIndex : endIndex
 
         emit('timecode-update', {tcin: currentTime, lastIndex: lastIndex, bestIndex: bestIndex, fromHistory: fromHistory}) // emit both times to scroll and adapt css
         lastIndex = bestIndex

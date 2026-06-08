@@ -5,7 +5,7 @@
     <div class="flex items-center">
       <AtomLogo size="md" />
       <div>
-        <NuxtLink class="self-center text-title text-3xl font-black p-6 pr-2" to="/">Ground Control</NuxtLink>
+        <NuxtLink class="self-center text-title text-3xl font-black p-6 pr-2" :to="localePath('/dashboard')">Ground Control</NuxtLink>
       </div>
       <AtomIcon class="self-center" />
     </div>
@@ -18,6 +18,7 @@
         class="hover:!bg-primary"
         @click="dialogVisible = true"
       />
+      <AtomAnnotationModeBadge v-if="$route.path.includes('tasks')" />
       <MoleculeFormProject :dialog-visible="dialogVisible" @toggle-dialog="dialogVisible = false" />
     </div>
     <div class="flex items-center" >
@@ -33,11 +34,11 @@ import AtomLogo from '../atoms/AtomLogo.vue';
 import AtomIcon from '../atoms/AtomIcon.vue';
 import AtomAvatarHeader from '../atoms/AtomAvatarHeader.vue';
 import MoleculeFormProject from './MoleculeFormProject.vue';
-import { Permission } from '~/api/generate';
 import {useI18n} from "#imports";
 const dialogVisible = ref(false);
 const { $application } = useService();
 const { t } = useI18n()
+const localePath = useLocalePath()
 const roleCreateProject = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_CREATE));
 const route = useRoute()
 

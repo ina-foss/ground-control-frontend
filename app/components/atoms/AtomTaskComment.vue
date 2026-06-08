@@ -2,7 +2,7 @@
   <div class="w-full rounded-lg text-title">
         <Accordion value="0" class="w-full rounded ">
           <AccordionPanel>
-            <AccordionHeader class="!bg-white hover:!bg-white rounded !border-t-transparent !border-l-transparent !border-r-transparent ">
+            <AccordionHeader class="!bg-white dark:!bg-surface-900 hover:!bg-white dark:hover:!bg-surface-900 rounded !border-t-transparent !border-l-transparent !border-r-transparent">
               <span class="-pr-2">Commentaires</span>
               <span v-if="comments?.length > 0" class="bg-[#B3DDF4] text-white rounded-xl flex justify-center items-center h-[1.5rem] w-[1.5rem]" >{{comments?.length}}</span>
               <span v-if="comments?.length == 0" class="bg-disabled text-white rounded-xl flex justify-center items-center h-[1.5rem] w-[1.5rem]" >{{comments?.length}}</span>
@@ -12,10 +12,6 @@
 
             <div v-if="comments?.length != 0" :class="{'overflow-y-clip overflow-x-hidden mb-3 w-full h-fit':true, '!h-[125px]': comments?.length >3}">
                   <ScrollPanel class="h-full" :dt="{
-      bar : {
-        background: 'var(--primary-color)',
-        size:'3px'
-      },
       barY:{
         style : 'right: 10px;'
         }
@@ -34,7 +30,8 @@
                               v-tooltip.top="item.created_by" :label=item.created_by.charAt(0).toUpperCase()
                               shape="circle"
                               class="!bg-[#0057FF] !text-white font-medium h-4 w-4 rounded-full flex items-center justify-center"/>
-                            <Button v-if="item.created_by === userEmail" style="height: 22px; padding:0 0 0 0;margin:0;color:#0C7DA2;"
+                            <Button
+v-if="item.created_by === userEmail" style="height: 22px; padding:0 0 0 0;margin:0;color:#0C7DA2;"
                                     severity="error-state" text rounded
                                     @click="handleDeleteComment(item.id)">
                             <img
@@ -50,10 +47,10 @@
                               </span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="font-bold text-[10px] text-gray-800 whitespace-nowrap shrink-0">
+                                <span class="font-bold text-[10px] text-gray-800 dark:text-surface-100 whitespace-nowrap shrink-0">
                                   {{ item.created_by }}
                                 </span>
-                              <span class="ml-auto font-medium text-[10px] text-gray-800 whitespace-nowrap shrink-0">
+                              <span class="ml-auto font-medium text-[10px] text-gray-800 dark:text-surface-100 whitespace-nowrap shrink-0">
                                   {{ $application.formatDate(item.created_at) }}
                                 </span>
                             </div>
@@ -77,9 +74,11 @@
                     <Textarea v-model="comment" class="h-full text-xs" fluid placeholder="Entrer votre message"/>
                   </div>
                   <div class="flex justify-center gap-3 ">
-                    <Button class="h-auto" outlined label="Annuler" icon="pi pi-times" icon-pos="left"
+                    <Button
+class="h-auto" outlined label="Annuler" icon="pi pi-times" icon-pos="left"
                             @click="handleClearComment"/>
-                    <Button class="h-auto" label="Envoyer" icon="pi pi-arrow-right" icon-pos="left"
+                    <Button
+class="h-auto" label="Envoyer" icon="pi pi-arrow-right" icon-pos="left"
                             @click="handleCreateComment"/>
                   </div>
                 </div>
@@ -93,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import {TaskCommentService, type TaskCommentDto} from '~/api/generate';
+import { TaskComment, type TaskCommentDto } from '~/api/generate';
 import {useAuth} from "~/stores/auth";
 import {useService} from "~/composables/useService";
 
@@ -105,54 +104,69 @@ const comments = ref<TaskCommentDto[] | null>(null)
 const {getData} = refresh
 const isAnnotationEditable = inject('isAnnotationEditable')
 
+const { t } = useI18n()
+
 onMounted(async () => {
   comments.value = getData.task_comments
 })
 
 const comment = ref('')
-const panel = ref(null)
 
 function handleClearComment() {
   comment.value = ''
-  panel.value.toggle()
 }
 
 function handleCreateComment() {
-  if (comment.value != '') {
-    TaskCommentService.createTaskCommentTaskCommentPost({comment: comment.value, task_id: getData.id, created_by: userEmail}).then(() => toast.add({detail: 'Votre commentaire à été envoyé', summary: 'Envoie réussi', life: 3000}))
-        .then(() => TaskCommentService.readTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGet(getData.id).then((comment) => comments.value = comment))
-  }
+  if (comment.value.trim()) {
+    TaskComment.createTaskCommentTaskCommentPost({
+      body: {comment: comment.value, task_id: getData.id, created_by: userEmail}
+    })
+    .then(
+      () => toast.add({
+        summary: t('comment.message.successCreate'), life: 3000, severity: 'success'
+      })
+    )
+    .then(
+      () => TaskComment.readTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGet({
+        path: {task_comment_task_id: getData.id}
+      })
+    .then(
+      (comment) => comments.value = comment)
+    )
   comment.value = ""
+  }
+  else {
+    toast.add({
+      severity: 'warn',
+      summary: t('comment.message.emptyComment'), life: 2000
+    })
+  }
 }
 
-
 const handleDeleteComment = async (id) => {
-  const { execute } = await useAsyncData(
+  const { execute, status } = await useAsyncData(
     `deleteComment-${id}`,
     async () => {
-      await TaskCommentService.deleteTaskCommentTaskCommentTaskCommentIdDelete(id);
-      comments.value = await TaskCommentService.readTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGet(getData.id);
-
+      await TaskComment.deleteTaskCommentTaskCommentTaskCommentIdDelete({query: {task_comment_id : id}});
+      comments.value = await TaskComment.readTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGet({path:{ task_comment_task_id: getData.id}} );
     },
-    { immediate: false,
-      onSuccess: () => {
-        toast.add({
-          severity: 'success',
-          summary: 'Succès',
-          detail: 'Commentaire supprimé avec succès',
-          life: 3000
-        });
-      },
-      onError: (error) => {
-        toast.add({
-          severity: 'error',
-          summary: 'Erreur',
-          detail: `Échec de la suppression du commentaire : ${error.message || 'Erreur inconnue'}`,
-          life: 3000
-        });
-      }}
+    { immediate: false }
   );
   await execute()
+  if(status.value === 'error') {
+    toast.add({
+      severity: 'error',
+      summary: t('comment.message.errorDelete',{message : status.value.error.message || t('error.unknownError') } ),
+      life: 3000
+    })
+  }
+  else if(status.value === 'success') {
+    toast.add({
+      severity: "info",
+      summary: t('comment.message.successDelete'),
+      life: 3000
+    });
+  }
 };
 
 

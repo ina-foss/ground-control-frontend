@@ -1,5 +1,9 @@
-import {mount, flushPromises, VueWrapper} from '@vue/test-utils'
+import type { VueWrapper} from '@vue/test-utils';
+import {mount, flushPromises} from '@vue/test-utils'
 import { vi } from 'vitest'
+
+import SilentRefresh from '@/pages/silent-refresh.vue'
+import {mountSuspended} from "@nuxt/test-utils/runtime";
 
 const renewTokenMock = vi.fn()
 const pushMock = vi.fn()
@@ -12,14 +16,15 @@ vi.mock('@/composables/useService', () => ({
   })
 }))
 
-vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: pushMock
-  })
-}))
-
-import SilentRefresh from '@/pages/silent-refresh.vue'
-import {mountSuspended} from "@nuxt/test-utils/runtime";
+vi.mock('vue-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('vue-router')>()
+  return {
+    ...actual,
+    useRouter: () => ({
+      push: pushMock
+    })
+  }
+})
 
 describe('silent-refresh.vue', () => {
   beforeEach(async()=>{

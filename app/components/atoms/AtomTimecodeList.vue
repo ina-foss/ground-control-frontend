@@ -6,7 +6,7 @@
 
         <div v-if="thumbnailUrl !=''" class="flex items-center h-full  flex-grow-0 ">
           <Skeleton   v-show="!isLastImageLoaded && index == getHistory.length-1" width="88px" height="100%"  />
-          <img :src="`${newThumbnailUrl}?width=320&start=${unixToTimestamp(timecode)}`" class=" max-h-full   rounded-md" @load="showImage()" alt="thumbnail image of the corresponding timecode" >
+          <img :src="`${newThumbnailUrl}?width=320&start=${unixToTimestamp(timecode)}`" class=" max-h-full   rounded-md" alt="thumbnail image of the corresponding timecode" @load="showImage()" >
         </div>
 
         <span class=""> {{ timestampToUnix(unixToTimestamp(timecode)) }}</span>
@@ -49,9 +49,11 @@ function showImage( ){
 
 onMounted(async () => {
   if (thumbnailUrl.value !== '') {
-    const media_id = thumbnailUrl.value?.split(':')[2]?.split('?')[0];
-    const {data} = await useFetch(thumbnailUrl.value, {key: `thumbnailUrl-${media_id}`});
-    newThumbnailUrl.value = data.value;
+    // TODO to verify
+    //const media_id = thumbnailUrl.value?.split(':')[2]?.split('?')[0];
+    //const {data} = await useFetch(thumbnailUrl.value, {key: `thumbnailUrl-${media_id}`});
+    const {data} = await useFetch(thumbnailUrl.value);
+    newThumbnailUrl.value = data?.value;
   }
 });
 

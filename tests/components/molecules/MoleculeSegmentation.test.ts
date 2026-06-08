@@ -1,27 +1,34 @@
-import {expect, describe, it }  from 'vitest'
+import {expect, describe, it, vi, beforeEach }  from 'vitest'
 import PrimeVue from 'primevue/config';
+import {computed} from 'vue'
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import MoleculeSegmentation from '~/components/molecules/MoleculeSegmentation.vue'
 import {mockedReturn, mockedTransciptionsWithoutTopics, mockedTransciptionsWithTopics} from '../../mock';
-import { mount} from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import AtomTopicList  from '@/components/atoms/topicList/AtomTopicList.vue'
 import AtomProgressBar  from '@/components/atoms/AtomProgressBar.vue';
-import AtomPluginBlock from '~/components/atoms/pluginBlock/AtomPluginBlock.vue';
-import AtomSegmentation from "~/components/atoms/AtomSegmentation.vue";
+import AtomPluginBlock from '~/components/atoms/plugin/pluginBlock/AtomPluginBlock.vue';
+import AtomSegmentation from "~/components/atoms/segmentation/AtomSegmentation.vue";
 import AtomSpanOption from '@/components/atoms/AtomSpanOption.vue';
 import AtomVideoOption from '@/components/atoms/atom-video-option.vue';
 import { createI18n } from 'vue-i18n'
 
-  vi.mock('~/composables/useSpanService', () => ({
-    default: () => ({
-      loadSpan: vi.fn()
-    })
-  }))
+vi.mock('~/composables/useSpanService', () => ({
+  default: () => ({
+    loadSpan: vi.fn()
+  })
+}))
+
 const i18n = createI18n({
   legacy: false,
   locale: 'fr'
 })
+
+vi.mock('~/utils/colors',()=>({
+  computeColor: vi.fn(),
+  textColorPicker: vi.fn(),
+}))
 
 describe('Molecule Segmentation', ()=>{
   let wrapper : VueWrapper
@@ -46,24 +53,25 @@ describe('Molecule Segmentation', ()=>{
       }
     })
 
-    vi.mock('../../../components/molecules/molecule-segmentation-component.ts',async (importOriginal)=>{
-      const original = await importOriginal()
-      return original
-
-    })
+    vi.mock('~/composables/usePersistence',()=>({
+      usePersistence: vi.fn(()=>({
+        get: vi.fn().mockReturnValue(undefined),
+        save: vi.fn()
+      }))
+    }))
 
   })
 
   beforeEach(async()=>{
 
 
-    wrapper =  mount(MoleculeSegmentation,{
+    wrapper = mount(MoleculeSegmentation,{
       global: {
         plugins: [PrimeVue,i18n],
         provide: {
           jumpToTopic: vi.fn(),
           annotation_type: 'segmentation',
-          isAnnotationEditable: true,
+          isAnnotationEditable: computed(()=>true),
         }
       },
       props: {
@@ -71,12 +79,12 @@ describe('Molecule Segmentation', ()=>{
         locals: mockedTransciptionsWithoutTopics,
         colors: ['#BEBEBE'],
         topics: [],
-        result: mockedReturn,
+        block: mockedReturn,
         transcriptions: []
       },
     })
 
-    wrapper2 = mount(MoleculeSegmentation,{
+    wrapper2 =  mount(MoleculeSegmentation,{
       global: {
         plugins: [PrimeVue,i18n],
         provide: {
@@ -85,7 +93,7 @@ describe('Molecule Segmentation', ()=>{
           },
           jumpToTopic: vi.fn(),
           annotation_type: 'segmentation',
-          isAnnotationEditable: true,
+          isAnnotationEditable: computed(()=>true),
         }
       },
       props: {
@@ -93,7 +101,7 @@ describe('Molecule Segmentation', ()=>{
         locals: mockedTransciptionsWithTopics,
         colors: ['#BEBEBE'],
         topics: [],
-        result: mockedReturn,
+        block: mockedReturn,
         transcriptions: []
       },
     })
@@ -135,7 +143,7 @@ describe('Molecule Segmentation', ()=>{
     expect(wrapper.text()).not.toContain('Topic 1')
     expect(wrapper.findComponent(AtomPluginBlock).exists()).toBeFalsy()
 
-    expect(window.onbeforeunload).toBeUndefined()
+    expect(window.onbeforeunload).toBeFalsy()
 
     const segmentationWrapper = wrapper.findComponent(AtomSegmentation)
     await segmentationWrapper.vm.$emit('segmentation',{index: 0})
@@ -145,8 +153,7 @@ describe('Molecule Segmentation', ()=>{
     expect(spy).toHaveBeenCalledOnce()
     expect(wrapper.text()).toContain('Topic 1')
     expect(wrapper.findComponent(AtomPluginBlock).exists()).toBeTruthy()
-    expect(window.onbeforeunload).not.toBeUndefined()
-
+    expect(window.onbeforeunload).toBeTypeOf('function')
   })
 
   it('should divide existing topic', async()=>{
@@ -185,16 +192,16 @@ describe('Molecule Segmentation', ()=>{
     const firstTopic1 = wrapper2.text().match(/Topic 1/)?.index
 
     // fire drag events to move the rupture
-    await segmentationWrapper1.vm.$emit('dragging-start')
-    await segmentationWrapper2.vm.$emit('dragging-end')
+    await segmentationWrapper1.vm.$emit('dragging-start',0)
+    await segmentationWrapper2.vm.$emit('dragging-end',1)
 
     // get  postion of 'Topic 1' string after dragging the rupture
     let secondTopic1 = wrapper2.text().match(/Topic 1/)?.index
 
     expect(firstTopic1).toBeLessThan(secondTopic1)
 
-    await segmentationWrapper1.vm.$emit('dragging-end')
-    await segmentationWrapper2.vm.$emit('dragging-start')
+    await segmentationWrapper1.vm.$emit('dragging-end',0)
+    await segmentationWrapper2.vm.$emit('dragging-start',1)
 
     secondTopic1 = wrapper2.text().match(/Topic 1/)?.index
 

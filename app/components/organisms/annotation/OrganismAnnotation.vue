@@ -52,29 +52,145 @@
     </div>
   </div>
   <div v-else class="h-full">
+    <div v-if="annotationsOut[annotationInfo?.index]?.updated_at" class="right-45 absolute flex items-center top-[90px] z-[5]">
+          <span class="text-[#0C0052] text-sm">
+            {{ t('annotation.lastUpdated')}}
+          </span>
+
+          <span class="text-[#0C0052] text-sm ml-2">
+            {{ (() => {
+              const d = new Date(annotationsOut[annotationInfo?.index]?.updated_at + "Z");
+              return `${d.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })} - ${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
+            })() }}
+          </span>
+    </div>
     <AtomSearch
       class="right-10 absolute flex items-center top-[80px] z-[5]"
       :list="listRefs"
       @find-element="handleFocusElement"
       @unselect="handleSelection"
     />
+      <div
+          v-if="hasSpansToVerify && !isEvaluatedSpan && annotation_type === 'span'"
+          class="absolute left-1/2 -translate-x-1/2 z-[5] flex items-center gap-2 text-sm font-medium"
+          style="top: 82px;"
+      >
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-surface-900 text-sm font-semibold">
+        <span>{{ t('project.statusPlaceholder') }}</span>
 
-    <div class="xs:grid xs:grid-cols-10 flex h-full flex-col gap-5">
+      <span
+          class="inline-block w-2.5 h-2.5 rounded-full shrink-0 ml-3"
+          style="background-color: #FCDB00; border: 1px solid black;"
+      />
+          <span class="text-sm font-normal">{{ t('plugin.status.toBeVerified') }}</span>
+        </div>
+      </div>
+    <div v-if="annotation_type == 'video-segmentation'" class="h-full ">
+      <Splitter class="h-full" layout="vertical" state-storage='local' state-key="ground-control-video-segmentation-bottom-ratio" @resize="triggerResize">
+          <SplitterPanel class="flex items-center justify-center">
+              <Splitter layout="horizontal" class="h-full" state-storage='local' state-key="ground-control-video-segmentation-top-ratio" @resize="triggerResize">
+                  <SplitterPanel class="flex items-center justify-center " :min-size="30">
+                  <MoleculeAnnotationLeftPanel
+                    ref="moleculeAnnotationLeftPanelRef"
+                    class="grow"
+                    :video-src="videoSrc"
+                    :media_type="media_type"
+                    :media_params="data.media?.player_parameters"
+                    :locals="pureTranscriptions"
+                    @scroll-to-segment="handleVideoTimelineClick"
+                  />
+                </SplitterPanel>
+                  <SplitterPanel class="flex items-center justify-center bg-secondary" :min-size="30">
+                    <component
+                      :is="annotationComponent.transcription.component"
+                      ref="moleculeAnnotationRef"
+                      v-bind="annotationComponent.transcription.props"
+                      :state="annotationsOut[annotationInfo?.index]?.annotation_status"
+                      v-on="annotationComponent.transcription.events"
+                    />
+                  </SplitterPanel>
+            </Splitter>
+          </SplitterPanel>
+          <SplitterPanel class="flex items-center justify-center" :min-size="15">
+              <component
+                :is="annotationComponent.video.component"
+                v-bind="annotationComponent.video.props"
+                :state="annotationsOut[annotationInfo?.index]?.annotation_status"
+              />
+        </SplitterPanel>
+      </Splitter>
+    </div>
+    <div v-else-if="annotation_type == 'span'" class="h-full w-full">
+      <Splitter class="h-full" state-storage='local' state-key="ground-control-span-h" @resize="triggerResize">
+        <SplitterPanel class="flex h-full items-center justify-center bg-secondary" :size="20" :min-size="20">
+          <Splitter
+            v-if="isEvaluatedSpan"
+            layout="vertical"
+            state-storage="local"
+            state-key="ground-control-span-v"
+            style="height: calc(90vh - 50px);"
+            @resize="triggerResize"
+            class="bg-secondary"
+          >
+            <SplitterPanel class="flex bg-secondary min-h-0" :size="30" :minSize="0">
+              <MoleculeAnnotationLeftPanel
+                ref="moleculeAnnotationLeftPanelRef"
+                class="h-full w-full"
+                :video-src="videoSrc"
+                :media_type="media_type"
+                :media_params="data.media?.player_parameters"
+                :locals="pureTranscriptions"
+                @scroll-to-segment="handleVideoTimelineClick"
+              ><MoleculeTabs :withTC="false" ref="tabsRef" v-bind="tabsProps" /></MoleculeAnnotationLeftPanel>
+            </SplitterPanel>
+            <SplitterPanel class=" min-h-0" :size="70">
+              <div
+                ref="transcriptionContainer"
+                class="overflow-auto h-full min-h-0 bg-secondary"
+              />
+            </SplitterPanel>
+          </Splitter>
+            <MoleculeAnnotationLeftPanel
+                v-else
+                ref="moleculeAnnotationLeftPanelRef"
+                class="h-full w-full"
+                :video-src="videoSrc"
+                :media_type="media_type"
+                :media_params="data.media?.player_parameters"
+                :locals="pureTranscriptions"
+                @scroll-to-segment="handleVideoTimelineClick"
+              ><MoleculeTabs ref="tabsRef" v-bind="tabsProps" />
+            </MoleculeAnnotationLeftPanel>
+        </SplitterPanel>
+        <SplitterPanel class="flex items-center justify-center" :size="80" :min-size="50">
+        <Suspense>
+          <component
+            :is="annotationComponent.component"
+            ref="moleculeAnnotationRef"
+            v-bind="annotationComponent.props"
+            :state="annotationsOut[annotationInfo?.index]?.annotation_status"
+            v-on="annotationComponent.events"
+          />
+
+          <template #fallback>
+            <SpanSkeleton />
+          </template>
+        </Suspense>
+        </SplitterPanel>
+      </Splitter>
+    </div>
+    <div v-else class="xs:grid xs:grid-cols-10 flex h-full flex-col gap-5">
       <MoleculeAnnotationLeftPanel
         ref="moleculeAnnotationLeftPanelRef"
         :class="layout.left"
         :panel-size="panelSize"
         :video-src="videoSrc"
         :media_params="data.media?.player_parameters"
-        :locals="
-          sortBy(
-            annotationsIn[0]?.result.data.localisation[0].sublocalisations
-              .localisation,
-            (el) => unixToTimestamp(el?.tcin),
-          )
-        "
+        :locals="pureTranscriptions"
         @scroll-to-segment="handleVideoTimelineClick"
-      />
+      >
+        <MoleculeTabs ref="tabsRef" v-bind="tabsProps" />
+      </MoleculeAnnotationLeftPanel>
       <div :class="[layout.center, 'h-full min-h-0 flex']">
         <Suspense>
           <component
@@ -95,15 +211,15 @@
   <MoleculeDialogConfirm
     v-model:visible="abondanDialog"
     :title="t('annotation.dialogs.abandon.title')"
-    :withExclamation="true"
+    :with-exclamation="true"
     :message="t('annotation.dialogs.abandon.message')"
-    :cancelButton="{
+    :cancel-button="{
       label: t('actions.cancel'),
       icon: 'pi pi-times',
       severity: 'primary',
       outlined: true,
     }"
-    :confirmButton="{
+    :confirm-button="{
       label: t('actions.confirm'),
       icon: 'pi pi-check',
       severity: 'primary',
@@ -124,15 +240,15 @@
   <MoleculeDialogConfirm
     v-model:visible="finishDialog"
     :title="t('annotation.dialogs.finish.title')"
-    :withExclamation="true"
+    :with-exclamation="true"
     :message="t('annotation.dialogs.finish.message')"
-    :cancelButton="{
+    :cancel-button="{
       label: t('actions.cancel'),
       icon: 'pi pi-times',
       severity: 'primary',
       outlined: true,
     }"
-    :confirmButton="{
+    :confirm-button="{
       label: t('actions.confirm'),
       icon: 'pi pi-check',
       severity: 'primary',
@@ -147,6 +263,19 @@
       {{ $t("annotation.dialogs.finish.description_part2") }}
     </template>
   </MoleculeDialogConfirm>
+
+  <OverlayPanel ref="tagOverlayPanel">
+    <AtomPophover
+      v-if="spanService.tagContextMenuSpan.value"
+      :plugin-value="spanService.tagContextMenuSpan.value?.verified ? Status.VERIFIED : Status.PENDING"
+      :span="spanService.tagContextMenuSpan.value"
+      :plugin-name="tagPluginName"
+      :is-annotation-editable="isAnnotationEditable"
+      @update:plugin-value="onStatusUpdate"
+      @remove="onRemoveFromPophover"
+      @edit="onEditFromPophover"
+    />
+  </OverlayPanel>
 </template>
 
 <script src="./organism-annotation-component.ts"></script>
@@ -169,5 +298,52 @@
 
 .p-tooltip-top .p-tooltip-arrow {
   padding: 1.5px 0 !important;
+}
+
+.context-wrapper {
+  position: relative;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.context-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    /* Haut */
+      repeating-linear-gradient(to right, #b0b0b0 0 6px, transparent 6px 12px) top/100% 1.5px no-repeat,
+        /* Bas */
+      repeating-linear-gradient(to right, #b0b0b0 0 6px, transparent 6px 12px) bottom/100% 1.5px no-repeat,
+        /* Gauche */
+      repeating-linear-gradient(to bottom, #b0b0b0 0 6px, transparent 6px 12px) left/1.5px 100% no-repeat,
+        /* Droite */
+      repeating-linear-gradient(to bottom, #b0b0b0 0 6px, transparent 6px 12px) right/1.5px 100% no-repeat;
+
+}
+
+.p-splitter-vertical > .p-splitter-gutter {
+  height: 14px;
+  width: 100%;
+}
+.p-splitter-horizontal > .p-splitter-gutter {
+  width: 14px;
+  height: 100%;
+}
+
+.transcription-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100% - 50px);
+}
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
 }
 </style>

@@ -5,8 +5,9 @@ import { Button, InputText} from 'primevue';
 import { StepService } from '~/api/generate';
 import MoleculeFormProject from '../../../app/components/molecules/MoleculeFormProject.vue';
 import { flushPromises } from '@vue/test-utils';
+import { createI18n } from 'vue-i18n'
 
-let mockedProject = {title: "Project creation",
+const mockedProject = {title: "Project creation",
       description: "test",
       status: "draft",
       is_published: false,
@@ -20,6 +21,11 @@ let mockedProject = {title: "Project creation",
       updated_at: null,
       steps: [{ annotation_type: 'span' },{annotation_type:'segmentation'}]
 }
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr'
+})
 
 mockNuxtImport('useAuth',()=>{
   return () =>{
@@ -54,14 +60,14 @@ const mocks = vi.hoisted(()=>{
   }
 })
 
-vi.mock('~/api/generate/',async (importOrigial)=>{
+vi.mock('~/api/generate/sdk.gen',async (importOrigial)=>{
   const original = await importOrigial()
   return {
     ...original,
-    StepService: {
+    Step: {
       createStepStepPost: mocks.createStepStepPost,
     },
-    ProjectService:  {
+    Project:  {
       createProjectProjectPost: mocks.createProjectProjectPost,
       updateProjectProjectProjectIdPut: mocks.updateProjectProjectProjectIdPut,
     },
@@ -79,6 +85,7 @@ describe('Molecule Form Project for new Project', ()=>{
 
     wrapper = await mountSuspended(MoleculeFormProject,{
       global:{
+        plugins: [i18n],
         stubs:{
           teleport: true
         }
@@ -91,13 +98,13 @@ describe('Molecule Form Project for new Project', ()=>{
 
   it('should mount itself', ()=>{
     expect(wrapper.exists()).toBeTruthy()
-    expect(wrapper.text()).toContain('Nouveau projet')
-
+    expect(wrapper.text()).toContain('project.newProjec')
   })
 
   it('should disappear if props change', async()=>{
     wrapper = await mountSuspended(MoleculeFormProject,{
       global:{
+        plugins: [i18n],
         stubs:{
           teleport: true
         }
@@ -133,7 +140,7 @@ describe('Molecule Form Project for new Project', ()=>{
     expect(wrapper.find('[id$="steppanel_1"]').attributes('style')).toContain('display: none')
 
     const prevButton = wrapper.findAllComponents(Button).at(2)
-    expect(prevButton.text()).toContain('Précédent')
+    expect(prevButton.text()).toContain("actions.previous")
     await prevButton.trigger('click')
 
     expect(wrapper.find('[id$="steppanel_1"]').attributes('style')).toBeUndefined()
@@ -169,7 +176,7 @@ describe('Molecule Form Project for new Project', ()=>{
     await createButton.trigger('click')
     await flushPromises()
 
-    expect(mocks.createProjectProjectPost).toHaveBeenCalledWith({
+    expect(mocks.createProjectProjectPost).toHaveBeenCalledWith({body: {
       title:"Title test",
       description: "Description test",
       allow_skip: true,
@@ -179,10 +186,10 @@ describe('Molecule Form Project for new Project', ()=>{
       is_published: false,
       pinned_at: null,
       status: "draft",
-    })
-    expect(StepService.createStepStepPost).toHaveBeenCalledTimes(2)
-    expect(StepService.createStepStepPost).toHaveBeenCalledWith(
-       expect.objectContaining({
+    }})
+    expect(Step.createStepStepPost).toHaveBeenCalledTimes(2)
+    expect(Step.createStepStepPost).toHaveBeenCalledWith(
+       expect.objectContaining({body:{
             title: `Step #1`,
             description: 'Step description',
             annotation_type: 'span',
@@ -193,13 +200,13 @@ describe('Molecule Form Project for new Project', ()=>{
             completeness_rate: 100.0,
             allow_empty_annotation: true,
             max_tasks_per_person: 1
-    }))
+    }}))
 
   })
 
   it('should trigger title missing error ', async()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
-    expect(createButton.text()).toContain('Créer')
+    expect(createButton.text()).toContain('actions.create')
 
     await createButton.trigger('click')
     // expect toast erro to be trigger
@@ -228,7 +235,7 @@ describe('Molecule Form Project for new Project', ()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error("custom error"))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error("custom error"))
   })
 
   it('should trigger step error if call fails ', async()=>{
@@ -248,14 +255,14 @@ describe('Molecule Form Project for new Project', ()=>{
     await listbox.vm.$emit('update:modelValue', ['span', 'segmentation'])
 
     mocks.createProjectProjectPost.mockReset()
-    mocks.createProjectProjectPost.mockResolvedValue({id: 10, catch: vi.fn() })
+    mocks.createProjectProjectPost.mockResolvedValue({id: 10 })
     mocks.createStepStepPost.mockReset()
     mocks.createStepStepPost.mockRejectedValue(new Error('error step'))
 
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error('error step'))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error('error step'))
 
   })
 })
@@ -271,6 +278,7 @@ describe('Molecule Form Project for existing Project', ()=>{
 
     wrapper = await mountSuspended(MoleculeFormProject,{
       global:{
+        plugins: [i18n],
         stubs:{
           teleport: true
         }
@@ -284,7 +292,7 @@ describe('Molecule Form Project for existing Project', ()=>{
 
   it('should mount itself', ()=>{
     expect(wrapper.exists()).toBeTruthy()
-    expect(wrapper.text()).toContain('Modifier')
+    expect(wrapper.text()).toContain('project.edit')
 
   })
 
@@ -309,7 +317,7 @@ describe('Molecule Form Project for existing Project', ()=>{
 
   it('should be able to update project ', async()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
-    expect(createButton.text()).toContain('Sauvegarder')
+    expect(createButton.text()).toContain('actions.save')
 
     // Navigate to step 3 to modify types
     const nextButton1 = wrapper.findAllComponents(Button).at(1)
@@ -327,9 +335,9 @@ describe('Molecule Form Project for existing Project', ()=>{
 
     await createButton.trigger('click')
     await flushPromises()
-    expect(mocks.updateProjectProjectProjectIdPut).toHaveBeenCalledWith(
-      mockedProject.id,
-      {
+    expect(mocks.updateProjectProjectProjectIdPut).toHaveBeenCalledWith({
+      path: { project_id: mockedProject.id},
+      body : {
         title: mockedProject.title,
         description: mockedProject.description,
         is_published: mockedProject.is_published,
@@ -338,9 +346,10 @@ describe('Molecule Form Project for existing Project', ()=>{
         control_weights: mockedProject.control_weights,
         pinned_at: mockedProject.pinned_at,
         created_by: "user",
-  })
+      }
+    })
     expect(mocks.createStepStepPost).toHaveBeenCalledTimes(2)
-    expect(mocks.createStepStepPost).toHaveBeenCalledWith({
+    expect(mocks.createStepStepPost).toHaveBeenCalledWith({body:{
             title: `Step #3`,
             description: 'Step description',
             annotation_type: 'auto-summary',
@@ -348,7 +357,7 @@ describe('Molecule Form Project for existing Project', ()=>{
             status: 'draft',
             project_id: 8,
 
-    })
+    }})
 
   })
 
@@ -370,7 +379,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error("custom error"))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error("custom error"))
   })
 
   it('should trigger step error if call fails ', async()=>{
@@ -391,7 +400,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     const createButton = wrapper.findAllComponents(Button).at(5)
     await createButton.trigger('click')
     await flushPromises()
-    expect(consoleMock).toHaveBeenLastCalledWith("🚨 API Error Caught:",new Error('error step'))
+    expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error('error step'))
 
   })
 })

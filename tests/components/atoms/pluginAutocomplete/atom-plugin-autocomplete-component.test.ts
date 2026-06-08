@@ -1,10 +1,16 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import AtomPluginAutocomplete from '@/components/atoms/pluginAutocomplete/AtomPluginAutocomplete.vue'
+import AtomPluginAutocomplete from '@/components/atoms/plugin/pluginAutocomplete/AtomPluginAutocomplete.vue'
 import PrimeVue from 'primevue/config'
 import { AutoComplete } from 'primevue'
 import { nextTick, ref } from 'vue'
+import { createI18n } from 'vue-i18n'
 
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr',
+  messages: { fr: {} }
+})
 // Mock du composable useTopicList
 vi.mock('~/composables/useTopicList', () => ({
   useTopicList: () => ({
@@ -19,7 +25,7 @@ vi.mock('~/api/generate',async (importOriginal) => {
   const actual =  await importOriginal()
   return {
     ...actual,
-    PluginService: {
+    Plugin: {
       searchPluginsPluginsPluginIdSearchGet: vi.fn().mockResolvedValue([
         { id: 1, label: 'Option A', ext_id: 'a' }
       ])
@@ -32,7 +38,7 @@ describe('AtomPluginAutocomplete.vue', () => {
   let pluginItemsConfigMock: any
 
   beforeEach(() => {
-    pluginMock = ref({ id: 1, name: 'Plugin test' })
+    pluginMock = ref({ id: 1, name: 'Plugin test', config_data:{type:"plugin_static_data"} })
     chipListMock = ref([])
     pluginItemsConfigMock = ref([
       { id: 1, ext_id: 'ext1', label: 'Option A' },
@@ -46,7 +52,7 @@ describe('AtomPluginAutocomplete.vue', () => {
   function createWrapper(propsOverride = {}) {
     return mount(AtomPluginAutocomplete, {
       global: {
-        plugins: [PrimeVue],
+        plugins: [PrimeVue,i18n],
         provide: {
           chipList: chipListMock,
           isAnnotationEditable: true
@@ -80,11 +86,6 @@ describe('AtomPluginAutocomplete.vue', () => {
     wrapper.vm.keepDropdownOpen()
   })
 
-  it('ne rend pas le AutoComplete principal si index >= 3', () => {
-    const wrapper = createWrapper({ index: 3 })
-    expect(wrapper.findComponent(AutoComplete).exists()).toBe(false)
-  })
-
   it('charge les options depuis pluginItemsConfig', async () => {
     const wrapper = createWrapper()
     await flushPromises()
@@ -95,11 +96,13 @@ describe('AtomPluginAutocomplete.vue', () => {
   it('met à jour le filtre et trie les options', async () => {
     const wrapper = createWrapper()
     await flushPromises()
-    wrapper.vm.handleFilter({ value: 'B' })
+    expect(wrapper.vm.sortedOptionsByFilter.length).toBe(2)
+    wrapper.vm.handleFilter({ query: 'B' })
     await nextTick()
 
     const sorted = wrapper.vm.sortedOptionsByFilter
-    expect(sorted[0].label).toBe('Option A')
+    expect(sorted.length).toBe(1)
+    expect(sorted[0].label).toBe('Option B')
   })
 
   it('met à jour chipList si un élément est retiré', async () => {
@@ -115,7 +118,7 @@ describe('AtomPluginAutocomplete.vue', () => {
     const topicList = ref([{ labels: [] }])
     const wrapper2 = mount(AtomPluginAutocomplete, {
       global: {
-        plugins: [PrimeVue],
+        plugins: [PrimeVue,i18n],
         provide: {
           chipList: chipListMock,
           isAnnotationEditable: true
@@ -147,7 +150,7 @@ describe('AtomPluginAutocomplete.vue', () => {
 
     const wrapper = mount(AtomPluginAutocomplete, {
       global: {
-        plugins: [PrimeVue],
+        plugins: [PrimeVue,i18n],
         provide: {
           isAnnotationEditable: true
         },

@@ -1,26 +1,77 @@
 <template>
-  <transcription-container class="flex flex-col gap-2 ">
-    <Tag
-      v-if="options.timecode_bloc"
-      severity="secondary"
-      :value="timestampToUnix(local.tcin)"
-      class="w-fit bg-surface-200 cursor-pointer"
-      @click="$emit('handleWordClick',{tcin: local.tcin, tcout:local.tcout, event: $event})"
-    />
-    <span-transcription-wrapper class=" bg-white rounded-md scroll-m-12 inline-flex flex-wrap gap-y-6 customText w-[75ch] border-l-inherit py-6 px-2 " >
-      <div v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
-        @drop="handleDrop" @dragleave="removeSpanPreview" @dragover="addSpanPrewiev" @click="$emit('handleWordClick',{tcin: word.tcin, event: $event, tcout:word.tcout})"
-        :data-tc="word.tcin" :key="word.tcin" :tcin="unixToTimestamp(word.tcin)" :tcout="unixToTimestamp(word.tcout)"
-        :class="{'inline-block px-[2px] hover:bg-surface-200 relative  ': true, 'text-active  ': playerTime > unixToTimestamp(word.tcin),}">
+  <transcription-container class="flex flex-col gap-2 w-full min-w-0">
+    <div data-ignore-selection class="flex justify-between">
+      <div class="flex gap-3">
+        <Tag
+          v-if="options.timecode_bloc && local.type != 'global-summary'"
+          severity="secondary"
+          :value="timestampToUnix(local.tcin)"
+          class="w-fit bg-surface-200 cursor-pointer"
+          @click="$emit('handleWordClick',{tcin: local.tcin, tcout:local.tcout, event: $event})"
+        />
+        <div
+          v-if="local?.label && isEvaluatedSpan"
+        >
+        <span-transcription-wrapper class="bg-white rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
+          <div
+            v-for="word in normalizedLabel.sublocalisations.localisation"
+            :key="word.tcin"
+            :data-tc="word.tcin"
+            :tcin="word.tcin"
+            :tcout="word.tcout"
+            :class="{'inline-block hover:bg-surface-200 relative whitespace-pre font-bold': true, 'text-active  '
+            : playerTime && !isEvaluatedSpan && playerTime > unixToTimestamp(word.tcin)}"
+            @drop="handleDrop"
+            @dragleave="removeSpanPreview"
+            @dragover="addSpanPrewiev"
+            @click="$emit('handleWordClick', {
+              tcin: word.tcin,
+              event: $event,
+              tcout: word.tcout
+            })"
+          >
+            {{ word.data.text[0] }}
+          </div></span-transcription-wrapper>
+      </div>
+      </div>
+      <div v-if="isEvaluatedSpan" class="flex items-center">
+        <Tag v-if="segmentSpanId"
+          value="1"
+          class="cursor-none"
+          severity="success"/>
+        <Button
+          icon="pi pi-ellipsis-h"
+          text
+          rounded
+          @click="openSegmentForm"
+          />
+      </div>
+    </div>
+    <span-transcription-wrapper class="bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
+       <div
+        v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
+        :key="word.tcin"
+        :data-tc="word.tcin"
+        :tcin="unixToTimestamp(word.tcin)"
+        :tcout="unixToTimestamp(word.tcout)"
+        :class="{'inline-block hover:bg-surface-200 relative whitespace-pre ': true, 'text-active  '
+        : playerTime && !isEvaluatedSpan && playerTime > unixToTimestamp(word.tcin),}"
+        @drop="handleDrop"
+        @dragleave="removeSpanPreview"
+        @dragover="addSpanPrewiev"
+        @click="$emit('handleWordClick',{tcin: word.tcin, event: $event, tcout:word.tcout})">
         {{ word.data.text[0] }}
       </div>
+      <AtomSpanForm :segmentModal="true" ref="segmentForm"/>
     </span-transcription-wrapper>
   </transcription-container>
+
 </template>
 
 <script setup lang="ts">
 import _ from 'lodash'
 import { useService } from '#imports';
+import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
 
 const { local, playerTime } = defineProps({
   local: {
@@ -30,7 +81,8 @@ const { local, playerTime } = defineProps({
   playerTime :{
     type: Number,
     default : () => 0
-  }
+  },
+  isEvaluatedSpan: { type: Boolean, default: false }
 })
 
 const { handleDrop, dragData } = useSpanService()
@@ -39,7 +91,7 @@ const {options} = useOptions()
 
 const { $application } = useService()
 const { timestampToUnix, unixToTimestamp } = $application
-const { spanArray } = useSpanService()
+const { spanArray, segmentForm } = useSpanService()
 
 defineEmits(['handleWordClick'])
 
@@ -53,40 +105,34 @@ let currentSelection : Node[]
   * @param spanId ID of the span being modified
   **/
 function reccWordDiff(startNode: Node | Node[], pin: 'start' | 'end', direction: 'shrink'|'extend',spanId: number) : Node[] {
-  let nextNode
+  const nodes = Array.isArray(startNode) ? startNode : [startNode]
+  const currentNode = nodes[nodes.length-1]
 
-  const currentNode = Array.isArray(startNode) ? startNode[startNode.length-1] : startNode
+  // when extending the end / shrinking the start we walk backwards, otherwise forwards
+  const goBackward = (direction == 'extend' && pin == 'end') || (direction == 'shrink' && pin == 'start')
 
   // find the next node based on parameters
-  if( (direction == 'extend' && pin == 'end') || (direction == 'shrink' && pin == 'start' )
-  ){
-    nextNode = currentNode.previousSibling as Element
-  }
-  else nextNode = currentNode.nextSibling as Element
-
+  let nextNode = (goBackward ? currentNode.previousSibling : currentNode.nextSibling) as Element
 
   // handle being at the end of a segment
   if (nextNode.nodeType == Node.TEXT_NODE ) {
-      nextNode = currentNode.parentElement?.parentElement
+      nextNode = currentNode.parentElement?.parentElement as Element
   }
 
   // when changing segment, chose either to start with the first word or the last one
   if(currentNode.nodeName == "TRANSCRIPTION-CONTAINER"){
-    nextNode = nextNode?.lastChild
-    nextNode = ((pin == 'end' && direction == 'extend') || (pin == 'start' && direction == 'shrink') ) ? nextNode?.lastElementChild : nextNode?.firstElementChild
+    nextNode = nextNode?.lastChild as Element
+    nextNode = (goBackward ? nextNode?.lastElementChild : nextNode?.firstElementChild) as Element
   }
 
-  if (
-    (direction == 'extend' && pin =='end' && nextNode.querySelector(`bg${spanId}`) ) ||
-    (direction == 'extend' && pin =='start' && nextNode.querySelector(`bg${spanId}`) ) ||
-    (direction == 'shrink' && pin =='end' && !nextNode.querySelector(`bg${spanId}`) ) ||
-    (direction == 'shrink' && pin =='start' && !nextNode.querySelector(`bg${spanId}`) )
- ){
-    return Array.isArray(startNode) ? startNode : [startNode]
+  // stop once the next node has crossed the span border (pin side is irrelevant here)
+  const insideSpan = Boolean(nextNode.querySelector(`bg${spanId}`))
+  if ((direction == 'extend' && insideSpan) || (direction == 'shrink' && !insideSpan)) {
+    return nodes
   }
 
   // Reccursive call by adding the nextNode in the final array
-  return  reccWordDiff(Array.isArray(startNode) ? startNode.concat([nextNode as Node]) : [startNode].concat([nextNode as Node]) ,pin,direction,spanId)
+  return reccWordDiff(nodes.concat([nextNode as Node]) ,pin,direction,spanId)
 }
 
 const addSpanPrewiev = (event : DragEvent) =>{
@@ -115,6 +161,85 @@ const removeSpanPreview = () => {
     .filter((element:Node)=>(element as Element).getAttribute('data-tc'))
     .forEach((element:Node)=>(element as Element).classList.remove('dragged_outer','dragged_inner'))
 
+}
+
+const sortedWords = computed(() =>
+  [...(local.sublocalisations?.localisation || [])].sort(
+    (wordA, wordB) =>
+      unixToTimestamp(wordA?.tcin) -
+      unixToTimestamp(wordB?.tcin)
+  )
+)
+const firstTcin = computed(() =>
+  sortedWords.value[0]?.tcin
+)
+const lastTcout = computed(() =>
+  sortedWords.value[sortedWords.value.length - 1]?.tcout
+)
+
+function getSegmentNodes(): HTMLElement[] {
+  return Array.from(
+    document.querySelectorAll(`[data-tc]`)
+  ).filter((el) => {
+    const tcin = Number(el.getAttribute('tcin'))
+    return tcin >= Number(local.tcin) && tcin <= Number(local.tcout)
+  }) as HTMLElement[]
+}
+
+
+const segmentSpanId = computed(() => {
+  const span = spanArray.value?.find((span: any) => {
+    return (
+      span?.isSegment === true &&
+      (span.tcin) === firstTcin.value &&
+      (span.tcout) === lastTcout.value
+    )
+  })
+
+  return span?.id
+})
+
+const normalizedLabel = computed(()=>
+ ({
+  data: {
+    text: [{ text: local.label || "" }],
+  },
+  label: local.label || "",
+  sublocalisations: {
+    localisation: (local.label || "")
+      .match(/[\wÀ-ÿ]+(?:['-][\wÀ-ÿ]+)*/g)
+      ?.map((word, index, arr) => ({
+        data: {
+          text: [
+            index === 0 || /(^[-']|[-']$)/.test(arr[index - 1])
+              ? word
+              : ` ${word}`
+          ]
+        },
+        tcin: index+local.label,
+        tclevel: local.tclevel,
+        tcout: (index + 1)+local.label
+      })) || []
+  },
+  tcin: local.tcin,
+  tclevel: local.tclevel,
+  tcout: local.tcout,
+  type: local.type,
+}))
+
+function openSegmentForm(event: MouseEvent) {
+  if (!segmentForm.value?.open) return
+  const nodes = getSegmentNodes()
+  const id = spanArray.value.length
+  segmentSpanId?.value ? segmentForm.value.open({span:spanArray.value[segmentSpanId.value]}):segmentForm.value.open({
+    span: {
+      id,
+      tcin: firstTcin.value,
+      tcout: lastTcout.value,
+      nodes,
+    },
+    event
+  })
 }
 
 </script>

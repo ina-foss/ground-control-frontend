@@ -6,10 +6,11 @@ import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { Paginator, Select, Skeleton} from 'primevue'
 import { mockedProject as project } from '../mock'
+import { createI18n } from 'vue-i18n'
 
 const mockedProject = ref(project)
 const mockedProjectLenght = ref(mockedProject.value.length)
-let refreshStatus = "sucess"
+const refreshStatus = ref("success")
 
 vi.mock('@/stores/refresh',()=>({
   useRefreshStore : vi.fn(()=>{
@@ -20,6 +21,10 @@ vi.mock('@/stores/refresh',()=>({
 }))
 const refreshProject = vi.fn()
 let wrapper : VueWrapper
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr'
+})
 
 mockNuxtImport('useToast', () => {
   return ()=>{
@@ -56,9 +61,13 @@ mockNuxtImport('useService',()=>{
 describe('dashboard.vue', () => {
 
   beforeEach(async()=>{
-    wrapper = await mountSuspended(Dashboard)
+    wrapper = await mountSuspended(Dashboard,{
+    global: {
+      plugins: [i18n],
+      stubs: { teleport: true },
+    }
   })
-
+  })
 
   it('can mount dashboard', async () => {
     expect(wrapper.exists()).toBe(true)
@@ -66,10 +75,6 @@ describe('dashboard.vue', () => {
     expect(wrapper.findComponent(Paginator).isVisible()).toBeFalsy()
   })
 
-
-  it("renders the Footer component",async ()=>{
-    expect(wrapper.findComponent(MoleculeFooter).exists()).toBe(true)
-  })
 
   it('should display project', async () => {
     expect(wrapper.findComponent(MoleculeProjectCard).exists()).toBe(true)
@@ -87,9 +92,9 @@ describe('dashboard.vue', () => {
     expect(wrapper.html()).toContain('right-[5px]')
 
   })
-  ,
+
   it('should change the max number of project on window size', async ()=>{
-    expect(wrapper.vm.paginatorSize).toBe(16) // default value
+    expect(wrapper.vm.paginatorSize).toBe(9) // default value
     global.innerWidth = 2600
     global.dispatchEvent(new Event('resize')) // change window width
     wrapper = await mountSuspended(Dashboard)
@@ -123,7 +128,7 @@ describe('Paginator', () => {
     await wrapper.vm.$nextTick()
     await flushPromises()
 
-    expect(paginator.props('first')).toBe(16)
+    expect(paginator.props('first')).toBe(9)
     expect(refreshProject).toHaveBeenCalled()
 
   })
@@ -155,12 +160,12 @@ describe('Paginator', () => {
   describe('Skeleton', ()=>{
 
    beforeEach(async()=>{
-      refreshStatus = 'pending'
+      refreshStatus.value = 'pending'
       mockedProject.value = []
       wrapper = await mountSuspended(Dashboard)
     })
 
-    it("should render during project fetching", ()=>{
-        expect(wrapper.findComponent(Skeleton).exists()).toBeTruthy()
+    it("should render during project fetching", async () => {
+      expect(wrapper.findComponent(Skeleton).exists()).toBeTruthy()
     })
 })

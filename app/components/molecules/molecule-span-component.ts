@@ -3,7 +3,6 @@ import type { PropType } from "vue";
 import { useOptions } from "~/stores/annotation-options";
 import _,{pullAt, find}  from 'lodash';
 import { Tag } from 'primevue';
-import AtomSpan from "../atoms/AtomSpan.vue";
 import AtomSpanDetail from "~/components/atoms/AtomSpanDetail.vue";
 import AtomSpanOption from "~/components/atoms/AtomSpanOption.vue";
 import AtomSearch from "~/components/atoms/search/AtomSearch.vue";
@@ -13,42 +12,52 @@ import atomVideoOption from '../atoms/atom-video-option.vue';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
 import MoleculeSpanControlPanel from './spanControlPanel/MoleculeSpanControlPanel.vue'
 import {Status} from "~/api/generate";
+import { useAnnotationTypeRegistry } from "~/composables/useAnnotationTypeRegistry";
+import { usePlayer } from "~/composables/usePlayer";
+import type AmaliaPlayerService from "~/services/amalia-player-service";
 
 
 export default defineComponent({
   name: "MoleculeSpan",
-  components: {MoleculeSpanControlPanel, AtomSpanDetail, AtomSpanOption,AtomSearch,AtomTranscriptionSpan, AtomSpan, atomVideoOption,AtomTaskComment, AtomSpanForm},
+  components: {MoleculeSpanControlPanel, AtomSpanDetail, AtomSpanOption,AtomSearch,AtomTranscriptionSpan, atomVideoOption,AtomTaskComment, AtomSpanForm},
   emits: ['on-segment-click', 'update:spansChanged'],
   props: {
     state: {type: String as PropType<Status>},
-    isAnnotationEditable: { type: Boolean, default: true }
+    isAnnotationEditable: { type: Boolean, default: true },
+    isEvaluatedSpan: { type: Boolean, default: false }
   },
   async setup(props, { emit, expose }) {
-
+    const { isEvaluatedSpan } = props
     const { $application } = useService()
-    const { timestampToUnix, unixToTimestamp } = $application
-    const { options } = storeToRefs(useOptions())
+    const { unixToTimestamp } = $application
+    const store = useOptions()
+    const { options } = storeToRefs(store)
 
-    const {$amalia}  = useService()
+    let $amalia : Promise<AmaliaPlayerService> | AmaliaPlayerService
 
     const playerTime = ref()
+    let intervalCheckTime : NodeJS.Timeout
 
-    onMounted(() => {
-      const interval = setInterval(() => {
+    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, handleSelectionV2,  onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged} = useSpanService()
+
+    onMounted(async()=>{
+      $amalia = await usePlayer()
+      intervalCheckTime = setInterval(() => {
         playerTime.value = $amalia.callSeek()
       }, 50);
     })
 
+    onUnmounted(()=>{
+      clearInterval(intervalCheckTime)
+    })
 
-    const {focusGroup,newFocus,spanForm, op,spanMenuSelected, spanMenu, spanArray, handleSelectionV2,  onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM} = useSpanService()
     const {pluginList } = storeToRefs(usePluginStore())
-
     const moleculeSpanControlPanelRef = ref()
 
 
-    watch(spanArray, () => {
+    watch(() => spanArray.value.length, () => {
       emit('update:spansChanged', true)
-    }, { deep: true })
+    })
 
     const blockArray = ref<HTMLDivElement|null>(null)
     const listSegment = computed(() => blockArray.value?.children)
@@ -73,27 +82,50 @@ export default defineComponent({
     let doubleClickTimeout : NodeJS.Timeout | null = null
 
     function handleWordClick (event: {tcin: number | string, event: MouseEvent}){
-      if(doubleClickTimeout){ // if the handler is triggered 2 times in less than 500ms
-        clearTimeout(doubleClickTimeout) // cancel the timeout
-        doubleClickTimeout = null
-      }
-      else {
-        if(window.getSelection()?.rangeCount){ // won't emit if user selected the word
-          doubleClickTimeout = setTimeout(()=>{
+        if (options.value.ctrlWordClick) {
+        emit('on-segment-click', event)
+      } else {
+        if (doubleClickTimeout) {
+          // if the handler is triggered 2 times in less than 500ms
+          clearTimeout(doubleClickTimeout); // cancel the timeout
+          doubleClickTimeout = null
+        } else {
+          if (window.getSelection()?.rangeCount) {
+            // won't emit if user selected the word
+            doubleClickTimeout = setTimeout(() => {
               emit('on-segment-click', event)
               doubleClickTimeout = null
-          },500)
+            }, 500);
+          }
         }
       }
-
     }
+
+    const registerAnnotation = useAnnotationTypeRegistry()
 
     onMounted(async () => {
       await nextTick()
       appendAllSpansToDOM()
+
+    registerAnnotation(
+        !isEvaluatedSpan ? 'span':'summary',
+        {
+          formatForSave: (locals,block,meta) => {
+            const patched = _.cloneDeep(block)
+
+            patched.localisation[0].sublocalisations.localisation = saveSpan(locals)
+
+            patched.timeSpent = (patched.timeSpent ?? 0) + meta.timeSpent
+
+            return patched
+          }
+        }
+      )
+
+
     })
 
-    expose({annotationFunction: saveSpan, listRefs: listSegment })
+    expose({listRefs: listSegment })
 
     await loadSpan(locals)
 
@@ -125,7 +157,8 @@ export default defineComponent({
       moleculeSpanControlPanelRef,
       focusGroup,
       handleWordClick,
-      playerTime
+      playerTime,
+      isEvaluatedSpan
     }
 
   }

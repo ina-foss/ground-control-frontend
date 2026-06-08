@@ -1,8 +1,8 @@
 <template>
   <div class=" rounded-lg w-full ">
-    <Accordion  value="0" class="w-full !bg-white rounded" >
+    <Accordion  value="0" class="w-full !bg-white dark:!bg-surface-900 rounded" >
       <AccordionPanel>
-        <AccordionHeader class="!bg-white hover:!bg-white rounded !border-t-transparent !border-l-transparent !border-r-transparent ">Synchronisation</AccordionHeader>
+        <AccordionHeader class="!bg-white dark:!bg-surface-900 hover:!bg-white dark:hover:!bg-surface-900 rounded !border-t-transparent !border-l-transparent !border-r-transparent">Synchronisation</AccordionHeader>
         <AccordionContent class="!border-transparent ">
           <div class="flex flex-col gap-[10px] text-title">
             <div class="flex justify-between items-center self-stretch py-1 ">
@@ -16,6 +16,10 @@
             <div class="flex justify-between items-center self-stretch py-1 ">
               <span>Loop segment</span>
               <ToggleSwitch v-model="options.loop_bloc" />
+            </div>
+            <div class="flex justify-between items-center self-stretch py-1 ">
+              <span>Lancement média</span>
+              <SelectButton v-model="options.ctrlWordClick" :options="[{label:'Ctrl + clic', value: true},{label:'Clic', value: false}]" option-label="label" option-value="value" size="small" />
             </div>
             <div class="flex justify-between items-center self-stretch py-1 ">
               <span>Avant le mot cliqué</span>

@@ -1,4 +1,12 @@
 {
+  "comment":{
+    "message":{
+      "successCreate": "Votre commentaire à été envoyé",
+      "successDelete": "Votre commentaire à été supprimé",
+      "errorDelete": "Echec de la suppression du commentaire : {message}",
+      "emptyComment": "Le commentaire ne peut pas être vide."
+    }
+  },
   "menu": {
     "options": "Options",
     "language": "Langue",
@@ -13,6 +21,7 @@
     "title": "Projets",
     "statusPlaceholder": "Statut",
     "newProject": "Nouveau projet",
+    "editProject": "Modifier {title}",
     "status": {
       "draft": "Brouillon",
       "pending": "En attente",
@@ -46,6 +55,114 @@
       }
     }
   },
+  "pluginForm":{
+    "selectValueError": "Veuillez sélectionner une valeur"
+  },
+  "spanForm": {
+    "context": "Contexte",
+    "missingWordsLabel": "Nombre de mots manquants",
+    "missingWordsPlaceholder": "Entrez le nombre de mots manquants",
+    "correctedTerm": "Terme corrigé",
+    "transcriptionTerm": "Terme de la transcription",
+    "correctedTermPlaceholder": "Entrez le terme corrigé",
+    "deleteConfirm": "Souhaitez-vous vraiment supprimer ce span ?",
+    "suppressionWarning": "Pour créer un span de type “suppression”, seul 1 mot doit être sélectionné.",
+    "deleteHeader": "Confirmation de suppression",
+    "groupHeader": "Groupe : propriétés",
+    "deleteGroupConfirmMessage": "Etes-vous sûr de vouloir supprimer ce groupe ?",
+    "deleteGroupConfirmTitle": "Confirmation de suppression",
+    "spanHeader": "Span : propriétés",
+    "selectSpanType": "Sélectionner un type de span parmi ces groupes",
+    "virtualSpan": {
+      "buttonTitle": "Span virtuel",
+      "virtualSpanHeader": "Span : création d’un span virtuel",
+      "role": "Rôle",
+      "dialog": {
+        "header": "L’élément que vous essayez d’insérer n’est pas autorisé car son type est inadéquat.",
+        "allowedTypesLabel": "Vous pouvez uniquement insérer des éléments de type:"
+      }
+    }
+  },
+  "contextMenu": {
+    "editProperties": "Éditer les propriétés",
+    "editBounds": "Éditer les bornes",
+    "delete": "Supprimer"
+  },
+  "moleculeFormProject":  {
+    "step": {
+      "information": "Informations",
+      "settings": "Paramètres",
+      "steps": "Étapes"
+    },
+    "form": {
+      "intro": "Entrez la configuration du projet",
+      "title": "Titre",
+      "titlePlaceholder": "Entrez le titre du projet",
+      "titleRequired": "Le titre est requis",
+      "description": "Description",
+      "descriptionPlaceholder": "Entrez la description du projet"
+    },
+    "settings": {
+      "redundancy": "Redondance",
+      "coverage": "Couverture des tâches",
+      "maxTasks": "Max tâche par personne",
+      "allowEmptyAnnotations": "Autoriser les annotations vides ?",
+      "allowSkip": "Autoriser l’abandon d’une tâche ?"
+    },
+    "steps": {
+      "available": "Disponibles",
+      "selected": "Sélectionnés"
+    }
+  },
+  "spanControlPanel": {
+    "untitledGroupErrorMessage": "Ce groupe contient une erreur, mais reste sans impact pour annoter.",
+    "emptyGroupMessage": "Une erreur a été détectée, ce groupe n’est plus utilisable."
+  },
+  "common":{
+    "no": "Non",
+    "yes": "Oui"
+  },
+  "actions": {
+    "add": "Ajouter",
+    "edit": "Éditer",
+    "modify": "Modifier",
+    "archive":"Archiver",
+    "finish":"Terminer",
+    "unarchive":"Désarchiver",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "skip": "Abandonner et quitter",
+    "save": "Enregistrer",
+    "abandon": "Abandonner et quitter",
+    "delete": "Supprimer",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "create": "Créer",
+    "upload": "Télécharger",
+    "configure": "Configurer"
+  },
+  "player": {
+    "actions": {
+      "configButton": "Configuration",
+      "shrink": "Rétrécir",
+      "expand": "Agrandir",
+      "lastTimecode": "Dernier TC"
+    },
+    "config": {
+      "title": "Configurer les boutons du player",
+      "audio": {
+        "backwardSecond": "Retour 1 seconde par 1 seconde",
+        "forwardSecond": "Avance 1 seconde par 1 seconde"
+      },
+      "video": {
+        "backward5Seconds": "Retour 5 secondes par 5 secondes",
+        "forward5Seconds": "Avance 5 secondes par 5 secondes",
+        "backwardStart": "Aller au début du média",
+        "forwardEnd": "Aller à la fin du média",
+        "forward": "Avance rapide"
+      }
+    }
+  },
   "annotation": {
     "lastAutoSave": "Sauvegarde automatique déclenchée à {time}",
     "dialogs": {
@@ -64,82 +181,148 @@
         "description_status": "Terminée",
         "description_part2": "et verrouillée."
       }
-    }
-  },
-  "spanForm": {
-    "context": "Contexte",
-    "selectValueError": "Veuillez sélectionner une valeur",
-    "missingWordsLabel": "Nombre de mots manquants",
-    "missingWordsPlaceholder": "Entrez le nombre de mots manquants",
-    "correctedTerm": "Terme corrigé",
-    "transcriptionTerm": "Terme de la transcription",
-    "correctedTermPlaceholder": "Entrez le terme corrigé",
-    "deleteConfirm": "Souhaitez-vous vraiment supprimer ce span ?",
-    "suppressionWarning": "Pour créer un span de type “suppression”, seul 1 mot doit être sélectionné.",
-    "deleteHeader": "Confirmation de suppression",
-    "groupHeader": "Groupe : propriétés",
-    "spanHeader": "Span : propriétés",
-    "selectSpanType": "Sélectionner un type de span parmi ces groupes",
-    "virtualSpan": {
-      "virtualSpanHeader": "Span : création d’un span virtuel",
-      "role": "Rôle",
-      "dialog": {
-        "header": "L’élément que vous essayez d’insérer n’est pas autorisé car son type est inadéquat.",
-        "allowedTypesLabel": "Vous pouvez uniquement insérer des éléments de type:"
-      }
-    }
-  },
-  "contextMenu": {
-    "editProperties": "Éditer les propriétés",
-    "editBounds": "Éditer les bornes",
-    "delete": "Supprimer"
-  },
-  "common":{
-    "no": "Non",
-    "yes": "Oui"
-  },
-  "actions": {
-    "edit": "Modifier",
-    "archive":"Archiver",
-    "finish":"Terminer",
-    "unarchive":"Désarchiver",
-    "cancel": "Annuler",
-    "confirm": "Confirmer",
-    "skip": "Abandonner et quitter",
-    "save": "Enregistrer",
-    "abandon": "Abandonner et quitter",
-    "delete": "Supprimer"
-  },
-  "player": {
-    "actions": {
-      "configButton": "Configuration",
-      "shrink": "Rétrécir",
-      "expand": "Agrandir",
-      "lastTimecode": "Dernier TC"
     },
-    "config": {
-      "title": "Configurer les boutons du player",
-      "audio": {
-        "backwardSecond": "Retour 1 seconde par 1 seconde",
-        "forwardSecond": "Avance 1 seconde par 1 seconde"
-      },
-      "video": {
-        "backward5Seconds": "Retour 5 secondes par 5 secondes",
-        "forward5Seconds": "Avance 5 secondes par 5 secondes",
-        "backwardFrame": "Retour image par image",
-        "forwardFrame": "Avance image par image",
-        "slowBackward": "Retour ralenti",
-        "slowForward": "Avance ralentie"
-      }
+    "lastUpdated": "Dernier enregistrement :"
+  },
+  "toast": {
+    "exportDone": {
+      "summary": "Export terminé",
+      "detail": "Le fichier « {file} » a bien été téléchargé"
     }
   },
   "steps": {
     "title": "Étapes",
     "statusPlaceholder": "Statut",
-    "empty": "Ce projet ne comporte aucune étape"
+    "empty": "Ce projet ne comporte aucune étape",
+    "tasks": {
+      "seeInstructions": "Cliquer pour consulter les instructions de cette tâche"
+    }
   },
   "strategy": {
     "show": "Stratégie > ",
     "hide": " < Stratégie"
-  }
+  },
+  "task": {
+    "creating": "Création en cours...",
+    "activation": "Activation",
+    "deactivation": "Désactivation",
+    "activateAll": "Tout activer",
+    "desactivateAll": "Tout désactiver",
+    "eligible": "{count} tâche éligible | {count} tâches éligibles",
+    "activated": "{count} tâche activée | {count} tâches activées",
+    "deactivated": "{count} tâche désactivée | {count} tâches désactivées",
+    "actionDoneFor": "{action} effectuée pour {summary}",
+    "tooltip":{
+      "eligibilityInfo": "Éligibilité des tâches\nSelon le statut attribué, une tâche peut être activée ou désactivée automatiquement.",
+      "deleteTask": "Supprimer la tâche",
+      "noEligibleActivate": "Aucune tâche éligible à activer",
+      "noEligibleDeactivate": "Aucune tâche éligible à désactiver"
+    },
+    "export": "Exporter",
+    "createTask": "Créer des tâches",
+    "addconfig": "Ajouter une configuration" ,
+    "uploadConfig": "Télécharger la configuration",
+    "seeConfigurations": "Cliquer pour consulter les configurations",
+    "uploadLimit": "Vous ne pouvez télécharger qu’une seule configuration. Supprimez-la pour en téléverser une nouvelle."
+  },
+  "plugin": {
+    "tab": {
+      "upload": "Uploader",
+      "manualConfig": "Configuration manuelle"
+    },
+    "editor": {
+      "tabForm": "Formulaire",
+      "tabJson": "JSON brut",
+      "generalInfo": "Informations générales",
+      "configData": "Configuration des données",
+      "displayConfig": "Configuration d’affichage",
+      "responseKeys": "Clés de réponse",
+      "availablePlugins": "Plugins disponibles",
+      "availablePluginKey": "extId du type (ex: 14)",
+      "availablePluginValue": "Nom du plugin enfant",
+      "noAvailablePlugins": "Aucun plugin disponible configuré",
+      "children": "Plugins enfants",
+      "addChild": "Ajouter un enfant",
+      "addRow": "Ajouter une ligne",
+      "applyJson": "Appliquer le JSON"
+    },
+    "fields": {
+      "name": "Nom",
+      "type": "Type",
+      "displayZone": "Zone d’affichage",
+      "dataProperty": "Propriété de données",
+      "dataCategories": "Catégories de données",
+      "enableSearch": "Recherche activée",
+      "configType": "Type de source",
+      "dataSource": "URL source",
+      "staticData": "Données statiques",
+      "searchQuery": "Requête de recherche (JSON)",
+      "tokenUrl": "URL Token",
+      "clientId": "Client ID",
+      "clientSecret": "Client Secret",
+      "label": "Libellé",
+      "order": "Ordre",
+      "maxItems": "Nombre max d’éléments",
+      "multipleValues": "Valeurs multiples",
+      "mainPlugin": "Plugin principal",
+      "personName": "Taper le nom",
+      "chooseRole": "Choisir un rôle",
+      "getName": "Entrer le nom",
+      "wikidata": "Wikidata"
+    },
+    "delete": {
+      "title": "Supprimer le plugin",
+      "confirm": "Êtes-vous sûr de vouloir supprimer le plugin « {name} » ?"
+    },
+    "edit": {
+      "title": "Modifier la configuration"
+    },
+    "dialog": {
+      "subtitleCreate": "Téléversez un fichier JSON ou configurez le plugin manuellement",
+      "subtitleEdit": "Mettez à jour la configuration de ce plugin",
+      "uploadHint": "Sélectionnez un fichier JSON décrivant la configuration de votre plugin.",
+      "manualHint": "Éditez directement le JSON ou utilisez le formulaire pour configurer chaque section.",
+      "acceptedFormat": "Format accepté : .json"
+    },
+    "popover": {
+      "search": "Rechercher un plugin…",
+      "count": "{n} plugin(s)",
+      "empty": "Aucun plugin ne correspond à votre recherche",
+      "expandAll": "Tout déplier",
+      "collapseAll": "Tout replier"
+    },
+    "status": {
+      "verificationStatus": "Statut de vérification",
+      "toBeVerified": "À vérifier",
+      "verified": "Vérifié",
+      "all": "Tous"
+    }
+  },
+  "taskForm":
+    {
+      "dialog":{
+          "title":"Nouvelles tâches"
+      },
+      "tabs":{
+          "upload":"Télécharger",
+          "manual":"Créer une ou plusieurs tâches manuellement"
+      },
+      "upload":{
+          "import":"Importer une ou plusieurs tâches",
+          "jsonHint":"Téléchargez un fichier JSON"
+      },
+      "steps":{
+          "info":"Informations",
+          "data":"Données"
+      },
+      "fields":{
+          "title":"Titre",
+          "instruction":"Instruction",
+          "endDate":"Date de fin"
+      },
+      "placeholders":{
+          "title":"Entrez le titre de la tâche",
+          "instruction":"Entrez l'instruction de tâche"
+      }
+    }
 }

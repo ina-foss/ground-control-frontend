@@ -43,6 +43,7 @@ export default defineComponent({
 
     function invertInterface() {
       //afficher la zone de text a chercher
+      selectedSearch.value = '';
       searchInterface.value = !searchInterface.value
     }
 
@@ -74,6 +75,29 @@ export default defineComponent({
       }
     })
 
+    const highlightWordDiv = (wordDiv: Element) => {
+      const text = extractTextFromSpan(wordDiv)
+      const regex = new RegExp(`(${selectedSearch.value})`, "gi");
+      if (!regex?.test(text)) return
+
+      const splittedText = text.split(regex)
+      const textNode = [...wordDiv.childNodes].filter(node => node.nodeType == 3).pop()
+      textNode?.remove()
+      splittedText.forEach((substring, index) => {
+        if (index % 2) {
+          const mark = document.createElement('mark')
+          mark.innerText = substring
+          mark.classList.add('highlight')
+          mark.style.backgroundColor = '#0b7698'
+          mark.style.color = 'white'
+          wordDiv.appendChild(mark)
+        } else {
+          wordDiv.appendChild(document.createTextNode(substring))
+        }
+      })
+      iterableSegment.value.push(wordDiv); // Ajouter le mot surligné à la liste
+    }
+
     const highlightResults = () => {
       document.querySelectorAll(".highlight").forEach(mark => {
         const parent = mark.parentNode;
@@ -94,7 +118,6 @@ export default defineComponent({
           const regex = new RegExp(`(${selectedSearch.value})`, "gi");
           const text = span.querySelector('.customText')?.textContent
           if (text) {
-            const text = span.querySelector('.customText')?.textContent
             if (text.match(regex)) {
               const splittedText = text.split(regex)
               const newHTML = splittedText.map((part, i) =>
@@ -111,30 +134,7 @@ export default defineComponent({
             }
           } else {
             const words = span?.querySelectorAll('.inline-block');
-            words.forEach((wordDiv) => {
-              const text = extractTextFromSpan(wordDiv).toLowerCase();
-              if (text?.match(regex)) {
-                const splittedText = text.split(regex)
-                const textNode = [...wordDiv.childNodes].filter(node=>node.nodeType == 3).pop()
-                textNode?.remove()
-                splittedText.forEach((substring,index)=>{
-                  if(index%2){
-                    const mark = document.createElement('mark')
-                    mark.innerText = substring
-                    mark.classList.add('highlight')
-                    mark.style.backgroundColor = '#0b7698'
-                    mark.style.color = 'white'
-                    wordDiv.appendChild(mark)
-                    }
-                  else{
-                    wordDiv.appendChild(document.createTextNode(substring))
-                  }
-                })
-                // newTextNode.innerHTML = text.replace(regex, '<mark class="highlight" style="background-color: #0b7698; color: white;">$1</mark>');
-                iterableSegment.value.push(wordDiv); // Ajouter le mot surligné à la liste
-                // iterableSegmentSpan.value.push(span); // Ajouter le bloc contenant le mot surligné à la liste
-              }
-            });
+            words.forEach(highlightWordDiv);
           }
 
         }
@@ -163,7 +163,7 @@ export default defineComponent({
         } else {
           selectedSpan.value = [];
           selectedSpan.value = list.value.filter((el: HTMLDivElement) =>
-              extractTextFromSpan(el).toLowerCase().includes(value.toLowerCase())
+              new RegExp(value, 'i').test(extractTextFromSpan(el))
           );
           searchIndex.value = 0;
           highlightResults();

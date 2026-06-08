@@ -1,12 +1,11 @@
 import PrimeVue from 'primevue/config';
-import {expect, describe, it }  from 'vitest'
+import {expect, describe, it, vi }  from 'vitest'
 import type { VueWrapper } from '@vue/test-utils'
 import { flushPromises, mount } from '@vue/test-utils'
 import { mockNuxtImport} from "@nuxt/test-utils/runtime";
-import { Button, Dialog, StepList,Stepper, StepPanels, Step, FileUpload} from 'primevue';
+import { Button, Dialog, StepList,Stepper, StepPanels, Step, FileUpload, Tab} from 'primevue';
 import MoleculeFormTask from '~/components/molecules/MoleculeFormTask.vue';
-import { TaskDataType, AnnotationService, TaskService, MediaService, Status as TaskStatus, Status as AnnotationStatus } from '~/api/generate';
-
+import { createI18n } from 'vue-i18n'
 
 const mockedStepObject = {
                       "title": "Step #3",
@@ -26,6 +25,11 @@ const mockedStepObject = {
                       "expiration_date" : "2025-04-09T14:44:37.700049"
                     }
 
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr'
+})
+
 describe('Molecule Form Task',()=>{
 
   let wrapper: VueWrapper
@@ -43,13 +47,13 @@ describe('Molecule Form Task',()=>{
       }
     })
 
-    vi.mock('~/api/generate/',async (importOrigial)=>{
+    vi.mock('~/api/generate/sdk.gen',async (importOrigial)=>{
       const original = await importOrigial()
       return {
         ...original,
-        TaskService: {createTaskTaskPost: vi.fn().mockResolvedValue({id: 1}) },
-        MediaService:  {createMediaMediaPost: vi.fn().mockResolvedValue({id: 2}) },
-        AnnotationService: {createAnnotationAnnotationPost: vi.fn().mockResolvedValue({id: 3}) },
+        Task: {createTaskTaskPost: vi.fn().mockResolvedValue({id: 1}) },
+        Media:  {createMediaMediaPost: vi.fn().mockResolvedValue({id: 2}) },
+        Annotation: {createAnnotationAnnotationPost: vi.fn().mockResolvedValue({id: 3}) },
       }
     })
   })
@@ -60,7 +64,7 @@ describe('Molecule Form Task',()=>{
         stubs: {
           teleport: true,
         },
-       plugins: [PrimeVue],
+       plugins: [PrimeVue, i18n],
        components: {
        Dialog,
        Stepper,
@@ -68,6 +72,7 @@ describe('Molecule Form Task',()=>{
         FileUpload,
        Step,
        StepPanels,
+       Tab
        },
        },
       props:{
@@ -80,57 +85,69 @@ describe('Molecule Form Task',()=>{
   it('should mount',async ()=>{
     expect(wrapper.exists()).toBeTruthy()
     expect(wrapper.findComponent(FileUpload).exists()).toBeTruthy()
-    expect(wrapper.findAllComponents(Button).length).toBe(5)
-    expect(wrapper.text()).toContain('Nouvelle')
+    expect(wrapper.findAllComponents(Button).length).toBe(7)
+    expect(wrapper.text()).toContain('taskForm.dialog.title')
   })
 
-  it('click the create button', async ()=>{
-      await wrapper.find('input').setValue('Task title')
-      await wrapper.findAll(`input`).at(1).setValue('Task instruction')
+  it('Create Task manually', async ()=>{
+        const manualTab = wrapper.findAllComponents(Tab)
+          .find(t => t.text().includes('manual'))
 
-      const file = new File(['{"asset": {"url": "http://example.com", "media_type": "video", "player_parameters": {}}}'], 'test.json', { type: 'application/json' });
-      const fileUpload = wrapper.findComponent(FileUpload);
-      await fileUpload.vm.$emit('select', { files: [file] });
+        expect(manualTab).toBeTruthy()
+        await manualTab!.trigger('click')
+        const file = new File(
+          ['{"asset":{"url":"http://example.com","media_type":"video","player_parameters":{}}}'],
+          'test.json',
+          { type: 'application/json' }
+        )
 
-      // Wait for the file reader to populate the fileData array
-      await new Promise(resolve => setTimeout(resolve, 500));
-      await wrapper.vm.$nextTick()
+        const fileUpload = wrapper.findComponent(FileUpload)
+        await fileUpload.vm.$emit('select', { files: [file] })
+        await wrapper.vm.$nextTick()
 
-      await wrapper.find('button[aria-label="Créer"]').trigger('click')
-      expect(MediaService.createMediaMediaPost).toHaveBeenCalledOnce()
-      expect(MediaService.createMediaMediaPost).toHaveBeenLastCalledWith({url: "http://example.com", type: "video", player_parameters: {}})
-      expect(TaskService.createTaskTaskPost).toHaveBeenCalledOnce()
-      expect(TaskService.createTaskTaskPost).toHaveBeenLastCalledWith({name: 'Task title',
-        expiration_date : null, instruction:'Task instruction', data_type: TaskDataType.AMALIA, status: TaskStatus.DRAFT, lead_time: null, step_id: mockedStepObject.id, media_id: 2  })
+        // Wait for the file reader to populate the fileData array
+        await new Promise(resolve => setTimeout(resolve, 500));
+        await wrapper.vm.$nextTick()
 
-      // Wait for all asynchronous operations to complete
-      await flushPromises()
+        const createBtn = wrapper.findAll('button')
+          .find(b => b.text().includes('actions.create'))
 
-      expect(AnnotationService.createAnnotationAnnotationPost).toHaveBeenCalledOnce()
-      expect(AnnotationService.createAnnotationAnnotationPost).toHaveBeenCalledWith({
-      annotation:{
-        user_email: 'user@localhost.com',
-        annotation_status: AnnotationStatus.DRAFT,
-        version: 0,
-        result: {
-          asset : {
-            url : "http://example.com",
-            player_parameters : {},
-            media_type : "video"
-          }
+        expect(createBtn).toBeTruthy()
+
+        await createBtn!.trigger('click')
+        expect(Media.createMediaMediaPost).toHaveBeenCalledOnce()
+        expect(Media.createMediaMediaPost).toHaveBeenLastCalledWith({body:{url: "http://example.com", type: "video", player_parameters: {}}})
+        expect(Task.createTaskTaskPost).toHaveBeenCalledOnce()
+        expect(Task.createTaskTaskPost).toHaveBeenLastCalledWith({body:{name: 'test',
+          expiration_date : null, instruction:'', data_type: TaskDataType.AMALIA, status:Status.DRAFT, lead_time: null, step_id: mockedStepObject.id, media_id: 2  }})
+
+        // Wait for all asynchronous operations to complete
+        await flushPromises()
+
+        expect(Annotation.createAnnotationAnnotationPost).toHaveBeenCalledOnce()
+        expect(Annotation.createAnnotationAnnotationPost).toHaveBeenCalledWith({body:{
+        annotation:{
+          user_email: 'user@localhost.com',
+          annotation_status: Status.DRAFT,
+          version: 0,
+          result: {
+            asset : {
+              url : "http://example.com",
+              player_parameters : {},
+              media_type : "video"
+            }
+          },
+          task_id : 1
         },
-        task_id : 1
-      },
-      association: {
-        annotation_id: 0,
-        task_id : 1,
-        direction: 'in'
-      }
+        association: {
+          annotation_id: 0,
+          task_id : 1,
+          direction: 'in'
+        }
+      }})
+
+        expect(wrapper.emitted()).toHaveProperty('toggle-dialog')
+        expect(wrapper.emitted()).toHaveProperty('refresh-data')
     })
-
-      expect(wrapper.emitted()).toHaveProperty('toggle-dialog')
-      expect(wrapper.emitted()).toHaveProperty('refresh-data')
-  })
-
 
 })

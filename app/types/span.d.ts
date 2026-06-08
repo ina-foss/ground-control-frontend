@@ -14,6 +14,7 @@ declare interface SpanBase {
 
 declare interface Span extends SpanBase {
     deletedItems: number,
+    verified:boolean
     /**
      * Text extracted from {@link nodes}
      *
@@ -24,7 +25,8 @@ declare interface Span extends SpanBase {
     nodes: Node[],
     tcin: number | string,
     tcout: number | string,
-    plugins: Array
+    isSegment?: boolean,
+    plugins: PluginAutocompleteValueDTO[]
   }
 
 declare interface SpanGroup extends SpanBase  {
@@ -37,14 +39,14 @@ declare interface SpanGroup extends SpanBase  {
         }
       }
     ],
-    plugins: Array,
+    plugins: PluginAutocompleteValueDTO[],
     tcin: number | string,
     tcout: number | string,
   }
 
 declare interface VirtualSpan extends SpanBase {
     deletedItems?: number,
-    plugins: Array
+    plugins: PluginAutocompleteValueDTO[]
 }
 
 declare type AnySpan = Span | SpanGroup | VirtualSpan

@@ -4,17 +4,23 @@ import MoleculeSpan from "~/components/molecules/MoleculeSpan.vue";
 import MoleculeSegmentation from "~/components/molecules/MoleculeSegmentation.vue";
 import MoleculeTranscription from "~/components/molecules/MoleculeTranscription.vue";
 import _,{sortBy} from 'lodash';
-import {Status as AnnotationStatus, Permission, Status as TaskStatus} from '~/api/generate';
 import { useService, useI18n } from "#imports";
 import MoleculeTabs from "~/components/molecules/MoleculeTabs.vue";
 import {useTcOffset} from "~/composables/useTcOffset";
+import useTimeline from "~/composables/useTimeline";
 import AtomSearch from "~/components/atoms/search/AtomSearch.vue";
 import SpanSkeleton from "~/components/molecules/SpanSkeleton.vue";
 import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/MoleculeDialogConfirm.vue";
+import MoleculeVideoSegmentation from "~/components/molecules/videoSegmentation/MoleculeVideoSegmentation.vue"
+import AmaliaPlayerService from "~/services/amalia-player-service";
+import {resetPlayer} from "~/composables/usePlayer";
+import AtomPophover from "~/components/atoms/pophover/AtomPophover.vue";
+import { nextTick } from 'vue'
 
 export default defineComponent({
   name: "OrganismAnnotation",
   components:{
+      AtomPophover,
     MoleculeAnnotationLeftPanel,
     MoleculeSpan,
     MoleculeSegmentation,
@@ -22,7 +28,8 @@ export default defineComponent({
     AtomSearch,
     MoleculeTranscription,
     SpanSkeleton,
-    MoleculeDialogConfirm
+    MoleculeDialogConfirm,
+    MoleculeVideoSegmentation
   },
   props: {
     data: {
@@ -43,12 +50,13 @@ export default defineComponent({
   },
   emits: [ 'submit-annotation', 'finish-annotation', 'skip-annotation' ],
   setup(props, {emit}) {
-
+    const transcriptionContainer = ref<HTMLElement | null>(null)
     const { data, annotationsIn, annotationsOut, allFetched } = toRefs(props)
+    const spanService = useSpanService(true)
     const { t } = useI18n()
     const authStore = useAuth()
     const optionStore = useOptions()
-    const {$application} = useService()
+    const {$application,$amalia} = useService()
     const {addTimecodeHistory} = useTimecodeHistory()
     const { unixToTimestamp  } = $application
     const{setTcOffset}= useTcOffset()
@@ -58,10 +66,14 @@ export default defineComponent({
     const tabsRef = ref()
     const abondanDialog = ref(false)
     const finishDialog = ref(false)
-
+    const isPlaying  = ref(false)
+    const currentTime = ref(0);
+    const moleculeAnnotationRef = ref()
+    const { pluginList } = storeToRefs(usePluginStore())
     const isPlayerFocused = ref(false)
+    const { getPluginList} = storeToRefs(usePluginStore())
     const handleFocusElement = ({ div }:{div: HTMLDivElement}) => {
-        let index = _.findIndex(moleculeAnnotationRef.value.listRefs,(el)=> el == div)
+        const index = _.findIndex(moleculeAnnotationRef.value.listRefs,(el)=> el == div)
         index != -1 ? scrollToSegment({bestIndex: index}) : div.scrollIntoView({'behavior': 'smooth', 'block' : 'center'})
     }
     const handleSelection = () => {
@@ -71,20 +83,23 @@ export default defineComponent({
         return _.uniq(moleculeAnnotationRef.value?.listRefs)
     });
 
-    const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+    const isAdmin = computed(() => {
+      const admin =  $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN)
+      return admin
+    });
     const colors = ref(['#BEBEBE'])
     const topics = ref([])
     const videoSrc = ref(annotationsIn.value?.[0]?.result.asset.url)
-    const moleculeAnnotationRef = ref()
+    const media_type = ref(annotationsIn.value?.[0]?.result.asset.media_type)
     const moleculeAnnotationLeftPanelRef= ref()
     const { userEmail } = storeToRefs(authStore)
     const { options } = storeToRefs(optionStore)
-    const annotationStatus = AnnotationStatus.DONE
+    const annotationStatus = Status.DONE
     const config = ref(null)
     const route = useRoute();
     let bestIndex = 0
     const annotationInfo = computed< {index: number, id: number} | null>(() => {
-      if (!allFetched) return null;
+      if (!allFetched.value) return null;
       return annotationsOut.value.reduce<{index: number, id: number} | null>((info, annotation, index) => {
         if (annotation.user_email == userEmail.value || annotation.user_email == route.query.email) {
           return { index, id: annotation.id };
@@ -94,56 +109,121 @@ export default defineComponent({
     });
 
     const forbiddenStatuses = [
-      TaskStatus.ARCHIVED,
-      TaskStatus.SKIPPED
+     Status.ARCHIVED,
+     Status.SKIPPED
     ]
 
-    const allow_skip = computed(() => getParameters.value.allow_skip && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != AnnotationStatus.DONE)
-    const isAnnotationEditable = computed(()=> route.query.mode !='read' && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != AnnotationStatus.DONE &&
-     (isAdmin.value && !route.query.email || !isAdmin.value))
+    function getMetadataBlock(result: any,type: string){
+      if( !Array.isArray(result.data)) return result.data.type != type ? null : result.data
+      if( result.data.length == 1) return result.data[0].type != type ? null : result.data[0]
+      return result.data.find(block => block.type == type) ?? null
+    }
+
+    const allow_skip = computed(() => getParameters.value.allow_skip && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
+    const isAnnotationEditable = computed(()=> route.query.mode !='read' && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
 
     const annotation_type = data.value.step.annotation_type
 
+    const typeBlock = computed(() =>
+      annotation_type === "span" &&
+      annotationsIn.value?.[0]?.result?.data?.length === 2
+        ? "summary"
+        : "transcription"
+    )
+    const amaliaTranscriptionData = computed(() => {
+      const result = annotationsIn.value?.[0]?.result;
+      if (!result?.data) return null;
+      if (annotation_type === "span" && result.data.length !== 1) {
+        return result.data[1];
+      }
+      return null;
+    });
+
+    const isEvaluatedSpan = computed(() => {
+      return Boolean(amaliaTranscriptionData.value);
+    });
 
     const userAnnotations = computed(() => { // return array of users annotations
       let response = []
-      if (allFetched && annotationInfo.value != null) {
+      if (allFetched.value && annotationInfo.value != null) {
         const annotation = annotationsOut.value[annotationInfo.value.index];
 
-        if (annotation?.result?.data?.localisation?.[0]?.sublocalisations?.localisation) {
-          response = [...annotation.result.data.localisation[0].sublocalisations.localisation].filter(el=>el?.data);
+        if (getMetadataBlock(result.value, typeBlock.value).localisation?.[0]?.sublocalisations?.localisation) {
+          response = [...getMetadataBlock(result.value, typeBlock.value).localisation[0].sublocalisations.localisation].filter(el=>el?.data);
         }  }
       return response
     })
 
     const spans = computed(()=>{
       let response = []
-      if (allFetched && annotationInfo.value != null) {
-        const annotation = annotationsOut.value[annotationInfo.value.index];
+      if (allFetched.value && annotationInfo.value != null) {
 
-        if (annotation?.result?.data?.localisation?.[0]?.sublocalisations?.localisation) {
-          response = [...annotation.result.data.localisation[0].sublocalisations.localisation].filter(el=>!el.data);
+        if (getMetadataBlock(result.value, typeBlock.value).localisation?.[0]?.sublocalisations?.localisation) {
+          response = [...getMetadataBlock(result.value, typeBlock.value).localisation[0].sublocalisations.localisation].filter(el=>!el?.data);
         }  }
       return response
     })
 
+    function normalizeAndSplit(obj) {
+      const words = obj.data.text[0].split(" ");
+      return {
+        data: {
+          text: [{"text": obj.data.text[0]}],
+        },
+        label: obj.label || "",
+        sublocalisations: {
+          localisation: words.map((word, index) => ({
+            data: {
+              text: [
+                index === 0 || /(^[-']|[-']$)/.test(words[index - 1])
+                  ? word
+                  : ` ${word}`
+              ]
+            },
+            tcin: (index + 1)/obj.data.text[0].length,
+            tclevel: obj.tclevel,
+            tcout: (index + 2)/obj.data.text[0].length
+          }))
+        },
+        tcin: obj.tcin,
+        tclevel: obj.tclevel,
+        tcout: obj.tcout,
+        type: obj.type,
+      };
+    }
     const locals = computed(() => {
-      if(allFetched.value){
-      return (annotationInfo.value == null || data.value?.step?.annotation_type == 'auto-summary')
-        ? _.sortBy(annotationsIn.value[0]?.result.data.localisation[0].sublocalisations.localisation,(el)=>unixToTimestamp(el?.tcin))
-        : _.sortBy(annotationsOut.value[annotationInfo.value.index]?.result.data.localisation[0].sublocalisations.localisation,(el)=>unixToTimestamp(el?.tcin))
-      }
-      return []
+      if (!allFetched.value) return []
+      const block = getMetadataBlock(result.value, typeBlock.value)
+
+      const globalSummary = block?.localisation?.[0]?.data?.text[0] && block?.localisation?.[0]?.type == "global-summary"
+        ? [normalizeAndSplit(block?.localisation?.[0])]
+        : []
+
+      const subLocs = _.sortBy(
+        block?.localisation?.[0]?.sublocalisations?.localisation || [],
+        el => unixToTimestamp(el?.tcin)
+      ).filter(e => e != null)
+
+      return [...globalSummary, ...subLocs]
     })
 
     const result = computed(() => {
       if(allFetched.value){
       return (annotationInfo.value == null)
-        ? annotationsIn.value[0]?.result.data
-        : annotationsOut.value[annotationInfo.value.index]?.result.data
+        ? annotationsIn.value[0]?.result
+        : annotationsOut.value[annotationInfo.value.index]?.result
       }
       return {}
     })
+
+
+  const pureTranscriptions = computed(()=>{
+      const block = getMetadataBlock(result.value, typeBlock.value)
+      const transcriptions = block.localisation[0].sublocalisations.localisation
+      const pureTranscription = sortBy(transcriptions.filter(el=>el != null && el.data),(el)=>unixToTimestamp(el.tcin))
+      return pureTranscription
+  })
+
 
   const transcriptions = computed(() => { // format array to have all transcription version in the same array element
     const res = []
@@ -156,10 +236,10 @@ export default defineComponent({
           })
         })
       } else if(annotation_type == 'auto-summary'){
-          annotationsIn.value[0].result.data.topic_metadata.forEach((topic)=>{
+          getMetadataBlock(annotationsIn.value[0].result,'transcription').topic_metadata.forEach((topic)=>{
             if(topic){
               const firstTransciprtionInTopic = _.find(
-                annotationsIn.value[0].result.data.localisation[0].sublocalisations.localisation,
+                getMetadataBlock(annotationsIn.value[0].result,'transcription').localisation[0].sublocalisations.localisation,
                 e=>e.data.topic == topic.id
               )
               if(firstTransciprtionInTopic){ // if the topic is used in the transcription
@@ -185,7 +265,7 @@ export default defineComponent({
     const res = []
     if (allFetched.value) {
       annotationsIn.value.forEach((annotation) => {
-        res.push(annotation.result.data.algorithm)
+        res.push(annotation.result.data[0]?.algorithm)
       })
     }
     if (res.length == 0) return null
@@ -194,7 +274,7 @@ export default defineComponent({
 
   const tabsProps = computed(()=>{
       return {data: data.value,
-              transcriptions: data.value.step.annotation_type == 'auto-summary' ? transcriptions.value  : undefined,
+              transcriptions: data.value.step?.annotation_type == 'auto-summary' ? transcriptions.value  : undefined,
               userAnnotations: userAnnotations.value,
               algos: algos.value,
               status: annotationsOut.value[annotationInfo.value?.index]?.annotation_status
@@ -238,22 +318,24 @@ export default defineComponent({
 
 
 
-    const handleSegmentClick = (event: {tcin: string|number, index: number, fromVideo?: boolean }) => { // Lorsqu'un segment est cliqué
+    const handleSegmentClick = (event: {tcin: string|number, index: number, fromVideo?: boolean,fromSpan?: boolean, event?: MouseEvent }) => { // Lorsqu'un segment est cliqué
       if(event.index == undefined ){
         event.index = _.findIndex(locals.value.filter(el => el?.tclevel !== undefined),tr=>tr.tcin == event.tcin || (tr.tcin <= event.tcin && tr.tcout >= event.tcin) )
       }
       bestIndex = event.index
-      if(!options.value.player) scrollToSegment({bestIndex: event.index}) // if the sync is enabled, let the player scroll to the right segment
+      if(event.fromSpan||!options.value.player) scrollToSegment({bestIndex: event.index}) // if the sync is enabled, let the player scroll to the right segment
       if ( options.value.transcription === true ) {
         event.tcin = unixToTimestamp(event.tcin) - options.value.jump_before_offset
-        moleculeAnnotationLeftPanelRef.value?.updateVideoTimecode(event)
+        if ( !options.value.ctrlWordClick || event.event?.ctrlKey) {
+          moleculeAnnotationLeftPanelRef.value?.updateVideoTimecode(event);
+        }
       }
     }
 
 
     const highlightSegment = (index: number) => {
         getSelectedSegment()?.classList?.remove('selected-segment')
-        moleculeAnnotationRef.value?.listRefs[index].classList.add('selected-segment')
+        !isEvaluatedSpan && moleculeAnnotationRef.value?.listRefs[index].classList.add('selected-segment')
     }
 
     const handleVideoTimelineClick = (event) => {
@@ -266,7 +348,7 @@ export default defineComponent({
         bestIndex = event.bestIndex
         highlightSegment(event.bestIndex)
         if(!event.fromHistory) addTimecodeHistory(event.tcin ?? locals.value[event.bestIndex]?.tcin  )
-        let segmentPosition =   moleculeAnnotationRef.value?.listRefs[event.bestIndex].getBoundingClientRect().top
+        const segmentPosition =   moleculeAnnotationRef.value?.listRefs[event.bestIndex].getBoundingClientRect().top
         // Auto-scroll if the next segment is near the center of the screen
         // if the action comes from user, scroll every time
         if ((Math.abs(window.innerHeight/2 - segmentPosition)   < 200) || !event.fromHistory) {
@@ -288,8 +370,7 @@ export default defineComponent({
         }
         return acc
       },[] ).findIndex(topic => topic == event.topic)
-      if(tabsRef.value.moleculeAnnotationRef) tabsRef.value.sentenceCarouselFunction(firstTopicListIndex)
-      tabsRef.value.moleculeAnnotationRef?.carouselNavTo(firstTopicListIndex)
+      if(tabsRef.value?.moleculeAnnotationRef) tabsRef.value.sentenceCarouselFunction(firstTopicListIndex)
       moleculeAnnotationLeftPanelRef.value?.updateVideoTimecode({tcin:locals.value[firstTranscriptionIndex].tcin,tcout:locals.value[firstTranscriptionIndex].tcout,})
       moleculeAnnotationLeftPanelRef.value?.videoPlayer.seek()
       if (firstTranscriptionIndex >= 0) moleculeAnnotationRef.value.listRefs[firstTranscriptionIndex].firstElementChild.scrollIntoView({ behavior: "smooth"})
@@ -300,8 +381,8 @@ export default defineComponent({
       case 'segmentation':
       case 'auto-summary':
           return {component: MoleculeSegmentation, props: {
-            result: result.value,
-            locals: locals.value,
+            block: getMetadataBlock(result.value,'transcription'),
+            locals: pureTranscriptions.value,
             colors: colors.value,
             topics: topics.value,
             tcOffset : data.value.media?.player_parameters?.tc_offset ?? 0,
@@ -319,52 +400,98 @@ export default defineComponent({
 
       case 'span':
           return { component :MoleculeSpan,
-            props: { isAnnotationEditable: isAnnotationEditable.value},
+            props: { isAnnotationEditable: isAnnotationEditable.value, isEvaluatedSpan: isEvaluatedSpan.value},
             events:{ 'on-segment-click': handleSegmentClick,
                     'update:spansChanged': (val) => {
                       spansChanged.value = val
                     }
              }
+          }
+      case 'video-segmentation':
+        return {
+          transcription: {
+              component: MoleculeSegmentation,
+              props:{
+                block: getMetadataBlock(result.value,'transcription'),
+                locals: pureTranscriptions.value,
+                colors: colors.value,
+                topics: topics.value,
+                tcOffset : data.value.media?.player_parameters?.tc_offset ?? 0,
+              },
+              events:{
+                'on-segment-click': handleSegmentClick,
+                'segmentation': segmentationCallback,
+                'fusion': fusionCallback
+              }
+            },
+            video : {
+              component: MoleculeVideoSegmentation,
+              props: {
+                block: getMetadataBlock(result.value,'timeline'),
+              }
+            }
+        }
     }
 
-  }
 })
 
+    function segmentationCallback(event){
+      const timecodeMs = event.tc * 1000
+      const segment = useTimeline().segmentManager.getSegmentsByTime(timecodeMs,1)[0];
+
+      useTimeline().segmentManager.splitItem(timecodeMs,segment.id)
+    }
+
+    function fusionCallback({tc} : {tc: string|number}){
+      const timecodeMs = (typeof tc == 'number') ? tc * 1000 : unixToTimestamp(tc) * 1000
+      const segments = useTimeline().segmentManager.getSegmentsByTime(timecodeMs,1)
+
+      useTimeline().segmentManager.fusionItems(segments)
+
+    }
+
   const handleSubmit = ({ showToast = true, message = null }: { showToast?: boolean; message?: string | null })  => {
-    let savingLocals
-    if(annotation_type == 'auto-summary'){
-      savingLocals = tabsRef.value.moleculeAnnotationRef.annotationFunction(tabsRef.value.moleculeAnnotationRef.locals)
-      savingLocals = spanService.saveSpan(savingLocals)
-    }
-    else {
-      const localSubmit = locals
-      if (moleculeAnnotationRef.value.locals) localSubmit.value = moleculeAnnotationRef.value.locals
-      savingLocals = moleculeAnnotationRef.value.annotationFunction(localSubmit.value)
-    }
-    emit('submit-annotation', { locals: savingLocals, options: { showToast, message}  })
+    emit('submit-annotation', { options: { showToast, message}  })
   }
 
   const handleFinish = () => {
-    let savingLocals
-    if(annotation_type == 'auto-summary'){
-      savingLocals = tabsRef.value.moleculeAnnotationRef.annotationFunction(tabsRef.value.moleculeAnnotationRef.locals)
-      savingLocals = spanService.saveSpan(savingLocals)
-    }
-    else {
-      const localSubmit = locals
-      if (moleculeAnnotationRef.value.locals) localSubmit.value = moleculeAnnotationRef.value.locals
-      savingLocals = moleculeAnnotationRef.value.annotationFunction(localSubmit.value)
-    }
-    emit('finish-annotation', { locals: savingLocals, options: {showToast: true} })
+    emit('finish-annotation', { options: {showToast: true} })
   }
 
   const handleSkip = () => emit('skip-annotation', { locals: {}, options: { showToast: true } })
-  let autoSaveInterval = null;
 
+  onMounted(async () => {
+
+    try {
+      const player = await usePlayer()
+      const data = amaliaTranscriptionData.value
+      if (!data) return
+      if (AmaliaPlayerService.TAG_TRANSCRIPTION !== data.id) {
+        console.error(
+          `${data.id} should be the same as plugin id ${AmaliaPlayerService.TAG_TRANSCRIPTION}`
+        )
+        return
+      }
+
+      const metadataManager = player?.mediaPlayerElement?.metadataManager
+      metadataManager?.addMetadata(data)
+      const isLoaded = metadataManager?.hasMetadataKey(data.id)
+
+      if (!transcriptionContainer.value || !isLoaded) return
+      player.createTranscription(transcriptionContainer.value)
+    } catch (err) {
+      console.error('Failed to load player metadata:', err)
+    }
+  })
+
+  let autoSaveInterval = null;
    onMounted(()=>{
     autoSaveInterval = setInterval(() => {
       const lastAutoSave = new Date().toLocaleTimeString('fr-FR')
-      spansChanged.value && handleSubmit({ showToast: true, message:  t('annotation.lastAutoSave', { time :lastAutoSave }) })
+      if(spansChanged.value){
+        handleSubmit({ showToast: true, message:  t('annotation.lastAutoSave', { time :lastAutoSave }) })
+        spansChanged.value = false
+      }
     }, 60 * 1000)
 
     window.addEventListener("keydown", globalKeydown);
@@ -372,6 +499,7 @@ export default defineComponent({
     watch(()=> allFetched.value,() => {
         if(allFetched.value == true){
           videoSrc.value = annotationsIn.value[0]?.result.asset.url
+          media_type.value = annotationsIn.value[0]?.result.asset.media_type
           const tcOffset = data.value.media?.player_parameters?.tc_offset ?? 0;
           setTcOffset(tcOffset);
         }
@@ -388,9 +516,31 @@ export default defineComponent({
     clearInterval(autoSaveInterval);
   });
 
+  function triggerResize() {
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  const handleSpacebar = (event) => {
+    if (annotation_type !== 'span') {
+      // ctrl => création rupture après, sinon avant
+      navigateWithkeyboard(0, !event.ctrlKey);
+      return;
+    }
+    currentTime.value = $amalia.callSeek();
+    if (currentTime.value === 0 && isPlaying.value === false) {
+      isPlaying.value = true
+    } else if (currentTime.value > 0) {
+      isPlaying.value = !isPlaying.value
+    }
+    if (isPlaying.value === false) {
+      $amalia.onPause()
+    } else {
+      $amalia.onPlay()
+    }
+  }
 
   const globalKeydown=(event) =>{
-    if((event.key && event.target.tagName != "INPUT") && (event.key && event.target.tagName != "TEXTAREA") ){
+    if(event.key && event.target.tagName != "INPUT" && event.target.tagName != "TEXTAREA"){
       const key = event.key.toUpperCase();
         switch (key) {
           case "W"://recule de 10
@@ -424,12 +574,7 @@ export default defineComponent({
             options.value.number_segment = !options.value.number_segment;
             break;
           case (" "): // Gérer l'espace
-            if (event.ctrlKey) { //creation rupture apres
-              navigateWithkeyboard(0,false);
-            }
-            else{ //creation rupture avant
-              navigateWithkeyboard(0,true);
-            }
+            handleSpacebar(event);
             break;
           default:
         }
@@ -446,31 +591,92 @@ export default defineComponent({
   }
 
   const navigateWithkeyboard = (param,action) => {
-    let elementWithTestClass  = getSelectedSegment();
-    if (bestIndex >= 0) {
-      bestIndex = (elementWithTestClass && bestIndex < moleculeAnnotationRef.value?.listRefs.length - 1) ?
-        bestIndex + param : bestIndex;
-      if (elementWithTestClass && bestIndex === moleculeAnnotationRef.value?.listRefs.length - 1) {
-        bestIndex = bestIndex + param
-      }
-      if (bestIndex > moleculeAnnotationRef.value?.listRefs.length - 1) {
-        bestIndex = moleculeAnnotationRef.value?.listRefs.length - 1
-      }
-      if (bestIndex < 0) {
-        bestIndex = 0
-      }
-      if(moleculeAnnotationRef.value && action === true){
-        moleculeAnnotationRef.value.handleSegmentation({index: bestIndex})
-      }
-      else if(moleculeAnnotationRef.value &&  action === false){
-        moleculeAnnotationRef.value.handleSegmentation({index: bestIndex-1})
-      }
-      handleSegmentClick({tcin: locals.value[bestIndex].tcin, tcout: '0', index: bestIndex})
-    }
+    const elementWithTestClass  = getSelectedSegment();
+    if (bestIndex < 0) return;
 
+    const lastIndex = moleculeAnnotationRef.value?.listRefs.length - 1
+    bestIndex = (elementWithTestClass && bestIndex < lastIndex) ?
+      bestIndex + param : bestIndex;
+    if (elementWithTestClass && bestIndex === lastIndex) {
+      bestIndex = bestIndex + param
+    }
+    if (bestIndex > lastIndex) {
+      bestIndex = lastIndex
+    }
+    if (bestIndex < 0) {
+      bestIndex = 0
+    }
+    if (moleculeAnnotationRef.value && action !== null) {
+      moleculeAnnotationRef.value.handleSegmentation({index: action === true ? bestIndex : bestIndex - 1})
+    }
+    handleSegmentClick({tcin: locals.value[bestIndex].tcin, tcout: '0', index: bestIndex})
   }
 
-  const spanService = useSpanService(true)
+  onUnmounted(()=>{
+    resetPlayer()
+  })
+
+    const tagOverlayPanel = ref()
+
+    watch(spanService.tagContextMenuEvent, async (event) => {
+      if (!event) return
+      if (tagOverlayPanel.value?.visible) {
+        tagOverlayPanel.value.hide()
+        await nextTick()
+      }
+      tagOverlayPanel.value.show(event)
+      spanService.tagContextMenuEvent.value = null
+    })
+
+    const tagPluginName = computed(() =>{
+      const nameMainPlugin = getPluginList.value.find(plugin=>plugin.display_config?.main_plugin)?.data_property
+      return Object.entries(spanService.tagContextMenuSpan.value?.plugins ?? {})
+        .find(([name,value]) => name == nameMainPlugin )?.[1]?.[0]?.label ?? ''
+    }
+    )
+
+    function onStatusUpdate(newStatus: string) {
+      if (spanService.tagContextMenuSpan.value) {
+        spanService.tagContextMenuSpan.value.verified = newStatus === Status.VERIFIED
+        spanService.applySpan(spanService.tagContextMenuSpan.value)
+      }
+    }
+
+    function onEditFromPophover(span: any) {
+      tagOverlayPanel.value?.hide()
+      spanService.spanForm.value?.open({ span })
+    }
+
+    function onRemoveFromPophover(span: any) {
+      const pluginKey = Object.keys(span.plugins ?? {})
+        .find(key => span.plugins[key]?.[0]?.plugin_id)
+      if (pluginKey !== undefined) {
+        span.plugins[pluginKey] = []
+      }
+      spanService.applySpan(span)
+      tagOverlayPanel.value?.hide()
+    }
+
+    const hasSpansToVerify = computed(() => {
+      const spanService = useSpanService()
+      const { spanArray, mainPluginIndex, mainPluginId } = spanService
+
+      return spanArray.value.some((span) => {
+        if (!span?.nodes) return false
+        if (span.verified) return false
+
+        const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
+        if (!mainPlugin) return false
+
+        if (mainPlugin.available_plugins?.length !== 0) {
+          const pluginName = mainPlugin.available_plugins?.[span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id]
+          const pluginConfig = pluginList.value.find(x => x.name == pluginName)
+          return pluginConfig?.display_config?.is_verifiable === true
+        } else {
+          return mainPlugin.display_config?.is_verifiable === true
+        }
+      })
+    })
   provide('spanService',spanService)
 
   provide('plugin-config', config)
@@ -495,11 +701,12 @@ export default defineComponent({
    locals :  locals
   })
 
-    provide('isPlayerFocused', isPlayerFocused)
+  provide('isPlayerFocused', isPlayerFocused)
 
   return {
     annotationInfo,
     isAdmin,
+    annotation_type,
     annotationStatus,
     handleSubmit,
     handleFinish,
@@ -510,11 +717,13 @@ export default defineComponent({
     handleSelection,
     videoSrc,
     data,
+    locals,
     moleculeAnnotationRef,
     handleVideoTimelineClick,
     annotationComponent,
     annotationsOut,
     transcriptions,
+    pureTranscriptions,
     annotationsIn,
     sortBy,
     unixToTimestamp,
@@ -531,7 +740,18 @@ export default defineComponent({
     layout,
     t,
     abondanDialog,
-    finishDialog
+    finishDialog,
+    triggerResize,
+    media_type,
+    transcriptionContainer,
+    isEvaluatedSpan,
+    onStatusUpdate,
+    tagOverlayPanel,
+    spanService,
+    tagPluginName,
+    onEditFromPophover,
+    onRemoveFromPophover,
+    hasSpansToVerify
   }
 },
 })

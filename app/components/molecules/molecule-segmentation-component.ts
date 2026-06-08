@@ -1,6 +1,6 @@
 import { defineComponent } from 'vue';
 import { useOptions } from "~/stores/annotation-options";
-import AtomSegmentation from "~/components/atoms/AtomSegmentation.vue";
+import AtomSegmentation from "~/components/atoms/segmentation/AtomSegmentation.vue"
 import AtomProgressBar from "~/components/atoms/AtomProgressBar.vue";
 import AtomSpanOption from "~/components/atoms/AtomSpanOption.vue";
 import AtomSpanForm from "~/components/atoms/spanForm/AtomSpanForm.vue";
@@ -8,16 +8,17 @@ import AtomTaskComment from '../atoms/AtomTaskComment.vue';
 import atomVideoOption from '../atoms/atom-video-option.vue';
 import _ from 'lodash'
 import AtomTopicList from "~/components/atoms/topicList/AtomTopicList.vue";
-import {Status} from '~/api/generate/';
+import type {Status} from '~/api/generate/';
 import AtomHelp from "../atoms/AtomHelp.vue";
+import { useAnnotationTypeRegistry } from '~/composables/useAnnotationTypeRegistry';
 
 
 export default defineComponent({
   name: 'MoleculeSegmentation',
   components: { AtomTaskComment ,AtomSegmentation, AtomProgressBar, AtomSpanOption, atomVideoOption ,AtomTopicList,AtomHelp, AtomSpanForm},
-  emits: ['on-segment-click'],
+  emits: {onSegmentClick : (payload: {tcin: string|number, tcout: string|number, index:number}) => true  ,segmentation: (payload: {tc: number|string}) => true ,fusion: (payload: {tc:number|string}) => true},
   props: {
-    result: {type: Object, default: ()=> {} },
+    block: {type: Object, default: ()=> {} },
     colors:{ type:  Array<string>, default: () => ['#BEBEBE']},
     topics: {type: Array<number>, default: ()=> []},
     locals: {type: Array, default: ()=> []},
@@ -28,14 +29,12 @@ export default defineComponent({
   setup(props, { emit, expose }) {
 
     const { loadSpan, handleSelectionV2, spanMenu, contextMenuOptions, spanForm} = useSpanService()
-    const { $application } = useService()
     const { topicList, deleteTopic, createTopic, fusionTopicData, copyTopicData } = useTopicList(true)
-    const { computeColor } = $application
     const dragging = reactive<{start: number|null, end: number|null}>({start: null, end:null})
     const segmentationRefs = ref<Array<HTMLDivElement>>([])
     const { options } = storeToRefs(useOptions())
     const { colors, topics, locals ,tcOffset } = props
-    const {result,transcriptions} = toRefs(props)
+    const {block,transcriptions} = toRefs(props)
     const isAnnotationEditable = inject('isAnnotationEditable')
 
 
@@ -89,6 +88,10 @@ export default defineComponent({
       if(dragging.start != null && dragging.end != null){
         if(dragging.start != dragging.end){
           let {start,end} = dragging
+          // FIX: Effet de bord: deplace le segment sur la gauche, a voir quand on aura les annotations en +
+          emit('fusion',{tc: locals[start].tcout})
+          emit('segmentation',{tc: locals[end].tcout})
+
           const diff = end - start
           while(start != end){
             if ( diff > 0){
@@ -146,6 +149,7 @@ export default defineComponent({
         topics[currentIndex] = topic
         currentIndex--
       } while ((currentIndex >= 0) && (topTopic == topics[currentIndex]))
+      emit('segmentation',{tc: locals[index].tcout})
     }
 
     const removeBreak = (index: number) : void => {
@@ -158,15 +162,28 @@ export default defineComponent({
         topics[currentIndex] = bottomTopic == undefined ? null : bottomTopic
         currentIndex--
       } while ((currentIndex >= 0) && (topTopic == topics[currentIndex]))
+      emit('fusion', { tc: locals[index].tcout });
     }
 
 
     const generateTopicNumber = (): number => {
-      let result = _.max(topics) + 1 || 1
+      const result = _.max(topics) + 1 || 1
       const randomColor = computeColor(result).hex
       colors.push(randomColor)
       return result
 
+    }
+
+    function handleDragStart(event){
+       if(isAnnotationEditable.value){
+          dragging.start = event
+      }
+    }
+
+    function handleDragEnd(event){
+      if(isAnnotationEditable.value){
+        dragging.end = event
+      }
     }
 
 
@@ -181,8 +198,8 @@ export default defineComponent({
           topics[index] = phrase.data.topic
         }
       })
-      if(result.value.topic_metadata ){
-        result.value.topic_metadata.forEach((topic ) => {
+      if(block.value.topic_metadata ){
+        block.value.topic_metadata.forEach((topic ) => {
           topicList.value[topic?.id] = topic
         })
       }
@@ -194,25 +211,40 @@ export default defineComponent({
 
     const jumpToTopic = inject('jumpToTopic')
 
-    const segmentationFunction = (localSubmit: any[]) => {
-      localSubmit.forEach((phrase, index) => {
+    const segmentationFunction = (block: any) => {
+      const locals = block.localisation[0].sublocalisations.localisation
+      locals.forEach((phrase, index) => {
         if (![undefined].includes(topics[index])) {
           phrase.data.topic = topics[index]
         }
       })
-      result.value.topic_metadata = topicList.value
-      return localSubmit
+      block.topic_metadata = topicList.value
+      block.localisation[0].sublocalisations.localisation = locals
+      return block
     }
 
     const spans = inject('spans')
 
+    const registerAnnotation = useAnnotationTypeRegistry()
+
     onMounted(() => {
       loadTopics()
       loadSpan(spans)
+
+      registerAnnotation(
+        'segmentation',
+        {
+          formatForSave: (_locals,block,{timeSpent}) =>{
+            const patched = segmentationFunction(_.cloneDeep(block))
+
+            patched.timeSpent = (patched.timeSpent ?? 0) + timeSpent
+            return patched
+          }
+        })
     })
 
 
-    expose( {listRefs: segmentationRefs, annotationFunction: segmentationFunction,handleSegmentation })
+    expose( {listRefs: segmentationRefs, handleSegmentation })
 
     return {
       locals,
@@ -235,6 +267,8 @@ export default defineComponent({
       handleSelectionV2,
       contextMenuOptions,
       spanMenu,
+      handleDragStart,
+      handleDragEnd
     }
 
 

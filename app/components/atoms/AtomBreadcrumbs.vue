@@ -5,12 +5,12 @@
 
         <span
             v-if="index === newBreadCrumbs.length - 1"
-            class="breadcrumb-item breadcrumb-current">
+            class="breadcrumb-item breadcrumb-current text-gray-800 dark:text-surface-100">
           <span :class="breadcrumbItem.icon" />
           {{ breadcrumbItem.label }}
         </span>
         <router-link v-else v-slot="{ navigate }" :to="breadcrumbItem.route" custom  >
-          <a v-bind="props.action" class="breadcrumb-item last:hl-bd " style="color: #757575;cursor: pointer;"  @click.prevent="navigate()" >
+          <a v-bind="props.action" class="breadcrumb-item last:hl-bd text-gray-500 dark:text-surface-300 cursor-pointer"  @click.prevent="navigate()" >
           <span :class="breadcrumbItem.icon" />
           <span class="font-semibold">
             {{ breadcrumbItem.label }}
@@ -24,41 +24,41 @@
 </template>
 
 <script setup>
-import { Permission } from '~/api/generate';
 import { useI18n } from '#imports'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const { $application } = useService();
 const home = computed(() => ({
   label: t('project.title'),
-  route: '/dashboard'
+  route: localePath('/dashboard')
 }))
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
 const refresh = useRefreshStore()
 const { getData } = storeToRefs(refresh)
 
 const newBreadCrumbs = computed(()=>{
-  let bd = [home.value]
+  const bd = [home.value]
   if (getData.value?.step){
     bd.push({
       label: getData.value.step.project.title,
       route: isAdmin.value
-        ? `/projects/${getData.value.step.project.id}`
-        : '/dashboard'
+        ? localePath(`/projects/${getData.value.step.project.id}`)
+        : localePath('/dashboard')
     })
     bd.push({
       label:("( "+getData.value?.step_id+" ) "+getData.value?.name ),
       route: isAdmin.value
-       ?`/tasks/${getData.value?.id}`
-       : '/dashboard'
+       ?localePath(`/tasks/${getData.value?.id}`)
+       : localePath('/dashboard')
        })
   }
   else{
     bd.push({
       label:getData.value?.title,
       route: isAdmin.value
-        ? `/projects/${getData.value?.id}`
-        : '/dashboard'
+        ? localePath(`/projects/${getData.value?.id}`)
+        : localePath('/dashboard')
       })
   }
 
@@ -94,12 +94,10 @@ const newBreadCrumbs = computed(()=>{
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  color: #212529;
 }
 
 .breadcrumb-current {
   font-weight: 700;
-  color: #212529;
   cursor: default;
 }
 .font-semibold {

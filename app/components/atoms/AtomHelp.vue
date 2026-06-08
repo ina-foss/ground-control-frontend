@@ -2,11 +2,12 @@
   <div>
     <div class="fixed bottom-5 right-5 !bg-primary !border-primary text-white rounded-full">
       <Button @click="visibleRight = true" >
-        <img style="height:14px;width:14px;filter: invert(1);" :src="helpIcon" alt="help icon" />
+        <img style="height:14px;width:14px;filter: invert(1);" :src="helpIcon" alt="help icon" >
       </Button>
     </div>
-    <Drawer v-model:visible="visibleRight" header="Raccourcis clavier" position="right"
-             class="shadow-xl rounded-lg border border-gray-300 "  :style="{ height: '75vh', width:'fit-content', marginRight: '30px' }">
+    <Drawer
+v-model:visible="visibleRight" header="Raccourcis clavier" position="right"
+             class="shadow-xl rounded-lg border border-gray-300 dark:border-surface-700"  :style="{ height: '75vh', width:'fit-content', marginRight: '30px' }">
 
         <ul class="-m-4 my-2">
           <li v-for="(shortcut,index) in shortcutList" :key="index" class="flex justify-between items-center p-2 border-b last:border-b-0">
@@ -26,8 +27,11 @@
 
 <script setup>
 
-import helpIcon from '/icons/icons-svg/icons-svg/help-icon.svg';
 import { ref } from 'vue';
+
+const annotation_type = inject('annotation_type')
+
+const helpIcon = '/icons/icons-svg/icons-svg/help-icon.svg';
 const visibleRight = ref(false);
 const shortcutList = [
   { key: "V", value: "Avance de 1 segments" },
@@ -43,4 +47,12 @@ const shortcutList = [
   { key: "Espace", value: "Création d'une rupture avant" },
   { key: "Ctrl + Espace", value: "Création d'une rupture après" },
 ];
+
+if (annotation_type == 'video-segmentation' ){
+  shortcutList.push(
+    { key: "Ctrl + molette", value: "Zoom dans la timeline"},
+    { key: "molette", value: "Deplacement horizontal dans la timeline"}
+  )
+}
+
 </script>

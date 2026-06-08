@@ -3,7 +3,7 @@
       :visible="dialogVisible"
       modal
       :style="{ width: '50%',height:'fit'}"
-      class="bg-white"
+      class="bg-white dark:bg-surface-900"
       @after-hide="deleteDialog = false"
       @update:visible="emits('toggle-dialog')">
     <template #header>
@@ -23,7 +23,7 @@
     <div>
 
       <div>
-        <AtomPluginBlock :topicIndex="topicIndex" :isTopicFirstSegment="isTopicFirstSegment" :source="dialogVisible" v-model:pluginValues="pluginValues" />
+        <AtomPluginBlock v-model:plugin-values="pluginValues" :topic-index="topicIndex" :is-topic-first-segment="isTopicFirstSegment" :source="dialogVisible" />
       </div>
 
     </div>
@@ -34,8 +34,8 @@
 
 <script setup lang="ts">
 import {useService} from "~/composables/useService.js";
-import AtomPluginBlock from "./pluginBlock/AtomPluginBlock.vue";
-import type {PluginAutocompleteValueDTO} from "~/api/generate"
+import AtomPluginBlock from "./plugin/pluginBlock/AtomPluginBlock.vue";
+import type { PluginAutocompleteValueWithMetadata } from "~/composables/useSpanService";
 
 const props = defineProps<{
   dialogVisible: boolean;
@@ -48,6 +48,6 @@ const props = defineProps<{
 const { dialogVisible, phrase, title, topicIndex, isTopicFirstSegment } = toRefs(props);
 const emits = defineEmits(['toggle-dialog'])
 const deleteDialog = ref(false)
-const pluginValues = defineModel<Record<string,PluginAutocompleteValueDTO>>('pluginValues')
+const pluginValues = defineModel<Record<string,PluginAutocompleteValueWithMetadata>>('pluginValues')
 const { $application } = useService()
 </script>

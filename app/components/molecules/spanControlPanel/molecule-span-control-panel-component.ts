@@ -4,10 +4,14 @@ import { DisplayZone } from '~/api/generate'
 import draggable from 'vuedraggable';
 import AtomSpanForm from "~/components/atoms/spanForm/AtomSpanForm.vue";
 import {useService} from "~/composables/useService";
+import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atomDialogFilterGroup.vue";
+import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/molecule-dialog-confirm-component";
+import {useI18n} from "#i18n"
 
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
-  components: {AtomSpanForm, AtomSpanTag,draggable},
+  components: {MoleculeDialogConfirm, AtomDialogFilterGroup, AtomSpanForm, AtomSpanTag,draggable},
+  emits: ['update:spansChanged'],
   props: {
     isAnnotationEditable: {
       type: Boolean,
@@ -15,10 +19,14 @@ export default defineComponent({
     },
   },
   setup(props,{emit,expose}){
-    const {$amalia}  = useService()
 
-    const { focusGroup, readPluginValues ,mainPluginIndex, recolorSpan, decolorSpan, extractTextFromSpanNodes, spanForm, spanArray, newFocus,computeColorByLabel,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual} = useSpanService()
-    const { unixToTimestamp,timestampToUnix } = useService().$application
+    const { t } = useI18n()
+
+    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter, contextMenuOptionsSegment, spanControlPanelMenuSegment} = useSpanService()
+
+    const { unixToTimestamp } = useService().$application
+
+
     const { pluginList } = storeToRefs(usePluginStore())
     const { getPluginList, getAllPluginOptionList } = usePluginStore()
     const handleSegmentClick  = inject('handleSegmentClick')
@@ -30,12 +38,12 @@ export default defineComponent({
     ]);
     const groupDeleted = ref<SpanGroup | null>(null)
     const unauthorizedSpanDropped = ref(false);
-    const authorizedGroupList = ref("");
+    const authorizedGroupList = ref<string[]>([])
     const spanFilter = ref()
     const groupFilter = ref()
     const spanLinkFilter = ref()
     const spanFormRef = ref<InstanceType<typeof AtomSpanForm> | null>(null)
-
+    const showUnverifiedOnly = ref(false)
     const panelCollapseController = reactive({
       spanList: true,
       currentGroup: true,
@@ -62,13 +70,16 @@ export default defineComponent({
     const groupFilledFilter = ref()
 
     const layout = ref('grid')
+    const contextMenuModel = ref([])
 
     function openSpanMenu(event: MouseEvent, span: any) {
       event.preventDefault()
       event.stopPropagation()
 
       spanMenuSelected.value = span.id
-
+      contextMenuModel.value = span?.isSegment
+        ? contextMenuOptionsSegment.value
+        : contextControlPanelMenuOptions.value
       spanControlPanelMenu.value.show(event)
     }
 
@@ -99,17 +110,60 @@ export default defineComponent({
           .sort((a : Span,b : Span)=> unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin))
     )
 
-    const visibleSpanOnlyArray = computed<Span[]>(()=>
-       spanOnlyArray.value
-          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item, spanFilter.value)))
-          .filter((span: Span) => !spanLinkFilter.value ||
-              (spanLinkFilter.value.value == 'linked' &&  _.some(groupArray.value.map(group=>group.spans),spanGroupArray=>{
-                return _.some(spanGroupArray,spanGroup => spanGroup.spanId == span.id)  } ) ) ||
-              (spanLinkFilter.value.value == 'unlinked' && groupArray.value.map(group=>group.spans).every(spanGroupArray =>{
-                return every(spanGroupArray ,spanGroup=> spanGroup.spanId != span.id) } ) )
-          )
+    const spanCurrentGroupArray = computed(()=>
+        spanArray.value
+            .filter((span: Span) => (span))
+            .sort((a : Span,b : Span)=> unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin))
     )
 
+    const isSpanLinked = (span: Span) =>
+        _.some(groupArray.value.map(group => group.spans), spanGroupArray =>
+            _.some(spanGroupArray, spanGroup => spanGroup.spanId == span.id))
+
+    const isSpanUnlinked = (span: Span) =>
+        groupArray.value.map(group => group.spans).every(spanGroupArray =>
+            every(spanGroupArray, spanGroup => spanGroup.spanId != span.id))
+
+    const matchesSpanLinkFilter = (span: Span) => {
+      if (!spanLinkFilter.value) return true
+      if (spanLinkFilter.value.value == 'linked') return isSpanLinked(span)
+      if (spanLinkFilter.value.value == 'unlinked') return isSpanUnlinked(span)
+      return false
+    }
+
+    const visibleSpanOnlyArray = computed<Span[]>(()=>
+       spanOnlyArray.value
+          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item.ext_id, spanFilter.value.ext_id)))
+          .filter(matchesSpanLinkFilter)
+           // filter for status to verify
+           .filter((span: Span) => {
+             if (!showUnverifiedOnly.value) return true
+             if (span.verified) return false
+             const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
+             if (!mainPlugin) return false
+             if (mainPlugin.available_plugins?.length !== 0) {
+               const pluginName = mainPlugin.available_plugins?.[span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id]
+               const pluginConfig = pluginList.value.find(x => x.name == pluginName)
+               return pluginConfig?.display_config?.is_verifiable === true
+             } else {
+               return mainPlugin.display_config?.is_verifiable === true
+             }
+           })
+    )
+
+    const hasVerifiablePlugin = computed(() => {
+      const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
+      if (!mainPlugin) return false
+
+      if (mainPlugin.available_plugins?.length !== 0) {
+        return Object.values(mainPlugin.available_plugins ?? {}).some(pluginName => {
+          const pluginConfig = pluginList.value.find(x => x.name == pluginName)
+          return pluginConfig?.display_config?.is_verifiable === true
+        })
+      }
+
+      return mainPlugin.display_config?.is_verifiable === true
+    })
     const spanNone = computed(()=>
       spanArray.value.filter(span=>span && span.id == 0).pop()
     )
@@ -119,15 +173,24 @@ export default defineComponent({
           .filter(span=> span && span.spans)
     )
 
+    const isGroupFilled = (group) =>
+        group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
+            group.spans.some(span => _.isEqual(span?.role, role)))
+
+    const isGroupUnfilled = (group) =>
+        group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
+            group.spans.every(span => !_.isEqual(span?.role, role)))
+
+    const matchesGroupFilledFilter = (group) => {
+      if (!groupFilledFilter.value) return true
+      if (groupFilledFilter.value.value == 'filled') return isGroupFilled(group)
+      if (groupFilledFilter.value.value == 'unfilled') return isGroupUnfilled(group)
+      return false
+    }
+
     const visibleGroupArray =computed(()=>
       groupArray.value
-          .filter(group=>{
-            return !groupFilledFilter.value ||
-                (groupFilledFilter.value.value == 'filled' && group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
-                    group.spans.some(span => _.isEqual(span?.role ,role) ) ) ) ||
-                (groupFilledFilter.value.value == 'unfilled' && group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
-                    group.spans.every(span => !_.isEqual(span?.role, role) ) ) )
-          })
+          .filter(matchesGroupFilledFilter)
           .filter(span=> !groupFilter.value || _.some(span.plugins?.[mainGroupPluginIndex.value], item=> item.id == groupFilter.value.id)
           )
     )
@@ -155,6 +218,26 @@ export default defineComponent({
       return plugin?.display_config?.label || plugin?.name
     })
 
+    const getGroupLabel = (group) => {
+      if (group?.label) {
+        return group.label
+      }
+
+      const span = group?.spans
+          ?.filter(o => o?.role?.label === whichCategoryTriggerRename(group))
+          .map(o => spanCurrentGroupArray.value.find(span => span.id === o.spanId))
+          .sort((a, b) => {
+            if (!a?.tcin) return 1
+            if (!b?.tcin) return -1
+            return a.tcin - b.tcin
+          })?.[0]
+
+      if (span?.label) {
+        return span.label
+      }
+
+      return group?.plugins?.[mainGroupPluginIndex.value]?.[0]?.label
+    }
 
     function handleGroupClick (id: number) {
       if(newFocus.value == id) newFocus.value = undefined
@@ -189,7 +272,7 @@ export default defineComponent({
 
     function whichCategoryTriggerRename(group ){
       if (group){
-        return  group.plugins?.[mainGroupPluginIndex.value]?.[0].categories.find(el=>el.options?.trigger_rename)?.label
+        return  group.plugins?.[mainGroupPluginIndex.value]?.[0]?.categories.find(el=>el.options?.trigger_rename)?.label
       }
     }
 
@@ -202,6 +285,7 @@ export default defineComponent({
         if(removeId >= 0) spanArray.value[removeId] = undefined
         groupDeleted.value = null
         newFocus.value = undefined
+        emit('update:spansChanged', true)
       }
     }
 
@@ -214,7 +298,6 @@ export default defineComponent({
 
     const dropSpan = (event : DragEvent, group, category)=>{
 
-      recolorSpan(group)
       const target : HTMLDivElement = event.currentTarget
       target.querySelector('preview')?.remove()
       const spanId = event.dataTransfer.getData('span')
@@ -227,9 +310,8 @@ export default defineComponent({
 
           if(isAuthorized || span?.label =="" || category?.authorized_types == undefined){
             if(!_.some(group.spans,span=>_.isEqual(span,{spanId: parseInt(spanId), role: category}))){
-              group.spans = [...group.spans, {spanId: parseInt(spanId), role: category}]
+              group.spans.push({spanId: parseInt(spanId), role: category})
             }
-            decolorSpan(group)
           }
           else{
             authorizedGroupList.value=category?.authorized_types
@@ -237,11 +319,13 @@ export default defineComponent({
           }
         }
       }
+      emit('update:spansChanged', true)
     }
 
     function unlinkSpan (span:{spanId : number | string, role: {value : string, label: string } }, group: SpanGroup,){
       if(span && group){
         _.remove(group.spans,groupSpan => groupSpan == span )
+        emit('update:spansChanged', true)
       }
     }
 
@@ -249,8 +333,6 @@ export default defineComponent({
       const saved = localStorage.getItem('blocks-order')
       if (saved != "undefined" && saved != null) {
         blocks.value = JSON.parse(saved)
-      } else {
-        blocks.value =blocks.value
       }
     })
 
@@ -266,6 +348,7 @@ export default defineComponent({
         selectedGroup:selectedGroup.value,
         mainGroupPluginIndex:mainGroupPluginIndex.value,
       })
+      emit('update:spansChanged', true)
     }
 
     function openGroupForm() {
@@ -275,8 +358,9 @@ export default defineComponent({
       })
     }
     const onSpanClick = (span) => {
-      handleSegmentClick?.({ tcin: span?.tcin})
-      $amalia.onPause()
+      if(span?.tcin){
+        handleSegmentClick?.({ tcin: span?.tcin,fromSpan:true})
+      }
     }
 
     expose({showPanel})
@@ -290,7 +374,6 @@ export default defineComponent({
       newFocus,
       groupIsSelected,
       selectedGroup,
-      computeColorByLabel,
       dropSpan,
       previewSpanDrop,
       unpreviewSpanDrop,
@@ -323,7 +406,6 @@ export default defineComponent({
       switchGroupLayout,
       groupLayoutSytle,
       createdPluginOptionsList,
-      whichCategoryTriggerRename,
       unauthorizedSpanDropped,
       authorizedGroupList,
       groupFilledFilter,
@@ -345,7 +427,14 @@ export default defineComponent({
       openVirtualSpanMenu,
       selectedGroupVirtual,
       mainGroupPluginIndexVirtual,
-      focusGroup
+      focusGroup,
+      capitalizeFirstLetter,
+      spanCurrentGroupArray,
+      t,
+      getGroupLabel,
+      showUnverifiedOnly,
+        contextMenuModel,
+      hasVerifiablePlugin
     }
   }
 })

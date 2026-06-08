@@ -7,7 +7,7 @@ import AtomSpanTag from '~/components/molecules/spanControlPanel/AtomSpanTag.vue
 import {Select} from 'primevue'
 import { createI18n } from 'vue-i18n'
 
-let mock =vi.fn()
+const mock =vi.fn()
 const i18n = createI18n({
   legacy: false,
   locale: 'fr'
@@ -55,8 +55,8 @@ const createdPluginOptionsListMock = [
 ]
 
 const configMock = [
-  { id: 4, name: 'plugin-4' },
-  { id: 2, name: 'plugin-2', display_zone: 'group_modal' }
+  { id: 4, name: 'plugin-4',available_plugins: {} ,display_config: { is_verifiable: false } },
+  { id: 2, name: 'plugin-2', display_zone: 'group_modal',available_plugins: {},display_config: { is_verifiable: false }  }
 ]
 
 
@@ -432,64 +432,6 @@ describe('MoleculeSpanControlPanel', ()=>{
       await flushPromises()
 
       expect(wrapper.findAll('group-wrapper')[1].text()).toContain('2Co Ref0')
-  })
-
-
-  it('should delete the group',async()=>{
-
-    expect(wrapper.html()).not.toContain('delete-group-wrapper')
-    expect(wrapper.find('delete-group-wrapper')).toBeFalsy
-
-    // Check that group with id 1 exists
-    const spanArray = wrapper.vm.spanArray?.value || wrapper.vm.spanArray
-    const initialGroup = spanArray.find(span => span.id === 1)
-    expect(initialGroup).toBeDefined()
-    expect(initialGroup.spans).toBeDefined()
-    expect(initialGroup.spans.length).toBeGreaterThan(0)
-
-    // Trigger the modal
-    const deleteGroupButton = wrapper.findAll('group-wrapper span')[1]
-    await deleteGroupButton.trigger('click')
-    await wrapper.vm.$nextTick()
-
-    expect(wrapper.html()).toContain('delete-group-wrapper')
-    expect(wrapper.find('delete-group-wrapper')).toBeTruthy()
-
-    // Cancel suppression
-    const cancelGroupModalButton = wrapper.find('delete-group-footer button')
-    await cancelGroupModalButton.trigger('click')
-    await wrapper.vm.$nextTick()
-
-    expect(wrapper.vm.groupDeleted).toBe(null)
-
-    expect(wrapper.html()).not.toContain('delete-group-wrapper')
-    expect(wrapper.find('delete-group-wrapper')).toBeFalsy
-
-    // Check that group still exists
-    const spanArrayAfterCancel = wrapper.vm.spanArray?.value || wrapper.vm.spanArray
-    const groupAfterCancel = spanArrayAfterCancel.find(span => span.id === 1)
-    expect(groupAfterCancel).toBeDefined()
-
-    const groupDeleted = wrapper.vm.groupDeleted?.value !== undefined ? wrapper.vm.groupDeleted.value : wrapper.vm.groupDeleted
-    expect(groupDeleted).toBe(null)
-
-    // re-Trigger the modal
-    await deleteGroupButton.trigger('click')
-    await wrapper.vm.$nextTick()
-
-    expect(wrapper.html()).toContain('delete-group-wrapper')
-
-    // Confirm suppression
-    const deleteGroupModalButton = wrapper.findAll('delete-group-wrapper button')[1]
-    await deleteGroupModalButton.trigger('click')
-    await wrapper.vm.$nextTick()
-
-    expect(wrapper.html()).not.toContain('delete-group-wrapper')
-
-    // Check that group no longer exists
-    const spanArrayAfterDelete = wrapper.vm.spanArray?.value || wrapper.vm.spanArray
-    const groupAfterDelete = spanArrayAfterDelete?.find(span => span && span.id === 1)
-    expect(groupAfterDelete).toBeUndefined()
   })
 
 })

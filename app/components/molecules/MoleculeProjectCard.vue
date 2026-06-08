@@ -2,7 +2,7 @@
   <div
     class="w-full max-w-screen max-h-[220px] px-3 py-1 rounded-md transition-all"
     :class="{
-      'cursor-pointer hover:shadow-xl hover:scale-105 bg-white': isClickable,
+      'cursor-pointer hover:shadow-xl hover:scale-105 bg-white dark:bg-surface-900': isClickable,
       'cursor-not-allowed bg-[#A6A6A640]': !isClickable
      }"
     @click="handleCardClick"
@@ -26,7 +26,7 @@
             />
             <Popover
               ref="menu"
-              appendTo="body"
+              append-to="body"
               class="p-2 shadow-md rounded-xl"
             >
               <div class="flex flex-col gap-2 text-sm">
@@ -54,17 +54,17 @@
                 "
                 src="/icons/icons-svg/icons-svg/trashIcon.svg"
                 alt="Trash Icon"
-              />
+              >
             </Button>
             <MoleculeDialogConfirm
               v-model:visible="deleteDialog"
               :title="t('project.deleteConfirmTitle')"
-              :cancelButton="{
+              :cancel-button="{
                 label: t('common.no'),
                 class:'!bg-[#ffffff] !text-primary',
                 size:'small'
               }"
-              :confirmButton="{
+              :confirm-button="{
                 label: t('common.yes'),
                 size: 'small'
               }"
@@ -112,8 +112,8 @@
             project.description.slice(1)
           }}
         </div>
-        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white">
-          <span class="status-circle"></span>
+        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white dark:bg-surface-900">
+          <span class="status-circle"/>
           <div>
             <p class="font-bold">{{ t('project.noPendingTasks') }}</p>
             <p>{{ t('project.assignedTasksSoon') }}</p>
@@ -126,8 +126,7 @@
         class=" w-full flex justify-between pl-2 py-2 text-sm">
         <p
           v-if="project.created_at != null"
-          class="self-center font-bold"
-          style="color: #212529"
+          class="self-center font-bold text-gray-800 dark:text-surface-100"
         >
           {{ $application.formatDate(project.created_at) }}
         </p>
@@ -148,12 +147,12 @@
     <MoleculeDialogConfirm
       v-model:visible="finishDialog"
       :title="t('project.finishConfirmTitle')"
-      :cancelButton="{
+      :cancel-button="{
         label: t('common.no'),
         class:'!bg-[#ffffff] !text-primary',
         size:'small'
       }"
-      :confirmButton="{
+      :confirm-button="{
         label: t('common.yes'),
         size: 'small'
       }"
@@ -162,18 +161,18 @@
       <template #message>
         <Message severity="warn" class="block w-full">
           {{ t('project.tasksInProgress', { count: progressedTasksCount }) }}
-        </Message> 
+        </Message>
       </template>
     </MoleculeDialogConfirm>
     <MoleculeDialogConfirm
       v-model:visible="archiveDialog"
       :title="t('project.archiveConfirmTitle')"
-      :cancelButton="{
+      :cancel-button="{
         label: t('common.no'),
         class:'!bg-[#ffffff] !text-primary',
         size:'small'
       }"
-      :confirmButton="{
+      :confirm-button="{
         label: t('common.yes'),
         size: 'small'
       }"
@@ -182,7 +181,7 @@
       <template #message>
         <Message severity="warn" class="block w-full">
           {{ t('project.tasksInProgress', { count: progressedTasksCount }) }}
-        </Message> 
+        </Message>
       </template>
     </MoleculeDialogConfirm>
   </div>
@@ -192,11 +191,11 @@
 import { defineEmits } from "vue";
 import MoleculeFormProject from "./MoleculeFormProject.vue";
 import { useService ,useI18n} from "#imports";
-import { Permission, Status , ProjectService } from "~/api/generate";
-import { status_map } from "~/helpers/statusMap";
 import type { PropType } from "vue";
 import type { ProjectDetailDto } from "~/api/generate";
+import {useStatusMap} from "~/helpers/statusMap";
 
+const status_map = useStatusMap();
 const { t } = useI18n()
 const localeRoute = useLocaleRoute()
 
@@ -227,7 +226,7 @@ const roleUnarchiveProject = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PROJECT_UNARCHIVE),
 );
 const roleUpdateProject = computed(() =>
-  $application.hasRole(Permission.GROUND_CONTROL_PROJECT),
+  $application.hasRole(Permission.GROUND_CONTROL_PROJECT_UPDATE),
 );
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
 const linkTarget = computed(() => {
@@ -246,7 +245,7 @@ const handleCardClick = () => {
     name: linkTarget.value.name,
     params: linkTarget.value.params,
     query: !isAdmin.value
-      ? { project_id: project.id }
+      ? { project_id: project.id, mode: 'edit' }
       : undefined
   })
 
@@ -267,7 +266,7 @@ defineEmits(["refreshData"]);
 
 const deleteProject = async () => {
   try {
-    await ProjectService.deleteProjectProjectProjectIdDelete(project.id);
+    await Project.deleteProjectProjectProjectIdDelete({path:{project_id:project.id}});
     await refresh();
     deleteDialog.value = false;
   } catch (err) {
@@ -278,7 +277,7 @@ const deleteProject = async () => {
 
 const finishProject = async () => {
   try {
-    await ProjectService.finishProjectProjectIdFinishPost(project.id);
+    await Project.finishProjectProjectIdFinishPost({path:{project_id:project.id}});
     await refresh();
   } catch (err) {
     console.error("Error finishing project:", err);
@@ -290,7 +289,7 @@ const finishProject = async () => {
 
 const archiveProject = async () => {
   try {
-    await ProjectService.archiveProjectProjectIdArchivePost(project.id);
+    await Project.archiveProjectProjectIdArchivePost({path:{project_id:project.id}});
     await refresh();
   } catch (err) {
     console.error("Error archiving project:", err);
@@ -302,7 +301,7 @@ const archiveProject = async () => {
 
 const unarchiveProject = async () => {
   try {
-    await ProjectService.unarchiveProjectProjectIdUnarchivePost(project.id);
+    await Project.unarchiveProjectProjectIdUnarchivePost({path:{project_id:project.id}});
     await refresh();
   } catch (err) {
     console.error("Error archiving project:", err);
@@ -315,9 +314,11 @@ watch(
   async (open) => {
     if (!open) return
     progressedTasksCount.value =
-      await ProjectService.getProgressedTasksCountForProjectProjectIdProgressedTasksCountPost(
-        Number(project.id)
-      )
+      await Project.getProgressedTasksCountForProjectProjectIdProgressedTasksCountPost({
+        path:{
+          project_id: project.id
+        }
+      })
   }
 )
 
@@ -327,7 +328,7 @@ const toggleMenu = (event) => {
 
 const actions = computed(() => [
   {
-    label: t('actions.edit'),
+    label: t('actions.modify'),
     condition: project.status !== Status.DONE && project.status !== Status.ARCHIVED && roleUpdateProject.value,
     handler: () => {
       visible.value = true;

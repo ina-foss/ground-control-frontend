@@ -1,11 +1,11 @@
-import { OpenAPI } from "../api/generate";
+import { client } from '~/api/generate/client.gen'
 import { getApplicationConfiguration } from "./dynamic-configuration-service";
 import { useAuth } from "../stores/auth";
 import { storeToRefs } from "pinia";
-import { UserService } from "../api/generate/services/UserService";
 import { floor, padStart, padEnd } from "lodash";
 import {useTcOffset} from "../composables/useTcOffset";
 import { useI18n } from '#imports'
+import { User } from '~/api/generate';
 
 /**
  * Services used throught the application
@@ -14,7 +14,6 @@ import { useI18n } from '#imports'
  *  authStore (Store) : Instance of the pinia store which handles users.
  *
  * Mehthods
- *  - getDefaultHeader() -> void
  *  - checkUser() -> void
  *  - setupHeader() -> void
  */
@@ -31,48 +30,30 @@ export default class ApplicationService {
 
   private authStore = useAuth();
 
-  public getDefaultHeader() {
+  public setupHeader() {
     const { access_token } = storeToRefs(this.authStore);
+
+    try{
+      const config = getApplicationConfiguration()
+      if (!config['apiBasePath']) {
+        throw new Error('API base path is not defined')
+      }
+
+      client.setConfig({
+        auth : () => access_token.value,
+        baseURL: config['apiBasePath'] as string
+      })
+
+      // client.interceptors.request.use(request=>{
+      //   request.headers.set("Authorization",`Bearer ${access_token.value}`)
+      //   return request
+      // })
+
+    } catch(e){
+      console.error('Failed to setup application service headers: ', e)
+    }
+
     return { Authorization: `Bearer ${access_token?.value}` };
-  }
-
-  /**
-   * Return the css variable and the associated hex value from a integer
-   */
-  public computeColor= (seed: number)=>{
-    if(seed == null) return {full: 'bg-gray-500', hex:'#BEBEBE' }
-    const full = 'bg-extra'+ (seed%9+1)
-    const hex = getComputedStyle(document.body).getPropertyValue('--extra-'+(seed%9+1))
-    return {  hex: hex, full : full , fullHexTransparent: 'bg-['+hex+'4f]'}
-
-  }
-
-  public computeColorByLabel(labels,label): { full: string; hex: string } {
-    if(!label.length || !labels?.length ) return {hex: '#EEEEEEEE', full: 'bg-secondary'}
-    let labelIndex=  (labels.map(label => String(label).trim())).indexOf(label.toString())
-    if(label.length != 1){
-      labelIndex = label.reduce((sum, l) => sum + l.length, 0);
-    }
-    if(labelIndex == null) return {full: 'bg-gray-500', hex:'#BEBEBE' }
-    const full = 'bg-extra'+ (labelIndex%9+1)
-    const hex = getComputedStyle(document.body).getPropertyValue('--extra-'+(labelIndex%9+1))
-    return {  hex: hex, full : full , fullHexTransparent: 'bg-['+hex+'4f]'}
-  }
-  public hexToRgba(hex, opacity) {
-    let r = 0, g = 0, b = 0;
-    // Handle 3 digit hex
-    if (hex.length === 4) {
-      r = parseInt(hex[1] + hex[1], 16);
-      g = parseInt(hex[2] + hex[2], 16);
-      b = parseInt(hex[3] + hex[3], 16);
-    }
-    // Handle 6 digit hex
-    else if (hex.length === 7) {
-      r = parseInt(hex[1] + hex[2], 16);
-      g = parseInt(hex[3] + hex[4], 16);
-      b = parseInt(hex[5] + hex[6], 16);
-    }
-    return `rgba(${r}, ${g}, ${b}, ${opacity})`;
   }
 
 
@@ -81,22 +62,11 @@ export default class ApplicationService {
    * @param hexColor hexColor
    */
   public extractRGB(hexColor) {
-    const rgbaColor = this.hexToRgba(hexColor, 0.5);
-    const rgba = rgbaColor?.replace(/^rgba?\(|\s+|\)$/g, '').split(',');
+    const rgbaColor = hexToRgba(hexColor, 0.5);
+    const rgba = rgbaColor?.replace(/(?:^rgba?\()|\s+|(?:\)$)/g, '').split(',');
     return rgba.slice(0, 3);
   }
 
-  /**
-   * Return correct text color given the backgound color
-   * @param bgColor background color in hexadecimal format ex: '#4f425b'
-   */
-  public textColorPicker(bgColor: string) : "white" | "black"  {
-    const color = (bgColor.charAt(0) === '#') ? bgColor.substring(1, 7) : bgColor;
-    const r = parseInt(color.substring(0, 2), 16); // hexToR
-    const g = parseInt(color.substring(2, 4), 16); // hexToG
-    const b = parseInt(color.substring(4, 6), 16); // hexToB
-    return ((r * 0.299) + (g * 0.587) + (b * 0.114)) <= 120 ? 'white' : 'black'
-  }
   /**
    * Convert time in transcription to be used in video jump
    * @param tc
@@ -117,7 +87,7 @@ export default class ApplicationService {
    * @param time
    * @returns {string}
    */
-  public timestampToUnix(timeArg: number | string): string {
+  public timestampToUnix(timeArg: number | string, isMillisecond = false): string {
     const  {getTcOffset} = useTcOffset();
     let time : number
     if ( typeof timeArg == "string" ){
@@ -128,13 +98,14 @@ export default class ApplicationService {
 
     time = time + getTcOffset()
     const optionalTime : Array<number> = []
-    const hour: number = floor(time/3600)
-    const minute: number = floor((time % 3600 )/60)
-    const second: number = floor(time % 60)
+    const timeInSecond = isMillisecond ? time/1000 : time
+    const hour: number = floor(timeInSecond/3600)
+    const minute: number = floor((timeInSecond % 3600 )/60)
+    const second: number = floor(timeInSecond % 60)
     optionalTime.push(hour)
     optionalTime.push(minute)
     optionalTime.push(second)
-    const milli: number = floor(time % 1,2)
+    const milli: number = floor(timeInSecond % 1,2)
     return `${optionalTime.map((el)=> padStart(el.toString(),2,'0')).filter((el,index)=> el != '00' || index != 0 ).join(':')}.${padEnd(milli.toString().split('.')[1],3,'0')}`
   }
 
@@ -147,19 +118,15 @@ export default class ApplicationService {
 
     const role = user.value.profile.roles ? user.value.profile.roles[2] : 'default';
 
-    const response = ref(await UserService.getUserByEmailUserGet(userEmail.value));
+    const response = ref(await User.getUserByEmailUserGet({query: {email: userEmail.value}}));
     if (response.value == null) {
-      UserService.createUserUserPost({
-        email: userEmail.value,
-        role: role
+      await User.createUserUserPost({
+        body: {
+          email: userEmail.value,
+          role: role
+        }
       }).then((response));
     }
-  }
-
-  public setupHeader() {
-    const config = getApplicationConfiguration();
-    OpenAPI.BASE = config['apiBasePath'];
-    OpenAPI.HEADERS = this.getDefaultHeader();
   }
 
   /**
@@ -179,7 +146,8 @@ export default class ApplicationService {
           return null;
         }
       };
-      return parseJwt(this.getDefaultHeader()['Authorization'])?.realm_access?.roles;
+      const { access_token } = storeToRefs(this.authStore);
+      return parseJwt(access_token.value)?.realm_access?.roles;
     }
 
     public hasRole(role: string): boolean {
@@ -201,7 +169,7 @@ export default class ApplicationService {
   }
 
   public extractTextFromSpan(node: Element | Node |null): string {
-    if (node !== null) {
+    if (node !== null && node instanceof Node) {
 
       const clone = node.cloneNode(true) as Element;
 
