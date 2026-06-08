@@ -165,6 +165,10 @@
   },
   "annotation": {
     "lastAutoSave": "Sauvegarde automatique déclenchée à {time}",
+    "readModeBadge":{
+      "content" : "Mode lecture",
+      "tooltip": "Cette annotation n'est pas modifiable"
+    },
     "dialogs": {
       "abandon": {
         "title": "Confirmation d’abandon de tâche",

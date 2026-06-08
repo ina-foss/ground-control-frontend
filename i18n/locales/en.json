@@ -177,6 +177,10 @@
   },
   "annotation": {
     "lastAutoSave": "Last automatic is triggered at {time}",
+    "readModeBadge":{
+      "content" : "Read mode",
+      "tooltip": "This annotation cannot be edited"
+    },
     "dialogs": {
       "abandon": {
         "title": "Task Abandon Confirmation",
