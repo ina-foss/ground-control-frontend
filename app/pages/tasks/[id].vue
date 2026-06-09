@@ -94,7 +94,7 @@ const annotation_bool = reactive({
 });
 
 const { data: annotations_in, status: status_in } = useLazyAsyncData(
-  `annotations_in_${project.value.id}`,
+  `annotations_in_${route.params.id}`,
   async () =>
     await Annotation.getAnnotationByTaskIdAnnotationsTaskIdGet({
       path: {

@@ -9,9 +9,8 @@ export type PluginAutocompleteValueWithMetadata = PluginAutocompleteValueDTO & {
   metadata?: Record<string, any> | null;
 };
 
-let spanServiceInstance : ReturnType<typeof createSpanService> | null = null
 
-function createSpanService (){
+export default function  (){
 
   // ----- Imports ------
   const nuxtApp = useNuxtApp()
@@ -34,7 +33,7 @@ function createSpanService (){
 
   // ----- Refs ------
   const spanClicked = ref(false)
-  const spanArray = ref<Array<AnySpan | null>>([{id:0,label:"", plugins: []}])
+  const spanArray = useState<Array<AnySpan | null>>('spanArray', () => [{id:0, label:"", plugins:[]}])
   const spanMenu = ref()
   const spanControlPanelMenu = ref()
   const spanControlPanelMenuSegment = ref()
@@ -590,7 +589,7 @@ function createSpanService (){
     else return startNode.previousSibling && startNode.previousSibling.nodeType == 1 ? reccursiveSibling(startNode.previousSibling,value+1).concat([startNode.previousSibling]) : []
   }
 
-  const saveSpan = (local) => {
+  function saveSpan  (local)  {
     local = [...local.filter(el=>el?.sublocalisations),...spanArray.value.map(span=> span ? formatSpan(span) : undefined)]
     return local
   }
@@ -783,12 +782,3 @@ function createSpanService (){
   }
 }
 
-
-
-/**
- * @param initialization True for forcing the creation of a new instance
-  **/
-export default function (initialization?: boolean){
-  if(!spanServiceInstance || initialization) spanServiceInstance = createSpanService()
-  return spanServiceInstance
-}
