@@ -9,8 +9,9 @@ export type PluginAutocompleteValueWithMetadata = PluginAutocompleteValueDTO & {
   metadata?: Record<string, any> | null;
 };
 
+let spanServiceInstance : ReturnType<typeof createSpanService> | null = null
 
-export default function  (){
+function createSpanService (){
 
   // ----- Imports ------
   const nuxtApp = useNuxtApp()
@@ -787,3 +788,12 @@ export default function  (){
   }
 }
 
+
+
+/**
+ * @param initialization True for forcing the creation of a new instance
+  **/
+export default function (initialization?: boolean){
+  if(!spanServiceInstance || initialization) spanServiceInstance = createSpanService()
+  return spanServiceInstance
+}
