@@ -168,7 +168,7 @@ export default class ApplicationService {
     )
   }
 
-  public extractTextFromSpan(node: Element | Node |null): string {
+  public extractTextFromSpan(node: Element | Node |null, isTrim = true): string | null {
     if (node !== null && node instanceof Node) {
 
       const clone = node.cloneNode(true) as Element;
@@ -182,11 +182,12 @@ export default class ApplicationService {
       let current: Node | null;
 
       while ((current = walker.nextNode())) {
-        const t = current.nodeValue?.trim();
+        const t = isTrim ? current.nodeValue?.trim() : current.nodeValue ;
         if (t) text += t;
       }
 
-      return text.trim();
+      return isTrim ? text.trim() : text ;
     }
+    return null
   }
 }
