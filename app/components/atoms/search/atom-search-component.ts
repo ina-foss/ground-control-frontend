@@ -76,7 +76,7 @@ export default defineComponent({
     })
 
     const highlightWordDiv = (wordDiv: Element) => {
-      const text = extractTextFromSpan(wordDiv)
+      const text = extractTextFromSpan(wordDiv,false)
       const regex = new RegExp(`(${selectedSearch.value})`, "gi");
       if (!regex?.test(text)) return
 
