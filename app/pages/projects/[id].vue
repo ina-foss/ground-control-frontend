@@ -269,6 +269,7 @@ style="color: #0B7698 !important;
                   : 'hover:bg-surface-100 cursor-pointer'
             "
             class="overflow-scroll"
+            table-style="table-layout: fixed; width: 100%"
             :value="slotProps.data.tasks"
             :sort-order="0"
             breakpoint="300px"
@@ -288,18 +289,34 @@ style="color: #0B7698 !important;
               body-class="text-sm"
               field="name"
               header="Titre"
-              style="width: 8rem; min-width: 70px"
+              style="width: 17%"
             >
               <template #editor="{ index: nestedIndex }">
                 <InputText
                   v-model="data.steps[slotProps.index].tasks[nestedIndex].name"
-                  style="width: 100%; min-width: 70px"
                 />
               </template>
               <template #body="{ data: nestedData }">
-                <p>
-                  {{ nestedData.name }}
-                </p>
+                <div class="min-w-0">
+                  <p
+                    class=" truncate"
+                    @mouseenter="setNameTooltip($event, nestedData)"
+                    @mouseleave="hoveredTaskId = null"
+                  >
+                    <span
+                      :key="hoveredTaskId === nestedData.id ? `tooltip-${nestedData.id}` : `no-tooltip-${nestedData.id}`"
+                      v-tooltip.top="
+                        nestedData.status === Status.DRAFT
+                          ? `Soit sûr d'avoir la permission et activer la tâche pour la commencer`
+                          : hoveredTaskId === nestedData.id
+                            ? nestedData.name
+                            : null
+                      "
+                    >
+                      {{ nestedData.name }}
+                    </span>
+                  </p>
+              </div>
               </template>
               <template #filter="{ filterModel, filterCallback }">
                 <InputText
@@ -311,63 +328,22 @@ style="color: #0B7698 !important;
               </template>
             </Column>
             <Column
-              field="name"
+              field="id"
               header="ID"
               class="txt"
-              style="width: 4rem; min-width: fit-content"
+              style="width: 17%"
               body-class="p-3"
             >
               <template #body="slotProps">
                 <p>{{ slotProps.data.id }}</p>
               </template>
-            </Column>
-            <Column
-              class="txt"
-              body-class="text-sm"
-              field="annotations.length"
-              sortable
-              style="width: 3rem"
-            >
-              <template #header
-                ><i
-                  v-tooltip="'Nombre total annotations'"
-                  class="pi pi-star cursor-help"
-              /></template>
-              <template #body="{ data: nestedData }">
-                <div class="flex-1 text-center">
-                  {{ nestedData.annotations?.length || 0 }}
-                </div>
-              </template>
-            </Column>
-            <Column
-              class="txt"
-              body-class="text-sm"
-              field="predictions.length"
-              sortable
-              style="width: 3rem"
-            >
-              <template #header
-                ><i
-                  v-tooltip="'Nombre annotations remplies'"
-                  class="pi pi-star-fill cursor-help"
-              /></template>
-              <template #body="">
-                <div class="flex-1 text-center">{{}}</div>
-              </template>
-            </Column>
-            <Column
-              class="txt"
-              body-class="text-sm"
-              field="predictions.length"
-              style="width: 12px"
-            >
-              <template #header
-                ><i
-                  v-tooltip="'Nombre de prédictions'"
-                  class="pi pi-lightbulb cursor-help"
-              /></template>
-              <template #body="">
-                <div class="flex-1 text-center">{{}}</div>
+              <template #filter="{ filterModel, filterCallback }">
+                <InputText
+                  v-model="filterModel.value"
+                  type="text"
+                  placeholder="Rechercher par ID ..."
+                  @input="filterCallback()"
+                />
               </template>
             </Column>
             <Column
@@ -426,6 +402,7 @@ style="color: #0B7698 !important;
             </Column>
             <Column
               field="name"
+              sortable 
               class="txt"
               style="width: 8rem; min-width: 70px"
               body-class="p-3"
@@ -451,37 +428,10 @@ style="color: #0B7698 !important;
                 </p>
               </template>
             </Column>
-            <Column
-              field="name"
-              class="txt"
-              style="width: 8rem; min-width: 70px"
-              body-class="p-3"
-            >
-              <template #header>
-                <span
-                  class="flex justify-center items-center gap-1 text-sm font-bold"
-                >
-                  Début
-                  <i
-                    v-tooltip="'Date début de traitement'"
-                    class="pi pi-info-circle text-gray-500 cursor-help"
-                  />
-                </span>
-              </template>
-              <template #body="slotProps">
-                <p>
-                  {{
-                    slotProps.data.annotations[0]?.created_at
-                      ? new Date(
-                          slotProps.data.annotations[0]?.created_at,
-                        ).toLocaleDateString()
-                      : "__"
-                  }}
-                </p>
-              </template>
-            </Column>
+
             <Column
               field="expiration_date"
+              sortable
               data-type="date"
               style="width: 10rem"
               :show-filter-menu="false"
@@ -962,6 +912,7 @@ const buttonMenu = ref()
 const selectedRow = ref()
 const selectedStatus = ref(null)
 const showStrategy = ref(false)
+const hoveredTaskId = ref<number | null>(null)
 const { $handleApiError } = useNuxtApp()
 const statusOptions = ref<StatusOption[]>([])
 const selectedStepId = ref<number | null>(null)
@@ -1030,6 +981,7 @@ const toggleStrategy = () => {
 const filters = ref<DataTableFilterMeta>({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
   name: { value: null, matchMode: FilterMatchMode.CONTAINS },
+  id: { value: null, matchMode: FilterMatchMode.CONTAINS },
   expiration_date: { value: null, matchMode: "expirationFilter" },
   status: { value: null, matchMode: FilterMatchMode.EQUALS },
 })
@@ -1062,6 +1014,12 @@ function  toggleInstructionPopover(event, data){
   instructionPopover.value.toggle(event)
   instructionData = data.instruction
 }
+
+function setNameTooltip(event: MouseEvent, task: any) {
+  const el = event.currentTarget as HTMLElement
+  hoveredTaskId.value = el.scrollWidth > el.clientWidth ? task.id : null
+}
+
 const onRowClick = ({ data }) => {
   if(expandedRows.value.length===0)
   {
