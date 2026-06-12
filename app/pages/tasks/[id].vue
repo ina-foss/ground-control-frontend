@@ -26,12 +26,13 @@ const refresh = useRefreshStore();
 const route = useRoute();
 const toast = useToast();
 const authStore = useAuth();
-const { mode } = useRoute().query;
+const { mode } = route.query;
 const { $application } = useService();
 const { $handleApiError } = useNuxtApp();
 const { getData,  } = storeToRefs(refresh);
 const { userEmail } = storeToRefs(authStore);
 const { fetchAnnotations } = refresh;
+const localePath = useLocalePath()
 let timeAnnotationStart;
 const data = ref(getData);
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
@@ -73,7 +74,7 @@ const { data: project } = await useAsyncData(
   async () => await fetchAnnotations(route.params.id),
 );
 
-const { data: dataProject, execute: loadProject } = useLazyAsyncData(
+const { data: dataProject, execute: loadProject, refresh: refresh_project } = useLazyAsyncData(
   `project_${route.query.project_id}`,
   async () => {
     const project = await Project.readProjectProjectProjectIdGet({
@@ -83,6 +84,22 @@ const { data: dataProject, execute: loadProject } = useLazyAsyncData(
     });
     return project;
   },
+  {
+    server: false,
+  },
+);
+
+const {
+  data: relevantTask,
+  refresh: refreshRelevantTask,
+} = useLazyAsyncData(
+  `relevant_task_${route.query.project_id}`,
+  () =>
+    Project.getRelevantTaskForProjectProjectProjectIdRelevantTaskGet({
+      path: {
+        project_id: route.query.project_id,
+      }
+    }),
   {
     server: false,
   },
@@ -230,7 +247,9 @@ const submitExistantAnnotation = (action, timeSpent, options) => {
         await loadProject();
       }
       if (action === "end") {
-        if (!isAdmin.value && !dataProject.value?.tasks_to_annotate) {
+        await refreshRelevantTask();
+        const nextTaskId = relevantTask.value?.task_ids?.[0];
+        if (!isAdmin.value && !nextTaskId) {
           toast.add({
             severity: "info",
             summary: "Merci pour votre travail !",
@@ -239,7 +258,23 @@ const submitExistantAnnotation = (action, timeSpent, options) => {
             life: 5000,
           });
         }
-        navigateTo({ path: `/projects/${route.query.project_id}` }) ;
+        if (isAdmin.value) {
+          navigateTo({ path: `/projects/${route.query.project_id}` })
+        } else if (!nextTaskId) {
+          navigateTo({
+            path: "/dashboard",
+          });
+        } else {
+          refresh_project()
+          navigateTo({
+            path: localePath(`/tasks/${nextTaskId}`),
+            query: {
+              email:userEmail.value,
+              project_id: route.query.project_id,
+              mode,
+            },
+          });
+        }
       }
     })
     .then(() => {

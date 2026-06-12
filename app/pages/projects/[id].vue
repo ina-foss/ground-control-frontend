@@ -1133,18 +1133,24 @@ const showDeleteTaskModal = (rowData) => {
   deleteModal.data = rowData
 }
 
-const activateTask = (task: TaskWithIdDto) => {
-Task.updateTaskStatusTaskTaskIdStatusPost({
-    path: {
-      task_id: task.id
-    },
-    query:{
-      status: Status.IN_PROGRESS
-    }
-
-  })
-    .then(() => refresh());
-};
+const activateTask = (task) => {
+  const { id, status } = task
+  const new_status =
+    status === Status.DRAFT || status === Status.SKIPPED
+      ? Status.PENDING
+      : status === Status.PENDING
+        ? Status.DRAFT
+        : status
+  Task.updateTaskStatusTaskTaskIdStatusPost({
+      path: {
+        task_id: task.id
+      },
+      query:{
+        status: new_status
+      }
+    })
+      .then(() => refresh());
+}
 
 const activateTasks = (activate = true) => {
   const selectedTaskStatus = filters.value?.status?.value ?? null
@@ -1163,10 +1169,12 @@ const activateTasks = (activate = true) => {
   const tasks_id = tasksToUpdate.map((task) => task.id)
   const new_status = activate ? Status.PENDING : Status.DRAFT
 
-  Task.updateTaskStatusTaskTaskIdStatusPost({
-    path: { task_id, new_status }
-  })
-    .then(() => {
+  Task.updateTasksStatusTasksStatusPost({
+      body: tasks_id,
+      query: {
+        status: new_status,
+      },
+    }).then(() => {
       const count  = tasks_id.length
       refresh()
       const actionLabel = activate

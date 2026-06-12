@@ -192,7 +192,6 @@ import { defineEmits } from "vue";
 import MoleculeFormProject from "./MoleculeFormProject.vue";
 import { useService ,useI18n} from "#imports";
 import type { PropType } from "vue";
-import type { ProjectDetailDto } from "~/api/generate";
 import {useStatusMap} from "~/helpers/statusMap";
 
 const status_map = useStatusMap();
@@ -205,8 +204,10 @@ const deleteDialog = ref(false);
 const finishDialog = ref(false);
 const archiveDialog = ref(false);
 const progressedTasksCount = ref(0)
+const authStore = useAuth()
+const {userEmail} = storeToRefs(authStore)
 const { project } = defineProps({
-  project: { type: Object as PropType<ProjectDetailDto>, default: () => {} },
+  project: { type: Object as PropType<ProjectListDtoSummary>, default: () => {} },
 });
 
 const refresh = inject("refreshProject");
@@ -229,6 +230,7 @@ const roleUpdateProject = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PROJECT_UPDATE),
 );
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+
 const linkTarget = computed(() => {
   if (isAdmin.value) {
     return { name: 'projects-id', params: { id: project.id } }
@@ -245,10 +247,9 @@ const handleCardClick = () => {
     name: linkTarget.value.name,
     params: linkTarget.value.params,
     query: !isAdmin.value
-      ? { project_id: project.id, mode: 'edit' }
+      ? { email: userEmail.value, project_id: project.id, mode: 'edit' }
       : undefined
   })
-
   if (route) navigateTo(route)
 }
 
