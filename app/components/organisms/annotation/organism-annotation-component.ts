@@ -164,13 +164,13 @@ export default defineComponent({
       return response
     })
 
-    function normalizeAndSplit(obj) {
+    function normalizeAndSplit(obj,label) {
       const words = obj.data.text[0].split(" ");
       return {
         data: {
           text: [{"text": obj.data.text[0]}],
         },
-        label: obj.label || "",
+        label,
         sublocalisations: {
           localisation: words.map((word, index) => ({
             data: {
@@ -196,7 +196,7 @@ export default defineComponent({
       const block = getMetadataBlock(result.value, typeBlock.value)
 
       const globalSummary = block?.localisation?.[0]?.data?.text[0] && block?.localisation?.[0]?.type == "global-summary"
-        ? [normalizeAndSplit(block?.localisation?.[0])]
+        ? [normalizeAndSplit(block?.localisation?.[0],block?.label||"")]
         : []
 
       const subLocs = _.sortBy(

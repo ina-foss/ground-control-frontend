@@ -3,10 +3,17 @@ import { defineComponent } from "vue";
 
 export default defineComponent({
   name: "AtomVideoOption",
-  setup(){
+  props: {
+    isEvaluatedSpan: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  setup(props){
     const store = useOptions()
     const {options} =storeToRefs(store)
     const videoOptionPM = usePersistence<typeof options.value>('span-video-option',options.value)
+    const { isEvaluatedSpan } = props
 
     watch(
       () => options.value,
@@ -20,7 +27,8 @@ export default defineComponent({
     if(previousOptions) options.value = previousOptions
 
     return{
-      options
+      options,
+      isEvaluatedSpan,
     }
 
   }

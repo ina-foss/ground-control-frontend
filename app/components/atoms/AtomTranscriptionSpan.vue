@@ -34,7 +34,7 @@
           </div></span-transcription-wrapper>
       </div>
       </div>
-      <div v-if="isEvaluatedSpan" class="flex items-center">
+      <div v-if="isEvaluatedSpan && local.type != 'global-summary'" class="flex items-center">
         <Tag v-if="segmentSpanId"
           value="1"
           class="cursor-none"
@@ -43,6 +43,8 @@
           icon="pi pi-ellipsis-h"
           text
           rounded
+          :class="{ 'cursor-not-allowed': route.query.mode == 'read' }"
+          :disabled="route.query.mode =='read'"
           @click="openSegmentForm"
           />
       </div>
@@ -88,7 +90,7 @@ const { local, playerTime } = defineProps({
 const { handleDrop, dragData } = useSpanService()
 
 const {options} = useOptions()
-
+const route = useRoute();
 const { $application } = useService()
 const { timestampToUnix, unixToTimestamp } = $application
 const { spanArray, segmentForm } = useSpanService()
@@ -257,5 +259,8 @@ function openSegmentForm(event: MouseEvent) {
   .dragged_inner{
     color: red;
   }
-
+  :deep(.p-button.cursor-not-allowed) {
+  cursor: not-allowed;
+  }
+  
 </style>

@@ -294,10 +294,20 @@ const createTaskFromUpload = async () => {
 
         const task = await Task.createTaskTaskPost({
           body: {
-            name: name.value && activeTab.value == 'manual'
-              ? `${name.value}${fileData.value.length > 1 ? `_${index + 1}` : ''}`
-              : entry.data?.[0]?.localisation?.[0]?.sublocalisations?.localisation?.[0]?.label ||
-                `${fileName.value}${fileData.value.length > 1 ? `_${index + 1}` : ''}`,
+            name:
+              name.value &&
+              activeTab.value === 'manual' &&
+              entry.data[0]?.label
+                ? `${name.value}_${entry.data[0]?.label}${
+                    fileData.value.length > 1 ? `_${index + 1}` : ''
+                  }`
+                : entry.data[0]?.label
+                  ? `${entry.data[0]?.label}${
+                      fileData.value.length > 1 ? `_${index + 1}` : ''
+                    }`
+                  : `${fileName.value}${
+                      fileData.value.length > 1 ? `_${index + 1}` : ''
+                    }`,
             instruction: instruction.value,
             data_type: TaskDataType.AMALIA,
             status: Status.DRAFT,

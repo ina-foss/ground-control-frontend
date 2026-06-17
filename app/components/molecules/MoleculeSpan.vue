@@ -48,7 +48,7 @@
               <TabPanel value="parameters" class=" !w-full grid items-center gap-3"   >
                           <option-wrapper class="  grid gap-2" style="grid-template-columns: repeat(auto-fit,minmax(300px,1fr))">
                             <AtomSpanOption v-model:span="options.span"  v-model:timecode-bloc="options.timecode_bloc"   v-model:bloc="options.bloc" />
-                            <atom-video-option v-if="!isEvaluatedSpan"/>
+                            <atom-video-option :is-evaluated-span="isEvaluatedSpan"/>
                             <AtomTaskComment />
                         </option-wrapper>
                       </TabPanel>
