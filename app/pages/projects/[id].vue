@@ -622,6 +622,7 @@ style="color: #0B7698 !important;
                   class="flex justify-center w-full"
                 >
                   <InputSwitch
+                    :key="data.id"
                     :model-value="
                       data.status !== Status.DRAFT &&
                       data.status !== Status.SKIPPED
