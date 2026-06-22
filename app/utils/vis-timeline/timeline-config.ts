@@ -47,9 +47,9 @@ export function createTimelineOptions(checkOverlapFn, duration: number, options:
             item.content = "Nouveau segment";
             callback(item);
         },
-        onMove: (item, callback) => {
-            callback(checkOverlapFn(item) ? null : item);
-        },
+        // onMove: (item, callback) => {
+        //     callback(checkOverlapFn(item) ? null : item);
+        // },
         onUpdate: (item, callback) =>{
             callback(item)
         },

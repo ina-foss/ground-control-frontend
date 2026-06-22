@@ -1,8 +1,8 @@
 export function convertDatasetToAmalia(visSegments: Segment[]): AmaliaSegment[] {
   return visSegments.map(segment => ({
     tclevel: 1,
-    tcin: segment.start,
-    tcout: segment.end,
+    tcin: toMs(segment).start,
+    tcout: toMs(segment).end,
     data: {
       id: segment.id,
       group: segment.group,
@@ -27,4 +27,13 @@ export function extractVideoSegments(block){
   if(!block) return []
   const result = convertAmaliaToDataset(block.localisation[0].sublocalisations.localisation)
   return result
+}
+
+export function toMs(segment:Segment | null){
+  if(!segment || segment.start == undefined || segment.end == undefined) return null
+  return {
+    ...segment,
+    start: typeof segment?.start === 'number' ? segment.start :segment.start.getTime(),
+    end: typeof segment?.end === 'number' ? segment.end :segment.end.getTime(),
+  }
 }

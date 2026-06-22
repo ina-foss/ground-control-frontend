@@ -89,7 +89,7 @@
       </a>
    </div>
   </div>
-  <div v-if="source" class="  h-[300px] ">
+  <div v-else class="  h-[300px] ">
     <div class="w-full flex justify-center" @click.self="$emit('closeModal')">
       <div class="relative custom-multiselect">
         <AutoComplete

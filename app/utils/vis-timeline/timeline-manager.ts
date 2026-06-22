@@ -81,10 +81,12 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.segmentManager = new SegmentManager(this.items,this.timeline,this.videoSync)
         this.initShortcuts(parameters?.shortcuts)
         this.forwardAllEvents(this.segmentManager,this)
-        this.timeline.on('select',(event) => this.emit('select',event))
-        this.timeline.on('',(event) => this.emit('select',event))
+        this.timeline.on('select',(event) =>{
+          this.emit('select',event)
+        })
         this.timeline.on('doubleClick', (event) => {
-          this.emit('doubleClick', event);
+            // only bubble vis-timeline event which all have a 'time' property
+            if (event.time) this.emit('doubleClick', event);
         })
         // this.initModules();
         // this.bindcvents();
@@ -112,7 +114,8 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
 
     initDatasets(duration: number,alreadySavedSegnment?: Segment[]) {
         this.groups = new DataSet(INITIAL_GROUPS);
-        const fillingTimelineItems =   new Set(INITIAL_GROUPS.map((group)=>({id:group.id, group:group.id,start: 0, end: duration })))
+        // WARN: Only block the updateTime on the task initialization, won't work for task created before this line was modified
+        const fillingTimelineItems = new Set(INITIAL_GROUPS.map((group)=>({id:group.id, group:group.id,start: 0, end: duration,  editable:{updateTime: group.id == 2  ? true : false} })))
         this.items = new DataSet(alreadySavedSegnment?.length ? alreadySavedSegnment :  [...fillingTimelineItems.keys()]);
     }
 

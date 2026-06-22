@@ -16,8 +16,8 @@ declare interface VideoElements {
 }
 
 declare interface Segment {
-  start: number,
-  end: number,
+  start: number | Date,
+  end: number | Date,
   id: number,
   content? : string
   group: number,

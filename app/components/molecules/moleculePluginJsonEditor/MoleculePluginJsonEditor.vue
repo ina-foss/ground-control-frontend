@@ -135,16 +135,16 @@
 
                 <!-- Clés de réponse -->
                 <div class="flex flex-col gap-2">
-                  <label class="text-sm font-semibold text-gray-600 dark:text-surface-300">{{ t('plugin.editor.responseKeys') }}</label>
+                  <p class="text-sm font-semibold text-gray-600 dark:text-surface-300">{{ t('plugin.editor.responseKeys') }}</p>
                   <div class="grid grid-cols-2 gap-2">
                     <div v-for="key in responseKeyFields" :key="key.field" class="flex flex-col gap-1">
-                      <label class="text-xs text-gray-500 dark:text-surface-400">{{ key.label }}</label>
-                      <InputText
-                        v-model="form.config_data[key.field]"
-                        class="w-full"
-                        size="small"
-                        :placeholder="key.placeholder"
-                      />
+                      <p class="text-xs text-gray-500 dark:text-surface-400">{{ key.label }}</p>
+                        <InputText
+                          v-model="form.config_data[key.field]"
+                          class="w-full"
+                          size="small"
+                          :placeholder="key.placeholder"
+                        />
                     </div>
                   </div>
                 </div>

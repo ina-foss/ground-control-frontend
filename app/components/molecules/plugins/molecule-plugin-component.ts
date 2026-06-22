@@ -19,7 +19,6 @@ export default defineComponent({
     },
     textSpan:{
       type: String,
-      required: true
     },
     pendingVerifiedStatus:{
       type: String as PropType<Status.PENDING | Status.VERIFIED>

@@ -33,7 +33,7 @@ export class VideoSync {
 
         // this.video.addEventListener('loadedmetadata', () => this.onMetadataLoaded());
 
-        this.timeline.on('click', (props) => this.onTimelineClick(props));
+        this.timeline.on('mouseDown', (props) => this.onTimelineClick(props));
 
     }
 
@@ -55,8 +55,10 @@ export class VideoSync {
     }
 
     onTimelineClick(props: TimelineEventPropertiesResult ) {
-        this.timeline.setCustomTime(props.time, this.playheadId);
-        this.video.updateCurrentTc(formatDate(props.time))
+        if(!props.item){
+          this.timeline.setCustomTime(props.time, this.playheadId);
+          this.video.updateCurrentTc(formatDate(props.time))
+        }
     }
 
     getCurrentTimeMs() {

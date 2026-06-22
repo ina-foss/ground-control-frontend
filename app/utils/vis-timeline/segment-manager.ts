@@ -8,6 +8,7 @@ import type { DataSet } from "vis-data"
 import type {Timeline } from 'vis-timeline/standalone'
 import type { VideoSync } from './video-sync'
 import { EventEmitter } from "events"
+import {toMs}  from '~/utils/vis-timeline/video';
 import { reduceRight } from "lodash";
 
 export interface SegmentManagerEvent {
@@ -59,9 +60,37 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
      return this.items.get({
         filter: (item):boolean => {
           return item.group == group && item.start <= time && item.end >= time;
-        }
+        },
+        order: (a,b) => toMs(a).start - toMs(b).start
       });
     }
+
+    /**
+     * @brief Return the first segment to the right of the `item`
+     **/
+    getNextSegment(item?: Segment): Segment | null{
+      console.log(item)
+      if(!item) return null
+      return this.items.get({
+            filter: (datasetItem : Segment ) => {
+              return item.group == datasetItem.group && toMs(datasetItem).start >= toMs(item).end
+            },
+            order: (a, b) => toMs(b).end - toMs(a).end
+          })[0] as Segment | null
+  }
+
+    /**
+     * @brief Return the first segment to the right of the `item`
+     **/
+    getPrevSegment (item?: Segment): Segment | null{
+      if(!item) return null
+      return this.items.get({
+            filter: (datasetItem : Segment ) => {
+              return item.group == datasetItem.group && toMs(datasetItem).end <= toMs(item).start
+            },
+            order: (a, b) => toMs(b).end - toMs(a).end
+          })[0] as Segment | null
+  }
 
 
     add(startTime, duration = 10000) {
@@ -71,7 +100,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
             start: startTime,
             end: startTime + duration
         };
-        debugger
         if (this.checkOverlap(newItem)) {
             // throw new BusinessError(ErrorCode.SEGMENT_OVERLAP);
         }
@@ -130,7 +158,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
     * @param splitTime optional - the time
     * @param itemId optional - the
     */
-    splitItem(splitTime?: number, itemId?: number) {
+    splitItem(splitTime?: number, itemId?: number, itemProp? ) {
         const selection = this.timeline.getSelection()?.[0];
         if ( selection == undefined && itemId == undefined ) {
             return
@@ -150,7 +178,8 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
             ...item,
             id: null,
             start: newEnd,
-            end: finalEnd
+            end: finalEnd,
+            ...itemProp
         };
 
         this.items.add(newItem);

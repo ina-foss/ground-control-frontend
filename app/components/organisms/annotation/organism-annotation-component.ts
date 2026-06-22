@@ -220,7 +220,7 @@ export default defineComponent({
   const pureTranscriptions = computed(()=>{
       const block = getMetadataBlock(result.value, typeBlock.value)
       const transcriptions = block.localisation[0].sublocalisations.localisation
-      const pureTranscription = sortBy(transcriptions.filter(el=>el != null && el.data),(el)=>unixToTimestamp(el.tcin))
+      const pureTranscription = sortBy(transcriptions.filter(el=> el?.data),(el)=>unixToTimestamp(el.tcin))
       return pureTranscription
   })
 

@@ -80,7 +80,7 @@ v-for="(chip, index) in chipList" :key="chip.label" :label="chip.label" :removab
       </Button>
     </div>
     <div
-      :class="`bg-white dark:bg-surface-900 relative p-3${isTopicFirstSegment? 'mt-[10px]' : ' '} z-40 isolate  text-sm col-auto grow rounded-md cursor-pointer transition-all relative hover:shadow-lg `"
+      :class="`bg-white dark:bg-surface-900 relative p-3 ${isTopicFirstSegment? 'mt-[10px]' : ' '} z-40 isolate  text-sm col-auto grow rounded-md cursor-pointer transition-all relative hover:shadow-lg `"
       @mouseup="$emit('on-segment-click', { tcin: phrase.tcin, tcout: phrase.tcout, index: index})">
       <AtomTranscriptionSpan v-if="annotation_type=='auto-summary'" :key="index" :local="phrase"  @mouseup="emit('create-span',$event)" />
         <p v-else class="customText">{{ $props.phrase.data?.text[0] }}</p>
