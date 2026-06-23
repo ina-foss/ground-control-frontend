@@ -718,6 +718,7 @@ function createSpanService (){
 
   /**
    * Parse the `locals` array and extract spans related objects (spans & groups) to store theme separately
+   * If there is no annotation, fill the `spanArray` with the default "empty span"
    *
    * @return {Promise} that resolve when the parsing is done. Used as an async dependencies for parent component
    */
@@ -735,6 +736,9 @@ function createSpanService (){
     // keep default spanArray value on first loading
     if(!_.isEqual(result, [])){
       spanArray.value = result
+    }
+    else{ // add the default span content if result is null
+      spanArray.value = [{id:0, label:"", plugins:[] }]
     }
 
   }
