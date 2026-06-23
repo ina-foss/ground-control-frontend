@@ -284,6 +284,16 @@ const createTaskFromUpload = async () => {
   try {
     await Promise.all(
       fileData.value.map(async (entry, index) => {
+        if (
+          stepObject.annotation_type === AnnotationType.SPAN &&
+          entry.data.length > 1 &&
+          entry.data[0]?.id !== "transcription-summary" &&
+          entry.data[1]?.id !== "amalia-transcription"
+        ) {
+          throw new Error(
+            'Error parsing JSON, check your annotation type'
+          )
+        }
         const media = await Media.createMediaMediaPost({
           body: {
             url: entry.asset.url,
