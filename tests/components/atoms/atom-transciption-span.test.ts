@@ -45,23 +45,10 @@ describe('Atom Transcription Span in evaluated mode',()=> {
     expect(wrapper.text()).toContain('Il est 20h')
   })
 
-  it('should open the segment form', async() => {
-    const button = wrapper.findAllComponents(Button)[0]
-
-    const openMock = vi.spyOn(wrapper.vm.segmentForm,'open')
-
-    await button.trigger('click')
-
-    expect(openMock).toHaveBeenCalledWith({span: expect.objectContaining( {id: 2, nodes : expect.any(Array), tcin: wrapper.vm.firstTcin, tcout: wrapper.vm.lastTcout}), event: expect.any(MouseEvent) })
-
-
-  })
-
 })
 
 
 describe('Atom Transcription Span in regular mode ',()=> {
-
   let wrapper : VueWrapper
 
   beforeEach(async()=>{

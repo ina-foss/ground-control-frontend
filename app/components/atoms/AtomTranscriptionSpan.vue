@@ -34,7 +34,7 @@
           </div></span-transcription-wrapper>
       </div>
       </div>
-      <div v-if="isEvaluatedSpan && local.type != 'global-summary'" class="flex items-center">
+      <div v-if="hasSegmentPlugin && local.type != 'global-summary'" class="flex items-center">
         <Tag v-if="segmentSpanId"
           value="1"
           class="cursor-none"
@@ -72,10 +72,10 @@
 
 <script setup lang="ts">
 import _ from 'lodash'
-import { useService } from '#imports';
+import { Plugin, useService } from '#imports';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
 
-const { local, playerTime } = defineProps({
+const { local, playerTime, isEvaluatedSpan, stepId } = defineProps({
   local: {
     type: Object,
     default : () => {}
@@ -98,6 +98,9 @@ const { spanArray, segmentForm } = useSpanService()
 defineEmits(['handleWordClick'])
 
 let currentSelection : Node[]
+
+const {getPluginList} = storeToRefs(usePluginStore())
+const hasSegmentPlugin = getPluginList.value.filter(plugin=>plugin.display_zone==DisplayZone.SPAN_MODAL_LEFT_SEGMENT).length > 0
 
 /**
   * Reccurssive function to find all the nodes between the new wished position of a span border `startNode` and the old position of the same border
@@ -243,7 +246,6 @@ function openSegmentForm(event: MouseEvent) {
     event
   })
 }
-
 </script>
 <style scoped>
   @reference "../../assets/css/app.css";

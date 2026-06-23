@@ -685,16 +685,17 @@ function createSpanService (){
         span.verified=span.verified??false
         span.nodes = ExtractNodesFromCurrentSelection()
         const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
-        const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
-        if(selectedAvailablePluginName){
-          const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
-          if(findChildByName != undefined){
-            span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
-          }
-          else{
-            span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
-          }
-        }
+        if(mainPlugin?.available_plugins){
+          const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
+          if(selectedAvailablePluginName){
+            const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
+            if(findChildByName != undefined){
+              span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
+            }
+            else{
+              span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
+            }
+          }}
         selectSpanNodes(span)
         applySpan(addNodesToSpan(span))
       }
