@@ -94,4 +94,5 @@ The application uses environment-based configuration through the `config.json` f
 ## Quick Start
 
 For detailed development setup instructions, see the [Developer Guide](.docs/developer-guide.md).
+
 ``
