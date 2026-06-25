@@ -84,7 +84,6 @@ The application uses environment-based configuration through the `config.json` f
 - **clientId** - OIDC client identifier (default: `web_app`)
 - **version** - Application version for cache busting and deployment tracking
 
-
 ## Features
 
 - **🔐 Secure Authentication** - OIDC/Keycloak integration with automatic token refresh
