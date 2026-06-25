@@ -73,7 +73,8 @@ export default defineComponent({
 
       referenceDiv.addEventListener('transitionend', function onTransitionEnd(event) {
           // Filter the animation related to rupture
-          if (event.propertyName === 'margin-top' || event.propertyName === 'background-color' ) {
+          // FIX : Change this part.
+          if (event.propertyName === 'margin-top' || event.propertyName === 'background-color' || event.propertyName === "border-top-color" ) {
               // Stop the animation loop
               cancelAnimationFrame(animationFrameId);
               // Remove the event listener after it has been triggered

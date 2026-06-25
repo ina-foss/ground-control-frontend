@@ -114,7 +114,7 @@ export default defineComponent({
         await nextTick()
         if(isTopicFirstSegment.value && firstSegmentPadding.value){
             firstSegmentPadding.value.style.paddingBottom = topicHeader.value?.getBoundingClientRect().height-20  +'px'
-            commentWrapper.value.style.top = topicHeader.value?.getBoundingClientRect().height + 'px'
+           if(commentWrapper.value) commentWrapper.value.style.top = topicHeader.value?.getBoundingClientRect().height + 'px'
             setTimeout(()=>computeTopicHeight(),200)
         }
     })
