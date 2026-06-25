@@ -16,6 +16,7 @@ import AmaliaPlayerService from "~/services/amalia-player-service";
 import {resetPlayer} from "~/composables/usePlayer";
 import AtomPophover from "~/components/atoms/pophover/AtomPophover.vue";
 import { nextTick } from 'vue'
+import {SegmentNotFoundError} from '~/utils/errors/errors'
 
 export default defineComponent({
   name: "OrganismAnnotation",
@@ -58,7 +59,7 @@ export default defineComponent({
     const optionStore = useOptions()
     const {$application,$amalia} = useService()
     const {addTimecodeHistory} = useTimecodeHistory()
-    const { unixToTimestamp  } = $application
+    const { unixToTimestamp } = $application
     const{setTcOffset}= useTcOffset()
     const refresh = useRefreshStore()
     const { getParameters } = storeToRefs(refresh)
@@ -435,9 +436,13 @@ export default defineComponent({
 
 })
 
-    function segmentationCallback(event){
-      const timecodeMs = event.tc * 1000
+    function segmentationCallback(event: {tc: number|string}){
+      const timecodeMs = unixToTimestamp(event.tc) * 1000
       const segment = useTimeline().segmentManager.getSegmentsByTime(timecodeMs,1)[0];
+
+      if (segment == undefined) {
+        throw new SegmentNotFoundError(event.tc)
+      }
 
       useTimeline().segmentManager.splitItem(timecodeMs,segment.id)
     }

@@ -56,7 +56,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         return false;
     }
 
-    getSegmentsByTime(time:number,group:number): Array<any>{
+    getSegmentsByTime(time:number,group:number): Array<Segment>{
      return this.items.get({
         filter: (item):boolean => {
           return item.group == group && item.start <= time && item.end >= time;
@@ -156,7 +156,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
     /**
     * @brief Split an item from the timeline at the given time
     * @param splitTime optional - the time
-    * @param itemId optional - the
+    * @param itemId optional - the id of the item you want to split
     */
     splitItem(splitTime?: number, itemId?: number, itemProp? ) {
         const selection = this.timeline.getSelection()?.[0];
