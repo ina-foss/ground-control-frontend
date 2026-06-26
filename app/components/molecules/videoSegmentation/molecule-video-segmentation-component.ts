@@ -171,6 +171,7 @@ export default defineComponent({
                 "s": splitOverride
               },
               options:{
+                multiselect: false,
                 itemsAlwaysDraggable: false,
                 editable: { remove: true, updateTime:true, overrideItems: false },
                 onMoving: (item, callback)=>{
@@ -180,26 +181,27 @@ export default defineComponent({
                     return callback(item)
                 },
                 onMove: (item, callback) => {
+                    if(!selectedSegment.value) return callback(null)
                     if(!hasOnlyOneEdgeHasBeenMoved(item)){
                       return callback(null)
                     }
-                    const edge  = toMs(selectedSegment.value).start != toMs(item).start ? "start" : "end"
-                    if( !checkIfNewPositionIsValid(toMs(item),toMs(selectedSegment.value), edge ) ){
-                      callback(null)
-              }
-                    else {
-                      try{
+                    try{
+                      const edge  = toMs(selectedSegment.value).start != toMs(item).start ? "start" : "end"
+                      if( !checkIfNewPositionIsValid(toMs(item),toMs(selectedSegment.value), edge ) ){
+                        callback(null)
+                      }
+                      else {
                         callbackAvoidOverlapping(toMs(item),edge)
                         callback(item)
                         callbackReportMovingEdge(edge == "start" ? toMs(selectedSegment.value).start : toMs(selectedSegment.value).end, edge == "start" ? (item.start as Date).getTime() : (item.end as Date).getTime(),edge)
                         const segment = toMs(timelineManager.items.get(item.id))
                         selectedSegment.value = segment
                       }
-                      catch(e){
-                        console.warn('Incorrect modification of timeline item.\n The original error : ', e)
-                        callback(null)
-                  }
-                  }
+                    }
+                    catch(e){
+                      console.warn('Incorrect modification of timeline item.\n The original error : ', e)
+                      callback(null)
+                      }
                 },
                 onRemove : (item,callback) =>  {
                   if(item.end && item.group == 2){
@@ -214,6 +216,7 @@ export default defineComponent({
             timelineManager.on('fusion',callbackReportFusion)
             timelineManager.on('select', (event) => {
               const segmentId = event.items[0];
+              if(!segmentId) return
               const segment = timelineManager.items.get(segmentId);
               selectedSegment.value = segment;
             });

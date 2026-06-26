@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import { Project, Task } from '~/api/generate'
+import { Project, Task, type TaskListDto } from '~/api/generate'
 
 interface ProjectParametersResponse {
   redundancy: number
@@ -84,7 +84,7 @@ export const useRefreshStore = defineStore('refresh', {
       return state.data
     },
     getProject(state){
-      return state.data
+      return state.data as TaskListDto
     },
     getProjectNumber(state){
       return state.project_number

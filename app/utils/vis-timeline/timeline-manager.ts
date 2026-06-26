@@ -11,6 +11,7 @@ import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
 // import {PersistenceManager} from './persistence.js';
 import {VideoSync} from './video-sync';
 import AmaliaPlayerService from "~/services/amalia-player-service";
+import ResizeTooltip from './resize-tooltip';
 import { media } from "happy-dom/lib/PropertySymbol";
 // import {QuickCreateMode} from './quick-create.js';
 // import {UIController} from './ui-controller.js';
@@ -40,6 +41,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   public video: AmaliaPlayerService
   public keyboard: KeyboardShortcuts
   public segmentManager : SegmentManager
+  public resizeToolTip: ResizeTooltip
 
 
     constructor( parameters? : TimelineParameters ) {
@@ -88,6 +90,13 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
             // only bubble vis-timeline event which all have a 'time' property
             if (event.time) this.emit('doubleClick', event);
         })
+
+        this.resizeToolTip = new ResizeTooltip(this.timeline, this.items,this.segmentManager)
+        this.resizeToolTip.init()
+        setTimeout(()=>{
+          this.timeline.redraw() // redraw the timeline after initialization has been completed
+        }, 200)
+
         // this.initModules();
         // this.bindcvents();
         // this.checkAutosave();
