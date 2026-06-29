@@ -1,5 +1,5 @@
-import Lara from '@primevue/themes/lara'
-import {definePreset} from '@primevue/themes'
+import Lara from '@primeuix/themes/lara'
+import {definePreset} from '@primeuix/themes'
 
 export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
   semantic: {
