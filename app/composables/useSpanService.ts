@@ -410,6 +410,10 @@ function createSpanService (){
         tagContextMenuEvent.value = event
         tagContextMenuSpan.value = span
       }
+      else{
+        spanMenuSelected.value = spanId
+        spanMenu.value.show(event)
+      }
     })
     const tagCoord = tag.getBoundingClientRect()
 
@@ -571,7 +575,6 @@ function createSpanService (){
         const tcin = nodes[0].getAttribute('tcin')
         const tcout = nodes[nodes.length-1].getAttribute('tcout')
         if(!tcin || !tcout) return throwSpanError()
-
         const id = unref(spanCount.value)
         return {span: {id, nodes,tcin,tcout, deletedItems:0, plugins: [] } }
       }
