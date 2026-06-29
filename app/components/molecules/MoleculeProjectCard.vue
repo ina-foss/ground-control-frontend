@@ -41,8 +41,8 @@
             </Popover>
             <Button
               v-if="roleDeleteProject"
-              style="height: 22px; padding: 0 0 0 0; margin: 0; color: #0c7da2"
-              severity="error-state"
+              style="height: 32px; width:32px; border-radius: 9999px; padding: 0; margin: auto;"
+              severity="danger"
               text
               rounded
               @click.stop.prevent="deleteDialog = true"
@@ -51,8 +51,11 @@
                 style="
                   height: 18px;
                   width: 18px;
-                "
-                src="/icons/icons-svg/icons-svg/trashIcon.svg"
+                  filter: brightness(0) saturate(100%) invert(48%)
+                        sepia(72%) saturate(4640%) hue-rotate(337deg)
+                        brightness(98%) contrast(91%);
+                      "
+                src="/icons/icons-svg/icons-svg/trash-icon.svg"
                 alt="Trash Icon"
               >
             </Button>
