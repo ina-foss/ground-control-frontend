@@ -1,22 +1,20 @@
 <template>
   <div
-    class="w-full max-w-screen max-h-[220px] px-3 py-1 rounded-md transition-all"
+    class="w-full h-full p-lg rounded-md transition-all flex flex-col "
     :class="{
       'cursor-pointer hover:shadow-xl hover:scale-105 bg-white dark:bg-surface-900': isClickable,
       'cursor-not-allowed bg-[#A6A6A640]': !isClickable
      }"
     @click="handleCardClick"
   >
-    <div>
-      <div class="min-h-[75%] max-h-full">
-        <div class="flex justify-between align-middle pl-2">
+      <div class="flex-1 flex flex-col gap-4 pb-md">
+        <div class="flex justify-between align-middle gap-4">
           <p class="font-bold text-2xl self-center">
             {{ formatTitle(project.title) }}
           </p>
-          <p class="h-[66px] w-[24px] flex flex-col items-center gap-2">
+          <p class="flex flex-col items-center gap-2 shrink-0">
             <Button
               style="height: 18px; width: 18px; color: #282828"
-              class="mt-3"
               icon="pi pi-ellipsis-h"
               severity="secondary"
               text
@@ -82,18 +80,15 @@
           </p>
         </div>
         <div
-          class="flex justify-between justify-items-stretch pl-2 pt-1 items-center text-sm"
+          class="flex justify-between justify-items-stretch items-center text-sm"
         >
-          <div
-            class="flex justify-between items-center justify-items-stretch gap-3"
-          >
+          <div class="flex justify-between items-center justify-items-stretch gap-3">
             <span class="font-bold">
-              <span style="color: #0057ff" class="mr-2"
-                >{{ project.steps_count }} </span
-              ><i class="pi pi-list-check"
-            /></span>
+              <span style="color: #0057ff" class="mr-2">{{ project.steps_count }} </span>
+              <i class="pi pi-list-check"/>
+            </span>
             <Tag
-              class="mb-1 scale-90"
+              class="scale-90"
               :class="`tag-${project.status}`"
               :style="{
                 color: (status_map.find(s => s.value === project.status)?.colorText) || '#000',
@@ -107,12 +102,13 @@
           </div>
         </div>
         <div
-          class="text-sm px-2 py-3 text-slate-500 line-clamp-2 overflow-y-auto"
+          class="text-sm text-subtitle line-clamp-2"
           style="color: #757575; font-size: 12px"
         >
           {{
-            project.description.charAt(0).toUpperCase() +
-            project.description.slice(1)
+            project.description
+            ? project.description.charAt(0).toUpperCase() + project.description.slice(1)
+            : ''
           }}
         </div>
         <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white dark:bg-surface-900">
@@ -123,19 +119,19 @@
           </div>
         </div>
       </div>
-
-      <Divider class="bottom-0" :pt="{ root:{ style: 'margin-top : 0px; margin-bottom: 0px' } }" />
+      <div class="mt-auto">
+      <Divider :pt="{ root:{ style: 'margin-top : 0px; margin-bottom: 0px' } }" />
       <div
-        class=" w-full flex justify-between pl-2 py-2 text-sm">
+        class=" w-full flex justify-between mt-lg text-sm">
         <p
           v-if="project.created_at != null"
-          class="self-center font-bold text-gray-800 dark:text-surface-100"
+          class="self-center font-bold text-grey-900 dark:text-surface-100"
         >
           {{ $application.formatDate(project.created_at) }}
         </p>
         <Avatar
           v-tooltip.left="project.created_by"
-          :label="project.created_by.charAt(0).toUpperCase()"
+          :label="project.created_by ? project.created_by.charAt(0).toUpperCase() : '?'"
           shape="circle"
           style="
             background-color: #0057ff;
