@@ -644,6 +644,7 @@ export default defineComponent({
       if (spanService.tagContextMenuSpan.value) {
         spanService.tagContextMenuSpan.value.verified = newStatus === Status.VERIFIED
         spanService.applySpan(spanService.tagContextMenuSpan.value)
+        tagOverlayPanel.value?.hide()
       }
     }
 
