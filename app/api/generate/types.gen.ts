@@ -932,6 +932,14 @@ export type ProjectBaseDto = {
      * Created By
      */
     created_by: string;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
 };
 
 /**
@@ -977,6 +985,14 @@ export type ProjectDetailDto = {
      */
     created_by: string;
     /**
+     * Updated At
+     */
+    updated_at: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
+    /**
      * Id
      */
     id: number;
@@ -984,10 +1000,6 @@ export type ProjectDetailDto = {
      * Created At
      */
     created_at: string | null;
-    /**
-     * Updated At
-     */
-    updated_at: string | null;
     /**
      * Steps
      */
@@ -1040,6 +1052,14 @@ export type ProjectListDto = {
      */
     created_by: string;
     /**
+     * Updated At
+     */
+    updated_at: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
+    /**
      * Id
      */
     id: number;
@@ -1047,10 +1067,6 @@ export type ProjectListDto = {
      * Created At
      */
     created_at: string | null;
-    /**
-     * Updated At
-     */
-    updated_at: string | null;
     /**
      * Medias
      */
@@ -1127,6 +1143,22 @@ export type ProjectParametersResponse = {
 };
 
 /**
+ * ProjectUpdateDto
+ *
+ * DTO used to update a project's title and description only.
+ */
+export type ProjectUpdateDto = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
  * ProjectWithIdDto
  *
  * Extends ProjectBaseDto with an additional id field.
@@ -1165,6 +1197,14 @@ export type ProjectWithIdDto = {
      * Created By
      */
     created_by: string;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
     /**
      * Id
      */
@@ -1383,6 +1423,20 @@ export type StepDto = {
 export type StepProjectDto = {
     annotation_type: AnnotationType;
     project: ProjectWithIdDto;
+};
+
+/**
+ * StepSummaryDto
+ */
+export type StepSummaryDto = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Annotation Type
+     */
+    annotation_type: string;
 };
 
 /**
@@ -1917,50 +1971,6 @@ export type GetUserByEmailUserGetResponses = {
     200: unknown;
 };
 
-export type ReadProjectsProjectsGetData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/projects';
-};
-
-export type ReadProjectsProjectsGetErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ReadProjectsProjectsGetError = ReadProjectsProjectsGetErrors[keyof ReadProjectsProjectsGetErrors];
-
-export type ReadProjectsProjectsGetResponses = {
-    /**
-     * Response Read Projects Projects Get
-     *
-     * Successful Response
-     */
-    200: Array<ProjectListDto>;
-};
-
-export type ReadProjectsProjectsGetResponse = ReadProjectsProjectsGetResponses[keyof ReadProjectsProjectsGetResponses];
-
 export type ReadProjectsSummaryProjectsSummaryGetData = {
     body?: never;
     path?: never;
@@ -2153,7 +2163,7 @@ export type ReadProjectProjectProjectIdGetResponses = {
 export type ReadProjectProjectProjectIdGetResponse = ReadProjectProjectProjectIdGetResponses[keyof ReadProjectProjectProjectIdGetResponses];
 
 export type UpdateProjectProjectProjectIdPutData = {
-    body: ProjectBaseDto;
+    body: ProjectUpdateDto;
     path: {
         /**
          * Project Id
@@ -3734,6 +3744,46 @@ export type ReadStepsStepsGetResponses = {
 };
 
 export type ReadStepsStepsGetResponse = ReadStepsStepsGetResponses[keyof ReadStepsStepsGetResponses];
+
+export type ReadProjectStepsProjectsProjectIdStepsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: number;
+    };
+    query?: never;
+    url: '/projects/{project_id}/steps';
+};
+
+export type ReadProjectStepsProjectsProjectIdStepsGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReadProjectStepsProjectsProjectIdStepsGetError = ReadProjectStepsProjectsProjectIdStepsGetErrors[keyof ReadProjectStepsProjectsProjectIdStepsGetErrors];
+
+export type ReadProjectStepsProjectsProjectIdStepsGetResponses = {
+    /**
+     * Response Read Project Steps Projects  Project Id  Steps Get
+     *
+     * Successful Response
+     */
+    200: Array<StepSummaryDto>;
+};
+
+export type ReadProjectStepsProjectsProjectIdStepsGetResponse = ReadProjectStepsProjectsProjectIdStepsGetResponses[keyof ReadProjectStepsProjectsProjectIdStepsGetResponses];
 
 export type DeleteTagTagTagKeyDeleteData = {
     body?: never;

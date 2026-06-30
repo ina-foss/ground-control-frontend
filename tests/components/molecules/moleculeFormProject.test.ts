@@ -316,7 +316,7 @@ describe('Molecule Form Project for existing Project', ()=>{
   })
 
   it('should be able to update project ', async()=>{
-    const createButton = wrapper.findAllComponents(Button).at(5)
+    const createButton = wrapper.findAllComponents(Button).at(3)
     expect(createButton.text()).toContain('actions.save')
 
     // Navigate to step 3 to modify types
@@ -340,12 +340,6 @@ describe('Molecule Form Project for existing Project', ()=>{
       body : {
         title: mockedProject.title,
         description: mockedProject.description,
-        is_published: mockedProject.is_published,
-        empty_annotations: mockedProject.empty_annotations,
-        allow_skip: mockedProject.allow_skip,
-        control_weights: mockedProject.control_weights,
-        pinned_at: mockedProject.pinned_at,
-        created_by: "user",
       }
     })
     expect(mocks.createStepStepPost).toHaveBeenCalledTimes(2)
@@ -366,7 +360,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     const inputs = wrapper.findAllComponents(InputText)
     await inputs.at(0).setValue("")
 
-    const createButton = wrapper.findAllComponents(Button).at(5)
+    const createButton = wrapper.findAllComponents(Button).at(3)
     await createButton.trigger('click')
     expect(consoleMock).toHaveBeenLastCalledWith('Le titre est requis')
 
@@ -376,7 +370,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     mocks.updateProjectProjectProjectIdPut.mockReset()
     mocks.updateProjectProjectProjectIdPut.mockRejectedValue(new Error('custom error'))
 
-    const createButton = wrapper.findAllComponents(Button).at(5)
+    const createButton = wrapper.findAllComponents(Button).at(3)
     await createButton.trigger('click')
     await flushPromises()
     expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error("custom error"))
@@ -397,7 +391,7 @@ describe('Molecule Form Project for existing Project', ()=>{
     mocks.createStepStepPost.mockReset()
     mocks.createStepStepPost.mockRejectedValue(new Error('error step'))
 
-    const createButton = wrapper.findAllComponents(Button).at(5)
+    const createButton = wrapper.findAllComponents(Button).at(3)
     await createButton.trigger('click')
     await flushPromises()
     expect(consoleMock).toHaveBeenCalledWith("🚨 API Error Caught:",new Error('error step'))

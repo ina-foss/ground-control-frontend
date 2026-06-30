@@ -111,7 +111,8 @@
     },
     "steps": {
       "available": "Disponibles",
-      "selected": "Sélectionnés"
+      "selected": "Sélectionnés",
+      "presences": "Présents"
     }
   },
   "spanControlPanel": {
