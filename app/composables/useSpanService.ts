@@ -430,7 +430,7 @@ function createSpanService (){
 }
 
   function styleNode(element: HTMLDivElement, span: Span, nodeIndex: number ){
-      if (span?.isSegment) return
+      if (span?.type == 'segment') return
       const spanId = span.id
       const color = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value])
       const borderColor = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value],1)
@@ -557,7 +557,15 @@ function createSpanService (){
    * Callback invoked after text has been highlighted in dedicated area
    * Allow the creation of span
    */
-  const handleSelectionV2 = ( event: Event ) : {span: Span} =>{
+  const handleSelectionV2 = ({
+      event,
+      type,
+      segmentIndex
+    }: {
+      event: MouseEvent
+      type?: string
+      segmentIndex?: number
+    }) : {span: Span} =>{
     const currentSelection = window.getSelection()
     if (currentSelection && currentSelection.toString() !== '' ) {
       event?.stopPropagation()
@@ -576,7 +584,7 @@ function createSpanService (){
         const tcout = nodes[nodes.length-1].getAttribute('tcout')
         if(!tcin || !tcout) return throwSpanError()
         const id = unref(spanCount.value)
-        return {span: {id, nodes,tcin,tcout, deletedItems:0, plugins: [] } }
+        return {span: {id, nodes,tcin,tcout, deletedItems:0, plugins: [], type: type ?? undefined, segmentIndex: segmentIndex ?? undefined } }
       }
     }
   }
@@ -780,8 +788,6 @@ function createSpanService (){
     span.deletedItems = deletedNum.value ?? span.deletedItems
 
     span.label = defaultLabel.value ?? span.label
-    span.isSegment = true
-
     deletedNum.value = null
     if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])

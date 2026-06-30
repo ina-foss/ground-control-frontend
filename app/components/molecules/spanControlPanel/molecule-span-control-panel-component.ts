@@ -7,6 +7,7 @@ import {useService} from "~/composables/useService";
 import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atomDialogFilterGroup.vue";
 import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/molecule-dialog-confirm-component";
 import {useI18n} from "#i18n"
+import type { Span, SpanType } from '~/types/span';
 
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
@@ -17,9 +18,10 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
+    isEvaluatedSpan: { type: Boolean, default: false }
   },
   setup(props,{emit,expose}){
-
+    const {isAnnotationEditable, isEvaluatedSpan } = props
     const { t } = useI18n()
 
     const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter, contextMenuOptionsSegment, spanControlPanelMenuSegment} = useSpanService()
@@ -49,6 +51,11 @@ export default defineComponent({
       currentGroup: true,
       groupList: true,
     })
+    const annotationOrder: Record<SpanType, number> = {
+      title: 1,
+      segment: 2,
+      content: 3,
+    }
 
     function showPanel(...panel : string[] | undefined){
       if(!panel){
@@ -77,7 +84,7 @@ export default defineComponent({
       event.stopPropagation()
 
       spanMenuSelected.value = span.id
-      contextMenuModel.value = span?.isSegment
+      contextMenuModel.value = span?.type == 'segment'
         ? contextMenuOptionsSegment.value
         : contextControlPanelMenuOptions.value
       spanControlPanelMenu.value.show(event)
@@ -103,11 +110,31 @@ export default defineComponent({
     const groupLayoutSytle= computed(()=>
         layout.value == 'grid' ? 'repeat(auto-fit,minmax(150px,1fr))' : 'repeat(1fr)'
     )
+     
 
-    const spanOnlyArray = computed(()=>
+    const spanOnlyArray = computed(() =>
       spanArray.value
-          .filter((span: Span) => (span && span.nodes))
-          .sort((a : Span,b : Span)=> unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin))
+        .filter((span: Span) => span && span.nodes)
+        .sort((a: Span, b: Span) => {
+          // 1. Primary: segment index
+          const aIndex = a.segmentIndex ?? Number.MAX_SAFE_INTEGER;
+          const bIndex = b.segmentIndex ?? Number.MAX_SAFE_INTEGER;
+
+          if (aIndex !== bIndex) {
+            return aIndex - bIndex;
+          }
+
+          // 2. Secondary: annotation type
+          const aOrder = a.type ? annotationOrder[a.type] : 999;
+          const bOrder = b.type ? annotationOrder[b.type] : 999;
+
+          if (aOrder !== bOrder) {
+            return aOrder - bOrder;
+          }
+
+          // 3. Tertiary: time
+          return unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin);
+        })
     )
 
     const spanCurrentGroupArray = computed(()=>
@@ -116,25 +143,15 @@ export default defineComponent({
             .sort((a : Span,b : Span)=> unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin))
     )
 
-    const isSpanLinked = (span: Span) =>
-        _.some(groupArray.value.map(group => group.spans), spanGroupArray =>
-            _.some(spanGroupArray, spanGroup => spanGroup.spanId == span.id))
-
-    const isSpanUnlinked = (span: Span) =>
-        groupArray.value.map(group => group.spans).every(spanGroupArray =>
-            every(spanGroupArray, spanGroup => spanGroup.spanId != span.id))
-
-    const matchesSpanLinkFilter = (span: Span) => {
-      if (!spanLinkFilter.value) return true
-      if (spanLinkFilter.value.value == 'linked') return isSpanLinked(span)
-      if (spanLinkFilter.value.value == 'unlinked') return isSpanUnlinked(span)
-      return false
-    }
-
     const visibleSpanOnlyArray = computed<Span[]>(()=>
        spanOnlyArray.value
-          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item.ext_id, spanFilter.value.ext_id)))
-          .filter(matchesSpanLinkFilter)
+          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item, spanFilter.value)))
+          .filter((span: Span) => !spanLinkFilter.value ||
+              (spanLinkFilter.value.value == 'linked' &&  _.some(groupArray.value.map(group=>group.spans),spanGroupArray=>{
+                return _.some(spanGroupArray,spanGroup => spanGroup.spanId == span.id)  } ) ) ||
+              (spanLinkFilter.value.value == 'unlinked' && groupArray.value.map(group=>group.spans).every(spanGroupArray =>{
+                return every(spanGroupArray ,spanGroup=> spanGroup.spanId != span.id) } ) )
+          )
            // filter for status to verify
            .filter((span: Span) => {
              if (!showUnverifiedOnly.value) return true
@@ -173,24 +190,15 @@ export default defineComponent({
           .filter(span=> span && span.spans)
     )
 
-    const isGroupFilled = (group) =>
-        group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
-            group.spans.some(span => _.isEqual(span?.role, role)))
-
-    const isGroupUnfilled = (group) =>
-        group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
-            group.spans.every(span => !_.isEqual(span?.role, role)))
-
-    const matchesGroupFilledFilter = (group) => {
-      if (!groupFilledFilter.value) return true
-      if (groupFilledFilter.value.value == 'filled') return isGroupFilled(group)
-      if (groupFilledFilter.value.value == 'unfilled') return isGroupUnfilled(group)
-      return false
-    }
-
     const visibleGroupArray =computed(()=>
       groupArray.value
-          .filter(matchesGroupFilledFilter)
+          .filter(group=>{
+            return !groupFilledFilter.value ||
+                (groupFilledFilter.value.value == 'filled' && group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
+                    group.spans.some(span => _.isEqual(span?.role ,role) ) ) ) ||
+                (groupFilledFilter.value.value == 'unfilled' && group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
+                    group.spans.every(span => !_.isEqual(span?.role, role) ) ) )
+          })
           .filter(span=> !groupFilter.value || _.some(span.plugins?.[mainGroupPluginIndex.value], item=> item.id == groupFilter.value.id)
           )
     )
@@ -363,6 +371,28 @@ export default defineComponent({
       }
     }
 
+    function getSpanDisplayValue(span: any): string {
+      if (!isEvaluatedSpan) {
+        return capitalizeFirstLetter(
+          span?.label ?? extractTextFromSpanNodes(span?.nodes)
+        )
+      }
+
+      const plugin = pluginList.value.find(x => x.id === mainPluginId.value)
+      const extId = span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id
+      const mappedIndex = plugin?.available_plugins?.[extId]
+      const evaluated =
+        mappedIndex != null
+          ? span?.plugins?.[mappedIndex]
+          : null
+
+      if (evaluated?.length) {
+        return evaluated
+      }
+
+      return t('comment.noComment')
+    }
+
     expose({showPanel})
 
     return {
@@ -433,8 +463,10 @@ export default defineComponent({
       t,
       getGroupLabel,
       showUnverifiedOnly,
-        contextMenuModel,
-      hasVerifiablePlugin
+      contextMenuModel,
+      hasVerifiablePlugin,
+      isEvaluatedSpan,
+      getSpanDisplayValue
     }
   }
 })

@@ -91,7 +91,7 @@
                               showDelay: 300,
                               appendTo: 'body'}"
                               class="inline-block max-w-full truncate pl-2">
-                          {{capitalizeFirstLetter(span?.label ?? extractTextFromSpanNodes(span?.nodes))}}
+                            {{ getSpanDisplayValue(span) }}
                         </span>
                         </span>
                         <span class="text-subtitle text-end italic truncate grow max-w-[40%] overflow-hidden pr-2">

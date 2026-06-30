@@ -5,7 +5,8 @@
       "successDelete": "Votre commentaire à été supprimé",
       "errorDelete": "Echec de la suppression du commentaire : {message}",
       "emptyComment": "Le commentaire ne peut pas être vide."
-    }
+    },
+    "noComment": "Pas de commentaire"
   },
   "menu": {
     "options": "Options",

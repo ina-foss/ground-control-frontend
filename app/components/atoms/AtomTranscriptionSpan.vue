@@ -24,6 +24,11 @@
             @drop="handleDrop"
             @dragleave="removeSpanPreview"
             @dragover="addSpanPrewiev"
+            @mouseup="$emit('selection', {
+              event: $event,
+              type: 'title' as SpanType,
+              segmentIndex
+            })"
             @click="$emit('handleWordClick', {
               tcin: word.tcin,
               event: $event,
@@ -61,6 +66,11 @@
         @drop="handleDrop"
         @dragleave="removeSpanPreview"
         @dragover="addSpanPrewiev"
+        @mouseup="$emit('selection', {
+              event: $event,
+              type: 'content' as SpanType,
+              segmentIndex
+            })"
         @click="$emit('handleWordClick',{tcin: word.tcin, event: $event, tcout:word.tcout})">
         {{ word.data.text[0] }}
       </div>
@@ -74,8 +84,9 @@
 import _ from 'lodash'
 import { Plugin, useService } from '#imports';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
+import type { SpanType } from '~/types/span';
 
-const { local, playerTime, isEvaluatedSpan, stepId } = defineProps({
+const { local, playerTime, isEvaluatedSpan, segmentIndex } = defineProps({
   local: {
     type: Object,
     default : () => {}
@@ -84,18 +95,18 @@ const { local, playerTime, isEvaluatedSpan, stepId } = defineProps({
     type: Number,
     default : () => 0
   },
-  isEvaluatedSpan: { type: Boolean, default: false }
+  isEvaluatedSpan: { type: Boolean, default: false },
+  segmentIndex: { type: Number, required: true }
 })
 
 const { handleDrop, dragData } = useSpanService()
-
 const {options} = useOptions()
 const route = useRoute();
 const { $application } = useService()
 const { timestampToUnix, unixToTimestamp } = $application
 const { spanArray, segmentForm } = useSpanService()
 
-defineEmits(['handleWordClick'])
+defineEmits(['handleWordClick','selection'])
 
 let currentSelection : Node[]
 
@@ -195,7 +206,7 @@ function getSegmentNodes(): HTMLElement[] {
 const segmentSpanId = computed(() => {
   const span = spanArray.value?.find((span: any) => {
     return (
-      span?.isSegment === true &&
+      span?.type === 'segment' &&
       (span.tcin) === firstTcin.value &&
       (span.tcout) === lastTcout.value
     )
@@ -242,6 +253,8 @@ function openSegmentForm(event: MouseEvent) {
       tcin: firstTcin.value,
       tcout: lastTcout.value,
       nodes,
+      type: 'segment' as SpanType,
+      segmentIndex
     },
     event
   })
