@@ -249,18 +249,17 @@
       outlined: true,
     }"
     :confirm-button="{
-      label: t('actions.confirm'),
+      label: t('annotation.dialogs.finish.confirm_label'),
       icon: 'pi pi-check',
       severity: 'primary',
     }"
     @confirm="handleFinish"
   >
     <template #description>
-      {{ $t("annotation.dialogs.finish.description_part1") }}
-      <strong>
-        {{ $t("annotation.dialogs.finish.description_status") }}
-      </strong>
-      {{ $t("annotation.dialogs.finish.description_part2") }}
+      <div v-if="spansToVerifyCount > 0" class="flex items-center gap-2 mb-4">
+        {{t('annotation.dialogs.finish.spans_to_verify_before')}}<strong>{{spansToVerifyCount}} span(s)</strong>{{t('annotation.dialogs.finish.spans_to_verify_after')}}
+      </div>
+      <strong>{{ t('annotation.dialogs.finish.description_part2') }}</strong>{{ t('annotation.dialogs.finish.description_part3') }}
     </template>
   </MoleculeDialogConfirm>
 

@@ -193,11 +193,16 @@
         "description_role": "project manager"
       },
       "finish": {
+        "spans_to_verify_before": "",
+        "spans_to_verify_after": " still need to be verified.",
         "title": "Task Completion Confirmation",
         "message": "Are you sure you want to finish this task?",
+        "spans_to_verify": "{count} span(s) still need to be verified.",
+        "description_part2": "The task will be locked after validation ",
+        "description_part3": "and cannot be modified.",
+        "confirm_label": "Complete the task",
         "description_part1": "Task marked",
-        "description_status": "Completed",
-        "description_part2": "and locked."
+        "description_status": "Completed"
       }
     },
     "lastUpdated": "Last updated:"
