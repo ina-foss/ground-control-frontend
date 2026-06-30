@@ -408,8 +408,8 @@ const createProject = async () => {
         // reset dialog values of create new project
         title.value = '',
         description.value = '',
-        allowSkip.value = false,
-        emptyAnnotations.value = false,
+        allowSkip.value = true,
+        emptyAnnotations.value = true,
         selectedType.value = [],
         redundancy.value = 1
         completeness_rate.value  = 100,
