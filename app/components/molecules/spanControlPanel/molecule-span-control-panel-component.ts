@@ -143,30 +143,69 @@ export default defineComponent({
             .sort((a : Span,b : Span)=> unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin))
     )
 
-    const visibleSpanOnlyArray = computed<Span[]>(()=>
-       spanOnlyArray.value
-          .filter((span: Span) => !spanFilter.value || _.some(span?.plugins?.[mainPluginIndex.value], item => _.isEqual(item, spanFilter.value)))
-          .filter((span: Span) => !spanLinkFilter.value ||
-              (spanLinkFilter.value.value == 'linked' &&  _.some(groupArray.value.map(group=>group.spans),spanGroupArray=>{
-                return _.some(spanGroupArray,spanGroup => spanGroup.spanId == span.id)  } ) ) ||
-              (spanLinkFilter.value.value == 'unlinked' && groupArray.value.map(group=>group.spans).every(spanGroupArray =>{
-                return every(spanGroupArray ,spanGroup=> spanGroup.spanId != span.id) } ) )
-          )
-           // filter for status to verify
-           .filter((span: Span) => {
-             if (!showUnverifiedOnly.value) return true
-             if (span.verified) return false
-             const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
-             if (!mainPlugin) return false
-             if (mainPlugin.available_plugins?.length !== 0) {
-               const pluginName = mainPlugin.available_plugins?.[span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id]
-               const pluginConfig = pluginList.value.find(x => x.name == pluginName)
-               return pluginConfig?.display_config?.is_verifiable === true
-             } else {
-               return mainPlugin.display_config?.is_verifiable === true
-             }
-           })
-    )
+    const isSpanLinked = (span: Span): boolean =>
+      groupArray.value.some(group =>
+        group.spans.some(s => s.spanId === span.id)
+      );
+
+    const isSpanUnlinked = (span: Span): boolean =>
+      groupArray.value.every(group =>
+        group.spans.every(s => s.spanId !== span.id)
+      )
+
+    const matchesSpanFilter = (span: Span): boolean => {
+      if (!spanFilter.value) return true;
+
+      return _.some(
+        span?.plugins?.[mainPluginIndex.value],
+        item => _.isEqual(item, spanFilter.value)
+      );
+    }
+
+    const matchesLinkFilter = (span: Span): boolean => {
+      if (!spanLinkFilter.value) return true;
+
+      const mode = spanLinkFilter.value.value;
+
+      if (mode === 'linked') return isSpanLinked(span);
+      if (mode === 'unlinked') return isSpanUnlinked(span);
+
+      return true;
+    }
+
+    const matchesVerificationFilter = (span: Span): boolean => {
+      if (!showUnverifiedOnly.value) return true;
+      if (span.verified) return false;
+
+      const mainPlugin = pluginList.value.find(
+        x => x.id === mainPluginId.value
+      );
+
+      if (!mainPlugin) return false;
+
+      const availablePlugins = mainPlugin.available_plugins;
+
+      if (availablePlugins?.length) {
+        const extId = span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id;
+
+        const pluginName = availablePlugins?.[extId];
+
+        const pluginConfig = pluginList.value.find(
+          x => x.name === pluginName
+        );
+
+        return pluginConfig?.display_config?.is_verifiable === true;
+      }
+
+      return mainPlugin.display_config?.is_verifiable === true;
+    }
+    
+    const visibleSpanOnlyArray = computed<Span[]>(() =>
+      spanOnlyArray.value
+        .filter(matchesSpanFilter)
+        .filter(matchesLinkFilter)
+        .filter(matchesVerificationFilter)
+    );
 
     const hasVerifiablePlugin = computed(() => {
       const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
