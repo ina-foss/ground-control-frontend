@@ -1,4 +1,5 @@
-import { mount } from '@vue/test-utils'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
 import Index from '@/pages/index.vue'
 import { vi } from 'vitest'
 
@@ -16,7 +17,9 @@ vi.mock('vue-router', async (importOriginal) => {
 
 
 describe('Index.vue', () => {
-  it('redirect to dashboard', () => {
-    mount(Index)
+  it('redirect to dashboard', async() => {
+    await mountSuspended(Index)
+
+    await flushPromises()
   })
 })

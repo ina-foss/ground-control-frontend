@@ -335,5 +335,12 @@
           "title":"Enter task title",
           "instruction":"Enter task instruction"
       }
-    }
+    },
+  "export": {
+    "total": "Full export",
+    "importFormat": "Export in import format",
+    "singleFile": "Single file",
+    "groupByTask": "Group by task",
+    "separateFiles": "Separate files"
+  }
 }

@@ -402,7 +402,7 @@ style="color: #0B7698 !important;
             </Column>
             <Column
               field="name"
-              sortable 
+              sortable
               class="txt"
               style="width: 8rem; min-width: 70px"
               body-class="p-3"
@@ -519,7 +519,7 @@ style="color: #0B7698 !important;
                     alt="View Icon"
                     style="height: 30px;
                     width: 20px;"
-                    
+
                     />
                 </Button>
               </template>
@@ -1081,22 +1081,22 @@ const filteredTasks = computed(() => {
 
 const buttonItems = [
   {
-    label: "Export total",
+    label: t("export.total"),
     items: [
       {
-        label: "Un seul fichier",
+        label: t("export.singleFile"),
         command: () => {
           exportOut(selectedRow.value, "one","dump");
         },
       },
       {
-        label: "Regrouper par tâche",
+        label: t("export.groupByTask"),
         command: () => {
           exportOut(selectedRow.value, "task","dump");
         },
       },
       {
-        label: "Fichiers séparés",
+        label:t("export.separateFiles"),
         command: () => {
           exportOut(selectedRow.value, "all","dump");
         },
@@ -1104,22 +1104,22 @@ const buttonItems = [
     ]
   },
   {
-    label: "Export au format d'import",
+    label: t("export.importFormat"),
     items: [
       {
-        label: "Un seul fichier",
+        label: t("export.singleFile"),
         command: () => {
           exportOut(selectedRow.value, "one");
         },
       },
       {
-        label: "Regrouper par tâche",
+        label: t("export.groupByTask"),
         command: () => {
           exportOut(selectedRow.value, "task");
         },
       },
       {
-        label: "Fichiers séparés",
+        label: t("export.groupByTask"),
         command: () => {
           exportOut(selectedRow.value, "all");
         },

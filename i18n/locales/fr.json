@@ -335,5 +335,12 @@
           "title":"Entrez le titre de la tâche",
           "instruction":"Entrez l'instruction de tâche"
       }
-    }
+    },
+  "export": {
+    "total": "Export total",
+    "importFormat": "Export au format d'import",
+    "singleFile": "Un seul fichier",
+    "groupByTask": "Regrouper par tâche",
+    "separateFiles": "Fichiers séparés"
+  }
 }
