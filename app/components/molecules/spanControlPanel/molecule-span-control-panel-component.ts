@@ -24,7 +24,7 @@ export default defineComponent({
     const {isAnnotationEditable, isEvaluatedSpan } = props
     const { t } = useI18n()
 
-    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter, contextMenuOptionsSegment, spanControlPanelMenuSegment} = useSpanService()
+    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter,contextMenuModel, openSpanMenu} = useSpanService()
 
     const { unixToTimestamp } = useService().$application
 
@@ -89,18 +89,6 @@ export default defineComponent({
     const groupFilledFilter = ref()
 
     const layout = ref('grid')
-    const contextMenuModel = ref([])
-
-    function openSpanMenu(event: MouseEvent, span: any) {
-      event.preventDefault()
-      event.stopPropagation()
-
-      spanMenuSelected.value = span.id
-      contextMenuModel.value = span?.type == 'segment'
-        ? contextMenuOptionsSegment.value
-        : contextControlPanelMenuOptions.value
-      spanControlPanelMenu.value.show(event)
-    }
 
     function openVirtualSpanMenu(event: MouseEvent, span: any) {
       event.preventDefault()

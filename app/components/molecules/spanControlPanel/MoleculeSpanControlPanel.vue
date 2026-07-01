@@ -77,12 +77,13 @@
                         <span-number class="font-bold self-center px-2">{{index+1}}</span-number>
                         <AtomSpanTag
                             :plugin-id="mainPluginId ?? 0"
+                            :span="span"
                             :plugin-value="span?.plugins?.[mainPluginIndex]?? null"
                             :text="span?.plugins?.[mainPluginIndex]?.map(value=>value?.label).join(', ')??'Span'"
                             :verifiedSpan="span.verified"
                             :pluginList="pluginList"
                             expandable
-                            @contextmenu="openSpanMenu($event, span)"
+
                         />
                         <span class="self-center flex-1 overflow-hidden truncate">
                         <span
@@ -90,7 +91,7 @@
                               value: span?.label ?? extractTextFromSpanNodes(span?.nodes),
                               showDelay: 300,
                               appendTo: 'body'}"
-                              class="inline-block max-w-full truncate pl-2">
+                              class="inline-block max-w-full truncate pl-2" @contextmenu="openSpanMenu($event, span)">
                             {{ getSpanDisplayValue(span) }}
                         </span>
                         </span>

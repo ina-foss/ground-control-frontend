@@ -1,5 +1,7 @@
 <template>
-  <div class="expand-type min-w-0 flex items-center  ">
+  <div class="expand-type min-w-0 flex items-center  "
+       @contextmenu="(getStatusOfVerify) ? openPophoverMenu($event, span) : openSpanMenu($event, span)"
+  >
         <span
         :style="{
           backgroundColor : createSpanColorPalette(pluginId ,pluginValue),
@@ -58,13 +60,14 @@ const props = defineProps({
   pluginList:{
     type: Array,
     default : () => []
+  },
+  span:{
   }
 })
 
 const {pluginId,pluginValue,text, expandable,fluid,verifiedSpan,pluginList} = toRefs(props)
 
-  const {createSpanColorPalette } = useSpanService()
-
+  const {createSpanColorPalette ,tagContextMenuSpan,tagContextMenuEvent,openSpanMenu,spanControlPanelMenu } = useSpanService()
     const getStatusOfVerify = computed(()=>{
     const mainPlugin=pluginList?.value?.find(x=>x.id==pluginId.value)
 
@@ -77,6 +80,14 @@ const {pluginId,pluginValue,text, expandable,fluid,verifiedSpan,pluginList} = to
       return mainPlugin.display_config.is_verifiable ?? false
     }
   })
+
+  function openPophoverMenu(event: MouseEvent, span: any) {
+    event.preventDefault()
+    event.stopPropagation()
+    spanControlPanelMenu.value?.hide()
+    tagContextMenuEvent.value = event
+      tagContextMenuSpan.value = span
+  }
 
   function getMinSizeText(){
     const tempDiv =  document.createElement('div')
