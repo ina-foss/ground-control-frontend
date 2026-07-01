@@ -51,6 +51,18 @@ export default defineComponent({
       currentGroup: true,
       groupList: true,
     })
+    watch(
+        () => createdPluginOptionsList.value.length,
+        (length) => {
+          if (length > 0) {
+            panelCollapseController.spanList = false
+          }
+          else{
+            panelCollapseController.spanList = true
+          }
+        },
+        { immediate: true}
+    )
     const annotationOrder: Record<SpanType, number> = {
       title: 1,
       segment: 2,
@@ -110,7 +122,6 @@ export default defineComponent({
     const groupLayoutSytle= computed(()=>
         layout.value == 'grid' ? 'repeat(auto-fit,minmax(150px,1fr))' : 'repeat(1fr)'
     )
-     
 
     const spanOnlyArray = computed(() =>
       spanArray.value
@@ -266,7 +277,7 @@ export default defineComponent({
         .filter(matchesGroupFilledFilter)
         .filter(matchesGroupFilter)
     )
-    
+
     const sortedVisibleGroupArray = computed(() =>
       [...visibleGroupArray.value].sort((a, b) => b.id - a.id)
     )
