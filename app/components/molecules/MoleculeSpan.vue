@@ -22,6 +22,7 @@
               </div>
               <AtomSpanForm ref="spanForm" @update:spansChanged="$emit('update:spansChanged', $event)" />
               <ContextMenu v-if="isAnnotationEditable" ref="spanMenu" :model="contextMenuOptions"  />
+              <ContextMenu v-if="!isAnnotationEditable" ref="spanMenu" :model="contextMenuReadOptions"  />
             </ScrollPanel>
           </div>
         </div>

@@ -5,6 +5,7 @@ import {Status, useI18n} from '#imports'
 import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atom-dialog-filter-group-component";
 import { cleanText } from '~/utils/span';
 import AtomVerifyToggle from "~/components/atoms/verifyToggle/atom-verify-toggle-component";
+import {inject} from "vue";
 
 
 export default defineNuxtComponent({
@@ -20,6 +21,7 @@ export default defineNuxtComponent({
   },
   setup(props,{emit,expose}) {
     const { segmentModal } = props
+    const isAnnotationEditable = inject('isAnnotationEditable')
     const currentSpan = ref<AnySpan | undefined>()
     const { t } = useI18n()
     const textSpan=ref()
@@ -32,7 +34,6 @@ export default defineNuxtComponent({
     const {getPluginList} = storeToRefs(usePluginStore())
     const { selectComponent } = usePluginStore()
     const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan, defaultLabel ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor } = useSpanService()
-
     const pluginComponent = ref()
 
     const showContext = computed(()=>nodes.value.length == 0)
@@ -263,7 +264,8 @@ export default defineNuxtComponent({
       t,
       pendingVerifiedStatus,
       currentSpan,
-      segmentModal
+      segmentModal,
+      isAnnotationEditable
     }
   },
 })

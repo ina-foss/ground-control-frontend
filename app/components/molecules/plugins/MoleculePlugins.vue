@@ -17,6 +17,7 @@
                 {{t('spanForm.correctedTerm')}}
               </p>
               <InputText
+                  :disabled="!isAnnotationEditable"
                   v-model="defaultLabel"
                   :placeholder="t('spanForm.correctedTermPlaceholder')"
                   class="w-[calc(100%-110px)]"
@@ -35,6 +36,7 @@
                   v-model="defaultLabel"
                   :placeholder="labelTitle"
                   class="w-[calc(100%-110px)]"
+                  :disabled="!isAnnotationEditable"
               />
 
             </div>
@@ -43,6 +45,7 @@
                   v-if="child?.display_config?.is_verifiable"
                   v-model:plugin-value="verifyStatus[readPluginValues(child)]"
                   :pendingVerifiedStatus="pendingVerifiedStatus"
+                  :is-annotation-editable="isAnnotationEditable"
               />
             </template>
             <Divider class="!w-[calc(100%-70px)]" v-if="index!==Object.keys(tidiedPluginList[zone]).length-1"></Divider>

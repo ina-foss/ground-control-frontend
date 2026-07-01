@@ -9,12 +9,18 @@
             v-tooltip="option.tooltip && option.tooltip !== '' ? option.tooltip : null"
             :model-value="isEqual(pluginValue?.ext_id, option?.ext_id)"
             class="h-[33px] rounded-[6px] "
-            :class="{ 'selected': isEqual(pluginValue, option) }"
+            :class="{
+  'selected': isEqual(pluginValue, option),
+  'read-only': !isAnnotationEditable
+}"
             :outlined="!isEqual(pluginValue?.ext_id,option?.ext_id)"
             :label="option.label"
             :on-label="option.label"
             :off-label="option.label"
-            @click="() => pluginValue = isEqual(pluginValue?.ext_id, option?.ext_id) ? null : option"
+            @click="() => {
+  if (!isAnnotationEditable) return;
+  pluginValue = isEqual(pluginValue?.ext_id, option?.ext_id) ? null : option;
+}"
         />
       </div>
       <Select
@@ -45,13 +51,19 @@
               :key="option.label"
               :model-value="isEqual(pluginValue, option)"
               class="h-[33px] w-full whitespace-nowrap rounded-[6px] !justify-start"
-              :class="{ 'selected': isEqual(pluginValue, option) }"
+              :class="{
+  'selected': isEqual(pluginValue, option),
+  'read-only': !isAnnotationEditable
+}"
               :outlined="!isEqual(pluginValue,option)"
               v-tooltip="option.tooltip"
               :label="customizedLabel(option)"
               :on-label="customizedLabel(option)"
               :off-label="customizedLabel(option)"
-              @click="() => pluginValue = isEqual(pluginValue, option) ? null : option"
+              @click="() => {
+  if (!isAnnotationEditable) return;
+  pluginValue = isEqual(pluginValue, option) ? null : option;
+}"
           />
         </group-options-wrapper>
       </group-wrapper>
@@ -67,5 +79,9 @@
   border-color: #0C7DA2 !important;
   color: white !important;
   transition: background-color 0.2s ease-in-out;
+}
+.read-only {
+  pointer-events: none;
+  cursor: default;
 }
 </style>

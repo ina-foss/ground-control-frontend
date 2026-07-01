@@ -86,6 +86,7 @@
   },
   "contextMenu": {
     "editProperties": "Éditer les propriétés",
+    "showProperties": "Voir les propriétés",
     "editBounds": "Éditer les bornes",
     "delete": "Supprimer"
   },

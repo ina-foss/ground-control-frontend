@@ -2,6 +2,7 @@ import _ from 'lodash'
 import type { PluginWithIdDto } from '~/api/generate'
 import { Plugin } from '~/api/generate'
 import { useI18n } from '#imports'
+import {inject} from "vue";
 
 export default defineComponent({
   name: 'AtomPluginItemslist',
@@ -18,7 +19,7 @@ export default defineComponent({
   setup(props, {emit}) {
     const { isForResearch } = useSpanService()
     const { t } = useI18n()
-
+    const isAnnotationEditable = inject('isAnnotationEditable')
     const {error,groupDisplay,plugin,pluginItemsConfig : pluginItemsConfig} = toRefs(props)
 
     const { data } = useAsyncData(`${plugin.value.name}`, async () => await Plugin.searchPluginsPluginsPluginIdSearchGet({ path: { plugin_id: plugin.value?.id }, query: { query: '' } }), { immediate: false })
@@ -99,7 +100,8 @@ export default defineComponent({
       groupByOptions,
       customizedLabel,
       error,
-      t
+      t,
+      isAnnotationEditable
     }
   },
 })

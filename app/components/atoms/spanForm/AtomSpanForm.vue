@@ -40,6 +40,7 @@
                   class="h-[33px] rounded-[6px] "
                   :outlined="!isEqual(category,virtualSpanCategory)"
                   :label="category.label"
+                  :disabled="!isAnnotationEditable"
                   @click="()=>virtualSpanCategory = category"
               />
             </div>
@@ -57,13 +58,13 @@
                 ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
                 : DisplayZone.SPAN_MODAL_LEFT
           "
-          :textSpan="textSpan" :currentSpan="currentSpan" />
+          :textSpan="textSpan" :currentSpan="currentSpan"  :isAnnotationEditable="isAnnotationEditable" />
 
         <div v-if="!isForResearch" >
           <div v-if="pluginComponent?.pluginSelected">
             <div v-if="nodesCount === 1"  class=" grid grid-cols-[100px_auto] gap-3 gap-y-5">
               <p  :class="{'pt-2 text-right ': true , 'text-error': showErrorMessage }"> {{t('spanForm.missingWordsLabel')}} </p>
-              <InputNumber v-model="deletedNum" :placeholder="t('spanForm.missingWordsPlaceholder')" class="w-[250px]" showButtons buttonLayout="stacked" :min="0" >
+              <InputNumber :disabled="!isAnnotationEditable" v-model="deletedNum" :placeholder="t('spanForm.missingWordsPlaceholder')" class="w-[250px]" showButtons buttonLayout="stacked" :min="0" >
                 <template #incrementbuttonicon>
                   <span class="pi pi-plus" />
                 </template>
@@ -85,8 +86,8 @@
       </delete-wrapper>
 
       <div class="flex flex-row justify-end gap-4">
-        <Button outlined severity="primary" icon="pi pi-times" :label="t('actions.cancel')" @click=" close()" />
-        <Button :label="t('actions.confirm')" icon="pi pi-check" @click=" handleConfirmationButton() " />
+        <Button :disabled="!isAnnotationEditable" outlined severity="primary" icon="pi pi-times" :label="t('actions.cancel')" @click=" close()" />
+        <Button :disabled="!isAnnotationEditable" :label="t('actions.confirm')" icon="pi pi-check" @click=" handleConfirmationButton() " />
       </div>
 
     </div>

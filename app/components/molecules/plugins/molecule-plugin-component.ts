@@ -25,7 +25,8 @@ export default defineComponent({
     },
     currentSpan:{
 
-    }
+    },
+    isAnnotationEditable: { type: Boolean, default: true }
   },
   setup(props,{emit,expose}) {
     const { t } = useI18n()
@@ -33,7 +34,7 @@ export default defineComponent({
     const {readPluginValues,pluginValues,defaultLabel ,isForResearch,mainPluginIndex} = useSpanService()
     const {getPluginList} = storeToRefs(usePluginStore())
     const labelTitle = ref()
-    const {zone,textSpan,pendingVerifiedStatus,currentSpan} = props
+    const {zone,textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
 
     const showErrorMessage = computed(({
       get: () => props.errorMessage,
@@ -189,7 +190,8 @@ export default defineComponent({
       pendingVerifiedStatus,
       isForResearch,
       showLabelInput,
-      labelTitle
+      labelTitle,
+      isAnnotationEditable
     }
   }
 })

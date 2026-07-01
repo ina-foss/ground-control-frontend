@@ -38,7 +38,7 @@ export default defineComponent({
     const playerTime = ref()
     let intervalCheckTime : NodeJS.Timeout
 
-    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, handleSelectionV2,  onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged} = useSpanService()
+    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, handleSelectionV2,  onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged,contextMenuReadOptions} = useSpanService()
 
     onMounted(async()=>{
       $amalia = await usePlayer()
@@ -134,6 +134,7 @@ export default defineComponent({
       aggregatedLocals,
       spanForm,
       contextMenuOptions,
+      contextMenuReadOptions,
       spanArray,
       handleSelectionV2,
       blockArray,
