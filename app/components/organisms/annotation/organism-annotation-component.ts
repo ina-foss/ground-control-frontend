@@ -466,7 +466,7 @@ export default defineComponent({
   const handleSkip = () => emit('skip-annotation', { locals: {}, options: { showToast: true } })
 
   onMounted(async () => {
-
+    spanService.tagOverlayPanel.value = tagOverlayPanel.value
     try {
       const player = await usePlayer()
       const data = amaliaTranscriptionData.value

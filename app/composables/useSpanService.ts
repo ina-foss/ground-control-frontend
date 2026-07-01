@@ -36,6 +36,7 @@ function createSpanService (){
   const spanClicked = ref(false)
   const spanArray = useState<Array<AnySpan | null>>('spanArray', () => [{id:0, label:"", plugins:[]}])
   const spanMenu = ref()
+  const tagOverlayPanel  = ref()
   const spanControlPanelMenu = ref()
   const spanControlPanelMenuSegment = ref()
   const op = ref()
@@ -407,6 +408,7 @@ function createSpanService (){
     tag.addEventListener('contextmenu', (event: MouseEvent) => {
       event.stopPropagation()
       event.preventDefault()
+      spanMenu.value?.hide()
       if(isVerifiable) {
         tagContextMenuEvent.value = event
         tagContextMenuSpan.value = span
@@ -438,11 +440,14 @@ function createSpanService (){
       const bgElement = document.createElement(`bg${spanId}`)
       bgElement.classList.add('absolute', 'min-w-full', 'h-[16px]','left-0','top-[-2px]','mix-blend-multiply','py-2','pointer-events-none')
       // add context menu listener to the word element
-      element.removeEventListener('contextmenu', (event)=>{
-        spanMenuSelected.value = spanId
-        spanMenu.value.show(event)
-        })
+    element.removeEventListener('contextmenu', (event)=>{
+      spanMenuSelected.value = spanId
+      spanMenu.value.show(event)
+    })
       element.addEventListener('contextmenu', (event)=>{
+        event.stopPropagation()
+        event.preventDefault()
+        tagOverlayPanel.value?.hide()
         spanMenuSelected.value = spanId
         spanMenu.value.show(event)
         })
@@ -799,7 +804,7 @@ function createSpanService (){
   return{
     focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, defaultLabel, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
     affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
-    spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuReadOptions
+    spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,tagOverlayPanel,contextMenuReadOptions
   }
 }
 
