@@ -199,7 +199,7 @@ export default defineComponent({
 
       return mainPlugin.display_config?.is_verifiable === true;
     }
-    
+
     const visibleSpanOnlyArray = computed<Span[]>(() =>
       spanOnlyArray.value
         .filter(matchesSpanFilter)
@@ -229,19 +229,44 @@ export default defineComponent({
           .filter(span=> span && span.spans)
     )
 
-    const visibleGroupArray =computed(()=>
-      groupArray.value
-          .filter(group=>{
-            return !groupFilledFilter.value ||
-                (groupFilledFilter.value.value == 'filled' && group.plugins[mainGroupPluginIndex.value][0].categories.every(role =>
-                    group.spans.some(span => _.isEqual(span?.role ,role) ) ) ) ||
-                (groupFilledFilter.value.value == 'unfilled' && group.plugins[mainGroupPluginIndex.value][0].categories.some(role =>
-                    group.spans.every(span => !_.isEqual(span?.role, role) ) ) )
-          })
-          .filter(span=> !groupFilter.value || _.some(span.plugins?.[mainGroupPluginIndex.value], item=> item.id == groupFilter.value.id)
-          )
-    )
+    const isGroupFilled = (group): boolean => {
+      const roles = group.plugins?.[mainGroupPluginIndex.value]?.[0]?.categories ?? [];
 
+      return roles.every(role =>
+        group.spans.some(span => _.isEqual(span?.role, role))
+      );
+    };
+    const isGroupUnfilled = (group): boolean => {
+      const roles = group.plugins?.[mainGroupPluginIndex.value]?.[0]?.categories ?? [];
+
+      return roles.some(role =>
+        group.spans.every(span => !_.isEqual(span?.role, role))
+      );
+    }
+    const matchesGroupFilledFilter = (group): boolean => {
+      if (!groupFilledFilter.value) return true;
+
+      const mode = groupFilledFilter.value.value;
+
+      if (mode === 'filled') return isGroupFilled(group);
+      if (mode === 'unfilled') return isGroupUnfilled(group);
+
+      return true;
+    }
+    const matchesGroupFilter = (group): boolean => {
+      if (!groupFilter.value) return true;
+
+      return _.some(
+        group.plugins?.[mainGroupPluginIndex.value],
+        item => item.id === groupFilter.value.id
+      );
+    }
+    const visibleGroupArray = computed(() =>
+      groupArray.value
+        .filter(matchesGroupFilledFilter)
+        .filter(matchesGroupFilter)
+    )
+    
     const sortedVisibleGroupArray = computed(() =>
       [...visibleGroupArray.value].sort((a, b) => b.id - a.id)
     )
