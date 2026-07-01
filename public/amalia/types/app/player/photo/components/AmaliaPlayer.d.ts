@@ -1,0 +1,41 @@
+import { AmaliaPlayerSettings } from "../business/AmaliaPlayerSettings";
+import BaseHtmlElement from "./BaseHtmlElement";
+export default class AmaliaPlayer extends BaseHtmlElement {
+    private _id;
+    private _settings;
+    private _cropperComponent;
+    private _contentRight;
+    constructor(target: string, settings: AmaliaPlayerSettings);
+    private getCropperWidth;
+    private init;
+    private createCropperComponent;
+    triggerEvent(event: any): void;
+    addEventListener(event: any, callback: any): this;
+    toggleFullscreen(): void;
+    zoom(): void;
+    unZoom(): void;
+    showRealSize(): void;
+    flipV(): void;
+    flipH(): void;
+    rotate(): void;
+    magnify(): void;
+    center(): void;
+    fitToScreen(): void;
+    enableAnnotationMode(): void;
+    disableAnnotationMode(): void;
+    setAnnotationColor(color: string): void;
+    setAnnotationLineWidth(width: number): void;
+    setAnnotationFontSize(size: number): void;
+    enableDrawMode(): void;
+    enableTextMode(): void;
+    enableEraseMode(): void;
+    clearAnnotations(): void;
+    enableCropMode(): void;
+    disableCropMode(): void;
+    takeSnapshot(): string;
+    setDisplayState(displayState: string, width?: number, height?: number): void;
+    selectImageBySource(imageSrc: string, imageName?: string): void;
+    getDisplayState(): string;
+    destroy(): void;
+}
+//# sourceMappingURL=AmaliaPlayer.d.ts.map

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -140,7 +141,10 @@
   --radius-xl: 16px;
 }
 
-/* Custom xs breakpoint (max-width) */
---breakpoint-xs: 769px
+:root {
+  /* Custom xs breakpoint (max-width) */
+
+  --breakpoint-xs: 769px;
+}
 
 @plugin "@tailwindcss/typography";

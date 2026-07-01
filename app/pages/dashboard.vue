@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
+  <div class="overflow-y-auto h-0 min-h-full flex flex-col">
     <div
       :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
       <label class="font-semibold p-2">{{ t('project.title') }}</label>
