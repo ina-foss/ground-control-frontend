@@ -1,10 +1,6 @@
 import {VideoPlayerConfig} from './video-player-config';
 import {AudioPlayerConfig} from "./audio-player-config";
 import type {MediaType} from "~/api/generate";
-import pkg from '../../package.json';
-
-const dependencies = pkg.dependencies;
-
 
 export default class AmaliaPlayerService {
   public static TAG_PLAYER_TAG = 'amalia-player';
@@ -93,18 +89,17 @@ export default class AmaliaPlayerService {
   }
 
   private loadSource() {
-    const version = extractSemver(dependencies['@ina/amalia']);
-    const scriptElement = document.querySelector(`script[src="/amalia/amalia-${version}.min.js"]`);
-    if (scriptElement) {
-      this.sourceLoaded = true;
+    if (this.sourceLoaded) {
       return;
-    } else {
-      const script = document.createElement('script');
-      script.setAttribute('type', 'module');
-      script.src = `/amalia/amalia-${version}.min.js`;
-      document.body.appendChild(script);
-      this.sourceLoaded = true;
     }
+    const base = document.createElement('base')
+    base.href = '/amalia/'
+    document.body.appendChild(base)
+    const script = document.createElement('script');
+    script.setAttribute('type', 'module');
+    script.src = 'amalia.min.js';
+    document.body.appendChild(script);
+    this.sourceLoaded = true;
   }
 
   public configurePlayer(mediaSrc: string, urlStreamPlayBack?: string, thumbnailBaseUrl?: string, mediaType?: string,
@@ -206,7 +201,7 @@ export default class AmaliaPlayerService {
     if (mediaType ==="audio") {
       this.createHistogram(this.player,playerId);
     }
-
+    
     return this.player;
   }
 
