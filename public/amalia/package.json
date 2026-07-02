@@ -2,6 +2,8 @@
   "name": "@ina/amalia",
   "description": "Amalia is a extensible and versatile HTML5 multimedia player",
   "author": "INA",
-  "version": "2.1.11-develop",
-  "main": "amalia.min.js"
+  "version": "2.1.24-develop",
+  "main": "amalia.min.js",
+  "types": "types/public-api.d.ts",
+  "typings": "types/public-api.d.ts"
 }

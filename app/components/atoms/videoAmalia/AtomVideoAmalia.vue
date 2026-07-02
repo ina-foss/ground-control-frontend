@@ -51,7 +51,7 @@ v-model:visible="visibleRight"  :header="t('player.config.title')" position="lef
 
 <script src="./atom-video-amalia-component.ts" >
 </script>
-<style>
+<style scoped>
 .btn-svg-icon {
   width: 24px;
   height: 24px;

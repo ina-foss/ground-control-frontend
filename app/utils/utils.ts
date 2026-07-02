@@ -31,3 +31,15 @@ export function formatTimeDetailed(ms: number) {
 function pad(num, size = 2) {
     return num.toString().padStart(size, '0');
 }
+
+/**
+ * Extrait la version semver (X.Y.Z) d'une chaîne de dépendance npm.
+ * Ex: "^2.1.20-152-pxa-775-2" => "2.1.20"
+ * Ex: "file:libs/amalia-2.1.24.tgz" => "2.1.24"
+ * @param versionString La chaîne de version npm
+ * @returns La version semver ou null si non trouvée
+ */
+export function extractSemver(versionString: string): string | null {
+    const match = versionString.match(/(\d+\.\d+\.\d+)/);
+    return match ? match[1] : null;
+}

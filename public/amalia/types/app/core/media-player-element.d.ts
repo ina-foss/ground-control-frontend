@@ -1,0 +1,128 @@
+import { ConfigurationManager } from './config/configuration-manager';
+import { PlayerState } from './constant/player-state';
+import { MetadataManager } from './metadata/metadata-manager';
+import { Loader } from './loader/loader';
+import { Metadata } from '@ina/amalia-model';
+import { ConfigData } from './config/model/config-data';
+import { PluginConfigData } from './config/model/plugin-config-data';
+import { MediaElement } from './media/media-element';
+import { EventEmitter } from 'events';
+import { PreferenceStorageManager } from './storage/preference-storage-manager';
+import AmaliaPlayer from '../player/photo/components/AmaliaPlayer';
+import { AmaliaPlayerSettings } from '../player/photo/business/AmaliaPlayerSettings';
+/**
+ * In charge to create player
+ */
+export declare class MediaPlayerElement {
+    private static readonly THUMBNAIL_TC_STEP;
+    private static pictureHostCounter;
+    configurationManager: ConfigurationManager;
+    _metadataManager: MetadataManager;
+    defaultLoader: Loader<Array<Metadata>>;
+    private state;
+    private mediaPlayer;
+    private picturePlayer;
+    private _lastPictureZoomLevel;
+    private _picturePlayerResizeHandler;
+    private _picturePlayerHostResizeObserver;
+    private _picturePlayerHostResizeRaf;
+    private _picturePlayerHost;
+    private _picturePlayerLayoutTimeout;
+    private readonly _preferenceStorageManager;
+    private readonly logger;
+    private readonly _eventEmitter;
+    isMetadataLoaded: boolean;
+    width: number;
+    constructor();
+    get preferenceStorageManager(): PreferenceStorageManager;
+    /**
+     * Selected aspectRatio
+     */
+    _aspectRatio: '16:9' | '4:3';
+    get aspectRatio(): '16:9' | '4:3';
+    set aspectRatio(value: '16:9' | '4:3');
+    get eventEmitter(): EventEmitter;
+    /**
+     * Return media player state
+     */
+    getState(): PlayerState;
+    get metadataManager(): MetadataManager;
+    set metadataManager(value: MetadataManager);
+    /**
+     * In  charge to init config
+     * @param config           param
+     * @param defaultLoader    default loader
+     * @param configLoader     configuration loader when empty we use default configuration loader
+     * @param histogramLoader  optional loader used for `dataSources` whose `plugin === 'histogram'`
+     */
+    init(config: object, defaultLoader?: Loader<Array<Metadata>>, configLoader?: Loader<ConfigData>, histogramLoader?: Loader<Array<Metadata>>): Promise<PlayerState>;
+    /**
+     * Return configuration
+     */
+    getConfiguration(): ConfigData;
+    /**
+     * Return configuration
+     */
+    getPluginConfiguration(pluginName: string): PluginConfigData<any>;
+    /**
+     * Set media element
+     */
+    setMediaPlayer(mediaPlayer: HTMLVideoElement): void;
+    /**
+     * Return media source
+     */
+    getMediaPlayer(): MediaElement;
+    /**
+     * Set picture element. Mirrors {@link setMediaPlayer} for `media === 'PICTURE'`
+     * configurations: instead of wrapping a `<video>` into a {@link MediaElement},
+     * we instantiate an {@link AmaliaPlayer} on the provided host element.
+     *
+     * @param host DOM element that will host the picture player (typically `#photoHost`).
+     * @param settings AmaliaPlayer settings (gallery, toolbar, zoom, etc.).
+     */
+    setPicturePlayer(host: HTMLElement, settings: AmaliaPlayerSettings): void;
+    /**
+     * Return picture player instance (only set when `media === 'PICTURE'`).
+     */
+    getPicturePlayer(): AmaliaPlayer;
+    selectPictureImage(imageSrc: string, imageName?: string): void;
+    private getPictureHostSize;
+    private applyPicturePlayerLayoutFromHost;
+    private schedulePicturePlayerLayoutRefresh;
+    private generatePictureHostId;
+    /**
+     * In charge to toggle fullscreen mode
+     * @param element to put in fullscreen
+     */
+    toggleFullscreen(element: HTMLElement): void;
+    /**
+     * In charge to load configuration
+     * @param config configuration parameter
+     */
+    loadConfiguration(config: string | object): Promise<void>;
+    /**
+     * In charge to load data sources
+     */
+    private loadDataSources;
+    handleMetadataLoaded(): void;
+    /**
+     * In charge to load data sources
+     */
+    private setMediaSource;
+    /**
+     * Return thumbnail base url
+     * @param tc time code
+     */
+    getThumbnailUrl(tc: number, onHover?: boolean): string;
+    private roundThumbnailTimeCode;
+    /**
+     * Set mediaPlayer width for responsive grid
+     */
+    setMediaPlayerWidth(width: any): void;
+    /**
+     * Return displayState (s/m/l)
+     */
+    getDisplayState(): string;
+    unsubscribeListeners(): void;
+}
+//# sourceMappingURL=media-player-element.d.ts.map
