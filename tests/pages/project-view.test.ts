@@ -342,6 +342,10 @@ describe('Project detail view',()=>{
     })
   })
 
+  afterEach(() => {
+    wrapper.unmount()
+  })
+
   it('should mount itself',()=>{
     expect(wrapper.exists()).toBe(true)
   })
@@ -407,6 +411,7 @@ describe('Project detail view',()=>{
 
     // Filter task by title 'test'
     await wrapper.find('input').setValue('test')
+
 
     // chekc if the filter works
     expect(wrapper.findAllComponents(DataTable)[1].text()).toContain('test')
