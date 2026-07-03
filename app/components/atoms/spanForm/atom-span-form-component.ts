@@ -128,7 +128,11 @@ export default defineNuxtComponent({
       spanArray.value[currentSpan.value.id] = currentSpan.value
 
     }
-
+    const enterKeydown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return
+      event.preventDefault()
+      handleConfirmationButton()
+    }
      /**
       * Callback after clicking on the "Confirmed" button
       */
@@ -204,6 +208,17 @@ export default defineNuxtComponent({
       pendingVerifiedStatus.value = span.verified ? Status.VERIFIED : Status.PENDING
       visible.value = true
     }
+    watch(visible, (isVisible) => {
+      if (isVisible) {
+        window.addEventListener("keydown", enterKeydown)
+      } else {
+        window.removeEventListener("keydown", enterKeydown)
+      }
+    })
+
+    onUnmounted(() => {
+      window.removeEventListener("keydown", enterKeydown)
+    })
 
     function close(){
       visible.value = false
