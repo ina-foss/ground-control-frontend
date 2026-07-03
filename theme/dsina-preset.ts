@@ -474,7 +474,12 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
       }
     },
     dialog: {
-      borderRadius: 'var(--radius-sm)',
+      root: {
+        borderRadius: 'var(--radius-md)',
+      },
+      header: {
+        padding: 'var(--space-md)',
+      },
       colorScheme: {
         light: {
           background: 'var(--surface-color)',

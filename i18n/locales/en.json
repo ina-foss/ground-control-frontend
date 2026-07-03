@@ -126,23 +126,24 @@
     "yes": "Yes"
   },
   "actions": {
-    "add": "Add",
-    "edit": "Edit",
-    "modify": "Edit",
-    "archive":"Archive",
-    "finish":"Finish",
-    "unarchive":"Unarchive",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "skip": "Cancel and quit",
-    "save": "Save",
     "abandon": "Abandon and quit",
+    "add": "Add",
+    "archive": "Archive",
+    "cancel": "Cancel",
+    "configure": "Configure",
+    "confirm": "Confirm",
+    "create": "Create",
     "delete": "Delete",
+    "edit": "Edit",
+    "finish": "Finish",
+    "leave": "Leave",
+    "modify": "Edit",
     "next": "Next",
     "previous": "Previous",
-    "create": "Create",
-    "upload": "Upload",
-    "configure": "Configure"
+    "save": "Save",
+    "skip": "Cancel and quit",
+    "unarchive": "Unarchive",
+    "upload": "Upload"
   },
   "player": {
     "actions": {
@@ -204,6 +205,11 @@
         "confirm_label": "Complete the task",
         "description_part1": "Task marked",
         "description_status": "Completed"
+      },
+      "leave": {
+        "title": "Leave annotation?",
+        "message": "Are you sure you want to leave this annotation?",
+        "description": "Unsaved changes will be lost."
       }
     },
     "lastUpdated": "Last updated:"

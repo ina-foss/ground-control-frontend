@@ -126,23 +126,24 @@
     "yes": "Oui"
   },
   "actions": {
-    "add": "Ajouter",
-    "edit": "Éditer",
-    "modify": "Modifier",
-    "archive":"Archiver",
-    "finish":"Terminer",
-    "unarchive":"Désarchiver",
-    "cancel": "Annuler",
-    "confirm": "Confirmer",
-    "skip": "Abandonner et quitter",
-    "save": "Enregistrer",
     "abandon": "Abandonner et quitter",
+    "add": "Ajouter",
+    "archive": "Archiver",
+    "cancel": "Annuler",
+    "configure": "Configurer",
+    "confirm": "Confirmer",
+    "create": "Créer",
     "delete": "Supprimer",
+    "edit": "Éditer",
+    "finish": "Terminer",
+    "leave": "Quitter",
+    "modify": "Modifier",
     "next": "Suivant",
     "previous": "Précédent",
-    "create": "Créer",
-    "upload": "Télécharger",
-    "configure": "Configurer"
+    "save": "Enregistrer",
+    "skip": "Abandonner et quitter",
+    "unarchive": "Désarchiver",
+    "upload": "Télécharger"
   },
   "player": {
     "actions": {
@@ -175,7 +176,7 @@
     "dialogs": {
       "abandon": {
         "title": "Confirmation d’abandon de tâche",
-        "message": "Êtes-vous sûr de vouloir abandonner et quitter cette tâche?",
+        "message": "Êtes-vous sûr de vouloir abandonner et quitter cette tâche ?",
         "description_part1": "Anomalie signalée.\n Statut",
         "description_status": "Abandonnée",
         "description_part2": "jusqu’à revalidation du",
@@ -192,6 +193,11 @@
         "confirm_label": "Terminer la tâche",
         "description_part1": "Tâche marquée",
         "description_status": "Terminée"
+      },
+      "leave": {
+        "title": "Quitter sans enregistrer ?",
+        "message": "Vous avez des modifications non sauvegardées.",
+        "description": "Si vous quittez cette page maintenant, vos modifications seront perdues."
       }
     },
     "lastUpdated": "Dernier enregistrement :"

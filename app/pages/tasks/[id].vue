@@ -9,12 +9,36 @@
       @submit-annotation="handleSubmit($event, 'submit')"
       @finish-annotation="handleSubmit($event, 'end')"
     />
+    <MoleculeDialogConfirm
+      v-model:visible="showLeaveDialog"
+      :title="t('annotation.dialogs.leave.title')"
+      :message="t('annotation.dialogs.leave.message')"
+      :cancel-button="{
+        label: t('actions.cancel'),
+        icon: 'pi pi-times',
+        severity: 'primary',
+        outlined: true,
+      }"
+      :confirm-button="{
+        label: t('actions.leave'),
+        icon: 'pi pi-check',
+        severity: 'primary',
+      }"
+      @confirm="confirmLeave"
+      @cancel="cancelLeave"
+    >
+      <template #description>
+        {{ t('annotation.dialogs.leave.description') }}
+      </template>
+    </MoleculeDialogConfirm>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
+import type { RouteLocationNormalizedLoaded, RouteLocationRaw } from "vue-router";
 import _ from 'lodash'
+import { useI18n } from '#imports';
 import { useAuth } from "~/stores/auth";
 import { storeToRefs } from "pinia";
 import OrganismAnnotation from "~/components/organisms/annotation/OrganismAnnotation.vue";
@@ -33,9 +57,13 @@ const { getData,  } = storeToRefs(refresh);
 const { userEmail } = storeToRefs(authStore);
 const { fetchAnnotations } = refresh;
 const localePath = useLocalePath()
+const { t } = useI18n();
 let timeAnnotationStart;
 const data = ref(getData);
-const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+
+const showLeaveDialog = ref(false);
+const bypassLeaveGuard = ref(false);
+const pendingNavigation = ref<RouteLocationRaw | null>(null);
 
 definePageMeta({
   middleware:[annotationFlow],
@@ -57,16 +85,44 @@ useHead({
   title: computed(() => `${getData.value.name} - Ground Control | INA`)
 })
 
-onBeforeRouteLeave((to, from, next) => {
-  if (window.onbeforeunload != null) {
-    const answer = window.confirm(
-      "Vous n'avez pas sauvegarder votre travail. Voulez-vous quitter cette page ?",
-    );
-    if (answer) {
-      window.onbeforeunload = null;
-      next();
-    }
-  } else next();
+function hasUnsavedChanges(): boolean {
+  return process.client && window.onbeforeunload != null;
+}
+
+function buildPendingNavigation(
+  to: RouteLocationNormalizedLoaded,
+): RouteLocationRaw {
+  return {
+    path: to.path,
+    query: to.query,
+    hash: to.hash,
+  };
+}
+
+async function confirmLeave(): Promise<void> {
+  const target = pendingNavigation.value;
+  if (!target) return;
+
+  bypassLeaveGuard.value = true;
+  showLeaveDialog.value = false;
+  pendingNavigation.value = null;
+  window.onbeforeunload = null;
+
+  await navigateTo(target);
+}
+
+function cancelLeave(): void {
+  showLeaveDialog.value = false;
+  pendingNavigation.value = null;
+}
+
+onBeforeRouteLeave((to) => {
+  if (bypassLeaveGuard.value) return true;
+  if (!hasUnsavedChanges()) return true;
+
+  pendingNavigation.value = buildPendingNavigation(to);
+  showLeaveDialog.value = true;
+  return false;
 });
 
 const { data: project } = await useAsyncData(
