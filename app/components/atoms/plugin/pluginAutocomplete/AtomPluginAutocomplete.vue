@@ -37,7 +37,7 @@
       </template>
 
       <template #chip="slotProps">
-        <chip-wrapper class="flex items-center rounded-full bg-surface-100 max-w-[550px] w-full p-1 justify-around gap-2 px-4 ">
+        <chip-wrapper class="flex items-center rounded-full bg-surface-100 max-w-[700px] w-full p-1 justify-around gap-2 px-4 ">
             <img
                 v-if="!slotProps.value.image?.includes('icons')"
                 :src="slotProps.value.image"
