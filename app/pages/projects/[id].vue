@@ -1009,6 +1009,7 @@ const getFirstLine = (markdownText) => {
   if (!markdownText) return "";
   return markdownText.split("\n")[0];
 };
+const expandedRows = ref<any[]>([])
 
 function  toggleInstructionPopover(event, data){
   instructionPopover.value.toggle(event)
@@ -1019,33 +1020,6 @@ function setNameTooltip(event: MouseEvent, task: any) {
   const el = event.currentTarget as HTMLElement
   hoveredTaskId.value = el.scrollWidth > el.clientWidth ? task.id : null
 }
-
-
-const editMode = ref(false)
-const { data, refresh, status } = useAsyncData(
-  `task_${route.params.id}`,
-  async () => await fetchTasks(route.params.id),
-)
-
-const expandedRows = ref({})
-
-watch(
-    () => data.value,
-    (newData) => {
-      if (!newData?.steps) return
-if(newData?.steps.length ===1){
-  expandedRows.value = newData.steps.reduce(
-      (acc, step) => {
-        acc[step.id] = true
-        return acc
-      },
-      {}
-  )
-}
-
-    },
-    { immediate: true }
-)
 
 const onRowClick = ({ data }) => {
   if(expandedRows.value.length===0)
@@ -1060,6 +1034,12 @@ const onRowClick = ({ data }) => {
     expandedRows.value= []
   }
 }
+
+const editMode = ref(false)
+const { data, refresh, status } = useAsyncData(
+  `task_${route.params.id}`,
+  async () => await fetchTasks(route.params.id),
+)
 
 const { data: projectParameters, status: statusParameters } = useAsyncData(
   `project_${route.params.id}_parameters`,
