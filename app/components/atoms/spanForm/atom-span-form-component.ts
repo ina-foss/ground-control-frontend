@@ -143,10 +143,9 @@ export default defineNuxtComponent({
          const hasChanged = !_.isEqual(currentSpan.value.plugins, pluginValues)
          currentSpan.value.plugins = _.cloneDeep(pluginValues)
          const verifiableKey = Object.keys(pluginComponent.value?.verifyStatus ?? {})[0]
-         if(hasChanged)
-           currentSpan.value.verified = pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED
-         if(pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED)
-           currentSpan.value.verified=true
+         const status = pluginComponent.value?.verifyStatus[verifiableKey]
+         if(hasChanged ||status !== undefined)
+           currentSpan.value.verified = status === Status.VERIFIED
        }
        showErrorMessage.value = false
 
