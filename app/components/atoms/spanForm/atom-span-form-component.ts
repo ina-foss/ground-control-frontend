@@ -133,15 +133,20 @@ export default defineNuxtComponent({
       event.preventDefault()
       handleConfirmationButton()
     }
+    const pendingVerifiedStatus = ref<Status.PENDING | Status.VERIFIED>(Status.PENDING)
      /**
       * Callback after clicking on the "Confirmed" button
       */
      function handleConfirmationButton (){
        if(currentSpan.value)
        {
+         const hasChanged = !_.isEqual(currentSpan.value.plugins, pluginValues)
          currentSpan.value.plugins = _.cloneDeep(pluginValues)
          const verifiableKey = Object.keys(pluginComponent.value?.verifyStatus ?? {})[0]
-         currentSpan.value.verified = pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED
+         if(hasChanged)
+           currentSpan.value.verified = pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED
+         if(pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED)
+           currentSpan.value.verified=true
        }
        showErrorMessage.value = false
 
@@ -178,7 +183,7 @@ export default defineNuxtComponent({
        if(!showErrorMessage.value) close()
      }
 
-    const pendingVerifiedStatus = ref<Status.PENDING | Status.VERIFIED>(Status.PENDING)
+
 
     /**
       * Open the span form in a Primevue Dialog
