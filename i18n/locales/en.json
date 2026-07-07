@@ -74,6 +74,9 @@
   "error":{
     "title": {
        "impossibleAction" : "Can't proceed action"
+    },
+    "annotation":{
+      "saveFailed": "An error occured. This annotation could not be saved."
     }
   },
   "span":{
@@ -213,10 +216,16 @@
     "hide": " < Strategy"
   },
   "annotation": {
-    "lastAutoSave": "Last automatic is triggered at {time}",
     "readModeBadge":{
       "content" : "Read mode",
       "tooltip": "This annotation cannot be edited"
+    },
+    "toasts":{
+      "lastAutoSave": "Last automatic is triggered at {time}",
+      "created" : "Annotation created",
+      "created&Ended": "Annotatin created and finished",
+      "submitted": "This annotation has been updated",
+      "submitted&Ended": "This annotation is finished"
     },
     "dialogs": {
       "abandon": {

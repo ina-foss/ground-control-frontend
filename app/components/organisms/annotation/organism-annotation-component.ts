@@ -494,7 +494,7 @@ export default defineComponent({
     autoSaveInterval = setInterval(() => {
       const lastAutoSave = new Date().toLocaleTimeString('fr-FR')
       if(spansChanged.value){
-        handleSubmit({ showToast: true, message:  t('annotation.lastAutoSave', { time :lastAutoSave }) })
+        handleSubmit({ showToast: true, message:  t('annotation.toasts.lastAutoSave', { time :lastAutoSave }) })
         spansChanged.value = false
       }
     }, 60 * 1000)

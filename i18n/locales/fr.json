@@ -74,6 +74,9 @@
   "error":{
     "title": {
        "impossibleAction" : "Action impossible"
+    },
+    "annotation":{
+      "saveFailed": "Une erreur est survenu. Cette annotation n'a pas pu être enregistrée."
     }
   },
   "span":{
@@ -201,10 +204,16 @@
     }
   },
   "annotation": {
-    "lastAutoSave": "Sauvegarde automatique déclenchée à {time}",
     "readModeBadge":{
       "content" : "Mode lecture",
       "tooltip": "Cette annotation n'est pas modifiable"
+    },
+    "toasts":{
+      "lastAutoSave": "Sauvegarde automatique déclenchée à {time}",
+      "created" : "Annotation créée",
+      "created&Ended": "Annotation créée et terminée",
+      "submitted": "Cette annotation a été mise à jour",
+      "submitted&Ended": "Cette annotation est terminée"
     },
     "dialogs": {
       "abandon": {

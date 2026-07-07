@@ -161,10 +161,6 @@ const {
   },
 );
 
-const annotation_bool = reactive({
-  in: false,
-  out: false,
-});
 
 const { data: annotations_in, status: status_in } = useLazyAsyncData(
   `annotations_in_${route.params.id}`,
@@ -256,168 +252,118 @@ const annotationInfo = computed(() => {
 });
 
 
-const submitExistantAnnotation = (action, timeSpent, options) => {
+function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isNew = false }){
   const result = _.cloneDeep(annotationsNormalized.value.in[0].result)
   const patchedResult = {...result, data: patchDataBeforeSaving(result.data,data.value.step.annotation_type,timeSpent)}
 
-  // L'utilisateur a déjà une annotation associée à cette tâche
-  let promise;
-  if (action === "submit") {
-    refresh_out()
-    promise =
-      Annotation.updateAnnotationResultAnnotationAnnotationIdPatch({
-        path: {
-          annotation_id: annotationInfo.value?.id
-        },
-        body: patchedResult,
-      }
-      );
-  } else {
-    promise =
-      Annotation.finishAnnotationAnnotationFinishAnnotationIdPatch({
-        path: {
-          annotation_id: annotationInfo.value?.id
-        },
-        body: patchedResult,
-      }
-      );
+  const toastSuccessMessage =  {
+    submit: isNew ? t('annotation.toasts.created') : t('annotation.toasts.submitted'),
+    end: isNew ? t('annotation.toasts.created&Ended') : t('annotation.toasts.submitted&Ended')
   }
-  promise
-    .then(async () => {
-      if (options.showToast) {
-        toast.add({
-          severity: "info",
-          summary:
-            action === "submit"
-              ? options?.message ?? "Cette annotation a été mise à jour"
-              : "Cette annotation est terminée",
-          life: 4000,
-        });
-        if (annotations_out.value[annotationInfo.value.index].annotation_status === Status.SKIPPED) {
-          toast.add({
-            severity: "warn",
-            summary:"Cette tâche a été abandonnée par un autre utilisateur. Vous pouvez toujours continuer à annoter si vous le souhaitez.",
-            life: 6000,
-          });
-        }
-        await loadProject();
-      }
-      if (action === "end") {
-        await refreshRelevantTask();
-        const nextTaskId = relevantTask.value?.task_ids?.[0];
-        if (!isAdmin.value && !nextTaskId) {
-          toast.add({
-            severity: "info",
-            summary: "Merci pour votre travail !",
-            detail:
-              "Aucune tâche en attente. \nDe nouvelles tâches vous seront bientôt attribuées.",
-            life: 5000,
-          });
-        }
-        if (isAdmin.value) {
-          navigateTo({ path: `/projects/${route.query.project_id}` })
-        } else if (!nextTaskId) {
-          navigateTo({
-            path: "/dashboard",
-          });
-        } else {
-          refresh_project()
-          navigateTo({
-            path: localePath(`/tasks/${nextTaskId}`),
-            query: {
-              email:userEmail.value,
-              project_id: route.query.project_id,
-              mode,
-            },
-          });
-        }
-      }
-    })
-    .then(() => {
-      window.onbeforeunload = null;
-    })
-    .then(() => {
-      Annotation.getAnnotationByTaskIdAnnotationsTaskIdGet({
-        path: {
-          task_id: data.value.id
-        },
-        query: {
-          user_email: userEmail.value,
-          direction: "out"
+
+  const apiCall = isNew
+    ? Annotation.createAnnotationAnnotationPost({
+        body:{
+          annotation: {
+            user_email: userEmail.value,
+            task_id: data.value.id,
+            result: patchedResult,
+            annotation_status:
+              action === "submit"
+                ? Status.IN_PROGRESS
+                : Status.DONE,
+            version: 1,
+          },
+          association: {
+            annotation_id: 0,
+            task_id: data.value.id,
+            direction: "out",
+          }
         }
       })
-        .then((res) => (annotations_out.value = res))
-        .then(() => (annotation_bool.out = true));
-    })
-    .then(() => {
-      window.onbeforeunload = null;
-    })
-    .then(() => {
-      refresh_out();
+    : action == "submit"
+      ? (refresh_out(),
+        Annotation.updateAnnotationResultAnnotationAnnotationIdPatch({
+          path: {annotation_id: annotationInfo.value?.id},
+          body: patchedResult
+        }))
+      : Annotation.finishAnnotationAnnotationFinishAnnotationIdPatch({
+          path: {
+            annotation_id: annotationInfo.value?.id
+          },
+          body: patchedResult,
+        });
 
-    });
-};
+  return apiCall
+    .then(()=> refresh_out())
+    .then(()=> {window.onbeforeunload = null})
+    .then(async()=>{
+      if(options.showToast){
 
-const submitNewAnnotation = (action, timeSpent, options) => {
-  const result = _.cloneDeep(annotationsNormalized.value.in[0].result)
-
-  const patchedResult = {...result, data: patchDataBeforeSaving(result.data,data.value.step.annotation_type,timeSpent)}
-
-  Annotation.createAnnotationAnnotationPost({
-    body:{
-      annotation: {
-        user_email: userEmail.value,
-        task_id: data.value.id,
-        result: patchedResult,
-        annotation_status:
-          action === "submit"
-            ? Status.IN_PROGRESS
-            : Status.DONE,
-        version: 1,
-      },
-      association: {
-        annotation_id: 0,
-        task_id: data.value.id,
-        direction: "out",
-      }
-    }
-  })
-    .then(() => {
-      refresh_out();
-    })
-    .then(() => {
-      window.onbeforeunload = null;
-    })
-    .then(async () => {
-      if (options.showToast) {
         toast.add({
           severity: "info",
-          summary:
-            action === "submit"
-              ? "Annotation créée"
-              : "Annotation créée et terminée",
-          life: 5000,
+          summary: options.message ?? toastSuccessMessage[action],
+          life: 5000
         });
-        await loadProject();
-      }
-      if (action === "end") {
-        if (!isAdmin.value && !dataProject.value?.tasks_to_annotate) {
-          toast.add({
-            severity: "info",
-            summary: "Merci pour votre travail !",
-            detail:
-              "Aucune tâche en attente. \nDe nouvelles tâches vous seront bientôt attribuées.",
-            life: 5000,
-          });
+
+        if (!isNew && action === "submit" &&
+          annotations_out[annotationInfo.value.index]?.annotation_status == Status.SKIPPED){
+            toast.add({
+              severity: "warn",
+              summary: "Cette tâche a été abandonnée par un autre utilisateur. Vous pouvez toujours continuer à annoter si vous le souhaitez.",
+              life: 6000,
+            });
         }
-        isAdmin.value ? setTimeout(() => {
-          window.location.reload();
-        }, 1000): navigateTo({
-          path: "/dashboard",
-        }) ;
+
+        if (action === "end") {
+          await refreshRelevantTask();
+          const nextTaskId = relevantTask.value?.task_ids?.[0];
+          if (!isAdmin.value && !nextTaskId) {
+            toast.add({
+              severity: "info",
+              summary: "Merci pour votre travail !",
+              detail:
+                "Aucune tâche en attente. \nDe nouvelles tâches vous seront bientôt attribuées.",
+              life: 5000,
+            });
+          }
+
+          if (isAdmin.value) {
+            navigateTo({ path: `/projects/${route.query.project_id}` })
+          } else if (!nextTaskId) {
+            navigateTo({
+              path: "/dashboard",
+            });
+          } else {
+            refresh_project()
+            navigateTo({
+              path: localePath(`/tasks/${nextTaskId}`),
+              query: {
+                email:userEmail.value,
+                project_id: route.query.project_id,
+                mode,
+              },
+            });
+          }
+
+        }
+
       }
-    });
-};
+
+      await loadProject();
+
+    })
+    .catch(()=>{
+      toast.add({
+        severity: "error",
+        summary: t('error.annotation.saveFailed'),
+        life: 5000
+      })
+    })
+
+
+
+  }
 
 onMounted(() => {
   timeAnnotationStart = new Date().getTime();
@@ -463,15 +409,7 @@ const handleSubmit = async (event, action) => {
     data.value.status != Status.ARCHIVED &&
     data.value.status != Status.SKIPPED
   ) {
-    if (annotationInfo.value != null) {
-      submitExistantAnnotation(
-        action,
-        timeSpentOnScreen,
-        event.options,
-      );
-    } else {
-      submitNewAnnotation(action, timeSpentOnScreen, event.options);
-    }
+    submitAnnotation(action,timeSpentOnScreen,event.options, {isNew: annotationInfo.value == null})
   }
 };
 </script>
