@@ -7,14 +7,18 @@
     </div>
     <Drawer
 v-model:visible="visibleRight" header="Raccourcis clavier" position="right"
-             class="shadow-xl rounded-lg border border-gray-300 dark:border-surface-700"  :style="{ height: '75vh', width:'fit-content', marginRight: '30px' }">
+      :pt="{
+        mask: { class: 'corner-drawer-mask' },
+        root: { class: 'corner-drawer-root' }
+      } "
+             class="shadow-xl rounded-lg border  border-gray-300 dark:border-surface-700 bottom-0 h-fit! max-w-[350px]! w-fit! max-h-[70vh]! "  >
 
         <ul class="-m-4 my-2">
           <li v-for="(shortcut,index) in shortcutList" :key="index" class="flex justify-between items-center p-2 border-b last:border-b-0">
-            <div class="col-6">
-              <span class="block mb-2">{{shortcut.value}}</span>
+            <div >
+              <span class="block ">{{shortcut.value}}</span>
             </div>
-            <div class="col-6 flex flex-col items-end">
+            <div class=" flex shrink-0 flex-col items-end">
               <Button outlined class="ml-3 font-bold" >{{shortcut.key}}</button>
             </div>
           </li>
@@ -29,30 +33,55 @@ v-model:visible="visibleRight" header="Raccourcis clavier" position="right"
 
 import { ref } from 'vue';
 
+const {t} = useI18n()
+
 const annotation_type = inject('annotation_type')
 
 const helpIcon = '/icons/icons-svg/icons-svg/help-icon.svg';
 const visibleRight = ref(false);
-const shortcutList = [
-  { key: "V", value: "Avance de 1 segments" },
-  { key: "B", value: "Avance de 5 segments" },
-  { key: "N", value: "Avance de 10 segments" },
-  { key: "C", value: "Recul de 1 segments" },
-  { key: "X", value: "Recul de 5 segments" },
-  { key: "W", value: "Recul de 10 segments" },
-  { key: "A", value: "Activer/Désactiver les TC blocs" },
-  { key: "Z", value: "Activer/Désactiver les TC segments" },
-  { key: "E", value: "Activer/Désactiver la synchro player" },
-  { key: "R", value: "Activer/Désactiver les n° segments" },
-  { key: "Espace", value: "Création d'une rupture avant" },
-  { key: "Ctrl + Espace", value: "Création d'une rupture après" },
+let shortcutList = [
+  { key: "V", value: t('action.transcription.fw1') },
+  { key: "B", value: t('action.transcription.fw5') },
+  { key: "N", value: t('action.transcription.fw10') },
+  { key: "C", value: t('action.transcription.bw1') },
+  { key: "X", value: t('action.transcription.bw5') },
+  { key: "W", value: t('action.transcription.bw10') },
+  { key: "A", value: t('action.option.blockTc') },
+  { key: "Z", value: t('action.option.segmentTc') },
+  { key: "E", value: t('action.option.sync') },
+  { key: "R", value: t('action.option.segmentNumber') },
+  { key: t('keycap.space'), value: t('action.segmentation.break') },
+  { key: `Ctrl + ${t('keycap.space')}`, value: t('action.segmentation.breakBefore') }
 ];
 
 if (annotation_type == 'video-segmentation' ){
-  shortcutList.push(
-    { key: "Ctrl + molette", value: "Zoom dans la timeline"},
-    { key: "molette", value: "Deplacement horizontal dans la timeline"}
-  )
+
+  shortcutList = [
+    { key: "S",value: t('action.timeline.split') },
+    { key: t('keycap.space'), value : t('action.player.playPause') },
+    { key: `Ctrl + ${t('keycap.scroll')}`, value: t('action.timeline.zoom') },
+    { key: t('keycap.scroll'), value: t('action.timeline.horizontalScroll') }
+  ]
 }
 
 </script>
+
+<style>
+
+/* The mask is what positions the panel via flexbox.
+   position="right" already sets justify-content: flex-end,
+   we just add align-items: flex-end to pin it to the bottom too */
+.corner-drawer-mask {
+  align-items: flex-end !important;
+  padding-bottom: 40px;
+}
+
+/* Override the default full-height panel with a fixed size + margin
+   so it floats like a chat widget instead of touching the screen edges */
+.corner-drawer-root {
+  margin: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+</style>

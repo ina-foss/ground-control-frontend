@@ -1,4 +1,37 @@
 {
+  "keycap":{
+    "space": "Space",
+    "scroll": "Scroll",
+    "enter": "Enter"
+  },
+  "action":{
+    "player":{
+      "playPause": "Pause / Play"
+    },
+    "timeline":{
+      "zoom": "Zoom in the timeline",
+      "horizontalScroll": "Horizontal scroll in the timeline",
+      "split": "Split a segment (timeline)"
+    },
+    "transcription":{
+      "fw1": "Move forward 1 segment",
+      "fw5": "Move forward 5 segments",
+      "fw10": "Move forward 10 segments",
+      "bw1": "Move backward 1 segment",
+      "bw5": "Move backward 5 segments",
+      "bw10": "Move backward 10 segments"
+    },
+    "option":{
+      "segmentTc": "Enable/Disable segment TC",
+      "blockTc": "Enable/Disable block TC",
+      "sync": "Enable/Disable player synchro",
+      "segmentNumber": "Enable/Disable segment n°"
+    },
+    "segmentation":{
+      "break": "Add a split after",
+      "breakBefore": "Add a split before"
+    }
+  },
   "comment":{
     "message":{
       "emptyComment": "Comment can't be empty.",

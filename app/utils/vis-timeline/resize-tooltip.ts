@@ -21,7 +21,6 @@ const PLAYHEAD_ID = 'playhead'; // custom-time id used by VideoSync
 
 type SnapInfo = { value: number, snapped: boolean, type: string | null };
 
-
 export default class ResizeTooltip {
 
     public timeline: Timeline
@@ -152,6 +151,8 @@ export default class ResizeTooltip {
 
     }
 
+    private throttledUpdate =  _.throttle(this.updateThumbnailUrl,150)
+
     handleMoving(item) {
         // Raw, mouse-driven edges that vis recomputes from the drag start each frame.
         const rawStart = new Date(item.start).getTime();
@@ -211,12 +212,11 @@ export default class ResizeTooltip {
         this.popup.classList.toggle('resize-tooltip--overlap', overlap);
 
         // throttle the thumbail update to prevent request overflow
-        _.throttle(this.updateThumbnailUrl,150)(this.popup,this.thumbnailUrl,movedStart ? start : end)
+        this.throttledUpdate(this.popup,this.thumbnailUrl,movedStart ? start : end)
 
         this.popup.style.display = 'block';
         this.position();
     }
-
 
     updateSnap(
         movedStart: boolean,

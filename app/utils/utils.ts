@@ -40,6 +40,6 @@ function pad(num, size = 2) {
  * @returns La version semver ou null si non trouvée
  */
 export function extractSemver(versionString: string): string | null {
-    const match = versionString.match(/(\d+\.\d+\.\d+)/);
+    const match = versionString.match(/(\d{1,9}\.\d{1,9}\.\d{1,9})/);
     return match ? match[1] : null;
 }

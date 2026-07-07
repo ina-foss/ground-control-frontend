@@ -1,4 +1,37 @@
 {
+  "keycap":{
+    "space": "Espace",
+    "scroll": "Faire défiler",
+    "enter": "Entrée"
+  },
+  "action":{
+    "player":{
+      "playPause": "Pause / Lecture du média"
+    },
+    "timeline":{
+      "zoom": "Zoom dans la timeline",
+      "horizontalScroll": "Déplacement horizontal dans la timeline",
+      "split": "Couper un segment (timeline)"
+    },
+    "transcription":{
+      "fw1": "Avance de 1 segment",
+      "fw5": "Avance de 5 segments",
+      "fw10": "Avance de 10 segments",
+      "bw1": "Recule de 1 segment",
+      "bw5": "Recule de 5 segments",
+      "bw10": "Recule de 10 segments"
+    },
+    "option":{
+      "segmentTc": "Activer/Désactiver les TC segments",
+      "blockTc": "Activer/Désactiver les TC blocs",
+      "sync": "Activer/Désactiver la synchro player",
+      "segmentNumber": "Activer/Désactiver les n° segments"
+    },
+    "segmentation":{
+      "break": "Création d'une rupture après",
+      "breakBefore": "Création d'une rupture avant"
+    }
+  },
   "comment":{
     "message":{
       "successCreate": "Votre commentaire à été envoyé",
