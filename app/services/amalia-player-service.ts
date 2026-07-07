@@ -127,7 +127,7 @@ export default class AmaliaPlayerService {
       large: 300,
       medium: 300,
       small: 300,
-      xsmall: 340
+      xsmall: 140
     };
     this.playerConfiguration.dataSources = [];
     if (mediaType != '') {
