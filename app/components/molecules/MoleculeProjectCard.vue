@@ -43,9 +43,12 @@
               severity="danger"
               text
               rounded
+              aria-label="Supprimer le groupe"
               @click.stop.prevent="deleteDialog = true"
             >
               <img
+                alt=""
+                aria-hidden="true"
                 style="
                   height: 18px;
                   width: 18px;
@@ -54,7 +57,6 @@
                         brightness(98%) contrast(91%);
                       "
                 src="/icons/icons-svg/icons-svg/trash-icon.svg"
-                alt="Trash Icon"
               >
             </Button>
             <MoleculeDialogConfirm

@@ -272,14 +272,28 @@
                     <group-number class="font-bold self-center px-2 h-fit">{{sortedVisibleGroupArray.length - index}}</group-number>
                     <group-label class="grow line-clamp-1">{{ getGroupLabel(group) || t('spanControlPanel.untitledGroupErrorMessage')  }}</group-label>
                     <group-span-count class="text-center rounded-full p-0 text-xl leading-10 h-10 w-10 bg-surface-100 shrink-0">{{ group.spans.length }}</group-span-count>
-                    <span class="shrink-0" @click.stop="handleRemoveGroup(group)">
-                      <img
-                          style="height:18px;width:18px;filter: brightness(0) saturate(100%) invert(48%) sepia(72%) saturate(4640%) hue-rotate(337deg) brightness(98%) contrast(91%);"
-                          src="/icons/icons-svg/icons-svg/trashIcon.svg"
-                          alt="Trash Icon"
-                      >
-                    </span>
-                  </group-wrapper>
+                      <Button
+                        style="height: 32px; width:32px; border-radius: 9999px; padding: 0; margin: auto;"
+                          severity="danger"
+                          text
+                          rounded
+                          aria-label="Supprimer le groupe"
+                          @click.stop="handleRemoveGroup(group)"
+                        >
+                        <img
+                          alt=""
+                          aria-hidden="true"
+                          style="
+                            height: 18px;
+                            width: 18px;
+                            filter: brightness(0) saturate(100%) invert(48%)
+                                  sepia(72%) saturate(4640%) hue-rotate(337deg)
+                                  brightness(98%) contrast(91%);
+                                "
+                          src="/icons/icons-svg/icons-svg/trash-icon.svg"
+                        >
+                      </Button>
+                    </group-wrapper>
 
                   <!-- Dialogs ici, inchangés -->
                   <!-- DELETE GROUP DIALOG -->
@@ -308,9 +322,10 @@
                   <AtomSpanForm ref="spanFormRef" @new-group="focusGroup($event) & showPanel('currentGroup','groupList') " />
                   <!-- UNAUTHORIZED SPAN DIALOG -->
                   <AtomDialogFilterGroup
-:visible="!!unauthorizedSpanDropped"
-                                         :authorized-type-list="authorizedGroupList"
-                                         @update:visible="(value) => { if (!value) unauthorizedSpanDropped = null }"/>
+                    :visible="!!unauthorizedSpanDropped"
+                    :authorized-type-list="authorizedGroupList"
+                    @update:visible="(value) => { if (!value) unauthorizedSpanDropped = null }"
+                  />
                 </div>
               </Panel>
           </div>
