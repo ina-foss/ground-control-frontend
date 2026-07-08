@@ -15,11 +15,11 @@
 
     <div
       v-if="message || description || $slots.description || $slots.message"
-      class="flex gap-4 px-0 pt-2 pb-0 text-sm text-gray-700 dark:text-surface-200"
+      class="flex items-center gap-4 px-0 pt-2 pb-0 text-sm text-gray-700 dark:text-surface-200"
     >
       <i
         v-if="withExclamation"
-        class="pi pi-exclamation-triangle text-red-500 mt-1"
+        class="pi pi-exclamation-triangle text-red-500 flex-shrink-0"
         style="font-size: 28px"
       />
       <div class="flex-1">
@@ -40,7 +40,7 @@
       </div>
     </div>
 
-    <div class="flex justify-end gap-2  ">
+    <div class="flex justify-end gap-2 pt-4 ">
       <Button v-bind="cancelButton" size="small" @click="handleCancel" />
       <Button v-bind="confirmButton" size="small" @click="handleConfirm" />
     </div>

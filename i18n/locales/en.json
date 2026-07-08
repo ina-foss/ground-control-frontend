@@ -239,12 +239,12 @@
       "finish": {
         "spans_to_verify_before": "",
         "spans_to_verify_after": " still need to be verified.",
-        "title": "Task Completion Confirmation",
+        "title": "Task completion confirmation",
         "message": "Are you sure you want to finish this task?",
-        "spans_to_verify": "{count} span(s) still need to be verified.",
+        "spans_to_verify": "{count}span(s) still need to be verified.",
         "description_part2": "The task will be locked after validation ",
         "description_part3": "and cannot be modified.",
-        "confirm_label": "Complete the task",
+        "confirm_label": "Finish the task",
         "description_part1": "Task marked",
         "description_status": "Completed"
       },

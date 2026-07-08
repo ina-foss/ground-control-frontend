@@ -211,6 +211,7 @@
   <MoleculeDialogConfirm
     v-model:visible="abondanDialog"
     :title="t('annotation.dialogs.abandon.title')"
+    :style="{ width: '40srem' }"
     :with-exclamation="true"
     :message="t('annotation.dialogs.abandon.message')"
     :cancel-button="{
@@ -240,6 +241,7 @@
   <MoleculeDialogConfirm
     v-model:visible="finishDialog"
     :title="t('annotation.dialogs.finish.title')"
+    :style="{ width: '40rem' }"
     :with-exclamation="true"
     :message="t('annotation.dialogs.finish.message')"
     :cancel-button="{

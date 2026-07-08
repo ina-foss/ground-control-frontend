@@ -229,7 +229,7 @@
         "spans_to_verify_after": " à vérifier.",
         "title": "Confirmation de fin de tâche",
         "message": "Êtes-vous sûr de vouloir terminer cette tâche ?",
-        "spans_to_verify": "Il reste {count} span(s) à vérifier.",
+        "spans_to_verify": "Il reste{count}span(s) à vérifier.",
         "description_part2": "La tâche sera verrouillée après validation ",
         "description_part3": "et ne pourra plus être modifiée.",
         "confirm_label": "Terminer la tâche",
