@@ -57,7 +57,8 @@ export default defineComponent({
     const { t } = useI18n()
     const authStore = useAuth()
     const optionStore = useOptions()
-    const {$application,$amalia} = useService()
+    let $amalia : AmaliaPlayerService | undefined
+    const {$application} = useService()
     const {addTimecodeHistory} = useTimecodeHistory()
     const { unixToTimestamp } = $application
     const{setTcOffset}= useTcOffset()
@@ -468,7 +469,7 @@ export default defineComponent({
   onMounted(async () => {
     spanService.tagOverlayPanel.value = tagOverlayPanel.value
     try {
-      const player = await usePlayer()
+      $amalia = await usePlayer()
       const data = amaliaTranscriptionData.value
       if (!data) return
       if (AmaliaPlayerService.TAG_TRANSCRIPTION !== data.id) {
@@ -526,9 +527,9 @@ export default defineComponent({
   }
 
   const handleSpacebar = (event) => {
-    if (annotation_type !== 'span') {
+    if (annotation_type !== 'span' &&  annotation_type != 'video-segmentation') {
       // ctrl => création rupture après, sinon avant
-      navigateWithkeyboard(0, !event.ctrlKey);
+      moleculeAnnotationRef.value.handleSegmentation({ index: !event.ctrlKey ? bestIndex : bestIndex - 1})
       return;
     }
     currentTime.value = $amalia.callSeek();
@@ -596,6 +597,10 @@ export default defineComponent({
   }
 
   const navigateWithkeyboard = (param,action) => {
+    // deactivate keybaord navigation on STREAMedia
+    // TODO: Refacto the keybaord shortcut outside of this,
+    // and do something like /utils/vis-timeline/keyboard-shortcuts.ts
+    if(annotation_type === 'video-segmentation' ) return
     const elementWithTestClass  = getSelectedSegment();
     if (bestIndex < 0) return;
 
@@ -610,9 +615,6 @@ export default defineComponent({
     }
     if (bestIndex < 0) {
       bestIndex = 0
-    }
-    if (moleculeAnnotationRef.value && action !== null) {
-      moleculeAnnotationRef.value.handleSegmentation({index: action === true ? bestIndex : bestIndex - 1})
     }
     handleSegmentClick({tcin: locals.value[bestIndex].tcin, tcout: '0', index: bestIndex})
   }
