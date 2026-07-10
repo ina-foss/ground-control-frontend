@@ -123,8 +123,8 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
 
     initDatasets(duration: number,alreadySavedSegnment?: Segment[]) {
         this.groups = new DataSet(INITIAL_GROUPS);
-        // WARN: Only block the updateTime on the task initialization, won't work for task created before this line was modified
-        const fillingTimelineItems = new Set(INITIAL_GROUPS.map((group)=>({id:group.id, group:group.id,start: 0, end: duration,  editable:{updateTime: group.id == 2  ? true : false} })))
+        const fillingTimelineItems = new Set(INITIAL_GROUPS.map((group)=>({id:group.id, group:group.id,start: 0, end: duration,  editable:{updateTime: group.id == 2 } })))
+        if(alreadySavedSegnment?.length) alreadySavedSegnment = alreadySavedSegnment.map(segment=>  ({...segment, editable : {updateTime: segment.group == 2, remove : segment.group == 2 } }))
         this.items = new DataSet(alreadySavedSegnment?.length ? alreadySavedSegnment :  [...fillingTimelineItems.keys()]);
     }
 
