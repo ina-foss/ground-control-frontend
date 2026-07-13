@@ -226,6 +226,7 @@
       },
       "finish": {
         "spans_to_verify_before": "Il reste ",
+        "spans_to_verify_count": "{count} span | {count} spans",
         "spans_to_verify_after": " à vérifier.",
         "title": "Confirmation de fin de tâche",
         "message": "Êtes-vous sûr de vouloir terminer cette tâche ?",

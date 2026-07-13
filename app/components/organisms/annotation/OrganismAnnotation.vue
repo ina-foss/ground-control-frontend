@@ -258,8 +258,8 @@
     @confirm="handleFinish"
   >
     <template #description>
-      <div v-if="spansToVerifyCount > 0" class="flex items-center gap-2 mb-4">
-        {{t('annotation.dialogs.finish.spans_to_verify_before')}}<strong>{{spansToVerifyCount}} span(s)</strong>{{t('annotation.dialogs.finish.spans_to_verify_after')}}
+      <div v-if="spansToVerifyCount > 0" class="mb-4">
+        {{t('annotation.dialogs.finish.spans_to_verify_before')}}<strong>{{ t('annotation.dialogs.finish.spans_to_verify_count', spansToVerifyCount) }}</strong>{{t('annotation.dialogs.finish.spans_to_verify_after')}}
       </div>
       <strong>{{ t('annotation.dialogs.finish.description_part2') }}</strong>{{ t('annotation.dialogs.finish.description_part3') }}
     </template>

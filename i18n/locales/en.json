@@ -238,6 +238,7 @@
       },
       "finish": {
         "spans_to_verify_before": "",
+        "spans_to_verify_count": "{count} span | {count} spans",
         "spans_to_verify_after": " still need to be verified.",
         "title": "Task completion confirmation",
         "message": "Are you sure you want to finish this task?",
