@@ -91,7 +91,7 @@
                               value: span?.label ?? extractTextFromSpanNodes(span?.nodes),
                               showDelay: 300,
                               appendTo: 'body'}"
-                              class="inline-block max-w-full truncate pl-2" @contextmenu="openSpanMenu($event, span)">
+                              class="inline-block max-w-full truncate pl-2" @contextmenu="!isAnnotationEditable?openReadMenu($event, span):openSpanMenu($event, span)">
                             {{ getSpanDisplayValue(span) }}
                         </span>
                         </span>
@@ -110,6 +110,11 @@
                         v-if="isAnnotationEditable"
                         ref="spanControlPanelMenu"
                         :model="contextMenuModel"
+                      />
+                      <ContextMenu
+                        v-if="!isAnnotationEditable"
+                        ref="spanControlPanelMenu"
+                        :model="contextMenuReadOptions"
                       />
                     </ScrollPanel>
                   </span-wrapper>

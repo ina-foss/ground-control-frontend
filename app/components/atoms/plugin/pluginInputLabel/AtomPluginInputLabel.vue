@@ -3,6 +3,7 @@
 
     <slot/>
       <InputText
+          :disabled="!isAnnotationEditable"
           v-model="defaultLabel"
           :placeholder="plugin.display_config.label"
           :class="['w-[calc(100%-110px)]', hasError ? 'p-invalid' : '']"

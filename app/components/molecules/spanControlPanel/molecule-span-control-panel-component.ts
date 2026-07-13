@@ -24,7 +24,7 @@ export default defineComponent({
     const {isAnnotationEditable, isEvaluatedSpan } = props
     const { t } = useI18n()
 
-    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter,contextMenuModel, openSpanMenu} = useSpanService()
+    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter,contextMenuModel, openSpanMenu,openReadMenu,contextMenuReadOptions} = useSpanService()
 
     const { unixToTimestamp } = useService().$application
 
@@ -529,7 +529,9 @@ export default defineComponent({
       contextMenuModel,
       hasVerifiablePlugin,
       isEvaluatedSpan,
-      getSpanDisplayValue
+      getSpanDisplayValue,
+      openReadMenu,
+      contextMenuReadOptions
     }
   }
 })

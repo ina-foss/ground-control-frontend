@@ -11,6 +11,7 @@ export default defineComponent({
     setup(props, {emit}) {
 
         const { plugin } = toRefs(props)
+        const isAnnotationEditable = inject('isAnnotationEditable')
 
         const defaultLabel = computed({
             get: () => props.pluginValue as string ?? "",
@@ -23,7 +24,8 @@ export default defineComponent({
         return {
             defaultLabel,
             plugin,
-            hasError
+            hasError,
+            isAnnotationEditable
         }
     },
 })

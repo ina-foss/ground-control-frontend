@@ -779,6 +779,17 @@ function createSpanService (){
     spanControlPanelMenu.value.show(event)
   }
 
+  function openReadMenu(event: MouseEvent, span: any) {
+    event.preventDefault()
+    event.stopPropagation()
+    tagOverlayPanel.value?.hide()
+    spanMenuSelected.value = span.id
+    contextMenuReadOptions.value = span?.type == 'segment'
+        ? contextMenuOptionsSegment.value
+        : contextMenuReadOptions.value
+    spanControlPanelMenu.value.show(event)
+  }
+
   const resetSpansChanged = () => {
     spansChanged.value = false
   }
@@ -812,7 +823,7 @@ function createSpanService (){
   return{
     focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, defaultLabel, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
     affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
-    spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions
+    spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions,openReadMenu
   }
 }
 
