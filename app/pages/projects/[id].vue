@@ -1009,7 +1009,6 @@ const getFirstLine = (markdownText) => {
   if (!markdownText) return "";
   return markdownText.split("\n")[0];
 };
-const expandedRows = ref<any[]>([])
 
 function  toggleInstructionPopover(event, data){
   instructionPopover.value.toggle(event)
@@ -1039,6 +1038,26 @@ const editMode = ref(false)
 const { data, refresh, status } = useAsyncData(
   `task_${route.params.id}`,
   async () => await fetchTasks(route.params.id),
+)
+
+const expandedRows = ref({})
+
+watch(
+    () => data.value,
+    (newData) => {
+      if (!newData?.steps) return
+      if(newData?.steps.length ===1){
+        expandedRows.value = newData.steps.reduce(
+            (acc, step) => {
+              acc[step.id] = true
+              return acc
+            },
+            {}
+        )
+      }
+
+    },
+    { immediate: true }
 )
 
 const { data: projectParameters, status: statusParameters } = useAsyncData(
