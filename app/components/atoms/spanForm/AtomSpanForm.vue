@@ -50,6 +50,7 @@
 
         <MoleculePlugins ref="pluginComponent"
           v-model:error-message="showErrorMessage"
+          v-model:label="defaultLabel"
            :pendingVerifiedStatus="pendingVerifiedStatus"
             :zone="
             isGroup

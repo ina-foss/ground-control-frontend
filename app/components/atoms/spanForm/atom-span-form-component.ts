@@ -33,7 +33,8 @@ export default defineNuxtComponent({
     )
     const {getPluginList} = storeToRefs(usePluginStore())
     const { selectComponent } = usePluginStore()
-    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan, defaultLabel ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor } = useSpanService()
+    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor } = useSpanService()
+    const defaultLabel = ref()
     const pluginComponent = ref()
 
     const showContext = computed(()=>nodes.value.length == 0)
@@ -86,7 +87,9 @@ export default defineNuxtComponent({
     function createSpan () {
       if(nodes.value.length > 0){ // real spans
         spanArray.value[currentSpan.value.id] = currentSpan.value
-        segmentModal? applySpanNoColor(currentSpan.value) : applySpan(currentSpan.value)
+        segmentModal
+          ? applySpanNoColor(currentSpan.value, defaultLabel.value)
+          : applySpan(currentSpan.value, defaultLabel.value)
       }
     }
     function createSpanVirtuel(){

@@ -7,11 +7,15 @@ import {Status} from "~/api/generate";
 export default defineComponent({
   name:"MoleculePluginComponent",
   components: {AtomVerifyToggle},
-  emits: ['update:errorMessage'],
+  emits: ['update:errorMessage', 'update:label'],
   props:{
     zone:{
       type: String as PropType<DisplayZone>,
       required: true
+    },
+    label: {
+      type: String,
+      default: undefined,
     },
     errorMessage: {
       type: [Object, Boolean] as PropType<Record<string,boolean>> ,
@@ -31,7 +35,7 @@ export default defineComponent({
   setup(props,{emit,expose}) {
     const { t } = useI18n()
     const { selectComponent } = usePluginStore()
-    const {readPluginValues,pluginValues,defaultLabel ,isForResearch,mainPluginIndex} = useSpanService()
+    const {readPluginValues,pluginValues,isForResearch,mainPluginIndex} = useSpanService()
     const {getPluginList} = storeToRefs(usePluginStore())
     const labelTitle = ref()
     const {zone,textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
@@ -40,6 +44,11 @@ export default defineComponent({
       get: () => props.errorMessage,
       set: (value) => emit('update:errorMessage',value) ,
     }))
+
+    const defaultLabel = computed({
+      get: () => props.label,
+      set: (value) => emit('update:label', value),
+    })
 
     let filteredPlugins=[]
     const pluginSelected=ref('');
@@ -157,14 +166,23 @@ export default defineComponent({
       const selected = pluginValues[mainPluginIndex.value]?.[0]
       if (!selected || selected.editable === "") return false
 
-      labelTitle.value = selected.editable
-      if (currentSpan?.label && currentSpan?.label !== "") {
-        defaultLabel.value = currentSpan.label
-      } else {
-        defaultLabel.value = selected.copyable === 'false' ? "" : cleanText(textSpan)
-      }
       return true
     })
+
+    watch(
+      () => pluginValues[mainPluginIndex.value]?.[0],
+      (selected) => {
+        if (!selected || selected.editable === "") return
+
+        labelTitle.value = selected.editable
+        if (currentSpan?.label && currentSpan?.label !== "") {
+          defaultLabel.value = currentSpan.label
+        } else {
+          defaultLabel.value = selected.copyable === 'false' ? "" : cleanText(textSpan)
+        }
+      },
+      { immediate: true, deep: true }
+    )
 
     expose({
       pluginSelected,

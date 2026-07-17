@@ -48,7 +48,6 @@ function createSpanService (){
   const mainGroupPluginIndexVirtual = ref<number | undefined>(undefined)
   const selectedGroupVirtual = ref<any | undefined>(undefined)
   const labelSelected = ref([])
-  const defaultLabel = ref()
   const deletedNum=ref<number>()
   const spanForm = ref()
   const segmentForm = ref()
@@ -325,7 +324,7 @@ function createSpanService (){
     else return getColorWithOpacity(opacity)
   }
 
-  function applySpan(spanOrId : number | Span){
+  function applySpan(spanOrId : number | Span, label?: string){
 
     let span : Span
     let spanId : number
@@ -342,11 +341,7 @@ function createSpanService (){
     if (!span) return
     removeSpanFromDOM(span)
     span.deletedItems = deletedNum.value ? markRaw(deletedNum.value) : span.deletedItems
-    span.label = (()=>{
-      if (!defaultLabel.value) return span.label
-      else if (span.label && defaultLabel.value) return markRaw(defaultLabel.value)
-      else if (!span.label) return markRaw(defaultLabel.value)
-    })()
+    if (label) span.label = label
     deletedNum.value = null
 
     if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
@@ -794,7 +789,7 @@ function createSpanService (){
     spansChanged.value = false
   }
 
-  function applySpanNoColor(spanOrId: number | Span) {
+  function applySpanNoColor(spanOrId: number | Span, label?: string) {
     let span: Span
     let spanId: number
 
@@ -812,7 +807,8 @@ function createSpanService (){
 
     span.deletedItems = deletedNum.value ?? span.deletedItems
 
-    span.label = defaultLabel.value ?? span.label
+    if (label) span.label = label
+
     deletedNum.value = null
     if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
@@ -821,7 +817,7 @@ function createSpanService (){
   }
 
   return{
-    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, defaultLabel, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
+    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
     affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
     spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions,openReadMenu
   }
