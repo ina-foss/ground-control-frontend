@@ -38,11 +38,12 @@ export function hexToRgba(hex: string, opacity: number) {
   * @brief Return the css variable and the associated hex value from a integer
   */
 export function computeColor(seed: number | null | undefined){
-  if(seed == null || seed == undefined) return {full: 'bg-gray-500', hex:'#BEBEBE' }
+  const defaultResponse =  {full: 'bg-gray-500', hex:'#BEBEBE' }
+  if(seed == null || seed == undefined || seed == 0 ) return defaultResponse
   seed = DEFAULT_COLOR_CYLCLING[seed % DEFAULT_COLOR_CYLCLING.length]
   const full = 'bg-extra'+ (seed)
   const hex = getComputedStyle(document.body).getPropertyValue('--extra-'+(seed))
-  return {  hex: hex, full : full , fullHexTransparent: 'bg-['+hex+'4f]'}
+  return hex ? {  hex: hex, full : full , fullHexTransparent: 'bg-['+hex+'4f]'} : defaultResponse
 }
 
 /**

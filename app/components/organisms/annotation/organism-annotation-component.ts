@@ -416,7 +416,6 @@ export default defineComponent({
               props:{
                 block: getMetadataBlock(result.value,'transcription'),
                 locals: pureTranscriptions.value,
-                colors: colors.value,
                 topics: topics.value,
                 tcOffset : data.value.media?.player_parameters?.tc_offset ?? 0,
               },

@@ -13,11 +13,11 @@ const commentIcon = '/icons/icons-svg/icons-svg/comment-icon.svg';
 export default defineComponent({
   name: "AtomSegmentation",
   emits: ['segmentation', 'on-segment-click','activateTopic', 'deactivateTopic','dragging-start','dragging-end','create-span'],
-  props: ['phrase', 'colors', 'topics', 'index', 'topicList', 'segmentationRefs','tcOffset','transcriptions'],
+  props: ['phrase', 'topics', 'index', 'topicList', 'segmentationRefs','tcOffset','transcriptions'],
   components: {AtomPluginBlock,AtomPluginAutocompleteList,AtomTranscriptionSpan,AtomComment},
   setup(props, {emit,expose}){
 
-  const { phrase, colors, topics, index, topicList, segmentationRefs,tcOffset, transcriptions} = props
+  const { phrase, topics, index, topicList, segmentationRefs,tcOffset, transcriptions} = props
   const { $application } = useService()
   const { userEmail } = useAuth()
   const { options } = storeToRefs(useOptions())

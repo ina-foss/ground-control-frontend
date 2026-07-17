@@ -48,7 +48,7 @@ v-model:plugin-values="pluginValues" :topic-index="topicIndex" :is-topic-first-s
                 <b>Ignoré</b>
               </div>
             </div>
-            <div v-if="showSecondaryButtons">
+            <div v-if="!showSecondaryButtons">
               <Button class="min-w-[33px] " icon="pi pi-ellipsis-h" severity="contrast" text :disabled="!isAnnotationEditable" @click="dialogVisible = true" />
               <Button severity="contrast" icon="pi pi-ban" text @click="emit('deactivateTopic', { index: index })" />
               <Button severity="contrast" icon="pi pi-check" text @click="emit('activateTopic', { index: index })" />

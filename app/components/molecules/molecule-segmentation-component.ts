@@ -19,7 +19,6 @@ export default defineComponent({
   emits: {onSegmentClick : (payload: {tcin: string|number, tcout: string|number, index:number}) => true  ,segmentation: (payload: {tc: number|string}) => true ,fusion: (payload: {tc:number|string}) => true},
   props: {
     block: {type: Object, default: ()=> {} },
-    colors:{ type:  Array<string>, default: () => ['#BEBEBE']},
     topics: {type: Array<number>, default: ()=> []},
     locals: {type: Array, default: ()=> []},
     state: {type: String as PropType<Status>},
@@ -33,7 +32,7 @@ export default defineComponent({
     const dragging = reactive<{start: number|null, end: number|null}>({start: null, end:null})
     const segmentationRefs = ref<Array<HTMLDivElement>>([])
     const { options } = storeToRefs(useOptions())
-    const { colors, topics, locals ,tcOffset } = props
+    const { topics, locals ,tcOffset } = props
     const {block,transcriptions} = toRefs(props)
     const isAnnotationEditable = inject('isAnnotationEditable')
 
@@ -169,8 +168,6 @@ export default defineComponent({
 
     const generateTopicNumber = (): number => {
       const result = _.max(topics) + 1 || 1
-      const randomColor = computeColor(result).hex
-      colors.push(randomColor)
       return result
 
     }
@@ -190,10 +187,6 @@ export default defineComponent({
 
     const loadTopics = () => {
       const max = _.maxBy(locals, (local) => local?.data?.topic) // Search for maximum topic number
-      while (colors.length <= max?.data.topic) { // Create all colors below this max
-        const randomcolor = computeColor(colors.length).hex
-        colors.push(randomcolor)
-      }
       locals.forEach((phrase, index) => { // apppend topic number to each segments
         if (![undefined].includes(phrase?.data?.topic)) {
           topics[index] = phrase.data.topic
@@ -249,7 +242,6 @@ export default defineComponent({
 
     return {
       locals,
-      colors,
       topics,
       options,
       topicList,
