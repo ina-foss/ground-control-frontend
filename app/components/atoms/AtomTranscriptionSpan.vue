@@ -48,8 +48,8 @@
           icon="pi pi-ellipsis-h"
           text
           rounded
-          :class="{ 'cursor-not-allowed': route.query.mode == 'read' }"
-          :disabled="route.query.mode =='read'"
+          :class="{ 'cursor-not-allowed': route.query.mode == 'read' && !segmentSpanId }"
+          :disabled="route.query.mode =='read' && !segmentSpanId"
           @click="openSegmentForm"
           />
       </div>

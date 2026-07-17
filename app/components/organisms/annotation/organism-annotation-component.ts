@@ -478,12 +478,12 @@ export default defineComponent({
         return
       }
 
-      const metadataManager = player?.mediaPlayerElement?.metadataManager
+      const metadataManager = $amalia?.mediaPlayerElement?.metadataManager
       metadataManager?.addMetadata(data)
       const isLoaded = metadataManager?.hasMetadataKey(data.id)
 
       if (!transcriptionContainer.value || !isLoaded) return
-      player.createTranscription(transcriptionContainer.value)
+      $amalia.createTranscription(transcriptionContainer.value)
     } catch (err) {
       console.error('Failed to load player metadata:', err)
     }
