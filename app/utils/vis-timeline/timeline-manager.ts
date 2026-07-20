@@ -12,7 +12,6 @@ import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
 import {VideoSync} from './video-sync';
 import AmaliaPlayerService from "~/services/amalia-player-service";
 import ResizeTooltip from './resize-tooltip';
-import { media } from "happy-dom/lib/PropertySymbol";
 // import {QuickCreateMode} from './quick-create.js';
 // import {UIController} from './ui-controller.js';
 import KeyboardShortcuts from './keyboard-shortcuts';

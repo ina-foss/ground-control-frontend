@@ -43,14 +43,7 @@ export default defineComponent({
     else return null
   })
 
-  const annotation_type = inject('annotation_type') as AnnotationType
-  const autoSummaries = inject('transcriptions')
-  const isAnnotationEditable = inject('isAnnotationEditable') && annotation_type.includes('segmentation')
-
-  const showSecondaryButtons = computed(()=>{
-    return topicIndex != 0 && isAnnotationEditable && annotation_type == AnnotationType.SEGMENTATION
-    })
-
+  const pluginKey = (label: { plugin_id?: number | string }) => `plugin-${label.plugin_id}`
   type pluginValues= Record<string,PluginAutocompleteValueDTO[]>
 
   /**
@@ -71,53 +64,82 @@ export default defineComponent({
   **/
   const pluginValues = reactive<pluginValues>({})
 
-  onMounted(()=>{
-    watch(()=>topicList[topicIndex.value],
-      (newTopicList) => {
-        // Assignation des valeurs presentes dans la topicList aux inputs
-        newTopicList?.labels.forEach(label=>{
-          if(!pluginValues[`plugin-${label.plugin_id}`]) pluginValues[`plugin-${label.plugin_id}`] = [] // Creation des variables utilisee en tant qu'input
-          pluginValues[`plugin-${label.plugin_id}`].push(label)
-        })
-      },{once:true})
+  const annotation_type = inject('annotation_type') as AnnotationType
+  const autoSummaries = inject('transcriptions')
+  const isAnnotationEditable = inject('isAnnotationEditable') && annotation_type.includes('segmentation')
+
+  const showSecondaryButtons = computed(()=>{
+    return topicIndex != 0 && isAnnotationEditable && annotation_type == AnnotationType.SEGMENTATION
+    })
+
+  const isTopicFirstSegment = computed(() => {
+    if (topics[index] != undefined) {
+      return topics[index] != topics[index - 1]
+    }
+    else return false
   })
 
-
-  const topicHeader = ref<HTMLDivElement>()
-  const commentWrapper = ref<HTMLDivElement>()
-  const firstSegmentPadding = ref<HTMLDivElement>()
-
-  const chipList = computed(()=>{
-    const resultList = []
-    for (const pluginId in pluginValues) {
-      resultList.push(...pluginValues[pluginId])
-      topicList[topicIndex.value].labels = resultList
+  const computeTopicHeight = async () => {
+    if (isTopicFirstSegment.value) {
+      await nextTick()
+      let id = index
+      let topicHeight = 0
+      do {
+        topicHeight += segmentationRefs[id].clientHeight
+        id++
+      } while (topics[id] == topics[id - 1]);
+      titleContainer.value.style.height = topicHeight + 'px'
     }
-
-    if(topicList[topicIndex.value]){
-    }
-    return resultList
-  })
-
-  function handleRemove(index){
-    const pluginId = chipList.value[index].plugin_id
-    remove(pluginValues[`plugin-${pluginId}`],value=>value == chipList.value[index])
   }
 
+
+  /**
+   * Annotation detenue par ce topic.
+   * Issue de TopicList = source de verite
+   */
+  const currentTopicAnnotation = computed(() =>
+    isTopicFirstSegment.value ? topicList[topicIndex.value]?.labels ?? [] : null
+  )
+
+  /**
+   * Update de pluginValue basee sur la valeur de topicList[topicIndex]
+   */
+  watch(currentTopicAnnotation, (annotation) => {
+    if (annotation == null) return
+    const grouped = _.groupBy(annotation, pluginKey)
+    for (const key of Object.keys(pluginValues)) {
+      if (!grouped[key]) delete pluginValues[key] // purge des plugins absents du nouveau topic
+    }
+    for (const key in grouped) {
+      pluginValues[key] = grouped[key]
+    }
+  }, { immediate: true })
+
+  /**
+   * Repercussion des nouvelles valeurs de pluginValue dans topicList
+   */
+  watch(pluginValues, () => {
+    if (!isTopicFirstSegment.value) return
+    const topic = topicList[topicIndex.value]
+    if (!topic) return
+    const labels = Object.values(pluginValues).flat()
+    if (!_.isEqual(labels, topic.labels)) topic.labels = labels
+  }, { deep: true })
+
+
   onMounted(()=>{
-    watch(()=>topics,()=>{
-      setTimeout(()=>computeTopicHeight(),200)
+    watch(()=> isTopicFirstSegment.value,()=>{
+      setTimeout(()=>{
+          computeTopicHeight()
+        },200)
     },{deep:true})
 
-
-    watch(()=>chipList.value?.length,async (value)=>{
+    // Run on chiplist update
+    watch(()=>chipList.value,async ()=>{
         await nextTick()
-        if(isTopicFirstSegment.value && firstSegmentPadding.value){
-            firstSegmentPadding.value.style.paddingBottom = topicHeader.value?.getBoundingClientRect().height-20  +'px'
-           if(commentWrapper.value) commentWrapper.value.style.top = topicHeader.value?.getBoundingClientRect().height + 'px'
-            setTimeout(()=>computeTopicHeight(),200)
-        }
-    })
+            setTimeout(()=>updateHeaderPadding(),50)
+            setTimeout(()=>computeTopicHeight(),50)
+    },{deep:true})
 
     watch(()=>options.number_segment,()=>{
             setTimeout(()=>computeTopicHeight(),200)
@@ -127,11 +149,65 @@ export default defineComponent({
             setTimeout(()=>computeTopicHeight(),200)
     })
   })
+
+
+  onMounted( ()=>{
+    watchEffect(()=>{
+    })
+    watch(()=>editTitle.value,(newValue, oldValue)=>{
+      if(isTopicFirstSegment.value && newValue == false ){
+        topicList[topicIndex.value].title = editedTitle.value
+      }
+    })
+    watch(()=>isTopicFirstSegment.value,(newValue)=>{
+      if(newValue == true){
+        editedTitle.value =  topicList[topicIndex.value]?.title
+      }
+    })
+    watch(()=>isTopicFirstSegment.value,()=>{
+        setTimeout(()=>computeTopicHeight(),200)
+    })
+    watch(()=>topicList[topicIndex.value]?.title,(newTitle)=>{
+      if(isTopicFirstSegment.value ){
+        editedTitle.value = newTitle
+      }
+    },{immediate: true})
+
+
+    window.addEventListener('resize', computeTopicHeight,{})
+
+  })
+
+  const topicHeader = ref<HTMLDivElement>()
+  const commentWrapper = ref<HTMLDivElement>()
+  const firstSegmentPadding = ref<HTMLDivElement>()
+
+  // Vue aplatie en lecture seule de pluginValues — sert uniquement a l'affichage des chips.
+  const chipList = computed(() => Object.values(pluginValues).flat())
+
+  function handleRemove(index){
+    const target = chipList.value[index]
+    if (!target) return
+    remove(pluginValues[pluginKey(target)], value => _.isEqual(value, target))
+  }
+
   function startDrag(event: DragEvent) {
     event.stopPropagation()
     const target: HTMLDivElement = event.target as HTMLDivElement
     target.style.opacity = '0.4'
   }
+
+  /**
+    * @brief Update padding value of the topic header, in order to keep the text dialogVisible
+    * Should run on every visual update (chiplist update, window resize)
+    **/
+  async function updateHeaderPadding()  {
+        if(isTopicFirstSegment.value && firstSegmentPadding.value){
+          await nextTick()
+          firstSegmentPadding.value.style.paddingBottom = topicHeader.value?.getBoundingClientRect().height-20  +'px'
+           if(commentWrapper.value) commentWrapper.value.style.top = topicHeader.value?.getBoundingClientRect().height + 'px'
+      }
+    }
 
   function getLiList(element,count) {
     if (element.children.item(1)?.tagName== 'OL') return {list: element.children, deep: count}
@@ -194,53 +270,7 @@ export default defineComponent({
     event.stopPropagation()
   }
 
-  const isTopicFirstSegment = computed(() => {
-    if (topics[index] != undefined) {
-      return topics[index] != topics[index - 1]
-    }
-    else return false
-  })
 
-  const computeTopicHeight = async () => {
-    if (isTopicFirstSegment.value) {
-      await nextTick()
-      let id = index
-      let topicHeight = 0
-      do {
-        topicHeight += segmentationRefs[id].clientHeight
-        id++
-      } while (topics[id] == topics[id - 1]);
-      titleContainer.value.style.height = topicHeight + 'px'
-    }
-  }
-
-
-  onMounted( ()=>{
-    watchEffect(()=>{
-    })
-    watch(()=>editTitle.value,(newValue, oldValue)=>{
-      if(isTopicFirstSegment.value && newValue == false ){
-        topicList[topicIndex.value].title = editedTitle.value
-      }
-    })
-    watch(()=>isTopicFirstSegment.value,(newValue)=>{
-      if(newValue == true){
-        editedTitle.value =  topicList[topicIndex.value]?.title
-      }
-    })
-    watch(()=>isTopicFirstSegment.value,()=>{
-        setTimeout(()=>computeTopicHeight(),200)
-    })
-    watch(()=>topicList[topicIndex.value]?.title,(newTitle)=>{
-      if(isTopicFirstSegment.value ){
-        editedTitle.value = newTitle
-      }
-    },{immediate: true})
-
-
-    window.addEventListener('resize', computeTopicHeight,{})
-
-  })
 
 
   const isTopicsLastSegment = computed(() => {

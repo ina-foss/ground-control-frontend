@@ -57,12 +57,18 @@ interface Label {
   }
 
   function fusionTopicData(from:number, to: number) {
-    if( topicList.value[to] != undefined && topicList.value[from]!=undefined ){
-      const previousTitle: string | null = topicList.value[to].title
-      const currentTitle: string | null = topicList.value[from].title
-      const resultStringArray = [currentTitle,previousTitle]
-      topicList.value[to].title = resultStringArray.filter(el=>el!=null && el != '').join(' - ')
-    }
+    const target = topicList.value[to]
+    const source = topicList.value[from]
+    if (target == undefined || source == undefined) return
+
+    target.title = _.uniq([source.title, target.title].filter(el => el != null && el != '')).join(' - ')
+
+    const merged = [...target.labels]
+    source.labels.forEach((annotation) => {
+      // avoid duplicating values when merging annotations
+      if (!merged.some(existing => _.isEqual(existing, annotation))) merged.push(annotation)
+    })
+    target.labels = merged // nouvelle reference => re-seed des pluginValues du segment porteur
   }
 
   function resetTopicList()  {

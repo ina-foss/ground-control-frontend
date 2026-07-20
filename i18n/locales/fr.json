@@ -73,10 +73,18 @@
   },
   "error":{
     "title": {
-       "impossibleAction" : "Action impossible"
+       "impossibleAction" : "Action impossible",
+      "impossibleShift": "Déplacement impossible"
     },
     "annotation":{
       "saveFailed": "Une erreur est survenu. Cette annotation n'a pas pu être enregistrée."
+    }
+  },
+  "segmentation": {
+    "moveEdges":{
+      "errors": {
+        "cannotRemoveTopic": "Aucun topic ne doit être supprimé."
+      }
     }
   },
   "span":{

@@ -73,10 +73,18 @@
   },
   "error":{
     "title": {
-       "impossibleAction" : "Can't proceed action"
+      "impossibleAction" : "Can't proceed action",
+      "impossibleShift": "Can't move this element"
     },
     "annotation":{
       "saveFailed": "An error occured. This annotation could not be saved."
+    }
+  },
+  "segmentation": {
+    "moveEdges":{
+      "errors": {
+        "cannotRemoveTopic": "Topic should not be deleted this way"
+      }
     }
   },
   "span":{

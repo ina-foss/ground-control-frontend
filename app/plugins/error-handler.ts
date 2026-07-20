@@ -6,7 +6,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   // Intercept API errors (like OpenAPI-generated ApiError)
   nuxtApp.provide("handleApiError", (error: any) => {
-    console.error("🚨 API Error Caught:", error)
+    if(error instanceof Error) console.error("🚨 API Error Caught:", error)
     let errorMessage = "Une erreur s'est produite.";
     if (error?.body?.raw_message) {
       errorMessage = error?.body?.raw_message;

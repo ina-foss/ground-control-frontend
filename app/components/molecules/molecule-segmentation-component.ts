@@ -16,7 +16,7 @@ import { useAnnotationTypeRegistry } from '~/composables/useAnnotationTypeRegist
 export default defineComponent({
   name: 'MoleculeSegmentation',
   components: { AtomTaskComment ,AtomSegmentation, AtomProgressBar, AtomSpanOption, atomVideoOption ,AtomTopicList,AtomHelp, AtomSpanForm},
-  emits: {onSegmentClick : (payload: {tcin: string|number, tcout: string|number, index:number}) => true  ,segmentation: (payload: {tc: number|string}) => true ,fusion: (payload: {tc:number|string}) => true},
+  emits: { 'on-segment-click' : (payload: {tcin: string|number, tcout: string|number, index:number}) => true  ,segmentation: (payload: {tc: number|string}) => true ,fusion: (payload: {tc:number|string}) => true},
   props: {
     block: {type: Object, default: ()=> {} },
     topics: {type: Array<number>, default: ()=> []},
@@ -33,8 +33,10 @@ export default defineComponent({
     const segmentationRefs = ref<Array<HTMLDivElement>>([])
     const { options } = storeToRefs(useOptions())
     const { topics, locals ,tcOffset } = props
+    const { $handleApiError } = useNuxtApp()
     const {block,transcriptions} = toRefs(props)
     const isAnnotationEditable = inject('isAnnotationEditable')
+    const {t} = useI18n()
 
 
     const handleSegmentation = (event) => {
@@ -84,31 +86,48 @@ export default defineComponent({
 
     }
 
-    watchEffect(()=>{
-      if(dragging.start != null && dragging.end != null){
-        if(dragging.start != dragging.end){
-          let {start,end} = dragging
-          // FIX: Effet de bord: deplace le segment sur la gauche, a voir quand on aura les annotations en +
-          emit('fusion',{tc: locals[start].tcout})
-          emit('segmentation',{tc: locals[end].tcout})
-
-          const diff = end - start
-          while(start != end){
-            if ( diff > 0){
-              const extendTopic = topics[dragging.start]
-              start++
-              topics[start] = extendTopic
-            }
-            else{
-            const extendTopic = topics[dragging.start+1]
-            topics[start] = extendTopic
-            start --
-            }
-          }
+    // Overwrites every slot between the two edges with the dragged topic.
+    const applyEdgeShift = (start:number, end:number) => {
+      if (end > start) {
+        const extendTopic = topics[dragging.start!]
+        for (let i = start + 1; i <= end; i++) topics[i] = extendTopic
+      } else {
+        const extendTopic = topics[dragging.start! + 1]
+        for (let i = start; i > end; i--) topics[i] = extendTopic
       }
+    }
+
+    // Watcher after moving a topic edge
+    watchEffect(()=>{
+      if(dragging.start == null || dragging.end == null) return
+
+      if(dragging.start == dragging.end) return
+      const {start,end} = dragging
+      const [startTc, endTc] = [locals[start].tcout, locals[end].tcout]
+      const currentTopic = topics[start]
+      const nextTopic = _.drop(topics).find(topic=>topic != topics[start])
+
+      const savedTopics = _.cloneDeep(topics)
+
+      applyEdgeShift(start, end)
+
+      // check if topics still exists
+      if( !topics.includes(currentTopic) || !topics.includes(nextTopic)){
+          console.warn('moving edge should not delete topic')
+          $handleApiError({message:t('segmentation.moveEdges.errors.cannotRemoveTopic'),title:t('error.title.impossibleShift')})
+
+          // restore the previous state
+          topics.splice(0, topics.length, ...savedTopics)
+
+        }
+      else{
+        // trigger related callbacks fo potential other components
+        emit('fusion',{tc: startTc})
+        emit('segmentation',{tc: endTc})
+      }
+
         dragging.start = null
         dragging.end = null
-      }
     })
 
     const filteredLocals = computed(() => {
