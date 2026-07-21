@@ -13,6 +13,9 @@ export class VideoSync {
   public video: AmaliaPlayerService
   public playheadId: string
   public mediaPlayer : any
+  private eventEmitter : any
+  private readonly onTimeUpdateBound = () => this.onTimeUpdate()
+  private readonly onTimelineClickBound = (props: TimelineEventPropertiesResult) => this.onTimelineClick(props)
 
 
     constructor(_,timeline, elements : VideoElements,video: AmaliaPlayerService) {
@@ -28,13 +31,19 @@ export class VideoSync {
         this.timeline.addCustomTime(0, this.playheadId);
         this.timeline.setCustomTimeTitle('Position lecture', this.playheadId);
         this.mediaPlayer = players[0]?.mediaPlayerElement?.getMediaPlayer()
-        const eventEmmitter = players[0]?.mediaPlayerElement?.eventEmitter
-        eventEmmitter?.addListener('ina.player.TIME_CHANGE',() => this.onTimeUpdate() )
+        this.eventEmitter = players[0]?.mediaPlayerElement?.eventEmitter
+        this.eventEmitter?.addListener('ina.player.TIME_CHANGE', this.onTimeUpdateBound)
 
         // this.video.addEventListener('loadedmetadata', () => this.onMetadataLoaded());
 
-        this.timeline.on('mouseDown', (props) => this.onTimelineClick(props));
+        this.timeline.on('mouseDown', this.onTimelineClickBound);
 
+    }
+
+    destroy() {
+        this.eventEmitter?.removeListener?.('ina.player.TIME_CHANGE', this.onTimeUpdateBound)
+        this.timeline?.off('mouseDown', this.onTimelineClickBound)
+        try { this.timeline?.removeCustomTime(this.playheadId) } catch { /* already gone */ }
     }
 
     onTimeUpdate() {

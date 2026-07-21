@@ -3,6 +3,7 @@ import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 import { getApplicationConfiguration } from "./dynamic-configuration-service";
 import { useAuth } from "../stores/auth";
 import { useService } from "../composables/useService"
+import { getBasePath } from "../utils/base-path"
 
 export default class AuthService {
     authStore = useAuth();
@@ -16,12 +17,18 @@ export default class AuthService {
     private initializedOidc() {
         try {
             const config = getApplicationConfiguration()
+            // Base path for sub-path deployments (e.g. `/IAGC-801/`); `/` locally.
+            const base = getBasePath()
+            const origin = `${window.location.origin}${base.slice(0, -1)}`
             const settings = {
                 authority: `${config['authorityUrl']}`,
                 client_id: config['clientId'],
-                redirect_uri: `${window.location.origin}/auth`,
-                silent_redirect_uri: `${window.location.origin}/silent-refresh`,
-                post_logout_redirect_uri: `${window.location.origin}`,
+                // `window.redirect_url` is only used to derive the base path;
+                // the OIDC callback must land on the `/auth` page, which runs
+                // `signinCallback()` to exchange the authorization code.
+                redirect_uri: `${origin}/auth`,
+                silent_redirect_uri: `${origin}/silent-refresh`,
+                post_logout_redirect_uri: origin,
                 response_type: "code",
                 userStore: new WebStorageStateStore(),
                 loadUserInfo: true,

@@ -43,6 +43,18 @@ export default class ResizeTooltip {
 
     store = storeToRefs(useRefreshStore())
 
+    private readonly onMouseMove = (e: MouseEvent) => {
+        this.lastMouse = { x: e.pageX, y: e.pageY };
+        this.altKey = e.altKey;
+        if (this.dragId !== null) {
+            this.position();
+        }
+    };
+    private readonly onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Alt') this.altKey = true; };
+    private readonly onKeyUp = (e: KeyboardEvent) => { if (e.key === 'Alt') this.altKey = false; };
+    private readonly onPointerEnd = () => this.end();
+    private redrawTimeout?: ReturnType<typeof setTimeout>;
+
 
    constructor(timeline:Timeline , items : DataSet<Segment,"id">, segmentManager: SegmentManager) {
         this.timeline = timeline;
@@ -64,7 +76,7 @@ export default class ResizeTooltip {
         this.getAndStoreThumbnailUrl()
 
         this.init()
-        setTimeout(()=>{
+        this.redrawTimeout = setTimeout(()=>{
           this.timeline.redraw() // redraw the timeline after initialization has been completed
         }, 200)
 
@@ -106,21 +118,15 @@ export default class ResizeTooltip {
 
     init() {
 
-        document.addEventListener('mousemove', (e) => {
-            this.lastMouse = { x: e.pageX, y: e.pageY };
-            this.altKey = e.altKey;
-            if (this.dragId !== null) {
-                this.position();
-            }
-        });
+        document.addEventListener('mousemove', this.onMouseMove);
 
-        document.addEventListener('keydown', (e) => { if (e.key === 'Alt') this.altKey = true; });
-        document.addEventListener('keyup', (e) => { if (e.key === 'Alt') this.altKey = false; });
+        document.addEventListener('keydown', this.onKeyDown);
+        document.addEventListener('keyup', this.onKeyUp);
         // Capture phase: vis-timeline (Hammer.js) stops propagation of the drag's
         // mouseup, so a bubble-phase listener would never fire and the popup would
         // stay open. Capture runs before that.
-        document.addEventListener('mouseup', () => this.end(), true);
-        document.addEventListener('pointerup', () => this.end(), true);
+        document.addEventListener('mouseup', this.onPointerEnd, true);
+        document.addEventListener('pointerup', this.onPointerEnd, true);
 
 
         // onMoving fires continuously during a drag/resize with the live edges.
@@ -131,6 +137,20 @@ export default class ResizeTooltip {
             }
         });
 
+    }
+
+    /**
+     * Remove every global listener and DOM node this tooltip added.
+     */
+    destroy() {
+        clearTimeout(this.redrawTimeout);
+        document.removeEventListener('mousemove', this.onMouseMove);
+        document.removeEventListener('keydown', this.onKeyDown);
+        document.removeEventListener('keyup', this.onKeyUp);
+        document.removeEventListener('mouseup', this.onPointerEnd, true);
+        document.removeEventListener('pointerup', this.onPointerEnd, true);
+        this.popup?.remove();
+        this.guide?.remove();
     }
 
     updateThumbnailUrl(popupElement: HTMLDivElement, thumbnailUrl?: string,tc: number){

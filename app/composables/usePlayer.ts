@@ -34,6 +34,7 @@ export const usePlayer = ((...params)=>{
 })
 
 export const resetPlayer = (()=>{
+  instance?.destroy()
   instance = null
   initPromise = null
 })

@@ -29,4 +29,3 @@ test-results/
 *.swp
 
 # package-lock.json
-package-lock.json

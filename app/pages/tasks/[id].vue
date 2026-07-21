@@ -1,6 +1,7 @@
 <template>
   <div class="h-full">
     <OrganismAnnotation
+      :key="route.params.id"
       :data="data"
       :all-fetched="allFetched"
       :annotations-in="annotationsNormalized.in"

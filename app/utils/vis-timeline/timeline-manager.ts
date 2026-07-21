@@ -41,6 +41,11 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   public keyboard: KeyboardShortcuts
   public segmentManager : SegmentManager
   public resizeToolTip: ResizeTooltip
+  private redrawTimeout?: ReturnType<typeof setTimeout>
+  // segmentManager.emit is monkey-patched by forwardAllEvents; keep the original
+  // so destroy() can restore it instead of leaving a dangling closure.
+  private segmentManagerOriginalEmit?: (...args: any[]) => any
+  private destroyed = false
 
 
     constructor( parameters? : TimelineParameters ) {
@@ -60,6 +65,9 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   }
 
   private setupWithPlayer( instance: AmaliaPlayerService, parameters? : TimelineParameters ) {
+        // The player resolves asynchronously; if the manager was destroyed while
+        // waiting (e.g. fast task switch), don't rebuild the whole graph.
+        if (this.destroyed) return
         this.video = instance
         this.elements = this.getElements();
         this.initTimeline(parameters)
@@ -67,10 +75,27 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
 
   forwardAllEvents(source: EventEmitter, target: EventEmitter) {
     const originalEmit = source.emit.bind(source);
+    this.segmentManagerOriginalEmit = originalEmit;
     source.emit = (event: string, ...args: any[]) => {
       target.emit(event, ...args); // forward to target
       return originalEmit(event, ...args); // still emit on source
     };
+  }
+
+  destroy() {
+        this.destroyed = true
+        clearTimeout(this.redrawTimeout)
+        this.resizeToolTip?.destroy()
+        this.videoSync?.destroy()
+        this.keyboard?.destroy()
+        if (this.segmentManager) {
+          if (this.segmentManagerOriginalEmit) this.segmentManager.emit = this.segmentManagerOriginalEmit
+          this.segmentManager.removeAllListeners()
+        }
+        try { this.timeline?.destroy() } catch (e) { console.warn('vis-timeline destroy failed', e) }
+        this.items?.clear()
+        this.groups?.clear()
+        this.removeAllListeners()
   }
 
 
@@ -92,7 +117,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
 
         this.resizeToolTip = new ResizeTooltip(this.timeline, this.items,this.segmentManager)
         this.resizeToolTip.init()
-        setTimeout(()=>{
+        this.redrawTimeout = setTimeout(()=>{
           this.timeline.redraw() // redraw the timeline after initialization has been completed
         }, 200)
 
