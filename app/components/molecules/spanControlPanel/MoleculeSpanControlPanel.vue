@@ -47,7 +47,7 @@
                             v-model="spanFilter"
                             placeholder="Tous"
                             :show-clear="true"
-                            :options="createdPluginOptionsList"
+                            :options="visiblePluginTypes"
                             option-label="label"
                             empty-message="Tous"
                         />
@@ -88,7 +88,7 @@
                         <span class="self-center flex-1 overflow-hidden truncate">
                         <span
                               v-tooltip.right="{
-                              value: span?.label ?? extractTextFromSpanNodes(span?.nodes),
+                              value: getSpanDisplayValue(span),
                               showDelay: 300,
                               appendTo: 'body'}"
                               class="inline-block max-w-full truncate pl-2" @contextmenu="!isAnnotationEditable?openReadMenu($event, span):openSpanMenu($event, span)">

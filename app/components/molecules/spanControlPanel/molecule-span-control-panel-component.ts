@@ -154,7 +154,6 @@ export default defineComponent({
 
     const matchesSpanFilter = (span: Span): boolean => {
       if (!spanFilter.value) return true;
-
       return _.some(
         span?.plugins?.[mainPluginIndex.value],
         item => _.isEqual(item, spanFilter.value)
@@ -205,7 +204,21 @@ export default defineComponent({
         .filter(matchesLinkFilter)
         .filter(matchesVerificationFilter)
     );
+    const visiblePluginTypes = computed(() => {
+      const map = new Map();
 
+      visibleSpanOnlyArray.value.forEach(span => {
+        const plugins = span.plugins?.[mainPluginIndex.value] ?? [];
+
+        plugins.forEach(plugin => {
+          if (!map.has(plugin.id)) {
+            map.set(plugin.id, plugin);
+          }
+        });
+      });
+
+      return [...map.values()];
+    })
     const hasVerifiablePlugin = computed(() => {
       const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
       if (!mainPlugin) return false
@@ -531,7 +544,8 @@ export default defineComponent({
       isEvaluatedSpan,
       getSpanDisplayValue,
       openReadMenu,
-      contextMenuReadOptions
+      contextMenuReadOptions,
+      visiblePluginTypes
     }
   }
 })
