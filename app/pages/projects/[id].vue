@@ -1138,7 +1138,7 @@ const buttonItems = [
         },
       },
       {
-        label: t("export.groupByTask"),
+        label: t("export.separateFiles"),
         command: () => {
           exportOut(selectedRow.value, "all");
         },
