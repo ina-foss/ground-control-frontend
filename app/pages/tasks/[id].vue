@@ -66,6 +66,11 @@ const showLeaveDialog = ref(false);
 const bypassLeaveGuard = ref(false);
 const pendingNavigation = ref<RouteLocationRaw | null>(null);
 
+const isAdmin = computed(()=>{
+  return useService().$application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN)
+})
+
+
 definePageMeta({
   middleware:[annotationFlow],
 });
@@ -354,7 +359,8 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
       await loadProject();
 
     })
-    .catch(()=>{
+    .catch((e)=>{
+      console.warn(e)
       toast.add({
         severity: "error",
         summary: t('error.annotation.saveFailed'),
