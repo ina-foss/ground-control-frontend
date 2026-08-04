@@ -92,33 +92,54 @@ export default defineComponent({
       return result
     }
 
-    const childPluginMap = computed(()=>{
+    function pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, resultForProperty) {
+      const syncTargetName = childrenPlugin.display_config?.search_sync_target
+      if (!syncTargetName) return
+
+      const syncTargetPlugin = usedPlugin.children?.find(c => c.name === syncTargetName)
+      const alreadyPresent = resultForProperty.some(c => c.name === syncTargetName)
+
+      if (syncTargetPlugin && !alreadyPresent) {
+        resultForProperty.push(syncTargetPlugin)
+      }
+    }
+
+    function resolveChildForProperty(usedPlugin, extId, result, dataProperty) {
+      const pName = (usedPlugin.available_plugins as Record<string, any>)[extId]
+      if (!pName) {
+        pluginSelected.value = ""
+        return
+      }
+
+      const childrenPlugin = getPluginList.value?.find(plugin => plugin.name === pName)
+      if (!childrenPlugin) {
+        pluginSelected.value = pName
+        return
+      }
+
+      if (!result[dataProperty]) {
+        result[dataProperty] = []
+        pluginSelected.value = ""
+      }
+      result[dataProperty].push(childrenPlugin)
+
+      pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, result[dataProperty])
+    }
+
+    const childPluginMap = computed(() => {
       const result = {}
+
       Object.entries(extIdMap.value).forEach(([dataProperty, extId]) => {
         const usedPlugin = getPluginList.value?.find(
-          plugin =>{
-            return readPluginValues(plugin) === dataProperty
-          }
-        );
-        if (usedPlugin?.available_plugins && usedPlugin.children?.length !== 0) {
-          const pName = (usedPlugin.available_plugins as Record<string, any>)[extId];
-          if (pName) {
-            const childrenPlugin = getPluginList.value?.find(plugin => plugin.name === pName);
-            if (childrenPlugin) {
-              if (!result[dataProperty]) {
-                result[dataProperty] = [];
-                pluginSelected.value = "";
-              }
-              result[dataProperty].push(childrenPlugin);
-            } else {
-              pluginSelected.value = pName;
-            }
-          }
-          else{
-            pluginSelected.value = "";
-          }
-        }
-      });
+          plugin => readPluginValues(plugin) === dataProperty
+        )
+
+        const hasChildren = usedPlugin?.available_plugins && usedPlugin.children?.length !== 0
+        if (!hasChildren) return
+
+        resolveChildForProperty(usedPlugin, extId, result, dataProperty)
+      })
+
       return result
     })
 
@@ -160,11 +181,32 @@ export default defineComponent({
         { deep: true }
     )
 
+    watch(
+      extIdMap,
+      (newMap, oldMap) => {
+        tidiedPluginList.value[zone]?.forEach(topPlugin => {
+          if (!topPlugin.available_plugins) return
+
+          const key = readPluginValues(topPlugin)
+          if (!oldMap || newMap[key] === oldMap[key]) return
+
+          // le type change : on reinitialise les children
+          topPlugin.children?.forEach(child => {
+            const childKey = readPluginValues(child)
+            if (pluginValues[childKey]?.length) {
+              pluginValues[childKey] = []
+            }
+          })
+        })
+      },
+      { deep: true }
+    )
+
     const showLabelInput = computed(() => {
       if (isForResearch.value) return true
       if (!mainPluginIndex.value) return true
       const selected = pluginValues[mainPluginIndex.value]?.[0]
-      if (!selected || selected.editable === "") return false
+      if (!selected || selected.editable === "" || selected.editable ===null) return false
 
       return true
     })
@@ -182,6 +224,40 @@ export default defineComponent({
         }
       },
       { immediate: true, deep: true }
+    )
+
+    const componentRefs = ref<Record<string, any>>({})
+    function setComponentRef(name: string, el: any) {
+      if (el) componentRefs.value[name] = el
+    }
+
+    const lastSyncedExtId = ref<Record<string, string>>({})
+
+    watch(
+      pluginValues,
+      (newValues) => {
+        filteredPlugins.forEach(topPlugin => {
+          topPlugin.children?.forEach(child => {
+            const target = child.display_config?.search_sync_target
+            if (!target) return
+
+            const key = readPluginValues(child)
+            const currentValue = newValues[key]?.[0]
+            const currentExtId = currentValue?.ext_id
+
+            if (currentExtId && currentExtId !== lastSyncedExtId.value[key]) {
+              lastSyncedExtId.value[key] = currentExtId
+              componentRefs.value[target]?.setSearchValue(currentExtId)
+            }
+
+            // reset si la valeur est vide, pour permettre une nouvelle selection identique plus tard
+            if (!currentExtId) {
+              lastSyncedExtId.value[key] = ''
+            }
+          })
+        })
+      },
+      { deep: true }
     )
 
     expose({
@@ -209,7 +285,8 @@ export default defineComponent({
       isForResearch,
       showLabelInput,
       labelTitle,
-      isAnnotationEditable
+      isAnnotationEditable,
+      setComponentRef
     }
   }
 })

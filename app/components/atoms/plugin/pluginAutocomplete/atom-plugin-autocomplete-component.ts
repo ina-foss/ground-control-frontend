@@ -23,7 +23,7 @@ export default defineComponent({
     showChips: {type:Boolean, default: ()=>true}
   },
   emits: ['update:pluginValue', 'last-selected'],
-  setup(props, { emit }) {
+  setup(props, { emit ,expose}) {
     const value = ref([]);
     const { pluginItemsConfig, plugin, index, source, textSpan, showChips} = toRefs(props)
     const multipleValues = plugin.value.display_config?.multiple_values ?? false
@@ -104,10 +104,16 @@ export default defineComponent({
     const iconClass = computed(() => {
       return plugin.value?.display_config?.defaultValue
     })
+    const inputDomId = computed(() => `autocomplete-input-${plugin.value.id}`)
+
+    function getOwnInputEl(): HTMLInputElement | null {
+      return autoCompleteRef.value?.$el?.querySelector('input') ?? null
+    }
 
     watch(pluginValue, (newValues, oldValues) => {
       if(newValues?.length == 0){
-        document.getElementById('autocomplete-input').value = cleanText(textSpan.value)
+        const inputEl = getOwnInputEl()
+        if (inputEl) inputEl.value = cleanText(textSpan.value)
       }
       emit('last-selected', newValues?.find(v => !oldValues?.includes(v))?.label)
     })
@@ -165,10 +171,11 @@ export default defineComponent({
 
     // show or hide the input in the plugin
     function changeInputStyle(pluginValue : Array<any>){
-      const input = document.querySelector('[data-pc-section="inputchip"]')
+      const input = autoCompleteRef.value?.$el?.querySelector('[data-pc-section="inputchip"]')
       if(!input || !pluginValue  ) return
       if ( !multipleValues && pluginValue.length  ) input.style.display = 'none'
       if ( !multipleValues && !pluginValue.length) input.style.display = 'inline-flex'
+
     }
 
 
@@ -189,10 +196,10 @@ export default defineComponent({
       //   document.getElementById('autocomplete-input').value = el?.querySelector('input') || null;
       // }
 
-      if(document.getElementById('autocomplete-input') && textSpan.value ){
-        document.getElementById('autocomplete-input').addEventListener('keydown', keydownHandler, { capture: true });
-        // Add span text if nothing has already been selected
-        if(pluginValue.value?.length == 0) document.getElementById('autocomplete-input').value = cleanText(textSpan.value)
+      const inputEl = getOwnInputEl()
+      if(inputEl && textSpan.value){
+        inputEl.addEventListener('keydown', keydownHandler, { capture: true })
+        if(pluginValue.value?.length == 0) inputEl.value = cleanText(textSpan.value)
       }
       changeInputStyle(selectedValue.value)
       if (source.value) {
@@ -204,11 +211,26 @@ export default defineComponent({
       }
     });
     onBeforeUnmount(() => {
-      if (document.getElementById('autocomplete-input')) {
-        document.getElementById('autocomplete-input').removeEventListener('keydown', keydownHandler, { capture: true });
+      const inputEl = getOwnInputEl()
+      if (inputEl) {
+        inputEl.removeEventListener('keydown', keydownHandler, { capture: true })
       }
     });
+    async function setSearchValue(value: string) {
+      filterString.value = value
+       await executeSearch()
+      const inputEl = autoCompleteRef.value?.$el?.querySelector('input')
+      if (inputEl) {
+        inputEl.value = null
+      }
+      const matched = options.value?.find(item => item.ext_id === value) ?? options.value?.[0]
 
+      if (matched) {
+        pluginValue.value = [matched]
+      }
+    }
+
+    expose({ setSearchValue })
     return {
       value,
       options,
@@ -231,7 +253,8 @@ export default defineComponent({
       showChips,
       selectedValue,
       testOptions: filteredOptions,
-      t
+      t,
+      inputDomId
     }
   }
 })
