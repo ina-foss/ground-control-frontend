@@ -57,8 +57,8 @@ let shortcutList = [
 if (annotation_type == 'video-segmentation' ){
 
   shortcutList = [
-    { key: "S",value: t('action.timeline.split') },
     { key: t('keycap.space'), value : t('action.player.playPause') },
+    { key: "S",value: t('action.timeline.split') },
     { key: `Ctrl + ${t('keycap.scroll')}`, value: t('action.timeline.zoom') },
     { key: t('keycap.scroll'), value: t('action.timeline.horizontalScroll') }
   ]
