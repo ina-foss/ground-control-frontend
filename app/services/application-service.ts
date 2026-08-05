@@ -130,31 +130,21 @@ export default class ApplicationService {
   }
 
   /**
-   * Get user roles from the auth store
-   * @returns {string[]} Array of roles
+   * Rôles applicatifs de l'utilisateur (source unique : /userinfo via le store).
+   * @returns {string[]} Liste des noms de rôles/permissions
    */
-  public getUserRoles(): [] {
-    const { user } = storeToRefs(this.authStore);
-    return user?.value?.profile?.roles ?? [];
+  public getUserRoles(): string[] {
+    const { userRoles } = storeToRefs(this.authStore);
+    return userRoles.value;
   }
 
-  public getUserRolesFromToken(): [] {
-      const parseJwt = (token: string) => {
-        try {
-          return JSON.parse(atob(token.split('.')[1]));
-        } catch (e) {
-          return null;
-        }
-      };
-      const { access_token } = storeToRefs(this.authStore);
-      return parseJwt(access_token.value)?.realm_access?.roles;
-    }
-
-    public hasRole(role: string): boolean {
-      const roles: [] = this.getUserRoles();
-      const rolesFromToken: [] = this.getUserRolesFromToken();
-      return roles?.includes(role) || rolesFromToken?.includes(role);
-    }
+  /**
+   * Vérifie si l'utilisateur possède le rôle / la permission donné.
+   * Délègue au store d'authentification (rôles chargés depuis /userinfo).
+   */
+  public hasRole(role: string): boolean {
+    return this.authStore.hasRole(role);
+  }
 
   public formatDate (dateString)  {
     const { locale } = useI18n()

@@ -36,8 +36,24 @@ const home = computed(() => ({
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
 const refresh = useRefreshStore()
 const { getData } = storeToRefs(refresh)
-
+const route = useRoute()
 const newBreadCrumbs = computed(()=>{
+  if (route.path.startsWith('/admin/users')) {
+    return [
+      {
+        label:  "/ "+ t("admin.users.title"),
+        route: localePath('/admin/users'),
+      }
+    ]
+  }
+  if (route.path.startsWith('/admin/roles')) {
+    return [
+      {
+        label: "/ "+ t("admin.roles.title"),
+        route: localePath('/admin/roles'),
+      },
+    ]
+  }
   const bd = [home.value]
   if (getData.value?.step){
     bd.push({

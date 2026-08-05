@@ -18,21 +18,27 @@ export type Options<TComposable extends Composable = '$fetch', TData extends TDa
     meta?: Record<string, unknown>;
 };
 
-export class User {
+export class Users {
     /**
-     * Read Users
+     * List Users
      *
-     * Retrieve a list of users with pagination support.
+     * Return a paginated list of all users with their roles.
      *
      * Args:
-     * skip (int): Number of users to skip.
-     * limit (int): Maximum number of users to retrieve.
+     * request: The current FastAPI request.
+     * page: Zero-based page index (default 0).
+     * page_size: Items per page, max 100 (default 20).
+     * sort_by: Field to sort by (``email``, ``firstname``, etc.).
+     * sort_order: ``"asc"`` or ``"desc"``.
+     * search: Optional search string filtered against email/name fields.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
      *
      * Returns:
-     * List[UserDto]: A paginated list of user DTOs.
+     * A ``PaginatedUsersResponse`` containing the current page of users.
      */
-    public static readUsersUsersGet<TComposable extends Composable = '$fetch', DefaultT extends ReadUsersUsersGetResponse = ReadUsersUsersGetResponse>(options: Options<TComposable, ReadUsersUsersGetData, ReadUsersUsersGetResponse, DefaultT>) {
-        return (options.client ?? client).get<TComposable, ReadUsersUsersGetResponse | DefaultT, ReadUsersUsersGetError, DefaultT>({
+    public static listUsersUsersGet<TComposable extends Composable = '$fetch', DefaultT extends ListUsersUsersGetResponse = ListUsersUsersGetResponse>(options: Options<TComposable, ListUsersUsersGetData, ListUsersUsersGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ListUsersUsersGetResponse | DefaultT, ListUsersUsersGetError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/users',
             ...options
@@ -42,17 +48,393 @@ export class User {
     /**
      * Create User
      *
-     * Create a new User object in database
+     * Create a single user and optionally assign roles by ID.
+     *
+     * Args:
+     * body: The creation request containing email, name, and optional role IDs.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The newly created user with their roles (HTTP 201).
+     *
+     * Raises:
+     * HTTPException: 409 if the email is already registered.
+     * HTTPException: 404 if any role ID does not exist.
      */
-    public static createUserUserPost<TComposable extends Composable = '$fetch', DefaultT extends CreateUserUserPostResponse = CreateUserUserPostResponse>(options: Options<TComposable, CreateUserUserPostData, CreateUserUserPostResponse, DefaultT>) {
-        return (options.client ?? client).post<TComposable, CreateUserUserPostResponse | DefaultT, CreateUserUserPostError, DefaultT>({
+    public static createUserUsersPost<TComposable extends Composable = '$fetch', DefaultT extends CreateUserUsersPostResponse = CreateUserUsersPostResponse>(options: Options<TComposable, CreateUserUsersPostData, CreateUserUsersPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, CreateUserUsersPostResponse | DefaultT, CreateUserUsersPostError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/user',
+            url: '/users',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
+        });
+    }
+    
+    /**
+     * List User Emails
+     *
+     * Return a flat list of all user email addresses.
+     *
+     * Args:
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * A list of email strings.
+     */
+    public static listUserEmailsUsersEmailsGet<TComposable extends Composable = '$fetch', DefaultT extends ListUserEmailsUsersEmailsGetResponse = ListUserEmailsUsersEmailsGetResponse>(options: Options<TComposable, ListUserEmailsUsersEmailsGetData, ListUserEmailsUsersEmailsGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ListUserEmailsUsersEmailsGetResponse | DefaultT, unknown, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/emails',
+            ...options
+        });
+    }
+    
+    /**
+     * Bulk Create Users
+     *
+     * Create multiple users at once with shared role assignments.
+     *
+     * Args:
+     * body: List of email addresses and optional shared role IDs.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * List of created (or pre-existing) users with their roles (HTTP 201).
+     */
+    public static bulkCreateUsersUsersBulkPost<TComposable extends Composable = '$fetch', DefaultT extends BulkCreateUsersUsersBulkPostResponse = BulkCreateUsersUsersBulkPostResponse>(options: Options<TComposable, BulkCreateUsersUsersBulkPostData, BulkCreateUsersUsersBulkPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, BulkCreateUsersUsersBulkPostResponse | DefaultT, BulkCreateUsersUsersBulkPostError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/bulk',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete User
+     *
+     * Delete a user and all their role assignments.
+     *
+     * Args:
+     * email: The email address of the user to delete.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Raises:
+     * HTTPException: 404 if no user with the given email exists.
+     */
+    public static deleteUserUsersEmailDelete<TComposable extends Composable = '$fetch', DefaultT extends DeleteUserUsersEmailDeleteResponse = DeleteUserUsersEmailDeleteResponse>(options: Options<TComposable, DeleteUserUsersEmailDeleteData, DeleteUserUsersEmailDeleteResponse, DefaultT>) {
+        return (options.client ?? client).delete<TComposable, DeleteUserUsersEmailDeleteResponse | DefaultT, DeleteUserUsersEmailDeleteError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}',
+            ...options
+        });
+    }
+    
+    /**
+     * Get User Roles
+     *
+     * Return all roles assigned to a specific user.
+     *
+     * Args:
+     * email: The user's email address.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * A list of ``RoleResponse`` objects.
+     *
+     * Raises:
+     * HTTPException: 404 if the user does not exist.
+     */
+    public static getUserRolesUsersEmailRolesGet<TComposable extends Composable = '$fetch', DefaultT extends GetUserRolesUsersEmailRolesGetResponse = GetUserRolesUsersEmailRolesGetResponse>(options: Options<TComposable, GetUserRolesUsersEmailRolesGetData, GetUserRolesUsersEmailRolesGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, GetUserRolesUsersEmailRolesGetResponse | DefaultT, GetUserRolesUsersEmailRolesGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles',
+            ...options
+        });
+    }
+    
+    /**
+     * Assign Roles
+     *
+     * Add roles to a user without removing existing assignments.
+     *
+     * Args:
+     * email: The user's email address.
+     * body: The role IDs to assign.
+     * request: The current FastAPI request (used to identify assigned_by).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated user with all current roles.
+     *
+     * Raises:
+     * HTTPException: 404 if the user or any role does not exist.
+     */
+    public static assignRolesUsersEmailRolesPost<TComposable extends Composable = '$fetch', DefaultT extends AssignRolesUsersEmailRolesPostResponse = AssignRolesUsersEmailRolesPostResponse>(options: Options<TComposable, AssignRolesUsersEmailRolesPostData, AssignRolesUsersEmailRolesPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, AssignRolesUsersEmailRolesPostResponse | DefaultT, AssignRolesUsersEmailRolesPostError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Replace Roles
+     *
+     * Replace all of a user's roles with the provided list (by ID).
+     *
+     * Args:
+     * email: The user's email address.
+     * body: The role IDs that should be the user's complete role set.
+     * request: The current FastAPI request (used to identify assigned_by).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated user with the new role set.
+     *
+     * Raises:
+     * HTTPException: 404 if the user or any role does not exist.
+     */
+    public static replaceRolesUsersEmailRolesPut<TComposable extends Composable = '$fetch', DefaultT extends ReplaceRolesUsersEmailRolesPutResponse = ReplaceRolesUsersEmailRolesPutResponse>(options: Options<TComposable, ReplaceRolesUsersEmailRolesPutData, ReplaceRolesUsersEmailRolesPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, ReplaceRolesUsersEmailRolesPutResponse | DefaultT, ReplaceRolesUsersEmailRolesPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Replace Roles By Name
+     *
+     * Replace all of a user's roles using role names, auto-creating missing roles.
+     *
+     * Args:
+     * email: The user's email address.
+     * body: The role names that should be the user's complete role set.
+     * request: The current FastAPI request (used to identify assigned_by).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated user with the new role set.
+     *
+     * Raises:
+     * HTTPException: 404 if the user does not exist.
+     */
+    public static replaceRolesByNameUsersEmailRolesUpdatePut<TComposable extends Composable = '$fetch', DefaultT extends ReplaceRolesByNameUsersEmailRolesUpdatePutResponse = ReplaceRolesByNameUsersEmailRolesUpdatePutResponse>(options: Options<TComposable, ReplaceRolesByNameUsersEmailRolesUpdatePutData, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse | DefaultT, ReplaceRolesByNameUsersEmailRolesUpdatePutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles/update',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Remove Role
+     *
+     * Remove a single role assignment from a user.
+     *
+     * Args:
+     * email: The user's email address.
+     * role_id: The ID of the role to remove.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Raises:
+     * HTTPException: 404 if the assignment does not exist.
+     */
+    public static removeRoleUsersEmailRolesRoleIdDelete<TComposable extends Composable = '$fetch', DefaultT extends RemoveRoleUsersEmailRolesRoleIdDeleteResponse = RemoveRoleUsersEmailRolesRoleIdDeleteResponse>(options: Options<TComposable, RemoveRoleUsersEmailRolesRoleIdDeleteData, RemoveRoleUsersEmailRolesRoleIdDeleteResponse, DefaultT>) {
+        return (options.client ?? client).delete<TComposable, RemoveRoleUsersEmailRolesRoleIdDeleteResponse | DefaultT, RemoveRoleUsersEmailRolesRoleIdDeleteError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles/{role_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * List Roles
+     *
+     * Return all roles in the system.
+     *
+     * Args:
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * A list of all ``RoleResponse`` objects, ordered by name.
+     */
+    public static listRolesRolesGet<TComposable extends Composable = '$fetch', DefaultT extends ListRolesRolesGetResponse = ListRolesRolesGetResponse>(options: Options<TComposable, ListRolesRolesGetData, ListRolesRolesGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ListRolesRolesGetResponse | DefaultT, unknown, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Role
+     *
+     * Create a new role.
+     *
+     * Args:
+     * body: The role name and optional description.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The newly created ``RoleResponse`` (HTTP 201).
+     *
+     * Raises:
+     * HTTPException: 409 if a role with the given name already exists.
+     */
+    public static createRoleRolesPost<TComposable extends Composable = '$fetch', DefaultT extends CreateRoleRolesPostResponse = CreateRoleRolesPostResponse>(options: Options<TComposable, CreateRoleRolesPostData, CreateRoleRolesPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, CreateRoleRolesPostResponse | DefaultT, CreateRoleRolesPostError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete Role
+     *
+     * Delete a role and remove all user-role assignments referencing it.
+     *
+     * Args:
+     * role_id: The role's integer primary key.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Raises:
+     * HTTPException: 404 if the role does not exist.
+     */
+    public static deleteRoleRolesRoleIdDelete<TComposable extends Composable = '$fetch', DefaultT extends DeleteRoleRolesRoleIdDeleteResponse = DeleteRoleRolesRoleIdDeleteResponse>(options: Options<TComposable, DeleteRoleRolesRoleIdDeleteData, DeleteRoleRolesRoleIdDeleteResponse, DefaultT>) {
+        return (options.client ?? client).delete<TComposable, DeleteRoleRolesRoleIdDeleteResponse | DefaultT, DeleteRoleRolesRoleIdDeleteError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles/{role_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Get Role
+     *
+     * Retrieve a role by its ID.
+     *
+     * Args:
+     * role_id: The role's integer primary key.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The matching ``RoleResponse``.
+     *
+     * Raises:
+     * HTTPException: 404 if the role does not exist.
+     */
+    public static getRoleRolesRoleIdGet<TComposable extends Composable = '$fetch', DefaultT extends GetRoleRolesRoleIdGetResponse = GetRoleRolesRoleIdGetResponse>(options: Options<TComposable, GetRoleRolesRoleIdGetData, GetRoleRolesRoleIdGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, GetRoleRolesRoleIdGetResponse | DefaultT, GetRoleRolesRoleIdGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles/{role_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Role
+     *
+     * Update an existing role's name and/or description.
+     *
+     * Args:
+     * role_id: The role's integer primary key.
+     * body: Fields to update (all optional).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated ``RoleResponse``.
+     *
+     * Raises:
+     * HTTPException: 404 if the role does not exist.
+     * HTTPException: 409 if the new name conflicts with an existing role.
+     */
+    public static updateRoleRolesRoleIdPut<TComposable extends Composable = '$fetch', DefaultT extends UpdateRoleRolesRoleIdPutResponse = UpdateRoleRolesRoleIdPutResponse>(options: Options<TComposable, UpdateRoleRolesRoleIdPutData, UpdateRoleRolesRoleIdPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, UpdateRoleRolesRoleIdPutResponse | DefaultT, UpdateRoleRolesRoleIdPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles/{role_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Get Userinfo
+     *
+     * Get current user info including DB roles (OIDC-compliant).
+     *
+     * Reads the authenticated user from ``request.scope["user"]`` (populated by
+     * ``map_user_from_jwt``) and returns their profile together with the roles
+     * stored in the database.
+     *
+     * Args:
+     * request: The current FastAPI request.
+     *
+     * Returns:
+     * A ``UserWithRolesResponse`` containing the user's profile and roles.
+     *
+     * Raises:
+     * HTTPException: 401 if no authenticated user is found in the request scope.
+     */
+    public static getUserinfoUserinfoGet<TComposable extends Composable = '$fetch', DefaultT extends GetUserinfoUserinfoGetResponse = GetUserinfoUserinfoGetResponse>(options: Options<TComposable, GetUserinfoUserinfoGetData, GetUserinfoUserinfoGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, GetUserinfoUserinfoGetResponse | DefaultT, unknown, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/userinfo',
+            ...options
+        });
+    }
+}
+
+export class User {
+    /**
+     * Get User By Email
+     */
+    public static getUserByEmailUserGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetUserByEmailUserGetData, unknown, DefaultT>) {
+        return (options.client ?? client).get<TComposable, unknown | DefaultT, GetUserByEmailUserGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/user/',
+            ...options
         });
     }
     
@@ -63,17 +445,6 @@ export class User {
         return (options.client ?? client).get<TComposable, GetAllRolesUserRolesGetResponse | DefaultT, GetAllRolesUserRolesGetError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/user/roles',
-            ...options
-        });
-    }
-    
-    /**
-     * Get User By Email
-     */
-    public static getUserByEmailUserGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetUserByEmailUserGetData, unknown, DefaultT>) {
-        return (options.client ?? client).get<TComposable, unknown | DefaultT, GetUserByEmailUserGetError, DefaultT>({
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/user/',
             ...options
         });
     }

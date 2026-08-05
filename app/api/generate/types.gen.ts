@@ -148,12 +148,66 @@ export type AnnotationWithIdDto = {
 };
 
 /**
+ * AssignRolesByNameRequest
+ *
+ * Request schema for replacing a user's roles by name.
+ *
+ * Missing roles are automatically created. This endpoint is intended for
+ * administrative bulk operations where role names are known but IDs are not.
+ *
+ * Attributes:
+ * role_names: List of role names to assign. Roles that do not exist will
+ * be created automatically.
+ */
+export type AssignRolesByNameRequest = {
+    /**
+     * Role Names
+     */
+    role_names: Array<string>;
+};
+
+/**
+ * AssignRolesRequest
+ *
+ * Request schema for assigning roles to a user by role ID.
+ *
+ * Attributes:
+ * role_ids: List of role IDs to assign.
+ */
+export type AssignRolesRequest = {
+    /**
+     * Role Ids
+     */
+    role_ids: Array<number>;
+};
+
+/**
  * Body_task_inject_step__step_id__post
  */
 export type BodyTaskInjectStepStepIdPost = {
     annotation: AnnotationFullCreate;
     task: TaskBaseDto;
     media: MediaCreate;
+};
+
+/**
+ * BulkCreateUsersRequest
+ *
+ * Request schema for bulk-creating multiple users with shared roles.
+ *
+ * Attributes:
+ * emails: List of email addresses to create as users.
+ * role_ids: Role IDs to assign to all created users.
+ */
+export type BulkCreateUsersRequest = {
+    /**
+     * Emails
+     */
+    emails: Array<string>;
+    /**
+     * Role Ids
+     */
+    role_ids?: Array<number>;
 };
 
 /**
@@ -194,6 +248,56 @@ export type ConfigData = {
      */
     client_secret?: string | null;
     [key: string]: unknown;
+};
+
+/**
+ * CreateRoleRequest
+ *
+ * Request schema for creating a new role.
+ *
+ * Attributes:
+ * name: The unique role name (e.g. ``app:resource:action``).
+ * description: Optional human-readable description of the role.
+ */
+export type CreateRoleRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * CreateUserRequest
+ *
+ * Request schema for creating a single user.
+ *
+ * Attributes:
+ * email: The user's email address (will become the primary key).
+ * firstname: The user's first name (optional).
+ * lastname: The user's last name (optional).
+ * role_ids: List of role IDs to assign to the user on creation.
+ */
+export type CreateUserRequest = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstname?: string | null;
+    /**
+     * Lastname
+     */
+    lastname?: string | null;
+    /**
+     * Role Ids
+     */
+    role_ids?: Array<number>;
 };
 
 /**
@@ -437,6 +541,41 @@ export const MediaType = {
 export type MediaType = typeof MediaType[keyof typeof MediaType];
 
 /**
+ * PaginatedUsersResponse
+ *
+ * Paginated response wrapper for user listings.
+ *
+ * Attributes:
+ * items: The list of users on the current page.
+ * total: Total number of users matching the query.
+ * page: The current page index (0-based).
+ * page_size: Number of items per page.
+ * total_pages: Total number of pages.
+ */
+export type PaginatedUsersResponse = {
+    /**
+     * Items
+     */
+    items: Array<UserWithRolesResponse>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+    /**
+     * Total Pages
+     */
+    total_pages: number;
+};
+
+/**
  * Permission
  *
  * Represents permission actions as an enumeration for various resources and operations in the system.
@@ -586,7 +725,8 @@ export const Permission = {
     GROUND_CONTROL_TASK_UPDATE_EXPIRATION_DATE: 'ground-control:task:update_expiration_date',
     GROUND_CONTROL_USER_READ_ALL: 'ground-control:user:read_all',
     GROUND_CONTROL_USER_CREATE: 'ground-control:user:create',
-    GROUND_CONTROL_USER_GET_USER_BY_EMAIL: 'ground-control:user:get_user_by_email'
+    GROUND_CONTROL_USER_GET_USER_BY_EMAIL: 'ground-control:user:get_user_by_email',
+    GROUND_CONTROL_ACCESS_CONTROL_MANAGE: 'ground-control:access-control:manage'
 } as const;
 
 /**
@@ -1218,6 +1358,41 @@ export type ProjectWithIdDto = {
 };
 
 /**
+ * RoleResponse
+ *
+ * Response schema for a role.
+ *
+ * Attributes:
+ * id: The role's integer primary key.
+ * name: The unique role name.
+ * description: Optional human-readable description.
+ * created_at: When the role was created.
+ * updated_at: When the role was last updated.
+ */
+export type RoleResponse = {
+    /**
+     * Id
+     */
+    id: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
  * Status
  *
  * Enum representing the different statuses an annotation, task, step, and project can have.
@@ -1789,47 +1964,80 @@ export const TypePlugin = {
 export type TypePlugin = typeof TypePlugin[keyof typeof TypePlugin];
 
 /**
- * UserBaseDto
+ * UpdateRoleRequest
  *
- * Base DTO representing a user object.
+ * Request schema for updating an existing role.
+ *
+ * All fields are optional; only provided fields are updated.
+ *
+ * Attributes:
+ * name: New role name (optional).
+ * description: New description (optional).
  */
-export type UserBaseDto = {
+export type UpdateRoleRequest = {
     /**
-     * Email
+     * Name
      */
-    email: string;
+    name?: string | null;
     /**
-     * Role
+     * Description
      */
-    role: string;
+    description?: string | null;
 };
 
 /**
- * UserDto
+ * UserWithRolesResponse
  *
- * DTO representing a user object, extending UserBaseDto with associated projects.
+ * Full user response including assigned roles and timestamps.
+ *
+ * Attributes:
+ * sub: OIDC subject identifier (from the JWT ``sub`` claim).
+ * email: The user's email address (primary key).
+ * firstname: The user's first name.
+ * lastname: The user's last name.
+ * is_active: Whether the user account is active.
+ * created_at: When the user record was created.
+ * updated_at: When the user record was last updated.
+ * last_login_at: Timestamp of the user's most recent login.
+ * roles: List of roles assigned to this user.
  */
-export type UserDto = {
+export type UserWithRolesResponse = {
+    /**
+     * Sub
+     */
+    sub?: string | null;
     /**
      * Email
      */
     email: string;
     /**
-     * Role
+     * Firstname
      */
-    role: string;
+    firstname?: string | null;
     /**
-     * Projects
+     * Lastname
      */
-    projects?: Array<ProjectDetailDto>;
+    lastname?: string | null;
     /**
-     * Annotations
+     * Is Active
      */
-    annotations?: Array<AnnotationCreate>;
+    is_active?: boolean;
     /**
      * Created At
      */
-    created_at: string | null;
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * Last Login At
+     */
+    last_login_at?: string | null;
+    /**
+     * Roles
+     */
+    roles?: Array<RoleResponse>;
 };
 
 /**
@@ -1860,111 +2068,456 @@ export type ValidationError = {
     };
 };
 
-export type ReadUsersUsersGetData = {
+export type ListUsersUsersGetData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Skip
+         * Page
          */
-        skip?: number;
+        page?: number;
         /**
-         * Limit
+         * Page Size
          */
-        limit?: number;
+        page_size?: number;
+        /**
+         * Sort By
+         */
+        sort_by?: 'email' | 'firstname' | 'lastname' | 'is_active' | 'created_at' | 'updated_at' | 'last_login_at';
+        /**
+         * Sort Order
+         */
+        sort_order?: 'asc' | 'desc';
+        /**
+         * Search
+         */
+        search?: string | null;
     };
     url: '/users';
 };
 
-export type ReadUsersUsersGetErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
+export type ListUsersUsersGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ReadUsersUsersGetError = ReadUsersUsersGetErrors[keyof ReadUsersUsersGetErrors];
+export type ListUsersUsersGetError = ListUsersUsersGetErrors[keyof ListUsersUsersGetErrors];
 
-export type ReadUsersUsersGetResponses = {
+export type ListUsersUsersGetResponses = {
     /**
-     * Response Read Users Users Get
-     *
      * Successful Response
      */
-    200: Array<UserDto>;
+    200: PaginatedUsersResponse;
 };
 
-export type ReadUsersUsersGetResponse = ReadUsersUsersGetResponses[keyof ReadUsersUsersGetResponses];
+export type ListUsersUsersGetResponse = ListUsersUsersGetResponses[keyof ListUsersUsersGetResponses];
 
-export type CreateUserUserPostData = {
-    body: UserBaseDto;
+export type CreateUserUsersPostData = {
+    body: CreateUserRequest;
     path?: never;
     query?: never;
-    url: '/user';
+    url: '/users';
 };
 
-export type CreateUserUserPostErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
+export type CreateUserUsersPostErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type CreateUserUserPostError = CreateUserUserPostErrors[keyof CreateUserUserPostErrors];
+export type CreateUserUsersPostError = CreateUserUsersPostErrors[keyof CreateUserUsersPostErrors];
 
-export type CreateUserUserPostResponses = {
+export type CreateUserUsersPostResponses = {
     /**
      * Successful Response
      */
-    200: UserDto;
+    201: UserWithRolesResponse;
 };
 
-export type CreateUserUserPostResponse = CreateUserUserPostResponses[keyof CreateUserUserPostResponses];
+export type CreateUserUsersPostResponse = CreateUserUsersPostResponses[keyof CreateUserUsersPostResponses];
 
-export type GetAllRolesUserRolesGetData = {
+export type ListUserEmailsUsersEmailsGetData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/user/roles';
+    url: '/users/emails';
 };
 
-export type GetAllRolesUserRolesGetErrors = {
+export type ListUserEmailsUsersEmailsGetResponses = {
     /**
-     * Unauthorized
+     * Response List User Emails Users Emails Get
+     *
+     * Successful Response
      */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
+    200: Array<string>;
 };
 
-export type GetAllRolesUserRolesGetError = GetAllRolesUserRolesGetErrors[keyof GetAllRolesUserRolesGetErrors];
+export type ListUserEmailsUsersEmailsGetResponse = ListUserEmailsUsersEmailsGetResponses[keyof ListUserEmailsUsersEmailsGetResponses];
 
-export type GetAllRolesUserRolesGetResponses = {
+export type BulkCreateUsersUsersBulkPostData = {
+    body: BulkCreateUsersRequest;
+    path?: never;
+    query?: never;
+    url: '/users/bulk';
+};
+
+export type BulkCreateUsersUsersBulkPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type BulkCreateUsersUsersBulkPostError = BulkCreateUsersUsersBulkPostErrors[keyof BulkCreateUsersUsersBulkPostErrors];
+
+export type BulkCreateUsersUsersBulkPostResponses = {
+    /**
+     * Response Bulk Create Users Users Bulk Post
+     *
+     * Successful Response
+     */
+    201: Array<UserWithRolesResponse>;
+};
+
+export type BulkCreateUsersUsersBulkPostResponse = BulkCreateUsersUsersBulkPostResponses[keyof BulkCreateUsersUsersBulkPostResponses];
+
+export type DeleteUserUsersEmailDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}';
+};
+
+export type DeleteUserUsersEmailDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteUserUsersEmailDeleteError = DeleteUserUsersEmailDeleteErrors[keyof DeleteUserUsersEmailDeleteErrors];
+
+export type DeleteUserUsersEmailDeleteResponses = {
     /**
      * Successful Response
      */
-    200: Permission;
+    204: void;
 };
 
-export type GetAllRolesUserRolesGetResponse = GetAllRolesUserRolesGetResponses[keyof GetAllRolesUserRolesGetResponses];
+export type DeleteUserUsersEmailDeleteResponse = DeleteUserUsersEmailDeleteResponses[keyof DeleteUserUsersEmailDeleteResponses];
+
+export type GetUserRolesUsersEmailRolesGetData = {
+    body?: never;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles';
+};
+
+export type GetUserRolesUsersEmailRolesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetUserRolesUsersEmailRolesGetError = GetUserRolesUsersEmailRolesGetErrors[keyof GetUserRolesUsersEmailRolesGetErrors];
+
+export type GetUserRolesUsersEmailRolesGetResponses = {
+    /**
+     * Response Get User Roles Users  Email  Roles Get
+     *
+     * Successful Response
+     */
+    200: Array<RoleResponse>;
+};
+
+export type GetUserRolesUsersEmailRolesGetResponse = GetUserRolesUsersEmailRolesGetResponses[keyof GetUserRolesUsersEmailRolesGetResponses];
+
+export type AssignRolesUsersEmailRolesPostData = {
+    body: AssignRolesRequest;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles';
+};
+
+export type AssignRolesUsersEmailRolesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AssignRolesUsersEmailRolesPostError = AssignRolesUsersEmailRolesPostErrors[keyof AssignRolesUsersEmailRolesPostErrors];
+
+export type AssignRolesUsersEmailRolesPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type AssignRolesUsersEmailRolesPostResponse = AssignRolesUsersEmailRolesPostResponses[keyof AssignRolesUsersEmailRolesPostResponses];
+
+export type ReplaceRolesUsersEmailRolesPutData = {
+    body: AssignRolesRequest;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles';
+};
+
+export type ReplaceRolesUsersEmailRolesPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReplaceRolesUsersEmailRolesPutError = ReplaceRolesUsersEmailRolesPutErrors[keyof ReplaceRolesUsersEmailRolesPutErrors];
+
+export type ReplaceRolesUsersEmailRolesPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type ReplaceRolesUsersEmailRolesPutResponse = ReplaceRolesUsersEmailRolesPutResponses[keyof ReplaceRolesUsersEmailRolesPutResponses];
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutData = {
+    body: AssignRolesByNameRequest;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles/update';
+};
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutError = ReplaceRolesByNameUsersEmailRolesUpdatePutErrors[keyof ReplaceRolesByNameUsersEmailRolesUpdatePutErrors];
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutResponse = ReplaceRolesByNameUsersEmailRolesUpdatePutResponses[keyof ReplaceRolesByNameUsersEmailRolesUpdatePutResponses];
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/users/{email}/roles/{role_id}';
+};
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteError = RemoveRoleUsersEmailRolesRoleIdDeleteErrors[keyof RemoveRoleUsersEmailRolesRoleIdDeleteErrors];
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteResponse = RemoveRoleUsersEmailRolesRoleIdDeleteResponses[keyof RemoveRoleUsersEmailRolesRoleIdDeleteResponses];
+
+export type ListRolesRolesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/roles';
+};
+
+export type ListRolesRolesGetResponses = {
+    /**
+     * Response List Roles Roles Get
+     *
+     * Successful Response
+     */
+    200: Array<RoleResponse>;
+};
+
+export type ListRolesRolesGetResponse = ListRolesRolesGetResponses[keyof ListRolesRolesGetResponses];
+
+export type CreateRoleRolesPostData = {
+    body: CreateRoleRequest;
+    path?: never;
+    query?: never;
+    url: '/roles';
+};
+
+export type CreateRoleRolesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRoleRolesPostError = CreateRoleRolesPostErrors[keyof CreateRoleRolesPostErrors];
+
+export type CreateRoleRolesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: RoleResponse;
+};
+
+export type CreateRoleRolesPostResponse = CreateRoleRolesPostResponses[keyof CreateRoleRolesPostResponses];
+
+export type DeleteRoleRolesRoleIdDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/roles/{role_id}';
+};
+
+export type DeleteRoleRolesRoleIdDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteRoleRolesRoleIdDeleteError = DeleteRoleRolesRoleIdDeleteErrors[keyof DeleteRoleRolesRoleIdDeleteErrors];
+
+export type DeleteRoleRolesRoleIdDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteRoleRolesRoleIdDeleteResponse = DeleteRoleRolesRoleIdDeleteResponses[keyof DeleteRoleRolesRoleIdDeleteResponses];
+
+export type GetRoleRolesRoleIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/roles/{role_id}';
+};
+
+export type GetRoleRolesRoleIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRoleRolesRoleIdGetError = GetRoleRolesRoleIdGetErrors[keyof GetRoleRolesRoleIdGetErrors];
+
+export type GetRoleRolesRoleIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleResponse;
+};
+
+export type GetRoleRolesRoleIdGetResponse = GetRoleRolesRoleIdGetResponses[keyof GetRoleRolesRoleIdGetResponses];
+
+export type UpdateRoleRolesRoleIdPutData = {
+    body: UpdateRoleRequest;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/roles/{role_id}';
+};
+
+export type UpdateRoleRolesRoleIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRoleRolesRoleIdPutError = UpdateRoleRolesRoleIdPutErrors[keyof UpdateRoleRolesRoleIdPutErrors];
+
+export type UpdateRoleRolesRoleIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleResponse;
+};
+
+export type UpdateRoleRolesRoleIdPutResponse = UpdateRoleRolesRoleIdPutResponses[keyof UpdateRoleRolesRoleIdPutResponses];
+
+export type GetUserinfoUserinfoGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/userinfo';
+};
+
+export type GetUserinfoUserinfoGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type GetUserinfoUserinfoGetResponse = GetUserinfoUserinfoGetResponses[keyof GetUserinfoUserinfoGetResponses];
 
 export type GetUserByEmailUserGetData = {
     body?: never;
@@ -2001,6 +2554,35 @@ export type GetUserByEmailUserGetResponses = {
      */
     200: unknown;
 };
+
+export type GetAllRolesUserRolesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/roles';
+};
+
+export type GetAllRolesUserRolesGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+};
+
+export type GetAllRolesUserRolesGetError = GetAllRolesUserRolesGetErrors[keyof GetAllRolesUserRolesGetErrors];
+
+export type GetAllRolesUserRolesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: Permission;
+};
+
+export type GetAllRolesUserRolesGetResponse = GetAllRolesUserRolesGetResponses[keyof GetAllRolesUserRolesGetResponses];
 
 export type ReadProjectsSummaryProjectsSummaryGetData = {
     body?: never;

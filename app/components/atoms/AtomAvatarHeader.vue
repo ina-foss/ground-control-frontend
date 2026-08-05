@@ -24,6 +24,8 @@ const authService = useService()
 const {userEmail} = storeToRefs(authStore);
 const colorMode = useColorMode()
 const menu = ref();
+const canManageAccessControl = computed(() => authService.$application.hasRole(Permission.GROUND_CONTROL_ACCESS_CONTROL_MANAGE))
+
 defineExpose({menu})
 const items = computed(() => {
   const isLight = colorMode.preference === 'light'
@@ -41,6 +43,24 @@ const items = computed(() => {
             toggleDarkMode()
           }
         },
+        ...(canManageAccessControl.value ? [
+            {
+              icon: 'pi pi-users',
+              label: t('admin.users.title'),
+              value: 'admin-users',
+              command: () => {
+                router.push("/admin/users")
+              }
+            },
+            {
+              icon: 'pi pi-shield',
+              label: t('admin.roles.title'),
+              value: 'admin-roles',
+              command: () => {
+                router.push("/admin/roles")
+              }
+            }
+          ] : []),
         {
           label: t('menu.refreshToken'),
           icon: 'pi pi-refresh',

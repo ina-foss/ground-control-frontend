@@ -1,9 +1,10 @@
-import type { User} from "oidc-client-ts";
+import type { User, UserManagerSettings} from "oidc-client-ts";
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 import { getApplicationConfiguration } from "./dynamic-configuration-service";
 import { useAuth } from "../stores/auth";
 import { useService } from "../composables/useService"
 import { getBasePath } from "../utils/base-path"
+import type { RoleResponse } from "~/api/generate";
 
 export default class AuthService {
     authStore = useAuth();
@@ -20,7 +21,7 @@ export default class AuthService {
             // Base path for sub-path deployments (e.g. `/IAGC-801/`); `/` locally.
             const base = getBasePath()
             const origin = `${window.location.origin}${base.slice(0, -1)}`
-            const settings = {
+            const settings: UserManagerSettings = {
                 authority: `${config['authorityUrl']}`,
                 client_id: config['clientId'],
                 // `window.redirect_url` is only used to derive the base path;
@@ -32,6 +33,9 @@ export default class AuthService {
                 response_type: "code",
                 userStore: new WebStorageStateStore(),
                 loadUserInfo: true,
+                metadataSeed: {
+                  userinfo_endpoint: `${config.apiBasePath}/userinfo`
+                }
             };
             this.userManager = new UserManager(settings);
             const authStore = useAuth();
@@ -58,6 +62,9 @@ export default class AuthService {
               user?.profile?.name || "(anonyme)",
             );
             authStore.setUpUserCredentials(user);
+            // Les rôles applicatifs proviennent du /userinfo backend, fusionné
+            // dans le profil OIDC (loadUserInfo).
+            authStore.setDbRoles((user.profile?.roles as RoleResponse[]) ?? []);
             this.isRenewing = false;
             if (import.meta.client) {
               const { $application } = useService();
