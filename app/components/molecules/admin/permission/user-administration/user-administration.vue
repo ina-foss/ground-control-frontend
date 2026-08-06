@@ -448,14 +448,14 @@
     <template #footer>
       <div class="flex justify-end gap-2">
         <Button
-          :label="$t('common.cancel')"
+          :label="$t('actions.cancel')"
           severity="secondary"
           @click="deleteUserDialogVisible = false"
           :disabled="deleteUserLoading"
           data-testid="button-cancel-delete"
         />
         <Button
-          :label="$t('common.delete')"
+          :label="$t('actions.delete')"
           severity="danger"
           icon="pi pi-trash"
           @click="deleteUser"
