@@ -17,6 +17,7 @@ import {resetPlayer} from "~/composables/usePlayer";
 import AtomPophover from "~/components/atoms/pophover/AtomPophover.vue";
 import { nextTick } from 'vue'
 import {SegmentNotFoundError} from '~/utils/errors/errors'
+import {scrollSegmentIntoView} from '~/utils/scroll'
 
 export default defineComponent({
   name: "OrganismAnnotation",
@@ -76,7 +77,7 @@ export default defineComponent({
     const { getPluginList} = storeToRefs(usePluginStore())
     const handleFocusElement = ({ div }:{div: HTMLDivElement}) => {
         const index = _.findIndex(moleculeAnnotationRef.value.listRefs,(el)=> el == div)
-        index != -1 ? scrollToSegment({bestIndex: index}) : div.scrollIntoView({'behavior': 'smooth', 'block' : 'center'})
+        index != -1 ? scrollToSegment({bestIndex: index}) : scrollSegmentIntoView(div)
     }
     const handleSelection = () => {
       getSelectedSegment()?.classList?.remove('selected-segment')
@@ -350,12 +351,19 @@ export default defineComponent({
         bestIndex = event.bestIndex
         highlightSegment(event.bestIndex)
         if(!event.fromHistory) addTimecodeHistory(event.tcin ?? locals.value[event.bestIndex]?.tcin  )
-        const segmentPosition =   moleculeAnnotationRef.value?.listRefs[event.bestIndex].getBoundingClientRect().top
-        // Auto-scroll if the next segment is near the center of the screen
-        // if the action comes from user, scroll every time
-        if ((Math.abs(window.innerHeight/2 - segmentPosition)   < 200) || !event.fromHistory) {
-          moleculeAnnotationRef.value?.listRefs[event.bestIndex].scrollIntoView({block: 'center', behavior: 'smooth'});
-      }
+
+        const targetWord = (moleculeAnnotationRef.value.listRefs[event.bestIndex] as HTMLDivElement).querySelector(`[tcin="${event.tcin}"]`)
+        // if targerWord is defined (which imply tcin is present), scroll directly to the targetted word
+        if (targetWord) scrollSegmentIntoView(targetWord)
+        else{
+          const segment = moleculeAnnotationRef.value?.listRefs[event.bestIndex]
+          const segmentPosition = segment.getBoundingClientRect().top
+          // Auto-scroll if the next segment is near the center of the screen
+          // if the action comes from user, scroll every time
+          if ((Math.abs(window.innerHeight/2 - segmentPosition)   < 200) || !event.fromHistory) {
+            scrollSegmentIntoView(segment);
+          }
+        }
     }
 
     const jumpToTopic = (event: {topic: number, event?: Event }) => {
@@ -375,7 +383,7 @@ export default defineComponent({
       if(tabsRef.value?.moleculeAnnotationRef) tabsRef.value.sentenceCarouselFunction(firstTopicListIndex)
       moleculeAnnotationLeftPanelRef.value?.updateVideoTimecode({tcin:locals.value[firstTranscriptionIndex].tcin,tcout:locals.value[firstTranscriptionIndex].tcout,})
       moleculeAnnotationLeftPanelRef.value?.videoPlayer.seek()
-      if (firstTranscriptionIndex >= 0) moleculeAnnotationRef.value.listRefs[firstTranscriptionIndex].firstElementChild.scrollIntoView({ behavior: "smooth"})
+      if (firstTranscriptionIndex >= 0) scrollSegmentIntoView(moleculeAnnotationRef.value.listRefs[firstTranscriptionIndex].firstElementChild, 'start')
     }
 
   const annotationComponent = computed(() => {

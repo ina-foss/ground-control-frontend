@@ -4,6 +4,7 @@ import {useOptions} from '~/stores/annotation-options'
 import {usePluginStore} from "~/stores/plugins";
 import {computeColorByLabel, useI18n} from '#imports'
 import {getColorWithOpacity} from "~/utils/color";
+import type {Span, SpanGroup} from '~/types/span'
 
 export type PluginAutocompleteValueWithMetadata = PluginAutocompleteValueDTO & {
   metadata?: Record<string, any> | null;
@@ -52,6 +53,13 @@ function createSpanService (){
   const spanForm = ref()
   const segmentForm = ref()
   const spansChanged = ref(false)
+
+  // Tags appended to the DOM but not positioned yet, see `scheduleOverlapPass`
+  const pendingTags = new Set<HTMLDivElement>()
+  let overlapPassScheduled = false
+
+  // Word wrappers and their timecode bounds, valid only during `appendAllSpansToDOM`
+  let wordWrapperIndex : {wrapper: HTMLElement, firstTc: number, lastTc: number}[] | null = null
 
   const contextMenuOptions = ref([{label:  t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})},{id:1, label:t('contextMenu.editBounds'), command:(event)=>showDragPin(event)},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],suppression: true}) }])
   const contextMenuReadOptions = ref([{label:  t('contextMenu.showProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})}])
@@ -310,7 +318,7 @@ function createSpanService (){
 
   }
 
-  function createSpanColorPalette(pluginId: number | undefined, pluginValue: any, opacity : number = 0.25){
+  function createSpanColorPalette(pluginId: number | undefined, pluginValue: any, opacity : number = 0.25): string | undefined{
     const index = pluginList.value.findIndex(plugin=>plugin.id == pluginId)
     if(index !== -1){
     const [plugin, options]= [pluginList.value[index], pluginOptionsList.value[index]]
@@ -348,8 +356,10 @@ function createSpanService (){
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
     }
 
+    const [spanBorderColor ,spanBackgroundColor] = [createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value],1), createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value])]
+
     span.nodes.forEach((element: HTMLDivElement,elementIndex:number)=>{
-       styleNode(element,span, elementIndex)
+       styleNode(element,span, elementIndex,{spanBorderColor, spanBackgroundColor})
     })
     initPluginValues(pluginList.value)
   }
@@ -414,27 +424,73 @@ function createSpanService (){
         spanMenu.value.show(event)
       }
     })
-    const tagCoord = tag.getBoundingClientRect()
-
-    // Check for existing tag being overlap by the new tag on the LEFT side
-    let elements = document.elementsFromPoint(tagCoord.x,tagCoord.y)
-    const overlapingTags = elements.filter(element => element.tagName == "TAG" && element != tag )
-    avoidOverlap(tag,overlapingTags)
-
-    // Check for existing tag being overlap by the new tag on the RIGHT side
-    elements = document.elementsFromPoint(tagCoord.right+50,tagCoord.y)
-    const overlapingEndTags = elements.filter(element => element.tagName == "TAG" && element != tag )
-    if(overlapingEndTags.length > 0 )
-    if(overlapingEndTags.length >0 ) avoidOverlap(overlapingEndTags[0],[tag])
+    scheduleOverlapPass(tag)
 }
 
-  function styleNode(element: HTMLDivElement, span: Span, nodeIndex: number ){
+  /**
+    * Queue `tag` for the next overlap resolution pass
+    *
+    * @description Measuring a tag right after appending it forces a synchronous layout.
+    * Applying spans in a row (see {appendAllSpansToDOM}) therefore alternated a write and a
+    * read on every single span, and each read reflowed the whole transcription. Batching the
+    * measures in a microtask lets all the spans be inserted first and measured afterwards,
+    * still before the next paint.
+    *
+    * @param tag The freshly appended tag to position
+    *
+    * @return void
+    **/
+  function scheduleOverlapPass(tag: HTMLDivElement){
+    pendingTags.add(tag)
+    if(overlapPassScheduled) return
+    overlapPassScheduled = true
+    queueMicrotask(runOverlapPass)
+  }
+
+  /**
+    * Position every tag queued by {scheduleOverlapPass} so that it does not overlap its neighbours
+    *
+    * @return void
+    **/
+  function runOverlapPass(){
+    overlapPassScheduled = false
+    const tags = [...pendingTags].filter(tag => tag.isConnected)
+    pendingTags.clear()
+
+    // Read phase: all the rects are measured before any write, so the whole batch costs a single layout
+    const measures = tags.map(tag => ({
+      tag,
+      coord: tag.getBoundingClientRect(),
+      offset: parseFloat(tag.style.left) || 0
+    }))
+
+    // Write phase
+    for (const measure of measures) {
+      const tag = measure.tag
+      // A previous iteration may have moved this tag, its cached rect is then outdated
+      const hasMoved = (parseFloat(tag.style.left) || 0) !== measure.offset
+      const tagCoord = hasMoved ? tag.getBoundingClientRect() : measure.coord
+
+      // Check for existing tag being overlap by the new tag on the LEFT side
+      let elements = document.elementsFromPoint(tagCoord.x,tagCoord.y)
+      const overlapingTags = elements.filter(element => element.tagName == "TAG" && element != tag )
+      avoidOverlap(tag,overlapingTags)
+
+      // Check for existing tag being overlap by the new tag on the RIGHT side
+      elements = document.elementsFromPoint(tagCoord.right+50,tagCoord.y)
+      const overlapingEndTags = elements.filter(element => element.tagName == "TAG" && element != tag )
+      if(overlapingEndTags.length >0 ) avoidOverlap(overlapingEndTags[0],[tag])
+    }
+  }
+
+  function styleNode(element: HTMLDivElement, span: Span, nodeIndex: number, {spanBorderColor, spanBackgroundColor}){
       if (span?.type == 'segment') return
       const spanId = span.id
-      const color = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value])
-      const borderColor = createSpanColorPalette(mainPluginId.value,span?.plugins[mainPluginIndex.value],1)
+      const color = spanBackgroundColor
+      const borderColor = spanBorderColor
       const bgElement = document.createElement(`bg${spanId}`)
-      bgElement.classList.add('absolute', 'min-w-full', 'h-[16px]','left-0','top-[-2px]','mix-blend-multiply','py-2','pointer-events-none')
+      bgElement.classList.add('absolute', 'min-w-full', 'h-[16px]','left-0','top-[-2px]','py-2','pointer-events-none' )
+
       // add context menu listener to the word element
       element.addEventListener('contextmenu', (event)=>{
         event.stopPropagation()
@@ -443,22 +499,18 @@ function createSpanService (){
         spanMenuSelected.value = spanId
         spanMenu.value.show(event)
         })
-      element.style.backgroundColor="none"
       bgElement.style.backgroundColor = color
       bgElement.classList.add('border-y-2',)
       bgElement.style.borderColor = borderColor
-      element.style.lineHeight = '14px'
-      element.style.userSelect = 'text'
-      element.classList.add('relative')
+      element.classList.add('relative', 'select-text', 'bg-[none]')
       if(nodeIndex == span.nodes.length-1) {
-        bgElement.classList.add('border-r-2','pr-4')
-        bgElement.style.borderRadius = "0px 4px 4px 0px"
+        bgElement.classList.add('border-r-2','pr-4','rounded-r-sm')
       }
       if(nodeIndex == 0) {
         styleHeadNode(element,bgElement,color,borderColor,span, span.plugins[mainPluginIndex.value])
       }
       // Apply radius on every corner for 1 word span
-      if(span.nodes.length == 1) bgElement.style.borderRadius = "4px"
+      if(span.nodes.length == 1) bgElement.classList.add("rounded-sm")
       const existingBg = [...element.querySelectorAll('bg')]
       if(existingBg.length == 0 ) element.appendChild(bgElement)
       else{
@@ -605,19 +657,71 @@ function createSpanService (){
   }
 
   /**
-   * Create a `Selection` and a `Range` based on span timecodes
+   * Create a `Range` spanning the nodes between the span timecodes
    * Used to display imported or already saved spans
-   * @params span The span whose nodes needs to be selected
+   *
+   * @param span The span whose nodes needs to be covered
+   *
+   * @return {Range | null} The range covering the span nodes, or null if its timecodes are not in the DOM
    */
-  const selectSpanNodes = (span) => {
-    const startNode = document.querySelector(`[tcin="${span.tcin}"]`) as Node
-    const endNode = document.querySelector(`[tcout="${span.tcout}"]`) as Node
+  const createSpanRange = (span : Span) : Range | null => {
+    const wrapper = findWordWrapper(span)
+    const startNode = findWordNode(`[tcin="${span.tcin}"]`, wrapper)
+    const endNode = findWordNode(`[tcout="${span.tcout}"]`, wrapper)
+    if(!startNode || !endNode) return null
     const range: Range = new Range()
     range.setStartBefore(startNode)
     range.setEndAfter(endNode)
-    const selection: Selection | null = window.getSelection()
-    selection?.empty()
-    selection?.addRange(range)
+    return range
+  }
+
+  /**
+   * Index the word wrappers with the timecode range they hold
+   *
+   * @description Lets {createSpanRange} scope its lookups to a single segment. An unqualified
+   * `[tcin]` selector has no fast path, so `document.querySelector` scans the document in tree
+   * order until it matches: measured at 735µs per lookup on a 34 000 words transcription, against
+   * 10µs once scoped. Wrappers holding non numeric timecodes - the title ones, which keep the raw
+   * `00:00:12.480` form - are dropped, spans never target them.
+   *
+   * @return void
+   */
+  function buildWordWrapperIndex(){
+    wordWrapperIndex = [...document.querySelectorAll<HTMLElement>('span-transcription-wrapper')]
+      .map(wrapper => {
+        const words = wrapper.querySelectorAll('[tcin]')
+        return {
+          wrapper,
+          firstTc: Number(words[0]?.getAttribute('tcin')),
+          lastTc: Number(words[words.length-1]?.getAttribute('tcout'))
+        }
+      })
+      .filter(entry => !Number.isNaN(entry.firstTc) && !Number.isNaN(entry.lastTc))
+  }
+
+  /**
+   * Retrieve the wrapper holding the words of `span`, if the index of the current batch knows it
+   *
+   * @param span The span to locate
+   *
+   * @return {HTMLElement | null} The wrapper holding the span, or null outside of a batch
+   */
+  function findWordWrapper(span: Span) : HTMLElement | null {
+    const tcin = Number(span.tcin)
+    if (!wordWrapperIndex || Number.isNaN(tcin)) return null
+    return wordWrapperIndex.find(entry => tcin >= entry.firstTc && tcin <= entry.lastTc)?.wrapper ?? null
+  }
+
+  /**
+   * Retrieve a word node, searching `wrapper` first and the whole document as a fallback
+   *
+   * @param selector The timecode selector to match
+   * @param wrapper The wrapper to search first, if known
+   *
+   * @return {Node | null} The matching node, or null if the timecode is not in the DOM
+   */
+  function findWordNode(selector: string, wrapper: HTMLElement | null) : Node | null {
+    return (wrapper?.querySelector(selector) ?? document.querySelector(selector)) as Node | null
   }
 
   /**
@@ -629,14 +733,80 @@ function createSpanService (){
     const selection = window.getSelection()
     if (!selection || selection.rangeCount === 0) return []
     const range = selection.getRangeAt(0)
+    const container = findTranscriptionContainer(range)
+    // A selection made outside the transcription is left untouched
+    if (!container) return []
+    selection.removeAllRanges()
+    return collectNodesInRange(container, range)
+  }
+
+  /**
+   * Extract text `Element` from the DOM based on a `Range`
+   *
+   * @param range The range covering the wanted nodes
+   *
+   * @return {Node[]} The array of `Node` that represent one span
+   */
+  function extractNodesFromRange(range: Range) : Node[] {
+    const siblingNodes = collectSiblingNodesInRange(range)
+    if (siblingNodes) return siblingNodes
+
+    const container = findTranscriptionContainer(range)
+    if (!container) return []
+    return collectNodesInRange(container, range)
+  }
+
+  /**
+   * Collect the word nodes of a range whose boundaries are both children of the same word wrapper
+   *
+   * @description The `TreeWalker` used by {collectNodesInRange} has to visit every word of the
+   * walked segment and run `Range.intersectsNode` on each one, which compares node positions in
+   * the tree. A range built by {createSpanRange} keeps its boundaries as child offsets of the
+   * wrapper, so the wanted nodes can be read straight from `childNodes` instead, visiting only
+   * the nodes of the span itself.
+   *
+   * @param range The range covering the wanted nodes
+   *
+   * @return {Node[] | null} The word nodes, or null if the range is not held by a single wrapper
+   */
+  function collectSiblingNodesInRange(range: Range) : Node[] | null {
+    const wrapper = range.startContainer
+    // A range spread over several segments, or bounded by text nodes, is left to the TreeWalker
+    if (wrapper.nodeName !== "SPAN-TRANSCRIPTION-WRAPPER" || range.endContainer !== wrapper) return null
+
+    const selectedNodes: Node[] = []
+    for (let index = range.startOffset; index < range.endOffset; index++) {
+      const node = wrapper.childNodes[index]
+      // Same filtering as the TreeWalker: only the word divs, tag/bg/pin elements are ignored
+      if (node?.nodeName === "DIV" && !(node as Element).hasAttribute("data-ignore-selection")) selectedNodes.push(node)
+    }
+    return selectedNodes
+  }
+
+  /**
+   * Climb the DOM from the range boundaries up to the transcription root
+   *
+   * @param range The range to locate
+   *
+   * @return {HTMLElement | null} The transcription root, or null if `range` is outside of it
+   */
+  function findTranscriptionContainer(range: Range) : HTMLElement | null {
     let container = range.commonAncestorContainer as HTMLElement
     while (container && container.nodeName !== "SPAN-TRANSCRIPTION-WRAPPER" && container.firstElementChild?.nodeName !== "TRANSCRIPTION-CONTAINER") {
       container = container.parentNode as HTMLElement
     }
+    return container
+  }
 
-    if (!container) return []
-    selection.removeAllRanges()
-
+  /**
+   * Walk `container` and collect every word `Node` intersecting `range`
+   *
+   * @param container The root of the walk
+   * @param range The range the collected nodes must intersect
+   *
+   * @return {Node[]} The array of `Node` that represent one span
+   */
+  function collectNodesInRange(container: HTMLElement, range: Range) : Node[] {
     const selectedNodes: Node[] = []
 
       const treeWalker = document.createTreeWalker(
@@ -689,26 +859,30 @@ function createSpanService (){
    * @description Uses type predicate {isSpan} to determine which span to append
    */
   function appendAllSpansToDOM(){
-    spanArray.value.forEach((span) =>{
-      if( isSpan(span) ){
-        span.verified=span.verified??false
-        span.nodes = ExtractNodesFromCurrentSelection()
-        const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
-        if(mainPlugin?.available_plugins){
-          const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
-          if(selectedAvailablePluginName){
-            const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
-            if(findChildByName != undefined){
-              span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
-            }
-            else{
-              span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
-            }
-          }}
-        selectSpanNodes(span)
-        applySpan(addNodesToSpan(span))
-      }
-    })
+    buildWordWrapperIndex()
+    try {
+      spanArray.value.forEach((span) =>{
+        if( isSpan(span) ){
+          span.verified=span.verified??false
+          const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
+          if(mainPlugin?.available_plugins){
+            const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
+            if(selectedAvailablePluginName){
+              const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
+              if(findChildByName != undefined){
+                span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
+              }
+              else{
+                span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
+              }
+            }}
+          applySpan(addNodesToSpan(span))
+        }
+      })
+    } finally {
+      // The index must not outlive the batch: it points at nodes that span edits replace
+      wordWrapperIndex = null
+    }
   }
 
 
@@ -720,8 +894,8 @@ function createSpanService (){
    * @return {Span} The span with new `nodes` Property
    */
   function addNodesToSpan(span: Span ): Span{
-    selectSpanNodes(span)
-    span.nodes = ExtractNodesFromCurrentSelection()
+    const range = createSpanRange(span)
+    span.nodes = range ? extractNodesFromRange(range) : []
     return span
   }
 
@@ -817,7 +991,7 @@ function createSpanService (){
   }
 
   return{
-    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, handleSelectionV2, selectSpanNodes, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
+    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, handleSelectionV2, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
     affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
     spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions,openReadMenu
   }

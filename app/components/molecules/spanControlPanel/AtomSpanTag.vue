@@ -4,11 +4,10 @@
   >
         <span
         :style="{
-          backgroundColor : createSpanColorPalette(pluginId ,pluginValue),
-          borderColor:createSpanColorPalette(pluginId,pluginValue,1),
-          '--computed-width' : getMinSizeText() + 'px'
+          backgroundColor : spanBackgroundColor,
+          borderColor: spanBorderColor
         }"
-      :class="{'min-w-[80px] w-[80px] hover-span': expandable ,'w-fit':fluid , ' px-2 py-1 max-w-full transition-all duration-300 font-bold rounded border-2 inline-block text-xs/4 h-fit truncate  ' : true}" >
+      :class="{'hover-span': expandable ,'w-fit':fluid , ' px-2 py-1 max-w-full transition-[max-width,width] duration-300 font-bold rounded border-2 inline-block text-xs/4 h-fit truncate  ' : true}" >
           <span v-if="getStatusOfVerify && !verifiedSpan"
               :style="{
           backgroundColor: '#FCDB00',
@@ -65,9 +64,18 @@ const props = defineProps({
   }
 })
 
+
 const {pluginId,pluginValue,text, expandable,fluid,verifiedSpan,pluginList} = toRefs(props)
 
-  const {createSpanColorPalette ,tagContextMenuSpan,tagContextMenuEvent,openSpanMenu,spanControlPanelMenu } = useSpanService()
+const {createSpanColorPalette ,tagContextMenuSpan,tagContextMenuEvent,openSpanMenu,spanControlPanelMenu } = useSpanService()
+
+let [spanBorderColor ,spanBackgroundColor] = [createSpanColorPalette(pluginId.value,pluginValue.value,1), createSpanColorPalette(pluginId.value,pluginValue.value)]
+
+watch(()=>pluginValue.value,(newVal,oldVal)=>{
+  if(_.isEqual(newVal,oldVal)) return
+  [spanBorderColor ,spanBackgroundColor] = [createSpanColorPalette(pluginId.value,newVal,1), createSpanColorPalette(pluginId.value,newVal)]
+  },{deep:true})
+
     const getStatusOfVerify = computed(()=>{
     const mainPlugin=pluginList?.value?.find(x=>x.id==pluginId.value)
 
@@ -89,21 +97,39 @@ const {pluginId,pluginValue,text, expandable,fluid,verifiedSpan,pluginList} = to
       tagContextMenuSpan.value = span
   }
 
-  function getMinSizeText(){
-    const tempDiv =  document.createElement('div')
-    tempDiv.classList.add('w-auto', 'px-2', 'rounded', 'border-4', 'inline-block', 'text-xs/4', 'h-fit', 'text-center')
-    tempDiv.innerText = text.value
-    document.body.appendChild(tempDiv)
-    const width = tempDiv.getBoundingClientRect().width
-    document.body.removeChild(tempDiv)
-    return width
-  }
-
 </script>
 
 <style scoped >
+/*
+  Tag animation: when the tag is hovered, it should expand to show the full text.
+  The transition should be smooth and take 300ms.
+  The width of the tag should be limited to 80px by default, but can expand to max-content on hover.
+*/
+.hover-span {
+  width: max-content;
+  min-width: 80px;
+  max-width: 80px;
+}
+
 .hover-span:hover, .expand-type:hover .hover-span {
-  width: var(--computed-width) !important
+  max-width: 100%;
+}
+
+/*
+  Where intrinsic sizes can be interpolated, animate `width` straight to
+  max-content instead. The growth then spans the whole 300ms no matter how
+  wide the parent is; the max-width rules above are the fallback.
+*/
+@supports (interpolate-size: allow-keywords) {
+  .hover-span {
+    interpolate-size: allow-keywords;
+    width: 80px;
+    max-width: 100%;
+  }
+
+  .hover-span:hover, .expand-type:hover .hover-span {
+    width: max-content;
+  }
 }
 </style>
 

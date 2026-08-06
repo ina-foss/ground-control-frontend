@@ -56,18 +56,15 @@
                   </panel-span-header>
                 </template>
                 <span-wrapper>
-                    <ScrollPanel
+                    <AtomScrollArea
                         :style="{ maxHeight: '333px', height: spanOnlyArray.length < 8 ? 'auto' : '340px' }"
                         class="overflow-auto"
-                        :dt="{
-                        barY: { style: 'right: -5px;' }
-                      }"
                     >
                       <span-content-wrapper
                           v-for="(span,index) in visibleSpanOnlyArray"
                           :key="span.id"
                           draggable="true"
-                          class="flex py-3 flex-row items-center gap-1 hover:bg-primary-50 cursor-pointer transition-all duration-300 expand-type"
+                          class="flex py-3 flex-row items-center gap-1 hover:bg-primary-50 cursor-pointer transition-[background-color,max-width,width] duration-300 expand-type"
                           @dragstart="event=>{
                           event.dataTransfer.setData('span', span.id)
                           event.dataTransfer.setDragImage([...event.target.children][1],10,10)
@@ -116,7 +113,7 @@
                         ref="spanControlPanelMenu"
                         :model="contextMenuReadOptions"
                       />
-                    </ScrollPanel>
+                    </AtomScrollArea>
                   </span-wrapper>
               </Panel>
           </div>
@@ -187,7 +184,7 @@
                       <role-title-wrapper class="flex justify-center relative  pt-3">
                         <role-span-title class="text-center font-bold">{{ category.label }}</role-span-title>
                       </role-title-wrapper>
-                      <ScrollPanel class="h-[150px] min-w-0">
+                      <AtomScrollArea class="h-[150px] min-w-0">
                         <role-dropzone
                           class="flex flex-col text-start min-h-full w-full gap-[10px] p-[10px]  min-w-0 relative"
                           @drop="dropSpan($event, selectedGroup, category)" @dragover="event => event.preventDefault()"
@@ -211,7 +208,7 @@
                               @click="unlinkSpan(span, selectedGroup)" />
                           </group-linked-span>
                         </role-dropzone>
-                      </ScrollPanel>
+                      </AtomScrollArea>
                     </div>
                     </div>
                   </role-wrapper>
@@ -339,9 +336,6 @@
 </script>
 
 <style scoped >
-.hover-span:hover, .expand-type:hover .hover-span {
-  width: var(--computed-width) !important
-}
 virtual-span-preview{
   height: 0px;
   display: none

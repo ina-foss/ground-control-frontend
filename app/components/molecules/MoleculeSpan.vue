@@ -8,9 +8,9 @@
           </div>
           <div class="grow h-0 flex justify-center relative overflow-visible min-w-0">
             <span v-if="!isAnnotationEditable" class="absolute flex w-full items-center gap-2 justify-center top-[-33.5px]" v-html="useRoute().query.email ? `<p>Tâche annotée par</p><span class='py-1  font-bold rounded-md'>${useRoute().query.email}</span>` : state == Status.DONE ? 'Tâche Terminée ✅ ' : 'Mode Lecture 📖' " ></span>
-            <ScrollPanel class="w-full pr-2">
+            <AtomScrollArea class="w-full pr-2">
               <div v-if="options.bloc" ref="blockArray" class="text-sm/4 p-lg bg-grey-150 rounded-md gap-sm flex flex-col w-full max-w-full" >
-                <AtomTranscriptionSpan v-for="(local, index) in filteredLocal" :key="index" :segment-index="index" :local="local" :player-time="playerTime" :is-evaluated-span="isEvaluatedSpan" @selection="isAnnotationEditable && spanForm.open(handleSelectionV2($event))" @handle-word-click="handleWordClick({...$event,index})"  />
+                <AtomTranscriptionSpan v-for="(local, index) in filteredLocal" :key="index" class="transcript-segment" :segment-index="index" :local="local" :player-time="playerTime" :is-evaluated-span="isEvaluatedSpan" @selection="isAnnotationEditable && spanForm.open(handleSelectionV2($event))" @handle-word-click="handleWordClick({...$event,index})"  />
               </div>
               <div v-else>
                 <div
@@ -23,7 +23,7 @@
               <AtomSpanForm ref="spanForm" @update:spansChanged="$emit('update:spansChanged', $event)" />
               <ContextMenu v-if="isAnnotationEditable" ref="spanMenu" :model="contextMenuOptions"  />
               <ContextMenu v-if="!isAnnotationEditable" ref="spanMenu" :model="contextMenuReadOptions"  />
-            </ScrollPanel>
+            </AtomScrollArea>
           </div>
         </div>
       </SplitterPanel>
@@ -65,3 +65,11 @@
 
 <script src="./molecule-span-component.ts" lang="ts">
 </script>
+
+<style scoped>
+ /* don't render out of viewport div, help on chromium browser to display large transcription */
+.transcript-segment {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
+}
+</style>
