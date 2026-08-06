@@ -5,4 +5,9 @@
 </template>
 <script setup lang="ts">
 import UserAdministration from "~/components/molecules/admin/permission/user-administration/user-administration.vue"
+import adminAccess from "~/middleware/adminAccess";
+
+definePageMeta({
+  middleware:[adminAccess],
+})
 </script>
