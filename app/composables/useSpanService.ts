@@ -862,31 +862,53 @@ function createSpanService (){
     buildWordWrapperIndex()
     try {
       spanArray.value.forEach((span) =>{
-        if( isSpan(span) ){
-          span.verified=span.verified??false
-          const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
-          if(mainPlugin?.available_plugins){
-            const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
-            if(selectedAvailablePluginName){
-              const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
-              if(findChildByName != undefined){
-                if( Array.isArray( span.plugins[findChildByName.data_property] ) ){
-                  span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
-                }
-              }
-              else{
-                if( Array.isArray( span.plugins[mainPlugin.data_property] ) ){
-                  span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
-                }
-              }
-            }}
-          applySpan(addNodesToSpan(span))
-        }
+        if( !isSpan(span) ) return
+        span.verified = span.verified ?? false
+        assignPluginIds(span)
+        applySpan(addNodesToSpan(span))
       })
     } finally {
       // The index must not outlive the batch: it points at nodes that span edits replace
       wordWrapperIndex = null
     }
+  }
+
+  /**
+   * Stamp the plugin items of `span` with the id of the plugin owning them
+   *
+   * @description The main plugin can delegate the span to one of its children, named by the
+   * `available_plugins` entry matching the span `ext_id`. The items then belong to that child,
+   * otherwise they stay on the main plugin and are owned by the span itself.
+   *
+   * @param span The span whose plugin items need a `plugin_id`
+   *
+   * @return void
+   */
+  function assignPluginIds(span: Span){
+    const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
+    if(!mainPlugin?.available_plugins) return
+
+    const selectedAvailablePluginName = mainPlugin.available_plugins[(span?.plugins[mainPluginIndex.value])?.[0]?.ext_id]
+    if(!selectedAvailablePluginName) return
+
+    const childPlugin = mainPlugin.children?.find(child => child.name === selectedAvailablePluginName)
+    if(childPlugin != undefined) stampPluginId(span, childPlugin.data_property, childPlugin.id)
+    else stampPluginId(span, mainPlugin.data_property, span.id)
+  }
+
+  /**
+   * Set `pluginId` on every item held by the `dataProperty` plugin of `span`
+   *
+   * @param span The span holding the items
+   * @param dataProperty The plugin property holding the items
+   * @param pluginId The id to stamp on each item
+   *
+   * @return void
+   */
+  function stampPluginId(span: Span, dataProperty: string, pluginId: number){
+    const items = span.plugins[dataProperty]
+    if(!Array.isArray(items)) return
+    span.plugins[dataProperty] = items.map(item => ({ ...item, plugin_id: pluginId }))
   }
 
 
@@ -1010,3 +1032,4 @@ export default function (initialization?: boolean){
   if(!spanServiceInstance || initialization) spanServiceInstance = createSpanService()
   return spanServiceInstance
 }
+

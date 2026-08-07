@@ -40,7 +40,7 @@
       <b :class="{'text-error': error == false}" >{{t('spanForm.selectSpanType')}}</b>
     </div>
     <div class="flex flex-row gap-4 items-stretch">
-      <group-wrapper v-for="(group,name) in groupByOptions" :key="group" class="flex flex-col gap-5 p-lg bg-grey-50 rounded-lg flex-1 min-w-0">
+      <group-wrapper v-for="(group,name) in groupByOptions" :key="group" class="flex flex-col gap-5 p-lg bg-grey-50 rounded-lg flex-1 max-w-[33%] ">
         <group-name class="flex justify-between items-center">
           <p>{{name ?? plugin.display_config.label }}</p>
           <span class="bg-disabled rounded-full p-3 text-sm/2">{{group.length}}</span>
@@ -50,7 +50,7 @@
               v-for="option in group"
               :key="option.label"
               :model-value="isEqual(pluginValue, option)"
-              class="h-[33px] w-full whitespace-nowrap rounded-[6px] !justify-start"
+              class="h-[33px] w-fit whitespace-nowrap rounded-[6px] !justify-start"
               :class="{
   'selected': isEqual(pluginValue, option),
   'read-only': !isAnnotationEditable
