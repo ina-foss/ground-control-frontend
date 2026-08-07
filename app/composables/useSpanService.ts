@@ -870,10 +870,14 @@ function createSpanService (){
             if(selectedAvailablePluginName){
               const findChildByName =mainPlugin.children?.find(child => child.name === selectedAvailablePluginName);
               if(findChildByName != undefined){
-                span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
+                if( Array.isArray( span.plugins[findChildByName.data_property] ) ){
+                  span.plugins[findChildByName.data_property] = span.plugins[findChildByName.data_property]?.map(item => ({ ...item, plugin_id: findChildByName.id }));
+                }
               }
               else{
-                span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
+                if( Array.isArray( span.plugins[mainPlugin.data_property] ) ){
+                  span.plugins[mainPlugin.data_property] = span.plugins[mainPlugin.data_property]?.map(item => ({ ...item, plugin_id: span.id }));
+                }
               }
             }}
           applySpan(addNodesToSpan(span))
