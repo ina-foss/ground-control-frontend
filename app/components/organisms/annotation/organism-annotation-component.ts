@@ -222,6 +222,7 @@ export default defineComponent({
 
   const pureTranscriptions = computed(()=>{
       const block = getMetadataBlock(result.value, typeBlock.value)
+      if(!block) return null
       const transcriptions = block.localisation[0].sublocalisations.localisation
       const pureTranscription = sortBy(transcriptions.filter(el=> el?.data),(el)=>unixToTimestamp(el.tcin))
       return pureTranscription
@@ -419,7 +420,10 @@ export default defineComponent({
           }
       case 'video-segmentation':
         return {
-          transcription: {
+          transcription:
+                getMetadataBlock(result.value,'transcription') ?
+            {
+
               component: MoleculeSegmentation,
               props:{
                 block: getMetadataBlock(result.value,'transcription'),
@@ -429,10 +433,10 @@ export default defineComponent({
               },
               events:{
                 'on-segment-click': handleSegmentClick,
-                'segmentation': segmentationCallback,
-                'fusion': fusionCallback
+                'segmentation': (event) => useTimeline().emit('transcription-split', event),
+                'fusion': (event) => useTimeline().emit('transcription-fusion', event),
               }
-            },
+            } : null ,
             video : {
               component: MoleculeVideoSegmentation,
               props: {

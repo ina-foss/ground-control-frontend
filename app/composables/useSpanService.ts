@@ -162,7 +162,7 @@ function createSpanService (){
   }
 
 
-  function affectPluginValues(values : pluginValues){
+  function affectPluginValues(values? : pluginValues){
    if(values){
       Object.assign(pluginValues,values)
     }

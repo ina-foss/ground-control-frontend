@@ -100,7 +100,7 @@
                     @scroll-to-segment="handleVideoTimelineClick"
                   />
                 </SplitterPanel>
-                  <SplitterPanel class="flex items-center justify-center bg-secondary" :min-size="30">
+                  <SplitterPanel v-if="annotationComponent.transcription" class="flex items-center justify-center bg-secondary" :min-size="30">
                     <component
                       :is="annotationComponent.transcription.component"
                       ref="moleculeAnnotationRef"

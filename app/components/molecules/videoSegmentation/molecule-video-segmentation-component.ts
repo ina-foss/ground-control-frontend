@@ -1,10 +1,14 @@
 import useTimeline, {resetTimeline} from '~/composables/useTimeline';
 import { usePlayer } from '~/composables/usePlayer';
 import type AmaliaPlayerService from '~/services/amalia-player-service';
-import TimelineManager from '~/utils/vis-timeline/timeline-manager';
+import type TimelineManager from '~/utils/vis-timeline/timeline-manager';
+import TimelinePlugin from '~/utils/vis-timeline/timeline-plugin';
 import AtomSegmentForm from '~/components/atoms/segmentForm/AtomSegmentForm.vue';
 import _ from 'lodash'
 import {extractVideoSegments, convertDatasetToAmalia, toMs} from '~/utils/vis-timeline/video';
+import {SegmentNotFoundError} from '~/utils/errors/errors'
+import type {TimelineEventPropertiesResult} from "vis-timeline/standalone"
+import { createTimelineHelper, type TimelineHelper } from '~/helpers/timelineHelper';
 
 export default defineComponent({
   name: 'MoleculeVideoSegmentation',
@@ -18,10 +22,13 @@ export default defineComponent({
 
     let timelineManager: TimelineManager;
 
+    let helper : TimelineHelper
+
     const player = ref<AmaliaPlayerService>();
-    const selectedSegment = ref<any>();
     const segmentForm = ref()
-    const currentZone = ref<String>(DisplayZone.SPAN_MODAL_LEFT)
+    const currentGroupPlugins = ref<PluginWithIdDto[]>([])
+    const {$application} = useService()
+    const {unixToTimestamp} = $application
 
     onUnmounted(() => {
       resetTimeline();
@@ -33,66 +40,104 @@ export default defineComponent({
     //  ---- CALLBACKS ----- //
 
     function splitOverride  () {
-      const currentTime = timelineManager.video.callSeek() * 1000;
-      if(selectedSegment.value == undefined) return
-      if (selectedSegment.value.group == 2 && currentTime < selectedSegment.value.end && currentTime > selectedSegment.value.start) {
-        timelineManager.segmentManager.splitItem(
-          currentTime,
-          selectedSegment.value.id,
-        );
-        selectedSegment.value = timelineManager.segmentManager.getSegmentsByTime(currentTime, 2)[0]
+
+      const segment = toMs(helper.getFocusedItem())
+
+      if(segment && timelineManager.plugins.isThisGroupSplittable(segment.group)){
+        const currentTime = timelineManager.video.callSeek() * 1000;
+        if( currentTime < segment.end && currentTime > segment.start) {
+          timelineManager.segmentManager.splitItem(
+            currentTime,
+            segment.id,
+          );
+        }
       }
     };
 
     function callbackReportMovingEdge(prevPosition: number, newPosition: number,edge: 'start' | 'end'){
 
-      let [a,b] = timelineManager.segmentManager.getSegmentsByTime(prevPosition, 3)
-      if(!b){ // if the edge do not share the same timecode, either take the next or previous item
-        if(edge=='start') b = timelineManager.segmentManager.getPrevSegment(a)
-        else b = timelineManager.segmentManager.getNextSegment(a)
-      }
-      timelineManager.items.update([{id:b.id , start: newPosition},{id:a.id , end: newPosition}])
+      timelineManager.plugins.forEachRuleTargeted(helper.getFocusedItem().group,'split',({plugin})=>{
+
+        const group_id = plugin.data_property
+        let [a,b] = timelineManager.segmentManager.getSegmentsByTime(prevPosition, group_id )
+        if(!b){ // if the edge do not share the same timecode, either take the next or previous item
+          if(edge=='start') b = timelineManager.segmentManager.getPrevSegment(a)
+          else b = timelineManager.segmentManager.getNextSegment(a)
+        }
+        timelineManager.items.update([{id:b.id , start: newPosition},{id:a.id , end: newPosition}])
+
+      })
+
     }
 
     function callbackReportSplitting(id: number) {
       const splittedSegment = timelineManager.items.get(id);
+      timelineManager.plugins.forEachRuleTargeted(splittedSegment.group,'split',({plugin})=>{
 
-      if (splittedSegment.group == 3) return; // if the event emited from splittig the third row, don't split again
+          const targetSegment = timelineManager.segmentManager.getSegmentsByTime(
+            splittedSegment.start,
+            plugin.data_property,
+          )[0];
 
-      const targetSegment = timelineManager.segmentManager.getSegmentsByTime(
-        splittedSegment.start,
-        3,
-      )[0];
+          timelineManager.segmentManager.splitItem(
+            splittedSegment.start,
+            targetSegment.id,
+          );
 
-      timelineManager.segmentManager.splitItem(
-        splittedSegment.start,
-        targetSegment.id,
-      );
+      })
     }
 
     function callbackReportFusion(tc: number,newItem: any){
-      if(newItem.group == 3) return
-      const segments = timelineManager.segmentManager.getSegmentsByTime(tc,3)
-      timelineManager.segmentManager.fusionItems(segments)
+
+      timelineManager.plugins.forEachRuleTargeted(newItem.group,'split',({plugin})=>{
+        const segments = timelineManager.segmentManager.getSegmentsByTime(tc,plugin.data_property)
+        timelineManager.segmentManager.fusionItems(segments)
+      })
     }
 
-    function doubleClickCallback(event) {
-        // open the segment modal
-        const segment = timelineManager.segmentManager.getSegmentsByTime(event.time, event.group)[0]
-        if(segment.group == 1) return // use transcription to annotate those segments
-        // if(segment.start == 0 && segment.end == timelineManager.video.getDuration()) return
-        switch (segment.group) {
-          case 2:
-            currentZone.value = DisplayZone.SPAN_MODAL_LEFT
-            break;
-          case 3:
-            currentZone.value = DisplayZone.SPAN_MODAL_RIGHT
-            break;
-          default:
-            currentZone.value = undefined
-            break;
+    // visually update subgroup stacking order, it limit the number of stacking lines
+    function restackGroupSubgroups(groupId: unknown) {
+      const timeline = timelineManager.timeline
+      const group = timeline?.itemSet?.groups?.[groupId as any];
+      if (!group) return;
+      group._updateSubgroupsSizes();
+      group.orderSubgroups();
+      group.stackDirty = true;
+      timeline!.redraw();
+    }
+
+    function doubleClickCallback(event : TimelineEventPropertiesResult) {
+        // segment that ewill be open in the modal
+        let segment: Segment | undefined = helper.getFocusedItem()
+
+        let deleteCreatedSegment = undefined
+
+        // decide to wether or not add item
+
+        if(!segment &&  (timelineManager.plugins.isThisGroupBlank(event.group) || timelineManager.plugins.isThisGroupAdd(event.group) ) ) {
+          try{
+            const id = timelineManager.items.add({
+              start: event.time.getTime(),
+              end: Math.min(event.time.getTime() + timelineManager.video.getDuration(true)/30, timelineManager.video.getDuration(true)),
+              group : event.group,
+              plugins: []
+            })[0]
+            if(!id) return
+            timelineManager.items.update({id,subgroup:`${id}`})
+            deleteCreatedSegment = () => {timelineManager.items.remove(segment.id)}
+            segment = timelineManager.items.get(id)
+          } catch(e){
+            console.error(e)
+          }
         }
-        segmentForm.value.open(toMs(segment))
+
+        if(segment){
+          const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
+          if(pluginsToShow?.length) currentGroupPlugins.value = pluginsToShow
+          else currentGroupPlugins.value = undefined
+          // open the segment modal
+          segmentForm.value.open(toMs(segment),{cancel: deleteCreatedSegment})
+        }
     }
 
     function hasOnlyOneEdgeHasBeenMoved(item: Segment){
@@ -152,6 +197,34 @@ export default defineComponent({
 
     }
 
+    function moveCallback(item, callback) {
+        const segment = toMs(helper.getFocusedItem())
+
+        if(!segment) return callback(null)
+        if(timelineManager.plugins.isThisGroupBlank(item.group)){
+          callback(item)
+          return restackGroupSubgroups(item.group)
+        }
+        if(!hasOnlyOneEdgeHasBeenMoved(item)){
+          return callback(null)
+        }
+        try{
+          const edge = (segment.start != toMs(item).start) ? "start" : "end"
+          if( !checkIfNewPositionIsValid(toMs(item),segment, edge ) ){
+            callback(null)
+          }
+          else {
+            callbackAvoidOverlapping(toMs(item),edge)
+            callback(item)
+            callbackReportMovingEdge(edge == "start" ? segment.start : segment.end, edge == "start" ? (item.start as Date).getTime() : (item.end as Date).getTime(),edge)
+          }
+        }
+        catch(e){
+          console.warn('Incorrect modification of timeline item.\n The original error : ', e)
+          callback(null)
+          }
+    }
+
     function checkIfNewPositionIsValid(movingItem, ref, edge : "start"|"end"){
       // Check that edited item has a positive size at the end
       if(edge == "end"){
@@ -165,8 +238,9 @@ export default defineComponent({
     onMounted(async () => {
       try {
             player.value = await usePlayer();
+            const plugins = new TimelinePlugin();
             timelineManager = useTimeline({
-              items: extractVideoSegments(block),
+              items: extractVideoSegments(block, plugins),
               shortcuts:{
                 "s": splitOverride
               },
@@ -175,51 +249,49 @@ export default defineComponent({
                 itemsAlwaysDraggable: false,
                 editable: { remove: true, updateTime:true, overrideItems: false },
                 onMoving: (item, callback)=>{
-                    if( ( toMs(selectedSegment.value).start !=  (item.start as Date).getTime() && toMs(selectedSegment.value).end != (item.end as Date).getTime() ) || selectedSegment.value.id != item.id ){
+                    const focus = toMs(helper.getFocusedItem())
+                    if( focus &&  ( focus.start !=  (item.start as Date).getTime() && focus.end != (item.end as Date).getTime() ) || focus.id != item.id ){
                       return callback(null)
                     }
                     return callback(item)
                 },
                 onMove: (item, callback) => {
-                    if(!selectedSegment.value) return callback(null)
-                    if(!hasOnlyOneEdgeHasBeenMoved(item)){
-                      return callback(null)
-                    }
-                    try{
-                      const edge  = toMs(selectedSegment.value).start != toMs(item).start ? "start" : "end"
-                      if( !checkIfNewPositionIsValid(toMs(item),toMs(selectedSegment.value), edge ) ){
-                        callback(null)
-                      }
-                      else {
-                        callbackAvoidOverlapping(toMs(item),edge)
-                        callback(item)
-                        callbackReportMovingEdge(edge == "start" ? toMs(selectedSegment.value).start : toMs(selectedSegment.value).end, edge == "start" ? (item.start as Date).getTime() : (item.end as Date).getTime(),edge)
-                        const segment = toMs(timelineManager.items.get(item.id))
-                        selectedSegment.value = segment
-                      }
-                    }
-                    catch(e){
-                      console.warn('Incorrect modification of timeline item.\n The original error : ', e)
-                      callback(null)
-                      }
+                  moveCallback(item,callback)
                 },
                 onRemove : (item,callback) =>  {
-                  if(item.end && item.group == 2){
-                    const items = timelineManager.segmentManager.getSegmentsByTime((item.end as Date).getTime(), item.group)
-                    timelineManager.segmentManager.fusionItems(items)
+                  if( timelineManager.plugins.isThisGroupBlank(item.group)){
+                    callback(item)
                   }
-                  callback(null)
+                  else{
+                    if(item.end ){
+                      const items = timelineManager.segmentManager.getSegmentsByTime((item.end as Date).getTime(), item.group)
+                      timelineManager.segmentManager.fusionItems(items)
+                    }
+                    callback(null)
+                  }
                 }
               }
             });
+            helper = createTimelineHelper(timelineManager)
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
-            timelineManager.on('select', (event) => {
-              const segmentId = event.items[0];
-              if(!segmentId) return
-              const segment = timelineManager.items.get(segmentId);
-              selectedSegment.value = segment;
-            });
+            // TODO rename event to `transcription-segmentation`
+            timelineManager.on('transcription-split', ({tc}) => {
+              const timecodeMs = unixToTimestamp(tc) * 1000
+              timelineManager.plugins.forEachRuleTargeted('segmentation', 'split', ({plugin})=>{
+                const segment = timelineManager.segmentManager.getSegmentsByTime(timecodeMs, plugin.data_property )[0]
+                if (segment == undefined) throw new SegmentNotFoundError(tc)
+                timelineManager.segmentManager.splitItem(timecodeMs, segment.id)
+              })
+            })
+
+            timelineManager.on('transcription-fusion', ({tc}) => {
+              const timecodeMs = (typeof tc == 'number') ? tc * 1000 : unixToTimestamp(tc) * 1000
+              timelineManager.plugins.forEachRuleTargeted('segmentation', 'split', ({plugin})=>{
+                const segments = timelineManager.segmentManager.getSegmentsByTime(timecodeMs, plugin.data_property)
+                timelineManager.segmentManager.fusionItems(segments)
+              })
+            })
             timelineManager.on('doubleClick', (event) => {
               doubleClickCallback(event)
             })
@@ -230,7 +302,7 @@ export default defineComponent({
                   if(block){
                     const patched = _.cloneDeep(block)
 
-                    patched.localisation[0].sublocalisations.localisation = convertDatasetToAmalia(timelineManager.items)
+                    patched.localisation[0].sublocalisations.localisation = convertDatasetToAmalia(timelineManager.items, plugins)
 
                     return patched
                   }
@@ -257,8 +329,8 @@ export default defineComponent({
     });
 
 
-    function createSegment(segment){
-      segment.content = Object.values(segment.plugins).find(plugin=>plugin.length)[0].label
+    function createSegment(segment: Segment){
+      segment.content = Object.values(segment.plugins)?.find(plugin=>plugin.length)?.[0]?.label ?? ""
       timelineManager.items.update(segment)
     }
 
@@ -269,7 +341,7 @@ export default defineComponent({
       player,
       segmentForm,
       createSegment,
-      currentZone,
+      currentGroupPlugins,
     };
   },
 });

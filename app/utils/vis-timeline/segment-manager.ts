@@ -56,7 +56,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         return false;
     }
 
-    getSegmentsByTime(time:number,group:number): Array<Segment>{
+    getSegmentsByTime(time:number,group?:string): Array<Segment>{
      return this.items.get({
         filter: (item):boolean => {
           return item.group == group && item.start <= time && item.end >= time;
@@ -69,7 +69,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
      * @brief Return the first segment to the right of the `item`
      **/
     getNextSegment(item?: Segment): Segment | null{
-      console.log(item)
       if(!item) return null
       return this.items.get({
             filter: (datasetItem : Segment ) => {
@@ -158,7 +157,7 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
     * @param splitTime optional - the time
     * @param itemId optional - the id of the item you want to split
     */
-    splitItem(splitTime?: number, itemId?: number, itemProp? ) {
+    splitItem(splitTime?: number, itemId?: string, itemProp? ) {
         const selection = this.timeline.getSelection()?.[0];
         if ( selection == undefined && itemId == undefined ) {
             return
@@ -166,7 +165,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         }
 
         const item = itemId ? this.items.get(itemId) : this.items.get(selection!);
-
 
         const newEnd = splitTime || (this.sync.getCurrentTimeMs() * 1000)
 
@@ -179,7 +177,8 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
             id: null,
             start: newEnd,
             end: finalEnd,
-            ...itemProp
+            ...itemProp,
+
         };
 
         this.items.add(newItem);

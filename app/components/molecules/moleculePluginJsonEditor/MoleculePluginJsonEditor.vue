@@ -118,7 +118,7 @@
                 </template>
 
                 <!-- Authentification OAuth -->
-                <div class="grid grid-cols-3 gap-2">
+                <div v-if="!isStaticData" class="grid grid-cols-3 gap-2">
                   <div class="flex flex-col gap-1">
                     <label class="text-sm font-medium">{{ t('plugin.fields.tokenUrl') }}</label>
                     <InputText v-model="form.config_data.token_url" class="w-full" size="small" />
@@ -134,7 +134,7 @@
                 </div>
 
                 <!-- Clés de réponse -->
-                <div class="flex flex-col gap-2">
+                <div v-if="!isStaticData" class="flex flex-col gap-2" >
                   <p class="text-sm font-semibold text-gray-600 dark:text-surface-300">{{ t('plugin.editor.responseKeys') }}</p>
                   <div class="grid grid-cols-2 gap-2">
                     <div v-for="key in responseKeyFields" :key="key.field" class="flex flex-col gap-1">

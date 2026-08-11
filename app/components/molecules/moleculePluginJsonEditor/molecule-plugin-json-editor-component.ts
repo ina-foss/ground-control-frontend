@@ -74,7 +74,8 @@ export default defineComponent({
       { label: 'Autocomplete', value: TypePlugin.AUTOCOMPLETE },
       { label: 'Label', value: TypePlugin.LABEL },
       { label: 'Input Label', value: TypePlugin.INPUTLABEL },
-      { label: 'Suggestion List', value: TypePlugin.SUGGESTIONLIST }
+      { label: 'Suggestion List', value: TypePlugin.SUGGESTIONLIST },
+      { label: 'Timeline', value: TypePlugin.TIMELINEROW}
     ]
 
     const displayZoneOptions = [

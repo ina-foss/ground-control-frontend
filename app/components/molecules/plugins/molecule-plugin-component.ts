@@ -11,7 +11,12 @@ export default defineComponent({
   props:{
     zone:{
       type: String as PropType<DisplayZone>,
-      required: true
+      required: false
+    },
+    plugins: {
+      type: Object as PropType<Array<PluginWithIdDto>>,
+      default : [] ,
+      required: false
     },
     label: {
       type: String,
@@ -38,7 +43,23 @@ export default defineComponent({
     const {readPluginValues,pluginValues,isForResearch,mainPluginIndex} = useSpanService()
     const {getPluginList} = storeToRefs(usePluginStore())
     const labelTitle = ref()
-    const {zone,textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
+    const {textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
+    const {zone,plugins} = toRefs(props)
+    /**
+     *@brief List of plugins visually displayed on the component
+     * If `plugins` props is not empty, those values will be displayed;
+     * otherwise, the `zone` props will be used to filter among all the plugins of the current step
+      **/
+    const pluginListRead = computed(()=>{
+      const visibleList : Array<PluginWithIdDto>  =  plugins.value?.length ? plugins.value : tidiedPluginList.value[zone.value]
+      return visibleList?.sort((a,b)=> {
+        if( a?.display_config?.order == null && b?.display_config?.order == null ) return 0
+        if(a?.display_config?.order == null) return 1
+        if(b?.display_config?.order == null) return -1
+        return a?.display_config?.order - b?.display_config?.order
+
+      })
+    })
 
     const showErrorMessage = computed(({
       get: () => props.errorMessage,
@@ -267,7 +288,7 @@ export default defineComponent({
     })
 
     return{
-      zone,
+      pluginListRead,
       pluginChangeValue,
       tidiedPluginList,
       childPluginMap,

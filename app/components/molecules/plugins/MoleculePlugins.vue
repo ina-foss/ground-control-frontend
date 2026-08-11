@@ -1,7 +1,7 @@
 <template>
       <plugin-wrapper  class="flex flex-col gap-0  ">
-        <main-plugins-wrapper class="flex flex-col gap-0" v-if="tidiedPluginList[zone] && Object.keys(tidiedPluginList[zone]).length !==0">
-          <plugin-iterator v-for="(plugin,index) in tidiedPluginList[zone]" class="flex flex-col gap-3 ">
+        <main-plugins-wrapper class="flex flex-col gap-0" v-if=" pluginListRead && Object.keys(pluginListRead).length !==0">
+          <plugin-iterator v-for="(plugin,index) in pluginListRead" class="flex flex-col gap-3 ">
             <div class="" >
               <component :is="selectComponent(plugin).component" v-bind="selectComponent(plugin).props" v-model:plugin-value="pluginValues[readPluginValues(plugin)]" :ref="el => setComponentRef(plugin.name, el)" :index="index" :textSpan="textSpan" @update:plugin-value="pluginChangeValue(plugin,$event)" :error="showErrorMessage?.[plugin.name]" >
                 <p :class="{'pt-2 text-right ': true , 'text-error':showErrorMessage && !showErrorMessage?.[plugin.name] }">{{ ( plugin?.display_config?.label || plugin?.name.charAt(0).toUpperCase() +  plugin?.name.slice(1) ) }} </p>
@@ -48,7 +48,7 @@
                   :is-annotation-editable="isAnnotationEditable"
               />
             </template>
-            <Divider class="!w-[calc(100%-70px)]" v-if="index!==Object.keys(tidiedPluginList[zone]).length-1"></Divider>
+            <Divider class="!w-[calc(100%-70px)]" v-if="index!==Object.keys(pluginListRead).length-1"></Divider>
           </plugin-iterator>
         </main-plugins-wrapper>
         <!--if 0 plugin -->

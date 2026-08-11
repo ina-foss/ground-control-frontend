@@ -18,10 +18,33 @@ declare interface VideoElements {
 declare interface Segment {
   start: number | Date,
   end: number | Date,
-  id: number,
+  id: string,
   content? : string
-  group: number,
+  group: string,
+  subgroup: string,
+  style: string,
+  editable:{
+    updateTime: boolean,
+    remove: boolean,
+    split: boolean
+  },
   plugins?: Record<string,PluginAutocompleteValueDto[]>
+}
+
+declare interface GroupSegment {
+  id: string,
+  order: number?,
+  content?: string,
+  default_value: string,
+  style?: string,
+  is_verifiable?: boolean,
+  subgroupStack: boolean,
+  subgroupOrder: string,
+  editable?:{
+    updateTime: boolean,
+    remove: boolean,
+    split: boolean
+  },
 }
 
 declare interface AmaliaSegment {

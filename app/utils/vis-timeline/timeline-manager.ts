@@ -17,7 +17,9 @@ import ResizeTooltip from './resize-tooltip';
 import KeyboardShortcuts from './keyboard-shortcuts';
 import { EventEmitter } from "events"
 import { usePlayer } from "~/composables/usePlayer";
-import type {PluginAutocompleteValueDto} from "~/api/generate";
+import {TypePlugin} from "~/api/generate";
+import TimelinePlugin from './timeline-plugin';
+import _ from 'lodash'
 
 export type TimelineParameters =  {
   items?: Segment[],
@@ -27,14 +29,17 @@ export type TimelineParameters =  {
 
 type TimelineEvent = {
   "select" : [event: {items: number[], event: Event}],
-  "doubleClick" : [event: any]
+  "doubleClick" : [event: any],
+  "transcription-split": [event:{tc: string | number}],
+  "transcription-fusion": [event:{tc: string | number}],
+
 }
 
 export default class TimelineManager extends EventEmitter<SegmentManagerEvent & TimelineEvent> {
 
   public elements: VideoElements
   public timeline: Timeline
-  public groups: DataSet
+  public groups: DataSet<GroupSegment,"id">
   public items: DataSet<Segment,"id">
   public videoSync: VideoSync
   public video: AmaliaPlayerService
@@ -46,6 +51,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   // so destroy() can restore it instead of leaving a dangling closure.
   private segmentManagerOriginalEmit?: (...args: any[]) => any
   private destroyed = false
+  public plugins: TimelinePlugin
 
 
     constructor( parameters? : TimelineParameters ) {
@@ -92,15 +98,16 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
           if (this.segmentManagerOriginalEmit) this.segmentManager.emit = this.segmentManagerOriginalEmit
           this.segmentManager.removeAllListeners()
         }
-        try { this.timeline?.destroy() } catch (e) { console.warn('vis-timeline destroy failed', e) }
         this.items?.clear()
         this.groups?.clear()
+        try { this.timeline?.destroy() } catch (e) { console.warn('vis-timeline destroy failed', e) }
         this.removeAllListeners()
   }
 
 
     initTimeline( parameters?: TimelineParameters,){
         const mediaDurationMs = this.video.getDuration()
+        this.plugins = new TimelinePlugin()
         this.initDatasets(mediaDurationMs,parameters?.items);
         this.timeline = this.createTimelineElement(mediaDurationMs,parameters?.options);
         this.videoSync = new VideoSync(this.elements.video,this.timeline,this.elements,this.video);
@@ -145,11 +152,19 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         };
     }
 
-    initDatasets(duration: number,alreadySavedSegnment?: Segment[]) {
-        this.groups = new DataSet(INITIAL_GROUPS);
-        const fillingTimelineItems = new Set(INITIAL_GROUPS.map((group)=>({id:group.id, group:group.id,start: 0, end: duration,  editable:{updateTime: group.id == 2 } })))
-        if(alreadySavedSegnment?.length) alreadySavedSegnment = alreadySavedSegnment.map(segment=>  ({...segment, editable : {updateTime: segment.group == 2, remove : segment.group == 2 } }))
-        this.items = new DataSet(alreadySavedSegnment?.length ? alreadySavedSegnment :  [...fillingTimelineItems.keys()]);
+
+    initDatasets(duration: number,itemsFromAnnotation?: Segment[]) {
+        this.groups = new DataSet(this.plugins.configureTimelineGroupFromPlugin(itemsFromAnnotation))
+        let itemsArray: Partial<Segment>[] = itemsFromAnnotation
+        // Look if there are plugins which have 0 segments linked to them
+        const dataPropList = this.plugins.plugins.map(p=>p.data_property)
+        const usedDataPropList = itemsFromAnnotation.map(s=>s.group)
+        const pluginsToAdd = this.plugins.plugins.filter(p=>_.difference(dataPropList,usedDataPropList).includes(p.data_property))
+        // Runs the function handleEmptyTimeline with the unused plugin that might have been added after first annotation
+        itemsArray.push(...this.plugins.handleEmptyTimeline(duration,pluginsToAdd))
+
+        const rawItems = new DataSet(itemsArray)
+        this.items = this.plugins.applyPluginRulesToItems(rawItems)
     }
 
     createTimelineElement(duration: number,options: Partial<TimelineOptions>) {
@@ -171,37 +186,6 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         );
     }
   }
-
-    initModules() {
-        this.segmentManager = new SegmentManager(this.items, this.timeline);
-        this.groupManager = new GroupManager(this.groups, () => this.refreshGroupSelect());
-        this.persistence = new PersistenceManager(this.segmentManager, this.groups);
-
-        this.videoSync = new VideoSync(this.elements.video, this.timeline, {
-            currentTime: this.elements.currentTime,
-            duration: this.elements.duration
-        });
-
-        this.quickCreate = new QuickCreateMode(this.segmentManager, this.videoSync, {
-            btnTcIn: this.elements.btnTcIn,
-            btnTcOut: this.elements.btnTcOut,
-            status: this.elements.status
-        });
-
-        this.uiController = new UIController(this.timeline, this.items, this.segmentManager, {
-            segmentInfo: this.elements.segmentInfo,
-            segmentEdit: this.elements.segmentEdit,
-            editTitle: this.elements.editTitle,
-            editStart: this.elements.editStart,
-            editEnd: this.elements.editEnd
-        });
-
-        this.videoSync.init();
-        this.uiController.init();
-        this.keyboard.init();
-        this.persistence.startAutosave();
-    }
-
 
     bindEvents() {
         this.elements.groupSelect.addEventListener('change', (e) => {

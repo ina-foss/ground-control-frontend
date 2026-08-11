@@ -34,7 +34,7 @@ export default defineComponent({
   emits: ['update:visible', 'select', 'plugin-created'],
 
   setup(props, { emit }) {
-    const { stepId } = props
+    const { stepId, pluginId } = props
     const { t } = useI18n()
     const templateRef = ref()
     const fileData = ref<File[]>([])
@@ -106,19 +106,22 @@ export default defineComponent({
         $handleApiError(error)
       }
     }
-
     // ─── Configure depuis l'éditeur (création ou remplacement) ──────
     const onConfigureFromEditor = async () => {
       try {
-        const jsonData = JSON.parse(JSON.stringify(editorJson.value))
-        injectStepId(jsonData)
-        await Plugin.createPluginPluginPost({ body: jsonData })
-        // Mode édition : supprimer l'ancien plugin après création réussie
-        if (props.pluginId) {
-          await Plugin.deletePluginPluginPluginIdDelete({ path: { plugin_id: props.pluginId } })
+        const jsonData = JSON.parse(JSON.stringify(editorJson.value));
+        injectStepId(jsonData);
+        if(pluginId != null){
+          await Plugin.updatePluginPluginPluginIdPatch({
+            path: { plugin_id: pluginId },
+            body: jsonData,
+          })
         }
-        emit('plugin-created')
-        emit('update:visible', false)
+        else{
+          await Plugin.createPluginPluginPost({body:jsonData})
+        }
+        emit('plugin-created');
+        emit('update:visible', false);
       }
       catch (error: any) {
         console.error('Failed to configure plugin from editor:', error)

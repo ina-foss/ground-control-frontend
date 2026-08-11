@@ -872,7 +872,7 @@ import MoleculeDialogConfigPlugin from "~/components/molecules/moleculeDialogCon
 import { FilterMatchMode, FilterService } from "@primevue/core/api";
 import AtomMarkdown from "~/components/atoms/AtomMarkdown.vue";
 import { useI18n } from '#imports';
-import { Project, Permission } from "~/api/generate";
+import { Project, Permission, type PluginWithIdDto } from "~/api/generate";
 import {Status, Task, type TaskWithIdDto, Plugin } from "~/api/generate/index.js";
 import {useStatusMap} from "~/helpers/statusMap"
 
@@ -927,10 +927,10 @@ const pluginSearch = ref('')
 const collapsedGroups = ref<Set<number>>(new Set())
 
 const filteredPlugins = computed(() => {
-  const rawPlugins = (currentPopoverStep.value?.plugins ?? []) as any[]
+  const rawPlugins = (currentPopoverStep.value?.plugins ?? []) as PluginWithIdDto[]
   const childIds = new Set<number>()
   rawPlugins.forEach((p) => {
-    (p.children ?? []).forEach((c: any) => childIds.add(c.id))
+    return (p.children ?? []).forEach((c: any) => childIds.add(c.id))
   })
   const plugins = rawPlugins.filter((p) => !childIds.has(p.id))
   const query = pluginSearch.value.trim().toLowerCase()
