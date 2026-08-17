@@ -25,8 +25,9 @@ export default defineNuxtRouteMiddleware(async (from: any, to:any) => {
     /* eslint-disable no-console */
     console.log("✅ Utilisateur authentifié, mise à jour du store");
     authStore.setUpUserCredentials(user);
-    // Rôles applicatifs issus de /userinfo (fusionnés dans le profil OIDC).
-    authStore.setDbRoles((user.profile?.roles as RoleResponse[]) ?? []);
+    // add the token in the header of all future requests
     services.$application.setupHeader();
+    // load user roles from database
+    authStore.setDbRoles();
   }
 });
