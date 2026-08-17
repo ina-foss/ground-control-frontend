@@ -46,6 +46,18 @@ export default defineComponent({
         emit('create:segment',{...currentSegment.value,plugins:_.cloneDeep(pluginValues)})
       }
     }
+    const enterKeydown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return
+      event.preventDefault()
+      handleConfirmationButton()
+    }
+    watch(isOpen, (open) => {
+      if (open) {
+        window.addEventListener("keydown", enterKeydown)
+      } else {
+        window.removeEventListener("keydown", enterKeydown)
+      }
+    })
 
     function onCancel()  {
       if(cancelCallback) cancelCallback()
