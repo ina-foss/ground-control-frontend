@@ -10,19 +10,18 @@
             <span v-if="!isAnnotationEditable" class="absolute flex w-full items-center gap-2 justify-center top-[-33.5px]" v-html="useRoute().query.email ? `<p>Tâche annotée par</p><span class='py-1  font-bold rounded-md'>${useRoute().query.email}</span>` : state == Status.DONE ? 'Tâche Terminée ✅ ' : 'Mode Lecture 📖' " ></span>
             <AtomScrollArea class="w-full pr-2">
               <div v-if="options.bloc" ref="blockArray" class="text-sm/4 p-lg bg-grey-150 rounded-md gap-sm flex flex-col w-full max-w-full" >
-                <AtomTranscriptionSpan v-for="(local, index) in filteredLocal" :key="index" class="transcript-segment" :segment-index="index" :local="local" :player-time="playerTime" :is-evaluated-span="isEvaluatedSpan" @selection="isAnnotationEditable && spanForm.open(handleSelectionV2($event))" @handle-word-click="handleWordClick({...$event,index})"  />
+                <AtomTranscriptionSpan v-for="(local, index) in filteredLocal" :key="index" class="transcript-segment" :segment-index="index" :local="local" :player-time="playerTime" :is-evaluated-span="isEvaluatedSpan" @selection="isAnnotationEditable && spanForm.open(selectionCallback($event))" @handle-word-click="handleWordClick({...$event,index})"  />
               </div>
               <div v-else>
                 <div
                   v-for="word in aggregatedLocals" :key="word.tcin"  :data-tc="word.tcin" :tcin="unixToTimestamp(word.tcin)"
                   :tcout="unixToTimestamp(word.tcout)" :class="`inline-block  ${find(['.', ','], (char) => char == word.data.text[0]) ? 'pl-0' : 'pl-1'} hover:bg-surface-200`"
-                  @mouseup="isAnnotationEditable && handleSelectionV2">
+                  @mouseup="isAnnotationEditable && selectionCallback">
                     {{ word.data.text[0] }}
                 </div>
               </div>
               <AtomSpanForm ref="spanForm" @update:spansChanged="$emit('update:spansChanged', $event)" />
-              <ContextMenu v-if="isAnnotationEditable" ref="spanMenu" :model="contextMenuOptions"  />
-              <ContextMenu v-if="!isAnnotationEditable" ref="spanMenu" :model="contextMenuReadOptions"  />
+              <ContextMenu  ref="spanMenu" :model="availableContexteMenuOptions"  />
             </AtomScrollArea>
           </div>
         </div>

@@ -11,7 +11,7 @@ import AtomTaskComment from "../atoms/AtomTaskComment.vue";
 import atomVideoOption from '../atoms/atom-video-option.vue';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
 import MoleculeSpanControlPanel from './spanControlPanel/MoleculeSpanControlPanel.vue'
-import {Status} from "~/api/generate";
+import {Status, type SpanSettings} from "~/api/generate";
 import { useAnnotationTypeRegistry } from "~/composables/useAnnotationTypeRegistry";
 import { usePlayer } from "~/composables/usePlayer";
 import type AmaliaPlayerService from "~/services/amalia-player-service";
@@ -32,13 +32,24 @@ export default defineComponent({
     const { unixToTimestamp } = $application
     const store = useOptions()
     const { options } = storeToRefs(store)
+    const {getStepSettings } = storeToRefs(useRefreshStore())
 
     let $amalia : Promise<AmaliaPlayerService> | AmaliaPlayerService
+
+    const settings = computed<SpanSettings | undefined>(()=>getStepSettings.value)
 
     const playerTime = ref()
     let intervalCheckTime : NodeJS.Timeout
 
-    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, handleSelectionV2,  onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged,contextMenuReadOptions} = useSpanService()
+    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, selectionCallback, onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged,contextMenuReadOptions} = useSpanService()
+
+    const availableContexteMenuOptions = computed(() => {
+      return (isAnnotationEditable.value ? contextMenuOptions.value : contextMenuReadOptions.value)
+      .filter((option) => {
+            return settings.value?.actions?.includes(option.permission)
+        })
+
+    })
 
     onMounted(async()=>{
       $amalia = await usePlayer()
@@ -132,11 +143,11 @@ export default defineComponent({
     return{
       Status,
       aggregatedLocals,
-      spanForm,
+      spanForm,availableContexteMenuOptions,
       contextMenuOptions,
       contextMenuReadOptions,
       spanArray,
-      handleSelectionV2,
+      selectionCallback,
       blockArray,
       isAnnotationEditable,
       AtomTranscriptionSpan,

@@ -30,7 +30,7 @@
           @on-segment-click="handleSegmentClick"
           @deactivate-topic="deactivateTopic({index})"
           @activate-topic="activateTopic({index})"
-          @create-span="spanForm.open(handleSelectionV2($event))"
+          @create-span="spanForm.open(selectionCallback($event))"
         />
         </ol>
       <ScrollTop

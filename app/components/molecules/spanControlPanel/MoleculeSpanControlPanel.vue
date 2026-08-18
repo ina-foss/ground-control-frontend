@@ -104,14 +104,8 @@
                         </span>
                       </span-content-wrapper>
                       <ContextMenu
-                        v-if="isAnnotationEditable"
-                        ref="spanControlPanelMenu"
-                        :model="contextMenuModel"
-                      />
-                      <ContextMenu
-                        v-if="!isAnnotationEditable"
-                        ref="spanControlPanelMenu"
-                        :model="contextMenuReadOptions"
+                      ref="spanControlPanelMenu"
+                      :model="availableContexteMenuOptions"
                       />
                     </AtomScrollArea>
                   </span-wrapper>

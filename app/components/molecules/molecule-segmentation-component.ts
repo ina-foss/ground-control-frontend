@@ -27,7 +27,7 @@ export default defineComponent({
   },
   setup(props, { emit, expose }) {
 
-    const { loadSpan, handleSelectionV2, spanMenu, contextMenuOptions, spanForm} = useSpanService()
+    const { loadSpan, selectionCallback, spanMenu, contextMenuOptions, spanForm} = useSpanService()
     const { topicList, deleteTopic, createTopic, fusionTopicData, copyTopicData } = useTopicList(true)
     const dragging = reactive<{start: number|null, end: number|null}>({start: null, end:null})
     const segmentationRefs = ref<Array<HTMLDivElement>>([])
@@ -276,7 +276,7 @@ export default defineComponent({
       tcOffset,
       transcriptions,
       spanForm,
-      handleSelectionV2,
+      selectionCallback,
       contextMenuOptions,
       spanMenu,
       handleDragStart,

@@ -15,6 +15,7 @@ export const useRefreshStore = defineStore('refresh', {
       data: [] as Record<string,any>,
       project: [] as Record<string,any>,
       tasks: [],
+      step_settings: [] as Record<string,any>,
       project_number: 0 as number,
       last_index: 0 as number,
       strategy_parameters: {
@@ -62,15 +63,22 @@ export const useRefreshStore = defineStore('refresh', {
 
       return data
     },
-    async fetchTasks(projectid: number) {
-      const res = await Project.readProjectProjectProjectIdGet({path:{project_id : projectid}})
+    async fetchTasks(projectid?: number, saveToData = true) {
+      const res = await Project.readProjectProjectProjectIdGet({path:{project_id : projectid ?? useRoute().query.project_id,}})
       const data =  res
       const tasks = (data.steps || [])
         .flatMap((step: any) => step.tasks || [])
 
       this.tasks = tasks
-      this.data = data;
+      if(saveToData) this.data = data;
+      this.step_settings = data.steps[0]?.settings || []
 
+      return data
+    },
+    async fetchStepSetting(){
+      const res = await Project.readProjectProjectProjectIdGet({path:{project_id : Number(useRoute().query.project_id)}})
+
+      const data = res.steps[0]?.settings || []
       return data
     },
     async fetchAnnotations(taskid: number){
@@ -88,6 +96,9 @@ export const useRefreshStore = defineStore('refresh', {
     },
     getProjectNumber(state){
       return state.project_number
+    },
+    getStepSettings(state){
+      return state.step_settings
     },
     getParameters: (state) => state.strategy_parameters,
     getTasks: (state) => state.tasks

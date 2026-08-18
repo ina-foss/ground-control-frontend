@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useRefreshStore } from '~/stores/refresh'
 import * as dynamicConfig from '~/services/dynamic-configuration-service'
+import {mockedProject} from '../mock.ts'
 
 vi.mock('@/stores/auth-store', () => ({
   useAuth: vi.fn()
@@ -58,7 +59,7 @@ describe('useRefreshStore', () => {
   })
 
   it('should fetch tasks and update data', async () => {
-    const mockTasks = [{ task: 'Task 1' }]
+    const mockTasks = mockedProject[0]
     vi.spyOn(Project, 'readProjectProjectProjectIdGet').mockResolvedValue(mockTasks)
 
     const data = await store.fetchTasks(123)

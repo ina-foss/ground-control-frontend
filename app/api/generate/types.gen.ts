@@ -2068,6 +2068,382 @@ export type ValidationError = {
     };
 };
 
+/**
+ * AnnotationBase
+ *
+ * DTO containing all basic informations about Task except result
+ */
+export type AnnotationBase = {
+    /**
+     * User Email
+     */
+    user_email: string;
+    annotation_status: Status;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * AutoSummarySettings
+ *
+ * Settings for the Auto Summary step.
+ *
+ * Auto summary steps expose no display, synchronization or comment settings.
+ */
+export type AutoSummarySettings = {
+    [key: string]: never;
+};
+
+/**
+ * BaseStepSettings
+ *
+ * Common base class shared by every typed step settings model.
+ *
+ * It intentionally carries no field so step types without display or
+ * synchronization options (e.g. AUTO_SUMMARY) can inherit from it directly.
+ * Unknown keys are rejected to keep a settings JSON always compatible with
+ * the step type.
+ */
+export type BaseStepSettings = {
+    [key: string]: never;
+};
+
+/**
+ * DisplaySettings
+ */
+export type DisplaySettings = {
+    /**
+     * Span
+     */
+    span?: boolean;
+    /**
+     * Tc Bloc
+     */
+    tc_bloc?: boolean;
+    /**
+     * Tc Segment
+     */
+    tc_segment?: boolean;
+    /**
+     * Segment Number
+     */
+    segment_number?: boolean;
+};
+
+/**
+ * LaunchMode
+ */
+export const LaunchMode = { CLICK: 'click', CTRL_CLICK: 'ctrl_click' } as const;
+
+/**
+ * LaunchMode
+ */
+export type LaunchMode = typeof LaunchMode[keyof typeof LaunchMode];
+
+/**
+ * SynchronizationSettings
+ */
+export type SynchronizationSettings = {
+    /**
+     * Player To Transcription
+     */
+    player_to_transcription?: boolean;
+    /**
+     * Transcription To Player
+     */
+    transcription_to_player?: boolean;
+    /**
+     * Loop Segment
+     */
+    loop_segment?: boolean;
+    launch_mode?: LaunchMode;
+    /**
+     * Before Word
+     */
+    before_word?: number;
+    /**
+     * After Word
+     */
+    after_word?: number;
+};
+
+/**
+ * DisplayableStepSettings
+ *
+ * Base settings for step types exposing display / synchronization / comments.
+ */
+export type DisplayableStepSettings = {
+    display?: DisplaySettings;
+    synchronization?: SynchronizationSettings;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+};
+
+/**
+ * SegmentationSettings
+ */
+export type SegmentationSettings = {
+    display?: DisplaySettings;
+    synchronization?: SynchronizationSettings;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+};
+
+/**
+ * Metadata
+ */
+export type Metadata = {
+    /**
+     * Is Enabled
+     */
+    is_enabled?: boolean;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * SpanMetadata
+ */
+export type SpanMetadata = {
+    amalia_transcription?: Metadata;
+    transcription?: Metadata;
+};
+
+/**
+ * SpanAction
+ *
+ * Enum for span actions.
+ */
+export const SpanAction = {
+    ADD: 'add',
+    EDIT_PROPERTIES: 'edit_properties',
+    EDIT_EDGES: 'edit_edges',
+    REMOVE: 'remove'
+} as const;
+
+/**
+ * SpanAction
+ *
+ * Enum for span actions.
+ */
+export type SpanAction = typeof SpanAction[keyof typeof SpanAction];
+
+/**
+ * SpanMode
+ */
+export const SpanMode = { MONO: 'mono', MULTI: 'multi' } as const;
+
+/**
+ * SpanMode
+ */
+export type SpanMode = typeof SpanMode[keyof typeof SpanMode];
+
+/**
+ * SpanSettings
+ */
+export type SpanSettings = {
+    display?: DisplaySettings;
+    synchronization?: SynchronizationSettings;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+    mode?: SpanMode;
+    metadata?: SpanMetadata;
+    /**
+     * Actions
+     */
+    actions?: Array<SpanAction>;
+};
+
+/**
+ * TranscriptionSettings
+ *
+ * Settings for the Transcription step.
+ */
+export type TranscriptionSettings = {
+    [key: string]: never;
+};
+
+/**
+ * VideoSegmentationSettings
+ */
+export type VideoSegmentationSettings = {
+    display?: DisplaySettings;
+    synchronization?: SynchronizationSettings;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+};
+
+/**
+ * StepPluginDto
+ */
+export type StepPluginDto = {
+    plugins: PluginWithIdDto;
+};
+
+/**
+ * ExpirationDateUpdateDto
+ */
+export type ExpirationDateUpdateDto = {
+    /**
+     * Expiration Date
+     */
+    expiration_date: string;
+};
+
+/**
+ * PaginatedTasksDTO
+ *
+ * DTO for handling paginated task request results.
+ * Contains a list of task requests and the total number of records available.
+ */
+export type PaginatedTasksDto = {
+    /**
+     * Task Requests
+     */
+    task_requests: Array<TaskListDto>;
+    /**
+     * Total Records
+     */
+    total_records: number;
+};
+
+/**
+ * TaskCreateDto
+ *
+ * DTO for creating new task instances.
+ * Includes all fields from TaskBaseDto plus an optional
+ * data field for additional task-specific data.
+ */
+export type TaskCreateDto = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Instruction
+     */
+    instruction?: string | null;
+    data_type: TaskDataType;
+    status: Status;
+    previous_status?: Status | null;
+    /**
+     * Lead Time
+     */
+    lead_time: number | null;
+    /**
+     * Step Id
+     */
+    step_id: number;
+    /**
+     * Media Id
+     */
+    media_id: number;
+    /**
+     * Documentation
+     */
+    documentation?: string | null;
+    /**
+     * Expiration Date
+     */
+    expiration_date?: string | null;
+    /**
+     * Redundancy
+     */
+    redundancy?: number;
+    /**
+     * Priority
+     */
+    priority?: number;
+};
+
+/**
+ * UserDto
+ *
+ * DTO representing a user object, extending UserBaseDto with associated projects.
+ */
+export type UserDto = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstname?: string | null;
+    /**
+     * Lastname
+     */
+    lastname?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Projects
+     */
+    projects?: Array<ProjectDetailDto>;
+    /**
+     * Annotations
+     */
+    annotations?: Array<AnnotationCreate>;
+    /**
+     * Created At
+     */
+    created_at: string | null;
+};
+
+/**
+ * UserWithTasksDto
+ *
+ * DTO representing a user object with associated tasks.
+ */
+export type UserWithTasksDto = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstname?: string | null;
+    /**
+     * Lastname
+     */
+    lastname?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Projects
+     */
+    projects?: Array<ProjectDetailDto>;
+    /**
+     * Annotations
+     */
+    annotations?: Array<AnnotationCreate>;
+    /**
+     * Created At
+     */
+    created_at: string | null;
+    /**
+     * Tasks
+     */
+    tasks?: Array<TaskListDto>;
+};
+
 export type ListUsersUsersGetData = {
     body?: never;
     path?: never;

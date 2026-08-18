@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto} from '~/api/generate'
+import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction } from '~/api/generate'
 import {useOptions} from '~/stores/annotation-options'
 import {usePluginStore} from "~/stores/plugins";
 import {computeColorByLabel, useI18n} from '#imports'
@@ -53,6 +53,8 @@ function createSpanService (){
   const spanForm = ref()
   const segmentForm = ref()
   const spansChanged = ref(false)
+  const {getStepSettings} = storeToRefs(useRefreshStore())
+
 
   // Tags appended to the DOM but not positioned yet, see `scheduleOverlapPass`
   const pendingTags = new Set<HTMLDivElement>()
@@ -61,9 +63,29 @@ function createSpanService (){
   // Word wrappers and their timecode bounds, valid only during `appendAllSpansToDOM`
   let wordWrapperIndex : {wrapper: HTMLElement, firstTc: number, lastTc: number}[] | null = null
 
-  const contextMenuOptions = ref([{label:  t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})},{id:1, label:t('contextMenu.editBounds'), command:(event)=>showDragPin(event)},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],suppression: true}) }])
+  const contextMenuOptions = ref([
+    {
+      label:  t('contextMenu.editProperties'),
+      command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]}),
+      permission: SpanAction.EDIT_PROPERTIES
+    },
+    {
+      id:1,
+      label:t('contextMenu.editBounds'),
+      command:(event)=>showDragPin(event),
+      permission: SpanAction.EDIT_EDGES
+    },
+    {
+      id:2,
+      label: t('contextMenu.delete'),
+      command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value], suppression: true,}),
+      permission: SpanAction.REMOVE
+    }
+  ])
+
   const contextMenuReadOptions = ref([{label:  t('contextMenu.showProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})}])
   const contextControlPanelMenuOptions = ref([{label: t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value})},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value,suppression: true}) }])
+
   const contextMenuOptionsSegment = ref([{
     label: t('contextMenu.editProperties'),
     command: ()=>segmentForm.value?.open({span:spanArray.value[spanMenuSelected.value],
@@ -989,6 +1011,10 @@ function createSpanService (){
     spansChanged.value = false
   }
 
+  function selectionCallback(event){
+    if (getStepSettings.value.actions.includes(SpanAction.ADD)) return handleSelectionV2(event)
+  }
+
   function applySpanNoColor(spanOrId: number | Span, label?: string) {
     let span: Span
     let spanId: number
@@ -1017,7 +1043,7 @@ function createSpanService (){
   }
 
   return{
-    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, handleSelectionV2, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
+    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, selectionCallback, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
     affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
     spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions,openReadMenu
   }

@@ -56,7 +56,7 @@ const { $application } = useService();
 const { $handleApiError } = useNuxtApp();
 const { getData,  } = storeToRefs(refresh);
 const { userEmail } = storeToRefs(authStore);
-const { fetchAnnotations } = refresh;
+const { fetchAnnotations, fetchTasks } = refresh;
 const localePath = useLocalePath()
 const { t } = useI18n();
 let timeAnnotationStart;
@@ -134,21 +134,6 @@ onBeforeRouteLeave((to) => {
 const { data: project } = await useAsyncData(
   `annotations_${route.params.id}`,
   async () => await fetchAnnotations(route.params.id),
-);
-
-const { data: dataProject, execute: loadProject, refresh: refresh_project } = useLazyAsyncData(
-  `project_${route.query.project_id}`,
-  async () => {
-    const project = await Project.readProjectProjectProjectIdGet({
-      path:{
-        project_id : route.query.project_id,
-      }
-    });
-    return project;
-  },
-  {
-    server: false,
-  },
 );
 
 const {
@@ -341,7 +326,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
               path: "/dashboard",
             });
           } else {
-            refresh_project()
+            fetchTasks(undefined,false)
             navigateTo({
               path: localePath(`/tasks/${nextTaskId}`),
               query: {
@@ -356,7 +341,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
 
       }
 
-      await loadProject();
+      await fetchTasks(undefined,false)
 
     })
     .catch((e)=>{
@@ -374,6 +359,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
 
 onMounted(() => {
   timeAnnotationStart = new Date().getTime();
+  fetchTasks(undefined,false)
 });
 
 const handleSubmit = async (event, action) => {
