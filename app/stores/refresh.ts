@@ -1,5 +1,5 @@
 import {defineStore} from 'pinia'
-import { Project, Task, type TaskListDto } from '~/api/generate'
+import { Project, Step, Task, type TaskListDto } from '~/api/generate'
 
 interface ProjectParametersResponse {
   redundancy: number
@@ -63,6 +63,9 @@ export const useRefreshStore = defineStore('refresh', {
 
       return data
     },
+    /**
+    * @brief Run in every /tasks/id/ url
+    **/
     async fetchTasks(projectid?: number, saveToData = true) {
       const res = await Project.readProjectProjectProjectIdGet({path:{project_id : projectid ?? useRoute().query.project_id,}})
       const data =  res
@@ -71,14 +74,18 @@ export const useRefreshStore = defineStore('refresh', {
 
       this.tasks = tasks
       if(saveToData) this.data = data;
-      this.step_settings = data.steps[0]?.settings || []
 
-      return data
-    },
-    async fetchStepSetting(){
-      const res = await Project.readProjectProjectProjectIdGet({path:{project_id : Number(useRoute().query.project_id)}})
-
-      const data = res.steps[0]?.settings || []
+      const task_id = Number(useRoute().params?.id)
+      if (!data?.steps) throw Error('tasks does not have step')
+      const step = data.steps.find(step=>step.tasks?.find(task=>task_id == task.id)) as StepDetailDto
+      if(step){
+        this.step_settings = (await Step.updateStepSettingsStepStepIdSettingsPut({
+                path: { step_id: step.id },
+                // The generated client types every body value as `object | Ref<object>`,
+                // which a settings dict holding booleans and numbers never matches
+                body: (step.settings ?? {}) as Record<string, object>
+              })).settings
+      }
       return data
     },
     async fetchAnnotations(taskid: number){
