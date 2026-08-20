@@ -8,10 +8,62 @@ export function formatTime(ms: number, majorLabel = false) {
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
-    if (majorLabel) {
-        return `${pad(hours)}:${pad(minutes)}`;
+    if (majorLabel && hours) {
+        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
     }
     return `${pad(minutes)}:${pad(seconds)}`;
+}
+
+function splitTime(ms: number) {
+    const totalSeconds = Math.floor(ms / 1000);
+
+    return {
+        hours: Math.floor(totalSeconds / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60,
+        milliseconds: Math.floor(ms % 1000),
+    };
+}
+
+/**
+ * Libellé mineur de l'axe : n'affiche que l'unité qui varie à l'échelle
+ * courante, les unités supérieures étant portées par le libellé majeur.
+ */
+export function formatTimelineMinorLabel(ms: number, scale?: string) {
+    const { hours, minutes, seconds, milliseconds } = splitTime(ms);
+
+    switch (scale) {
+        case 'millisecond':
+            return `${pad(seconds)}.${pad(milliseconds, 3)}`;
+        case 'second':
+            return pad(seconds);
+        case 'minute':
+            // l'heure est portée par le libellé majeur (cf. patchHourlyMajors)
+            return `${pad(minutes)}:${pad(seconds)}`;
+        default:
+            return `${pad(hours)}h`;
+    }
+}
+
+/**
+ * Libellé majeur de l'axe : le contexte commun aux graduations visibles,
+ * vide quand l'échelle courante est déjà l'unité la plus grande (l'heure).
+ */
+export function formatTimelineMajorLabel(ms: number, scale?: string) {
+
+
+    const { hours, minutes, seconds } = splitTime(ms);
+
+    switch (scale) {
+        case 'millisecond':
+        case 'second':
+            return `${pad(minutes)}:${pad(seconds)}`;
+        case 'minute':
+            // la bande majeure couvre une heure (cf. patchHourlyMajors)
+            return `${pad(hours)}h`;
+        default:
+            return '';
+    }
 }
 
 export function formatDate(date:Date){

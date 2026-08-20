@@ -1,4 +1,3 @@
-import type { Dictionary } from 'lodash';
 import { DataSet } from 'vis-data';
 
 export default class TimelinePlugin {
@@ -6,14 +5,12 @@ export default class TimelinePlugin {
   public plugins: PluginWithIdDto[];
   public groupArray : GroupSegment[] = []
 
-
   public constructor() {
     this.store = usePluginStore();
 
     this.plugins = this.store.getPluginList.filter(
       (plugin) => plugin.type == TypePlugin.TIMELINEROW,
     );
-
   }
 
   getPlugin = (id?: string) => {

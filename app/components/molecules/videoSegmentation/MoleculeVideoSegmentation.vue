@@ -13,6 +13,22 @@
   height: 50px;
 }
 
+.vis-vertical-scroll{
+  scrollbar-width: auto;
+  scrollbar-color: var(--p-scrollpanel-bar-background) transparent;
+}
+
+.vis-vertical-scroll::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.vis-left.vis-panel.vis-vertical-scroll::-webkit-scrollbar-thumb {
+  background: var(--p-scrollpanel-bar-background);
+  border-radius: var(--p-border-radius-sm);
+}
+
+
 .resize-tooltip {
     position: absolute;
     z-index: 1000;

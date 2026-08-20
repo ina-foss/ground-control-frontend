@@ -4,7 +4,7 @@
 
 import {DataSet} from 'vis-data'
 import { Timeline, type TimelineOptions } from "vis-timeline/standalone"
-import {createTimelineOptions, INITIAL_GROUPS} from './timeline-config';
+import {createTimelineOptions, INITIAL_GROUPS, patchHourlyMajors} from './timeline-config';
 import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
 // import {BusinessError, ErrorCode} from './errors.js';
 // import {GroupManager} from './group-manager.js';
@@ -110,6 +110,13 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.plugins = new TimelinePlugin()
         this.initDatasets(mediaDurationMs,parameters?.items);
         this.timeline = this.createTimelineElement(mediaDurationMs,parameters?.options);
+        // l'axe n'est construit qu'au premier rendu : on patche ensuite, puis on redessine
+        const patchAxis = () => {
+          if (this.destroyed || !patchHourlyMajors(this.timeline)) return
+          this.timeline.off('changed', patchAxis)
+          this.timeline.redraw()
+        }
+        this.timeline.on('changed', patchAxis)
         this.videoSync = new VideoSync(this.elements.video,this.timeline,this.elements,this.video);
         this.segmentManager = new SegmentManager(this.items,this.timeline,this.videoSync)
         this.initShortcuts(parameters?.shortcuts)

@@ -1,14 +1,35 @@
 /**
  * Timeline configuration and initialization
  */
-import type { TimelineOptions } from 'vis-timeline/standalone';
-import { formatTime } from '~/utils/utils';
+import type { Timeline, TimelineOptions } from 'vis-timeline/standalone';
+import { formatTimelineMajorLabel, formatTimelineMinorLabel } from '~/utils/utils';
 
 export const INITIAL_GROUPS = [
     { id: 1, content: "Thematique", style: "color: red" },
     { id: 2, content: "Mediatique", style: "color: #22c55e" },
     { id: 3, content: "Autres", style: "color: blue" },
 ];
+
+/**
+ * @brief Ajoute des labels majeurs représentant les heures quand la scale est à "minutes"
+ * pour faciliter la lecture de la timeline.
+ * @returns `true` si le patch est en place, `false` si l'axe n'est pas encore rendu.
+ **/
+export function patchHourlyMajors(timeline: Timeline): boolean {
+    const step = (timeline as any).timeAxis?.step;
+    if (!step) return false;
+
+    const timeStepPrototype = Object.getPrototypeOf(step);
+    if (timeStepPrototype.__hourlyMajors) return true;
+
+    const originalIsMajor = timeStepPrototype.isMajor;
+    timeStepPrototype.isMajor = function (this: any) {
+        if (this.scale === 'minute') return this.moment(this.current).minutes() === 0;
+        return originalIsMajor.call(this);
+    };
+    timeStepPrototype.__hourlyMajors = true;
+    return true;
+}
 
 export function createTimelineOptions(checkOverlapFn, duration: number, options: Partial<TimelineOptions>): TimelineOptions {
     return {
@@ -22,6 +43,8 @@ export function createTimelineOptions(checkOverlapFn, duration: number, options:
         },
         groupEditable: true,
         horizontalScroll: true,
+        horizontalScrollKey: "shiftKey",
+        verticalScroll: true,
         zoomKey: 'ctrlKey',
         moveable: true,
         itemsAlwaysDraggable: { item: true, range: true },
@@ -41,8 +64,8 @@ export function createTimelineOptions(checkOverlapFn, duration: number, options:
         start: 0,
         end: duration,
         format: {
-            minorLabels: (date) => formatTime(date.valueOf()),
-            majorLabels: (date) => formatTime(date.valueOf(), true)
+            minorLabels: (date, scale ) => formatTimelineMinorLabel(date.valueOf(), scale) ,
+            majorLabels: (date, scale) => formatTimelineMajorLabel(date.valueOf(), scale),
         },
         onAdd: (item, callback) => {
             item.content = "Nouveau segment";
