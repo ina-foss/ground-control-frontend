@@ -156,13 +156,13 @@ export default class AmaliaPlayerService {
 
   }
   private configureControlBar(mediaType?: string, aspectRatio?: string, customConfig?: Array<string>) {
-    if (mediaType === 'video') {
+    //if (mediaType === 'video') {
       this.playerConfiguration.player.ratio = aspectRatio;
-    } else {
+    /*} else {
       this.updateControlbarConfig('backward-5seconds');
       this.updateControlbarConfig('forward-5seconds');
       this.updateControlbarConfig('aspectRatio');
-    }
+    }*/
     if (customConfig) {
       customConfig.forEach(x => this.updateControlbarConfig(x))
     }

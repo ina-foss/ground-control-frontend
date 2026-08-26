@@ -89,8 +89,11 @@ export default defineComponent({
 
   const visibleRight = ref(false);
   const audioCategories = computed(() => [
-    { name: t('player.config.audio.backwardSecond'), key: "backward-second" },
-    { name: t('player.config.audio.forwardSecond'), key: "forward-second" }
+    { name: t('player.config.video.backward5Seconds'), key: "backward-5seconds" },
+    { name:  t('player.config.video.forward5Seconds'), key: "forward-5seconds" },
+    { name: t('player.config.video.backwardStart'), key: "backward-start" },
+    { name: t('player.config.video.forwardEnd'), key: "forward-end" },
+    { name: t('player.config.video.forward'), key: "forward" }
   ]);
 
 
