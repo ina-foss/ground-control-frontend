@@ -219,13 +219,15 @@ export default defineComponent({
     async function setSearchValue(value: string) {
       filterString.value = value
        await executeSearch()
+      const matched = options.value?.find(item => item.ext_id === value) ?? options.value?.[0]
+      if (matched) {
       const inputEl = autoCompleteRef.value?.$el?.querySelector('input')
       if (inputEl) {
         inputEl.value = null
       }
-      const matched = options.value?.find(item => item.ext_id === value) ?? options.value?.[0]
 
-      if (matched) {
+
+
         pluginValue.value = [matched]
       }
     }
