@@ -62,9 +62,6 @@ export default class AuthService {
               user?.profile?.name || "(anonyme)",
             );
             authStore.setUpUserCredentials(user);
-            // Les rôles applicatifs proviennent du /userinfo backend, fusionné
-            // dans le profil OIDC (loadUserInfo).
-            authStore.setDbRoles((user.profile?.roles as RoleResponse[]) ?? []);
             this.isRenewing = false;
             if (import.meta.client) {
               const { $application } = useService();
