@@ -4,7 +4,11 @@
     modal
     :style="{ width: 'fit-content'}"
     class="bg-white dark:bg-surface-900"
-    @update:visible="emits('toggle-dialog')">
+    @update:visible="() => {
+    resetForm()
+    emits('toggle-dialog')
+  }"
+  >
 
     <template #header>
       <span class="header-title">{{ headerTitle }}</span>
@@ -406,19 +410,23 @@ const createProject = async () => {
         $handleApiError(error)
       }) .finally(async()=>{
         // reset dialog values of create new project
-        title.value = '',
-        description.value = '',
-        allowSkip.value = true,
-        emptyAnnotations.value = true,
-        selectedType.value = [],
-        redundancy.value = 1
-        completeness_rate.value  = 100,
-        max_tasks_per_person.value = 1
+      resetForm()
 
         emits('toggle-dialog')
       await refreshNuxtData('projects-summary')
     })
   }
+}
+const resetForm = () => {
+  title.value = ''
+  description.value = ''
+  allowSkip.value = true
+  emptyAnnotations.value = true
+  selectedType.value = []
+  redundancy.value = 1
+  completeness_rate.value = 100
+  max_tasks_per_person.value = 1
+  errorVisible.value = true
 }
 
 </script>

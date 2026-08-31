@@ -62,18 +62,7 @@ export default defineComponent({
       currentGroup: true,
       groupList: true,
     })
-    watch(
-        () => createdPluginOptionsList.value.length,
-        (length) => {
-          if (length > 0) {
-            panelCollapseController.spanList = false
-          }
-          else{
-            panelCollapseController.spanList = true
-          }
-        },
-        { immediate: true}
-    )
+
     const annotationOrder: Record<SpanType, number> = {
       title: 1,
       segment: 2,
@@ -146,7 +135,13 @@ export default defineComponent({
           return unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin);
         })
     )
-
+    watch(
+        () => spanOnlyArray.value.length,
+        (length) => {
+          panelCollapseController.spanList = length === 0
+        },
+        { immediate: true }
+    )
     const spanCurrentGroupArray = computed(()=>
         spanArray.value
             .filter((span: Span) => (span))
