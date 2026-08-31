@@ -58,7 +58,7 @@ export default defineComponent({
     // options either use the data (result of API search) or filter the default options list passed as props
     const options = computed(() => {
       let options
-      if (data.value?.length > 0) {
+      if (data.value?.length >= 0) {
         options = data.value
       }
       else if ((pluginItemsConfig.value) && (Array.isArray(pluginItemsConfig.value))) {
@@ -118,13 +118,16 @@ export default defineComponent({
       emit('last-selected', newValues?.find(v => !oldValues?.includes(v))?.label)
     })
 
+    const debouncedSearch = _.debounce(() => {
+      executeSearch()
+    }, 500)
     // Function trigger when user type in filter AND
     // when dropdown is pressed
     function handleFilter(event) {
       if(plugin.value.config_data?.type != "plugin_static_data"){
         filterString.value = event.query
         // reserach even if the value didn't change
-        executeSearch()
+        debouncedSearch()
       }
       // filter the list already in memory
       else filteredOptions.value = pluginItemsConfig.value.filter(item => item.label.toLocaleLowerCase().includes(event.query.toLocaleLowerCase()))
@@ -211,6 +214,7 @@ export default defineComponent({
       }
     });
     onBeforeUnmount(() => {
+      debouncedSearch.cancel()
       const inputEl = getOwnInputEl()
       if (inputEl) {
         inputEl.removeEventListener('keydown', keydownHandler, { capture: true })
