@@ -118,16 +118,16 @@ export default defineComponent({
       emit('last-selected', newValues?.find(v => !oldValues?.includes(v))?.label)
     })
 
-    const debouncedSearch = _.debounce(() => {
+    const throttledSearch = _.throttle(() => {
       executeSearch()
-    }, 500)
+    }, 1000)
     // Function trigger when user type in filter AND
     // when dropdown is pressed
     function handleFilter(event) {
       if(plugin.value.config_data?.type != "plugin_static_data"){
         filterString.value = event.query
         // reserach even if the value didn't change
-        debouncedSearch()
+        throttledSearch()
       }
       // filter the list already in memory
       else filteredOptions.value = pluginItemsConfig.value.filter(item => item.label.toLocaleLowerCase().includes(event.query.toLocaleLowerCase()))
