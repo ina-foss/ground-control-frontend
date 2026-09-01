@@ -42,7 +42,7 @@
                         />
                       </span-filter>
                       <span-filter v-if="mainPluginId" class="flex items-center gap-2 pr-3" @click.stop>
-                        {{ mainPluginName?.charAt(0).toUpperCase() + mainPluginName?.slice(1) }}
+                        {{ capitalize(mainPluginName) }}
                         <Select
                             v-model="spanFilter"
                             placeholder="Tous"
@@ -238,7 +238,7 @@
                         />
                       </group-filled-filter>
                       <group-filter v-if="mainGroupPluginId" class="flex items-center gap-2" @click.stop>
-                        {{ mainGroupPluginName?.charAt(0).toUpperCase() + mainGroupPluginName?.slice(1) }}
+                        {{ capitalize(mainGroupPluginName) }}
                         <Select
                             v-model="groupFilter"
                             placeholder="Tous"

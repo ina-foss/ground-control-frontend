@@ -107,11 +107,7 @@
           class="text-sm text-subtitle line-clamp-2"
           style="color: #757575; font-size: 12px"
         >
-          {{
-            project.description
-            ? project.description.charAt(0).toUpperCase() + project.description.slice(1)
-            : ''
-          }}
+          {{ capitalize(project.description) }}
         </div>
         <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white dark:bg-surface-900">
           <span class="status-circle"/>
@@ -133,7 +129,7 @@
         </p>
         <Avatar
           v-tooltip.left="project.created_by"
-          :label="project.created_by ? project.created_by.charAt(0).toUpperCase() : '?'"
+          :label="getInitial(project.created_by)"
           shape="circle"
           style="
             background-color: #0057ff;
@@ -256,14 +252,6 @@ const handleCardClick = () => {
 
 const { $handleApiError } = useNuxtApp();
 
-const formatTitle = (title) => {
-  if (title) {
-    if (title.includes("-")) {
-      title = title.replace("-", " ");
-    }
-    return title.charAt(0).toUpperCase() + title.slice(1);
-  }
-};
 defineEmits(["refreshData"]);
 
 const deleteProject = async () => {

@@ -26,7 +26,7 @@ export default defineComponent({
 
     const { getStepSettings } = storeToRefs(useRefreshStore())
 
-    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextMenuOptions,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,capitalizeFirstLetter,contextMenuModel, openSpanMenu,openReadMenu,contextMenuReadOptions} = useSpanService()
+    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextMenuOptions,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,contextMenuModel, openSpanMenu,openReadMenu,contextMenuReadOptions} = useSpanService()
 
     const availableContexteMenuOptions = computed(() => {
       return (isAnnotationEditable ? contextMenuOptions.value : contextMenuReadOptions.value)
@@ -455,7 +455,7 @@ export default defineComponent({
 
     function getSpanDisplayValue(span: any): string {
       if (!isEvaluatedSpan) {
-        return capitalizeFirstLetter(
+        return capitalize(
           span?.label ?? extractTextFromSpanNodes(span?.nodes)
         )
       }
@@ -540,7 +540,6 @@ export default defineComponent({
       selectedGroupVirtual,
       mainGroupPluginIndexVirtual,
       focusGroup,
-      capitalizeFirstLetter,
       spanCurrentGroupArray,
       t,
       getGroupLabel,

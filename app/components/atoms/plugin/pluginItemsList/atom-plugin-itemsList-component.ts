@@ -82,7 +82,7 @@ export default defineComponent({
         const group = object.group.toLowerCase().replace(/s$/, "");
         if (object.label.toLowerCase().includes(group)) {
           const newLabel = object.label.replace(new RegExp(group, "i"), "").replace(/\s+/g, " ").trim();
-          return newLabel.charAt(0).toUpperCase() + newLabel.slice(1);
+          return capitalize(newLabel);
         }
       }
       return object.label

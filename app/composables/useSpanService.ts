@@ -980,10 +980,6 @@ function createSpanService (){
 
   }
 
-  function capitalizeFirstLetter(text: string | undefined) {
-    if (!text) return '';
-    return text.charAt(0).toUpperCase() + text.slice(1);
-  }
   function openSpanMenu(event: MouseEvent, span: any) {
     event.preventDefault()
     event.stopPropagation()
@@ -1034,7 +1030,6 @@ function createSpanService (){
     span.deletedItems = deletedNum.value ?? span.deletedItems
 
     if (label) span.label = label
-
     deletedNum.value = null
     if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p=>p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
@@ -1044,7 +1039,7 @@ function createSpanService (){
 
   return{
     focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, selectionCallback, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
-    affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,capitalizeFirstLetter,
+    affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,
     spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions,openReadMenu
   }
 }
