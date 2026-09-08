@@ -295,11 +295,11 @@
     "addconfig": "Ajouter une configuration" ,
     "uploadConfig": "Télécharger la configuration",
     "seeConfigurations": "Cliquer pour consulter les configurations",
-    "uploadLimit": "Vous ne pouvez télécharger qu’une seule configuration. Supprimez-la pour en téléverser une nouvelle."
+    "uploadLimit": "Vous ne pouvez télécharger qu’une seule configuration. Supprimez-la pour en télécharger une nouvelle."
   },
   "plugin": {
     "tab": {
-      "upload": "Uploader",
+      "upload": "Télécharger",
       "manualConfig": "Configuration manuelle"
     },
     "editor": {
@@ -350,11 +350,14 @@
       "title": "Modifier la configuration"
     },
     "dialog": {
-      "subtitleCreate": "Téléversez un fichier JSON ou configurez le plugin manuellement",
+      "subtitleCreate": "Télécharger un ou plusieurs fichiers JSON ou configurer le plugin manuellement",
       "subtitleEdit": "Mettez à jour la configuration de ce plugin",
-      "uploadHint": "Sélectionnez un fichier JSON décrivant la configuration de votre plugin.",
-      "manualHint": "Éditez directement le JSON ou utilisez le formulaire pour configurer chaque section.",
-      "acceptedFormat": "Format accepté : .json"
+      "uploadHint": "Sélectionner un ou plusieurs fichiers JSON décrivant la configuration de vos plugins.",
+      "manualHint": "Éditer directement le JSON ou utiliser le formulaire pour configurer chaque section.",
+      "acceptedFormat": "Format accepté : .json",
+      "createSuccess": "Plugin créé avec succès",
+      "createError": "Échec de la création du plugin",
+      "invalidFileType": "Type de fichier invalide"
     },
     "popover": {
       "search": "Rechercher un plugin…",

@@ -1,5 +1,6 @@
 import { defineComponent, ref, computed } from 'vue'
 import { useI18n } from '#imports';
+import { useToast } from 'primevue/usetoast'
 import _ from 'lodash'
 import {Plugin} from "~/api/generate"
 
@@ -40,6 +41,9 @@ export default defineComponent({
     const fileData = ref<File[]>([])
     const isUploadEnabled = computed(() => fileData.value.length > 0)
     const { $handleApiError } = useNuxtApp();
+    const toast = useToast();
+    // État de chargement pendant la création (bouton "Configurer" en loading).
+    const isConfiguring = ref(false)
 
     // ─── Active tab — bascule sur "manual" si édition ─────────────────
     const activeTab = ref<'upload' | 'manual'>(props.initialJson ? 'manual' : 'upload')
@@ -61,7 +65,7 @@ export default defineComponent({
     }
 
     const onSelect = async (event: any) => {
-      const files: File[] = event.files
+      const files: File[] = event?.files ?? []
       fileData.value = files
       emit('select', files)
 
@@ -89,25 +93,61 @@ export default defineComponent({
       }
     }
 
-    // ─── Configure from Upload tab ────────────────────────────────────
+    // ─── Créer un plugin depuis un seul fichier ───────────────────────
+    // Parse + validation + création. Lève en cas d'erreur (JSON invalide ou API).
+    const createPluginFromFile = async (file: File): Promise<void> => {
+      const text = await file.text()
+      const jsonData = JSON.parse(text)
+      injectStepId(jsonData)
+      await Plugin.createPluginPluginPost({ body: jsonData })
+    }
+
+    // ─── Réinitialise l'uploader (fichiers + composant FileUpload) ─────
+    const resetUploader = () => {
+      fileData.value = []
+      templateRef.value?.clear?.()
+    }
+
+    // ─── Configure from Upload tab (mono ou multi-fichiers) ────────────
     const onConfigureFromUpload = async () => {
-      if (!fileData.value.length) return
+      if (!fileData.value.length) return;
+
+      const files = [...fileData.value];
+      isConfiguring.value = true;
+
+      let anySuccess = false;
+
       try {
-        const file = fileData.value[0]
-        const text = await file?.text()
-        const jsonData = JSON.parse(text)
-        injectStepId(jsonData)
-        await Plugin.createPluginPluginPost({ body: jsonData })
-        emit('plugin-created')
-        emit('update:visible', false)
-      }
-      catch (error: any) {
-        console.error('Failed to configure plugin from upload:', error)
-        $handleApiError(error)
+        await Promise.all(
+          files.map(async (file) => {
+            try {
+              await createPluginFromFile(file);
+              anySuccess = true;
+              toast.add({
+                severity: 'success',
+                summary: file.name,
+                detail: t('plugin.dialog.createSuccess'),
+                life: 4000,
+              });
+            } catch (error: any) {
+              console.error(`Failed to configure plugin from upload (${file.name}):`, error);
+              $handleApiError(error)
+            }
+          }),
+        );
+
+        if (anySuccess) {
+          emit('plugin-created');
+          resetUploader();
+          emit('update:visible', false);
+        }
+      } finally {
+        isConfiguring.value = false;
       }
     }
     // ─── Configure depuis l'éditeur (création ou remplacement) ──────
     const onConfigureFromEditor = async () => {
+      isConfiguring.value = true
       try {
         const jsonData = JSON.parse(JSON.stringify(editorJson.value));
         injectStepId(jsonData);
@@ -127,6 +167,9 @@ export default defineComponent({
         console.error('Failed to configure plugin from editor:', error)
         $handleApiError(error)
       }
+      finally {
+        isConfiguring.value = false
+      }
     }
 
     return {
@@ -139,6 +182,7 @@ export default defineComponent({
       formatSize,
       t,
       isUploadEnabled,
+      isConfiguring,
       onConfigureFromUpload,
       onConfigureFromEditor
     }

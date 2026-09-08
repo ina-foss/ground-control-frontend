@@ -3,6 +3,10 @@ import { describe, it, expect, beforeEach, vi,afterEach } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 
+// The component calls useToast() (primevue/usetoast); mock it so no PrimeVue
+// ToastService is required in the test.
+vi.mock('primevue/usetoast', () => ({ useToast: () => ({ add: vi.fn() }) }))
+
 describe('MoleculeDialogConfigPlugin', () => {
   let wrapper: VueWrapper
 
@@ -46,9 +50,7 @@ describe('MoleculeDialogConfigPlugin', () => {
     })
   })
 
-  afterEach(()=>
-    wrapper.unmount()
-    )
+  afterEach(() => wrapper?.unmount())
 
   it('should render title', () => {
     expect(wrapper.text()).toContain('Upload config')

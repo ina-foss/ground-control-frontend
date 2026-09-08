@@ -352,9 +352,12 @@
     "dialog": {
       "subtitleCreate": "Upload a JSON file or configure the plugin manually",
       "subtitleEdit": "Update this plugin's configuration",
-      "uploadHint": "Select a JSON file describing your plugin configuration.",
+      "uploadHint": "Select one or more JSON files describing your plugin configurations.",
       "manualHint": "Edit the JSON directly or use the form to configure each section.",
-      "acceptedFormat": "Accepted format: .json"
+      "acceptedFormat": "Accepted format: .json",
+      "createSuccess": "Plugin created successfully",
+      "createError": "Failed to create plugin",
+      "invalidFileType": "Invalid file type"
     },
     "popover": {
       "search": "Search a plugin…",
