@@ -384,7 +384,9 @@
       },
       "upload":{
           "import":"Import one or more tasks",
-          "jsonHint":"Upload a JSON file"
+          "jsonHint":"Upload one or more JSON files",
+          "createSuccess":"Task created successfully",
+          "createError":"Failed to create the task"
       },
       "steps":{
           "info":"Information",

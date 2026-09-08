@@ -15,29 +15,47 @@
             <FileUpload
               ref="templateRef"
               :choose-label="t('actions.upload')"
-              :multiple="false"
+              :multiple="true"
               accept="application/json"
               :show-upload-button="false"
               :show-cancel-button="false"
-              :disabled="isUploadEnabled"
-              invalid-file-type-message="Type invalide"
+              :invalid-file-type-message="t('plugin.dialog.invalidFileType')"
               name="file[]"
-              :pt="{
-                buttonbar: { style: 'z-index:20; padding-top: 10px; padding-bottom: 10px;' },
-                content: { style: '' },
-                chooseButton: {
-                  style: `font-size: 14px; font-family: Lato,sans-serif; font-weight: bold;
-                          height: 33px; padding: 8px 12px; border-radius: 4px;
-                          color: #FFFFFF; background-color: #0B7698;`
-                }
+                :pt="{
+                  root: { class: 'flex-1 min-h-0 flex flex-col border border-dashed border-gray-300 dark:border-surface-700 rounded-md bg-[#fafafa] dark:bg-surface-900' },
+                  buttonbar: {
+                    class: 'border-b border-gray-200 dark:border-surface-700 bg-gray-50 dark:bg-surface-800',
+                    style: 'z-index:20; padding:12px 16px;'
+                  },
+                  content: { class: 'flex-1 min-h-0 overflow-auto' },
+                  chooseButton: {
+                    style: `
+                      font-size: 14px;
+                      font-family: Lato,sans-serif;
+                      font-weight: bold;
+                      height: 36px;
+                      padding: 8px 14px;
+                      border-radius: 6px;
+                      color: #FFFFFF;
+                      background-color: #0B7698;
+                      white-space: nowrap;                     
+                    `,
+                  }
               }"
               @select="onSelect($event)"
               @error="onSelect($event)"
             >
               <template #empty>
                 <div class="flex items-center justify-content-center flex-col">
-                  <span class="pi pi-file-arrow-up align-center" style="font-size: 2.5rem" />
-                  <p class="text-xs pt-3 text-slate-400">{{ t('taskForm.upload.jsonHint') }}</p>
+                    <div class="flex items-center justify-center w-16 h-16 rounded-full bg-[#0B7698]/10 text-[#0B7698] mb-4">
+                      <span class="pi pi-file-arrow-up text-3xl" />
+                    </div>
+                    <p class="text-sm font-medium text-gray-700 dark:text-surface-200">
+                      {{ t('taskForm.upload.jsonHint') }}
+                    </p>
+                    <p class="text-xs text-gray-400 dark:text-surface-500 mt-1">
+                      {{ t('plugin.dialog.acceptedFormat') }}
+                    </p>
                 </div>
               </template>
               <template #content="{ files, removeFileCallback }">
@@ -45,18 +63,22 @@
                   <div
                     v-for="(file, index) in files"
                     :key="index"
-                    class="grid grid-cols-8 gap-2 px-1 items-center"
+                      class="flex items-center gap-3 px-3 py-2.5 rounded-md border border-gray-200 dark:border-surface-700 bg-white dark:bg-surface-900 hover:border-[#0B7698]/40 transition-colors"
                   >
-                    <span class="pi pi-file self-center w-2" />
-                    <p v-tooltip.top="file.name" class="text-ellipsis text-nowrap col-span-4 overflow-hidden">
-                      {{ file.name }}
-                    </p>
-                    <p v-if="file.size < 1024" class="text-slate-400 text-xs text-nowrap col-span-2">
-                      {{ file.size }} B
-                    </p>
-                    <p v-else class="text-slate-400 text-xs text-nowrap col-span-2">
-                      {{ Math.round(file.size / 1024) }} KB
-                    </p>
+                      <div class="flex items-center justify-center w-9 h-9 rounded-md bg-[#0B7698]/10 text-[#0B7698] flex-shrink-0">
+                        <span class="pi pi-file" />
+                      </div>
+                      <div class="flex flex-col min-w-0 flex-1">
+                        <p
+                          v-tooltip.top="file.name"
+                          class="text-sm font-medium text-gray-800 dark:text-surface-100 truncate"
+                        >
+                          {{ file.name }}
+                        </p>
+                        <p class="text-xs text-gray-400 dark:text-surface-500">
+                          {{ formatSize(file.size) }}
+                        </p>
+                      </div>
                     <Button
                       icon="pi pi-times" text rounded size="small" severity="danger"
                       class="self-center hover:bg-surface-100 hover:cursor-pointer"
@@ -68,7 +90,7 @@
                       }"
                       @click="() => {
                         removeFileCallback(index)
-                        _.remove(fileData, (f, i) => i !== index)
+                        fileData.splice(index, 1)
                       }"
                     />
                   </div>
@@ -99,12 +121,12 @@
             </StepList>
             <StepPanels>
               <StepPanel v-slot="{ activateCallback }" value="1">
-                  <div class="flex flex-col gap-4 justify-center min-w-[70vh] pr-24 pl-24">
+                  <div class="flex flex-col gap-4 justify-center min-w-[70vh] pr-24 pl-24 h-[260px]">
                     <div class="flex">
-                      <label class="self-center w-24 pr-6">Titre</label>
+                      <label class="self-center w-24 pr-6">{{ t('taskForm.fields.title') }}</label>
                       <InputText
                         v-model="name"
-                        placeholder="Entrez le titre de la tâche"
+                        :placeholder="t('taskForm.placeholders.title')"
                         autocomplete="off"
                         class="input-box flex-auto custom-placeholder"
                       />
@@ -134,89 +156,105 @@
                     class="button"
                     icon="pi pi-arrow-right"
                     icon-pos="left"
-                    label="Suivant"
+                    :label="t('actions.next')"
                     size="small"
                     @click="activateCallback('2')"
                   />
                 </div>
               </StepPanel>
               <StepPanel v-slot="{ activateCallback }" value="2" >
-                <div class="grid grid-cols-1 w-[70vh] gap-3">
+                <div class="flex flex-col w-[70vh] gap-3">
                   <span class="text-slate-400 ">{{ t('taskForm.upload.import') }}</span>
                   <FileUpload
-                              ref="templateRef"
-                              choose-label="Télécharger"
-                              :disabled="isUploadEnabled"
-                              :multiple="false" accept="application/json" :show-upload-button=false :show-cancel-button="false"
-                              invalid-file-type-message="Type invalide"  name="file[]" :pt="{
-                        buttonbar: {
-                          style: `z-index:20; padding-top: 10px; padding-bottom: 10px;`
-                        },
-                        content: {
-                          style: ''
-                        },
-                          chooseButton: {
-                          style: `font-size: 14px;
-        font-family: Lato,sans-serif;
-        font-weight: bold;
-        height: 33px;
-        padding: 8px 12px;
-        border-radius: 4px;
-        color: #FFFFFF;
-        background-color: #0B7698;`,
-                        }
-                      }" @select="onSelect($event)" @error="onSelect($event)">
-                    <template #empty="">
-
-                      <div class="flex items-center justify-content-center flex-col">
-                        <span class="pi pi-file-arrow-up align-center " style="font-size: 2.5rem"/>
-                        <p class="text-xs pt-3 text-slate-400 ">{{ t('taskForm.upload.jsonHint') }}</p>
-                      </div>
-                    </template>
-
-                    <template #content="{files, removeFileCallback }">
-                      <div class="flex flex-col gap-2">
+                    ref="templateRef"
+                    :choose-label="t('actions.upload')"
+                    :multiple="true"
+                    accept="application/json"
+                    :show-upload-button="false"
+                    :show-cancel-button="false"
+                    :invalid-file-type-message="t('plugin.dialog.invalidFileType')"
+                    name="file[]"
+                    :pt="{
+                      root: { class: 'flex-1 min-h-0 flex flex-col border border-dashed border-gray-300 dark:border-surface-700 rounded-md bg-[#fafafa] dark:bg-surface-900' },
+                      buttonbar: {
+                        class: 'border-b border-gray-200 dark:border-surface-700 bg-gray-50 dark:bg-surface-800',
+                        style: 'z-index:20; padding:12px 16px;'
+                      },
+                      content: { class: 'flex-1 min-h-0 overflow-auto' },
+                      chooseButton: {
+                        style: `
+                          font-size: 14px;
+                          font-family: Lato,sans-serif;
+                          font-weight: bold;
+                          height: 36px;
+                          padding: 8px 14px;
+                          border-radius: 6px;
+                          color: #FFFFFF;
+                          background-color: #0B7698;
+                          white-space: nowrap;
+                        `,
+                      }
+                    }"
+                    @select="onSelect($event)"
+                    @error="onSelect($event)"
+                  >
+                  <template #empty>
+                    <div class="flex items-center justify-content-center flex-col">
+                        <div class="flex items-center justify-center w-16 h-16 rounded-full bg-[#0B7698]/10 text-[#0B7698] mb-4">
+                          <span class="pi pi-file-arrow-up text-3xl" />
+                        </div>
+                        <p class="text-sm font-medium text-gray-700 dark:text-surface-200">
+                          {{ t('taskForm.upload.jsonHint') }}
+                        </p>
+                        <p class="text-xs text-gray-400 dark:text-surface-500 mt-1">
+                          {{ t('plugin.dialog.acceptedFormat') }}
+                        </p>
+                    </div>
+                  </template>
+                    <template #content="{ files, removeFileCallback }">
+                      <div class="flex flex-col gap-2 p-4">
                         <div
                           v-for="(file, index) in files"
-                          class="grid grid-cols-8 gap-2 px-1 items-center">
-                          <span class="pi pi-file self-center w-2"/>
-                          <p v-tooltip.top="file.name" class="text-ellipsis text-nowrap col-span-4 overflow-hidden ">
-                            {{ file.name }}
-                          </p>
-                          <p v-if="file.size < 1024" class="text-slate-400 text-xs text-nowrap col-span-2   ">{{
-                              file.size
-                            }} B</p>
-                          <p v-else class="text-slate-400 text-xs text-nowrap col-span-2  ">{{
-                              Math.round(file.size /
-                                1024)
-                            }} KB
-                          </p>
+                          :key="index"
+                          class="flex items-center gap-3 px-3 py-2.5 rounded-md border border-gray-200 dark:border-surface-700 bg-white dark:bg-surface-900 hover:border-[#0B7698]/40 transition-colors"
+                        >
+                          <div class="flex items-center justify-center w-9 h-9 rounded-md bg-[#0B7698]/10 text-[#0B7698] flex-shrink-0">
+                            <span class="pi pi-file" />
+                          </div>
+                          <div class="flex flex-col min-w-0 flex-1">
+                            <p
+                              v-tooltip.top="file.name"
+                              class="text-sm font-medium text-gray-800 dark:text-surface-100 truncate"
+                            >
+                              {{ file.name }}
+                            </p>
+                            <p class="text-xs text-gray-400 dark:text-surface-500">
+                              {{ formatSize(file.size) }}
+                            </p>
+                          </div>
                           <Button
                             icon="pi pi-times" text rounded size="small" severity="danger"
+                            class="self-center hover:bg-surface-100 hover:cursor-pointer"
+                            style="font-size: 15px;"
                             :disabled="isCreating"
-                            class=" self-center hover:bg-surface-100  hover:cursor-pointer" style="font-size: 15px;" :pt="{
-                                root: {
-                                  style: 'justify-content: center; justify-items: center; place-self: center;'
-                                },
-                                icon: {
-                                  style: 'max-width:24px'
-                                }
-                              }" @click="()=>{
+                            :pt="{
+                              root: { style: 'justify-content: center; justify-items: center; place-self: center;' },
+                              icon: { style: 'max-width:24px' }
+                            }"
+                            @click="() => {
                               removeFileCallback(index)
-                              _.remove(fileData,(file,indexFile) => indexFile != index )
-                              }
-                              "/>
+                              fileData.splice(index, 1)
+                            }"
+                          />
                         </div>
                       </div>
-
                     </template>
-
-      g           </FileUpload>
+                  </FileUpload>
 
                 </div>
                 <div class="flex justify-between pt-8">
                   <Button
-      class="button button-prev mr-4" label="Précédent" icon="pi pi-arrow-left" icon-pos="left"
+      class="button button-prev mr-4" :label="t('actions.previous')" icon="pi pi-arrow-left" icon-pos="left"
                           size="small" @click="activateCallback('1')"/>
                   <Button
                     class="button"
@@ -241,8 +279,8 @@
 
 <script setup>
 
-import {useAuth} from '#imports';
-import _ from 'lodash';
+import {useAuth} from '#imports'; 
+import { formatSize } from "~/utils/utils"
 const { t } = useI18n()
 const authStore = useAuth()
 const emits = defineEmits(['toggle-dialog', 'refresh-data'])
@@ -253,109 +291,115 @@ const name = ref('')
 const instruction = ref('')
 const endDate = ref(null)
 const fileData = ref([])
+const templateRef = ref()
 const deleteDialog = ref(false)
 const activeTab = ref('upload')
-const fileName = ref('')
 const isCreating = ref(false)
-const isUploadEnabled = computed(() => fileData.value.length > 0)
 
-const onSelect = async (event) => {
-  const file = event.files[event.files.length - 1]
-  fileName.value = file.name.replace(/\.json$/i, '')
-  const reader = new FileReader()
-  reader.onloadend = onReaderLoad
-  reader.readAsText(file)
+const onSelect = (event) => {
+  fileData.value = [...(event?.files ?? [])]
 }
 
-const onReaderLoad = (event) => {
-  try {
-    const parsed = JSON.parse(event.target.result)
-    const normalized = Array.isArray(parsed) ? parsed : [parsed]
-    fileData.value.push(...normalized)
-  } catch (error) {
-    console.error('Error parsing JSON:', error)
-    $handleApiError(error)
+const resetUploader = () => {
+  fileData.value = []
+  templateRef.value?.clear?.()
+}
+
+const buildTaskName = (baseName, entry, index, count) => {
+  const suffix = count > 1 ? `_${index + 1}` : ''
+  if (name.value && activeTab.value === 'manual' && entry.data[0]?.label) {
+    return `${name.value}_${entry.data[0]?.label}${suffix}`
+  }
+  if (entry.data[0]?.label) {
+    return `${entry.data[0]?.label}${suffix}`
+  }
+  return `${baseName}${suffix}`
+}
+
+const validateEntry = (entry) => {
+  if (
+    stepObject.annotation_type === AnnotationType.SPAN &&
+    entry.data.length > 1 &&
+    entry.data[0]?.id !== "transcription-summary" &&
+    entry.data[1]?.id !== "amalia-transcription"
+  ) {
+    throw new Error('Error parsing JSON, check your annotation type')
+  }
+}
+
+const createTasksFromFile = async (file) => {
+  const baseName = file.name.replace(/\.json$/i, '')
+  const parsed = JSON.parse(await file.text())
+  const entries = Array.isArray(parsed) ? parsed : [parsed]
+
+  for (let index = 0; index < entries.length; index++) {
+    const entry = entries[index]
+    validateEntry(entry)
+
+    const media = await Media.createMediaMediaPost({
+      body: {
+        url: entry.asset.url,
+        type: entry.asset.media_type,
+        player_parameters: entry.asset.player_parameters
+      }
+    })
+
+    const task = await Task.createTaskTaskPost({
+      body: {
+        name: buildTaskName(baseName, entry, index, entries.length),
+        instruction: instruction.value,
+        data_type: TaskDataType.AMALIA,
+        status: Status.DRAFT,
+        expiration_date: endDate.value
+          ? endDate.value.toISOString().slice(0, 19).replace('T', ' ')
+          : null,
+        lead_time: null,
+        step_id: stepObject.id,
+        media_id: media.id
+      }
+    })
+
+    await Annotation.createAnnotationAnnotationPost({
+      body: {
+        annotation: {
+          user_email: userEmail.value,
+          annotation_status: Status.DRAFT,
+          version: 0,
+          result: entry,
+          task_id: task.id
+        },
+        association: {
+          annotation_id: 0,
+          task_id: task.id,
+          direction: 'in'
+        }
+      }
+    })
   }
 }
 
 const createTaskFromUpload = async () => {
+  if (!fileData.value.length) return
+  const files = [...fileData.value]
   isCreating.value = true
-
   try {
-    await Promise.all(
-      fileData.value.map(async (entry, index) => {
-        if (
-          stepObject.annotation_type === AnnotationType.SPAN &&
-          entry.data.length > 1 &&
-          entry.data[0]?.id !== "transcription-summary" &&
-          entry.data[1]?.id !== "amalia-transcription"
-        ) {
-          throw new Error(
-            'Error parsing JSON, check your annotation type'
-          )
-        }
-        const media = await Media.createMediaMediaPost({
-          body: {
-            url: entry.asset.url,
-            type: entry.asset.media_type,
-            player_parameters: entry.asset.player_parameters
-          }
-        })
-
-        const task = await Task.createTaskTaskPost({
-          body: {
-            name:
-              name.value &&
-              activeTab.value === 'manual' &&
-              entry.data[0]?.label
-                ? `${name.value}_${entry.data[0]?.label}${
-                    fileData.value.length > 1 ? `_${index + 1}` : ''
-                  }`
-                : entry.data[0]?.label
-                  ? `${entry.data[0]?.label}${
-                      fileData.value.length > 1 ? `_${index + 1}` : ''
-                    }`
-                  : `${fileName.value}${
-                      fileData.value.length > 1 ? `_${index + 1}` : ''
-                    }`,
-            instruction: instruction.value,
-            data_type: TaskDataType.AMALIA,
-            status: Status.DRAFT,
-            expiration_date: endDate.value
-              ? endDate.value.toISOString().slice(0, 19).replace('T', ' ')
-              : null,
-            lead_time: null,
-            step_id: stepObject.id,
-            media_id: media.id
-          }
-        })
-
-        await Annotation.createAnnotationAnnotationPost({
-          body: {
-            annotation: {
-              user_email: userEmail.value,
-              annotation_status: Status.DRAFT,
-              version: 0,
-              result: entry,
-              task_id: task.id
-            },
-            association: {
-              annotation_id: 0,
-              task_id: task.id,
-              direction: 'in'
-            }
-          }
-        })
+    let anySuccess = false
+    await Promise.allSettled(
+      files.map(async(file) => {
+        try {
+          await createTasksFromFile(file)
+           anySuccess = true
+        } catch (error) {
+          console.error(`Failed to create task from upload (${file.name}):`, error)
+          $handleApiError(error)
+        }    
       })
     )
-
-    emits('toggle-dialog')
-    emits('refresh-data')
-
-  } catch (error) {
-    console.error(error)
-    $handleApiError(error)
-
+    if (anySuccess) {
+      emits('refresh-data')
+      resetUploader()
+      emits('toggle-dialog')
+    }
   } finally {
     isCreating.value = false
   }

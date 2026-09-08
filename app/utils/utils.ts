@@ -95,3 +95,8 @@ export function extractSemver(versionString: string): string | null {
     const match = versionString.match(/(\d{1,9}\.\d{1,9}\.\d{1,9})/);
     return match ? match[1] : null;
 }
+
+export const formatSize = (size: number) => {
+    if (size < 1024) return `${size} B`
+    return `${Math.round(size / 1024)} KB`
+}

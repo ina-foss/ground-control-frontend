@@ -384,7 +384,9 @@
       },
       "upload":{
           "import":"Importer une ou plusieurs tâches",
-          "jsonHint":"Téléchargez un fichier JSON"
+          "jsonHint":"Téléchargez un ou plusieurs fichiers JSON",
+          "createSuccess":"Tâche créée avec succès",
+          "createError":"Échec de la création de la tâche"
       },
       "steps":{
           "info":"Informations",

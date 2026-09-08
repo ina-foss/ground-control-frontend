@@ -3,6 +3,7 @@ import { useI18n } from '#imports';
 import { useToast } from 'primevue/usetoast'
 import _ from 'lodash'
 import {Plugin} from "~/api/generate"
+import { formatSize } from "~/utils/utils"
 
 export default defineComponent({
   name: 'MoleculeDialogConfigPlugin',
@@ -57,11 +58,6 @@ export default defineComponent({
     const removeFile = (index: number, callback: Function) => {
       callback(index)
       fileData.value.splice(index, 1)
-    }
-
-    const formatSize = (size: number) => {
-      if (size < 1024) return `${size} B`
-      return `${Math.round(size / 1024)} KB`
     }
 
     const onSelect = async (event: any) => {
@@ -179,12 +175,12 @@ export default defineComponent({
       editorJson,
       onSelect,
       removeFile,
-      formatSize,
       t,
       isUploadEnabled,
       isConfiguring,
       onConfigureFromUpload,
-      onConfigureFromEditor
+      onConfigureFromEditor,
+      formatSize
     }
   }
 })
