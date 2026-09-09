@@ -3267,7 +3267,7 @@ export type ReadProjectsSummaryProjectsSummaryGetData = {
          */
         search?: string;
         /**
-         * 'exact' (SQL substring) or 'fuzzy' (typo/accent tolerant)
+         * 'fuzzy' (typo/accent tolerant, default) or 'exact' (SQL substring)
          */
         search_mode?: SearchMode;
         /**
@@ -3298,18 +3298,6 @@ export type ReadProjectsSummaryProjectsSummaryGetData = {
          * Email of the project's author
          */
         created_by?: string;
-        /**
-         * Is Published
-         *
-         * Publication flag of the project
-         */
-        is_published?: boolean;
-        /**
-         * Tag Keys
-         *
-         * Keep the projects carrying at least one of these tags
-         */
-        tag_keys?: Array<string>;
         /**
          * Created From
          *
