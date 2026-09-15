@@ -242,10 +242,18 @@ export default class AmaliaPlayerService {
   }
 
   public getPlayers(){
-    this.player = document.getElementById('PLAYER') as HTMLElement;
+    // Pendant le Picture-in-Picture, la div #PLAYER est deplacee dans le document
+    // de la fenetre PiP : on l'y cherche en repli pour que la barre d'actions
+    // (dernier TC, lecture/pause...) continue de piloter le lecteur.
+    this.player = (document.getElementById('PLAYER')
+      ?? (window as any).documentPictureInPicture?.window?.document.getElementById('PLAYER')) as HTMLElement;
 
     if (!this.player) {
-      console.error("L'élément avec l'ID 'PLAYER' n'a pas été trouvé.");
+      // L'élément #PLAYER peut être absent du DOM de façon transitoire
+      // (navigation de route, composant vidéo non encore monté, déplacement
+      // dans la fenêtre Picture-in-Picture).
+      // Les appelants (callSeek, etc.) gèrent le retour null ; pas de log
+      // pour éviter d'inonder la console depuis les setInterval de polling.
       return null;
     }
 

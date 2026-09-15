@@ -197,7 +197,8 @@
       "configButton": "Configuration",
       "shrink": "Rétrécir",
       "expand": "Agrandir",
-      "lastTimecode": "Dernier TC"
+      "lastTimecode": "Dernier TC",
+      "pictureInPicture": "Incrustation d'image"
     },
     "config": {
       "title": "Configurer les boutons du player",

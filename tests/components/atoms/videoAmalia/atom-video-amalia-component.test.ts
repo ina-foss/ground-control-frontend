@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AtomVideoAmalia from '@/components/atoms/videoAmalia/AtomVideoAmalia.vue'
 import {ref} from "vue";
@@ -197,5 +197,142 @@ describe('AtomVideoAmalia', () => {
 
     expect(vm.categories.length).toBe(2)
 
+  })
+
+  describe('Picture-in-Picture (Document PiP)', () => {
+    let fakePipWindow: any
+    let pagehideHandler: (() => void) | undefined
+    let resizeHandler: (() => void) | undefined
+
+    const mountVideoComponent = async () => {
+      const w = mount(AtomVideoAmalia, {
+        props: {
+          media_params: {},
+          locals: [{ tcin: 1000 }, { tcin: 2000 }, { tcin: 3000 }],
+          videoSrc: 'https://example.com/stream.m3u8?typemedia=video'
+        },
+        global: {
+          stubs: ['Button'],
+          plugins: [i18n]
+        },
+        attachTo: document.body
+      })
+      await new Promise(resolve => setTimeout(resolve, 50))
+      return w
+    }
+
+    const enablePipApi = () => {
+      fakePipWindow = {
+        document: {
+          head: document.createElement('head'),
+          body: document.createElement('body')
+        },
+        addEventListener: vi.fn((event: string, handler: () => void) => {
+          if (event === 'pagehide') pagehideHandler = handler
+          if (event === 'resize') resizeHandler = handler
+        }),
+        removeEventListener: vi.fn(),
+        close: vi.fn()
+      }
+      ;(window as any).documentPictureInPicture = {
+        requestWindow: vi.fn(() => Promise.resolve(fakePipWindow))
+      }
+    }
+
+    afterEach(() => {
+      delete (window as any).documentPictureInPicture
+      pagehideHandler = undefined
+      resizeHandler = undefined
+      vi.restoreAllMocks()
+    })
+
+    it('hides the PiP button when the API is unsupported', async () => {
+      delete (window as any).documentPictureInPicture
+      const w = await mountVideoComponent()
+      expect(w.vm.isPipSupported).toBe(false)
+      expect(w.find('[data-testid="pip-btn"]').exists()).toBe(false)
+    })
+
+    it('shows the PiP button when the API is supported', async () => {
+      enablePipApi()
+      const w = await mountVideoComponent()
+      expect(w.vm.isPipSupported).toBe(true)
+      expect(w.find('[data-testid="pip-btn"]').exists()).toBe(true)
+    })
+
+    it('opens a PiP window and moves the player div into it', async () => {
+      enablePipApi()
+      const w = await mountVideoComponent()
+
+      await w.vm.togglePip()
+      await nextTick()
+
+      expect((window as any).documentPictureInPicture.requestWindow).toHaveBeenCalled()
+      expect(w.vm.isPipActive).toBe(true)
+      // la div #PLAYER a ete deplacee hors du document principal, dans la fenetre PiP
+      expect(fakePipWindow.document.body.querySelector('#PLAYER')).not.toBeNull()
+    })
+
+    it('restores the player div in place when the PiP window closes', async () => {
+      enablePipApi()
+      const w = await mountVideoComponent()
+      const originalParent = w.find('#PLAYER').element.parentElement
+
+      await w.vm.togglePip()
+      await nextTick()
+      expect(fakePipWindow.document.body.querySelector('#PLAYER')).not.toBeNull()
+
+      // simule la fermeture de la fenetre PiP par l'utilisateur
+      pagehideHandler?.()
+      await nextTick()
+
+      expect(w.vm.isPipActive).toBe(false)
+      expect(originalParent?.querySelector('#PLAYER')).not.toBeNull()
+    })
+
+    it('closes the PiP window when toggled while active', async () => {
+      enablePipApi()
+      const w = await mountVideoComponent()
+
+      await w.vm.togglePip()
+      await nextTick()
+      expect(w.vm.isPipActive).toBe(true)
+
+      await w.vm.togglePip()
+      expect(fakePipWindow.close).toHaveBeenCalled()
+    })
+
+    it('forwards a resize from the PiP window to the main window', async () => {
+      enablePipApi()
+      const w = await mountVideoComponent()
+      const dispatchSpy = vi.spyOn(window, 'dispatchEvent')
+
+      await w.vm.togglePip()
+      await nextTick()
+
+      // un ecouteur resize a bien ete attache a la fenetre PiP
+      expect(resizeHandler).toBeTypeOf('function')
+
+      // redimensionner la fenetre PiP reemet un resize sur la fenetre principale
+      resizeHandler?.()
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'resize' })
+      )
+    })
+
+    it('removes the PiP resize listener when the player is restored', async () => {
+      enablePipApi()
+      const w = await mountVideoComponent()
+
+      await w.vm.togglePip()
+      await nextTick()
+      const attachedHandler = resizeHandler
+
+      // simule la fermeture de la fenetre PiP
+      pagehideHandler?.()
+      await nextTick()
+
+      expect(fakePipWindow.removeEventListener).toHaveBeenCalledWith('resize', attachedHandler)
+    })
   })
 })

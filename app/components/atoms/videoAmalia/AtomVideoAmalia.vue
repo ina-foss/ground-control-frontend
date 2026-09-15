@@ -11,7 +11,24 @@ v-model:visible="visibleRight"  :header="t('player.config.title')" position="lef
       </div>
     </div>
   </Drawer>
-  <div  id="PLAYER" ref="myplayer" class="rounded-t-lg h-auto aspect-video w-full overflow-hidden" @click="seek()"/>
+  <div class="relative w-full">
+    <div
+      id="PLAYER"
+      ref="myplayer"
+      class="rounded-t-lg h-auto aspect-video w-full overflow-hidden"
+      :class="{ 'player-fullscreen': isFullscreen }"
+      @click="seek()"
+    />
+    <Button
+      v-if="isPipSupported"
+      v-tooltip="t('player.actions.pictureInPicture')"
+      class="pip-btn flex absolute top-2 right-2 z-10"
+      rounded
+      :icon="isPipActive ? 'pi pi-window-minimize' : 'pi pi-external-link'"
+      data-testid="pip-btn"
+      @click="togglePip()"
+    />
+  </div>
   <div  ref="actionsRef" class="w-full flex justify-between bg-grey-150">
     <Button
       data-testid="rewind-btn"
@@ -63,5 +80,53 @@ v-model:visible="visibleRight"  :header="t('player.config.title')" position="lef
 .player-btn {
   justify-content: center;
   min-width: 40px;
+}
+
+.pip-btn {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  color: #fff !important;
+  border: none !important;
+  position: absolute;
+}
+
+.pip-btn:hover {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+}
+</style>
+
+<!--
+  Non scoped : amalia-player est cree en JS (document.createElement) et ne porte
+  donc pas l'attribut data-v-* du scope.
+-->
+<style>
+/* Plein ecran : c'est #PLAYER qui est passe en plein ecran par le composant
+   (cf. onFullscreenControlClick), pas le div interne au shadow DOM d'Amalia.
+   :is() est permissif : un selecteur inconnu du moteur y est ignore, alors qu'il
+   invaliderait toute une liste separee par des virgules. */
+#PLAYER:is(.player-fullscreen, :fullscreen, :-webkit-full-screen) {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-width: 100vw !important;
+  min-height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  box-sizing: border-box;
+  background: #000;
+}
+
+/* Le web component prend la place restante : la control bar reste visible en dessous */
+#PLAYER:is(.player-fullscreen, :fullscreen, :-webkit-full-screen) > amalia-player {
+  position: relative !important;
+  z-index: 1;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
 }
 </style>

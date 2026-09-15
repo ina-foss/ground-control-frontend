@@ -197,7 +197,8 @@
       "configButton": "Settings",
       "shrink": "Shrink",
       "expand": "Expand",
-      "lastTimecode": "Last TC"
+      "lastTimecode": "Last TC",
+      "pictureInPicture": "Picture in picture"
     },
     "config": {
       "title": "Configure player buttons",
