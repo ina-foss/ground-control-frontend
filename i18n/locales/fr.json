@@ -198,7 +198,8 @@
       "shrink": "Rétrécir",
       "expand": "Agrandir",
       "lastTimecode": "Dernier TC",
-      "pictureInPicture": "Incrustation d'image"
+      "enterPictureInPicture": "Passer en fenêtré",
+      "exitPictureInPicture": "Retour dans l'écran"
     },
     "config": {
       "title": "Configurer les boutons du player",

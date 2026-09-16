@@ -21,8 +21,8 @@ v-model:visible="visibleRight"  :header="t('player.config.title')" position="lef
     />
     <Button
       v-if="isPipSupported"
-      v-tooltip="t('player.actions.pictureInPicture')"
-      class="pip-btn flex absolute top-2 right-2 z-10"
+      v-tooltip="isPipActive ? t('player.actions.exitPictureInPicture') : t('player.actions.enterPictureInPicture')"
+      class="pip-btn flex absolute z-10"
       rounded
       :icon="isPipActive ? 'pi pi-window-minimize' : 'pi pi-external-link'"
       data-testid="pip-btn"
@@ -87,6 +87,8 @@ v-model:visible="visibleRight"  :header="t('player.config.title')" position="lef
   color: #fff !important;
   border: none !important;
   position: absolute;
+  top: 50px;
+  right: 10px;
 }
 
 .pip-btn:hover {

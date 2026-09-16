@@ -198,7 +198,8 @@
       "shrink": "Shrink",
       "expand": "Expand",
       "lastTimecode": "Last TC",
-      "pictureInPicture": "Picture in picture"
+      "enterPictureInPicture": "Switch to windowed mode",
+      "exitPictureInPicture": "Back to screen"
     },
     "config": {
       "title": "Configure player buttons",
