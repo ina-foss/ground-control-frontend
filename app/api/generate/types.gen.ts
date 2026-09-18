@@ -349,6 +349,14 @@ export type DisplayConfig = {
      * Is Verifiable
      */
     is_verifiable?: boolean | null;
+    /**
+     * Is Required
+     */
+    is_required?: boolean | null;
+    /**
+     * Count Visibility
+     */
+    count_visibility?: boolean | null;
     [key: string]: unknown;
 };
 
@@ -359,17 +367,25 @@ export type DisplayConfig = {
  *
  * Attributes:
  * BLOC (str): Represents a standalone block zone.
- * SPAN_MODAL_LEFT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_LEFT_SEGMENT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_RIGHT (str): Represents a modal that spans the right side.
- * GROUP_MODAL (str): Represents a grouped modal zone for multiple plugins.
+ * SPAN_MODAL_LEFT (str): Legacy display zone representing a left-side modal.
+ * SPAN_MODAL_LEFT_SEGMENT (str): Legacy display zone representing a left-side modal for segment annotations.
+ * SPAN_MODAL_RIGHT (str): Legacy display zone representing a right-side modal.
+ * GROUP_MODAL (str): Legacy display zone representing a grouped modal for multiple plugins.
+ * SEGMENTATION_TOPIC (str): Display zone for segmentation topic annotations.
+ * SPAN_WORD (str): Display zone for word-level span annotations.
+ * SEGMENT (str): Display zone for segment-level annotations.
+ * SPAN_GROUP (str): Display zone for grouped span annotations.
  */
 export const DisplayZone = {
     BLOC: 'bloc',
     SPAN_MODAL_LEFT: 'span_modal_left',
     SPAN_MODAL_LEFT_SEGMENT: 'span_modal_left_segment',
     SPAN_MODAL_RIGHT: 'span_modal_right',
-    GROUP_MODAL: 'group_modal'
+    GROUP_MODAL: 'group_modal',
+    SEGMENTATION_TOPIC: 'segmentation_topic',
+    SPAN_WORD: 'span_word',
+    SEGMENT: 'segment',
+    SPAN_GROUP: 'span_group'
 } as const;
 
 /**
@@ -379,10 +395,14 @@ export const DisplayZone = {
  *
  * Attributes:
  * BLOC (str): Represents a standalone block zone.
- * SPAN_MODAL_LEFT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_LEFT_SEGMENT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_RIGHT (str): Represents a modal that spans the right side.
- * GROUP_MODAL (str): Represents a grouped modal zone for multiple plugins.
+ * SPAN_MODAL_LEFT (str): Legacy display zone representing a left-side modal.
+ * SPAN_MODAL_LEFT_SEGMENT (str): Legacy display zone representing a left-side modal for segment annotations.
+ * SPAN_MODAL_RIGHT (str): Legacy display zone representing a right-side modal.
+ * GROUP_MODAL (str): Legacy display zone representing a grouped modal for multiple plugins.
+ * SEGMENTATION_TOPIC (str): Display zone for segmentation topic annotations.
+ * SPAN_WORD (str): Display zone for word-level span annotations.
+ * SEGMENT (str): Display zone for segment-level annotations.
+ * SPAN_GROUP (str): Display zone for grouped span annotations.
  */
 export type DisplayZone = typeof DisplayZone[keyof typeof DisplayZone];
 
@@ -397,6 +417,34 @@ export type ExceptionResponse = {
      */
     detail?: string | null;
 };
+
+/**
+ * ExpirationFilter
+ *
+ * Enum representing the expiration filter applied when listing tasks.
+ *
+ * Attributes:
+ * EXPIRED (str): Only tasks whose expiration_date is before now.
+ * ACTIVE (str): Only tasks whose expiration_date is now/in the future or unset.
+ * ALL (str): No restriction on the expiration_date.
+ */
+export const ExpirationFilter = {
+    EXPIRED: 'expired',
+    ACTIVE: 'active',
+    ALL: 'all'
+} as const;
+
+/**
+ * ExpirationFilter
+ *
+ * Enum representing the expiration filter applied when listing tasks.
+ *
+ * Attributes:
+ * EXPIRED (str): Only tasks whose expiration_date is before now.
+ * ACTIVE (str): Only tasks whose expiration_date is now/in the future or unset.
+ * ALL (str): No restriction on the expiration_date.
+ */
+export type ExpirationFilter = typeof ExpirationFilter[keyof typeof ExpirationFilter];
 
 /**
  * HTTPValidationError
@@ -1289,6 +1337,55 @@ export type ProjectParametersResponse = {
 };
 
 /**
+ * ProjectSearchField
+ *
+ * Enum representing the project textual fields that can be searched.
+ *
+ * Values match the ``Project`` attribute names so they can be used directly.
+ */
+export const ProjectSearchField = { TITLE: 'title', DESCRIPTION: 'description' } as const;
+
+/**
+ * ProjectSearchField
+ *
+ * Enum representing the project textual fields that can be searched.
+ *
+ * Values match the ``Project`` attribute names so they can be used directly.
+ */
+export type ProjectSearchField = typeof ProjectSearchField[keyof typeof ProjectSearchField];
+
+/**
+ * ProjectSortOrder
+ *
+ * Enum representing the ordering applied to a project listing.
+ *
+ * Attributes:
+ * NEWEST_FIRST (str): Most recently created first (``created_at`` DESC).
+ * OLDEST_FIRST (str): Oldest created first (``created_at`` ASC).
+ * TITLE_ASC (str): Alphabetical on the project title (A -> Z).
+ * TITLE_DESC (str): Reverse alphabetical on the project title (Z -> A).
+ */
+export const ProjectSortOrder = {
+    NEWEST_FIRST: 'newest_first',
+    OLDEST_FIRST: 'oldest_first',
+    TITLE_ASC: 'title_asc',
+    TITLE_DESC: 'title_desc'
+} as const;
+
+/**
+ * ProjectSortOrder
+ *
+ * Enum representing the ordering applied to a project listing.
+ *
+ * Attributes:
+ * NEWEST_FIRST (str): Most recently created first (``created_at`` DESC).
+ * OLDEST_FIRST (str): Oldest created first (``created_at`` ASC).
+ * TITLE_ASC (str): Alphabetical on the project title (A -> Z).
+ * TITLE_DESC (str): Reverse alphabetical on the project title (Z -> A).
+ */
+export type ProjectSortOrder = typeof ProjectSortOrder[keyof typeof ProjectSortOrder];
+
+/**
  * ProjectUpdateDto
  *
  * DTO used to update a project's title and description only.
@@ -1391,6 +1488,28 @@ export type RoleResponse = {
      */
     updated_at?: string | null;
 };
+
+/**
+ * SearchMode
+ *
+ * Enum representing how the text search is performed.
+ *
+ * Attributes:
+ * EXACT (str): SQL case-insensitive substring match (ILIKE).
+ * FUZZY (str): In-memory typo/accent tolerant matching.
+ */
+export const SearchMode = { EXACT: 'exact', FUZZY: 'fuzzy' } as const;
+
+/**
+ * SearchMode
+ *
+ * Enum representing how the text search is performed.
+ *
+ * Attributes:
+ * EXACT (str): SQL case-insensitive substring match (ILIKE).
+ * FUZZY (str): In-memory typo/accent tolerant matching.
+ */
+export type SearchMode = typeof SearchMode[keyof typeof SearchMode];
 
 /**
  * Status
@@ -1868,6 +1987,96 @@ export type TaskListDto = {
 };
 
 /**
+ * TaskListPerStep
+ *
+ * DTO for listing tasks, extending TaskCreateDto with additional
+ * fields relevant for listing tasks.
+ */
+export type TaskListPerStep = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Instruction
+     */
+    instruction?: string | null;
+    data_type: TaskDataType;
+    status: Status;
+    previous_status?: Status | null;
+    /**
+     * Lead Time
+     */
+    lead_time: number | null;
+    /**
+     * Step Id
+     */
+    step_id: number;
+    /**
+     * Media Id
+     */
+    media_id: number;
+    /**
+     * Documentation
+     */
+    documentation?: string | null;
+    /**
+     * Expiration Date
+     */
+    expiration_date?: string | null;
+    /**
+     * Redundancy
+     */
+    redundancy?: number;
+    /**
+     * Priority
+     */
+    priority?: number;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Created At
+     */
+    created_at: string | null;
+    /**
+     * Updated At
+     */
+    updated_at: string | null;
+    /**
+     * Task Comments
+     */
+    task_comments?: Array<TaskCommentDto>;
+    /**
+     * Annotations
+     */
+    annotations: Array<AnnotationWithIdDto>;
+};
+
+/**
+ * TaskSearchField
+ *
+ * Enum representing the task textual fields that can be searched.
+ *
+ * Values match the ``Task`` attribute names so they can be used directly.
+ */
+export const TaskSearchField = {
+    NAME: 'name',
+    INSTRUCTION: 'instruction',
+    DOCUMENTATION: 'documentation'
+} as const;
+
+/**
+ * TaskSearchField
+ *
+ * Enum representing the task textual fields that can be searched.
+ *
+ * Values match the ``Task`` attribute names so they can be used directly.
+ */
+export type TaskSearchField = typeof TaskSearchField[keyof typeof TaskSearchField];
+
+/**
  * TaskWithIdDto
  *
  * Extends TaskBaseDto with an additional id field.
@@ -1983,6 +2192,31 @@ export type UpdateRoleRequest = {
      * Description
      */
     description?: string | null;
+};
+
+/**
+ * UserPreferenceDto
+ *
+ * DTO exposing the preferences of the authenticated user.
+ *
+ * A user who never chose anything gets the documented defaults
+ * (``project_sort_order`` = ``newest_first``).
+ */
+export type UserPreferenceDto = {
+    /**
+     * User Email
+     */
+    user_email: string;
+    project_sort_order: ProjectSortOrder;
+};
+
+/**
+ * UserPreferenceUpdateDto
+ *
+ * DTO used to update the preferences of the authenticated user.
+ */
+export type UserPreferenceUpdateDto = {
+    project_sort_order: ProjectSortOrder;
 };
 
 /**
@@ -2960,10 +3194,150 @@ export type GetAllRolesUserRolesGetResponses = {
 
 export type GetAllRolesUserRolesGetResponse = GetAllRolesUserRolesGetResponses[keyof GetAllRolesUserRolesGetResponses];
 
+export type ReadUserPreferencesUserPreferencesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/preferences';
+};
+
+export type ReadUserPreferencesUserPreferencesGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+};
+
+export type ReadUserPreferencesUserPreferencesGetError = ReadUserPreferencesUserPreferencesGetErrors[keyof ReadUserPreferencesUserPreferencesGetErrors];
+
+export type ReadUserPreferencesUserPreferencesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserPreferenceDto;
+};
+
+export type ReadUserPreferencesUserPreferencesGetResponse = ReadUserPreferencesUserPreferencesGetResponses[keyof ReadUserPreferencesUserPreferencesGetResponses];
+
+export type UpdateUserPreferencesUserPreferencesPutData = {
+    body: UserPreferenceUpdateDto;
+    path?: never;
+    query?: never;
+    url: '/user/preferences';
+};
+
+export type UpdateUserPreferencesUserPreferencesPutErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateUserPreferencesUserPreferencesPutError = UpdateUserPreferencesUserPreferencesPutErrors[keyof UpdateUserPreferencesUserPreferencesPutErrors];
+
+export type UpdateUserPreferencesUserPreferencesPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserPreferenceDto;
+};
+
+export type UpdateUserPreferencesUserPreferencesPutResponse = UpdateUserPreferencesUserPreferencesPutResponses[keyof UpdateUserPreferencesUserPreferencesPutResponses];
+
 export type ReadProjectsSummaryProjectsSummaryGetData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Search
+         *
+         * Text searched in the title or description
+         */
+        search?: string;
+        /**
+         * 'exact' (SQL substring) or 'fuzzy' (typo/accent tolerant)
+         */
+        search_mode?: SearchMode;
+        /**
+         * Search Fields
+         *
+         * Restrict the text search to these project fields (title/description). Both are searched by default, the title being the priority field.
+         */
+        search_fields?: Array<ProjectSearchField>;
+        /**
+         * Min Score
+         *
+         * Minimum similarity score for fuzzy search
+         */
+        min_score?: number;
+        /**
+         * Projects Ids
+         *
+         * Restrict to this set of project ids
+         */
+        projects_ids?: Array<number>;
+        /**
+         * Project status
+         */
+        status?: Status;
+        /**
+         * Created By
+         *
+         * Email of the project's author
+         */
+        created_by?: string;
+        /**
+         * Is Published
+         *
+         * Publication flag of the project
+         */
+        is_published?: boolean;
+        /**
+         * Tag Keys
+         *
+         * Keep the projects carrying at least one of these tags
+         */
+        tag_keys?: Array<string>;
+        /**
+         * Created From
+         *
+         * Inclusive lower bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_from?: string;
+        /**
+         * Created To
+         *
+         * Inclusive upper bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_to?: string;
+        /**
+         * Updated From
+         *
+         * Inclusive lower bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_from?: string;
+        /**
+         * Updated To
+         *
+         * Inclusive upper bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_to?: string;
+        /**
+         * Ordering of the whole listing, applied before the pagination. Omitted, the ordering the user selected last is restored (or 'newest_first' by default); provided, it becomes the user's new persisted choice.
+         */
+        sort_order?: ProjectSortOrder;
         /**
          * Skip
          */
@@ -3543,6 +3917,153 @@ export type UpdateDataTaskTaskTaskIdPatchResponses = {
 
 export type UpdateDataTaskTaskTaskIdPatchResponse = UpdateDataTaskTaskTaskIdPatchResponses[keyof UpdateDataTaskTaskTaskIdPatchResponses];
 
+export type ReadStepTasksStepStepIdTasksGetData = {
+    body?: never;
+    path: {
+        /**
+         * Step Id
+         */
+        step_id: number;
+    };
+    query?: {
+        /**
+         * Search
+         *
+         * Text searched in name, instruction or documentation
+         */
+        search?: string;
+        /**
+         * 'exact' (SQL substring) or 'fuzzy' (typo/accent tolerant)
+         */
+        search_mode?: SearchMode;
+        /**
+         * Search Fields
+         *
+         * Restrict the text search to these task fields (name/instruction/documentation). Default value is name.
+         */
+        search_fields?: Array<TaskSearchField>;
+        /**
+         * Min Score
+         *
+         * Minimum similarity score for fuzzy search
+         */
+        min_score?: number;
+        /**
+         * Tasks Ids
+         *
+         * Restrict to this set of task ids
+         */
+        tasks_ids?: Array<number>;
+        /**
+         * Task status
+         */
+        status?: Status;
+        /**
+         * Expiration filter: expired, active or all
+         */
+        expiration?: ExpirationFilter;
+        /**
+         * Created From
+         *
+         * Inclusive lower bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_from?: string;
+        /**
+         * Created To
+         *
+         * Inclusive upper bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_to?: string;
+        /**
+         * Updated From
+         *
+         * Inclusive lower bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_from?: string;
+        /**
+         * Updated To
+         *
+         * Inclusive upper bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_to?: string;
+        /**
+         * Annotation User Email
+         *
+         * Keep tasks having an annotation from this author
+         */
+        annotation_user_email?: string;
+        /**
+         * Keep tasks having an annotation with this status
+         */
+        annotation_status?: Status;
+        /**
+         * Annotation Created From
+         *
+         * Inclusive lower bound on the annotation creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_created_from?: string;
+        /**
+         * Annotation Created To
+         *
+         * Inclusive upper bound on the annotation creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_created_to?: string;
+        /**
+         * Annotation Updated From
+         *
+         * Inclusive lower bound on the annotation update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_updated_from?: string;
+        /**
+         * Annotation Updated To
+         *
+         * Inclusive upper bound on the annotation update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_updated_to?: string;
+        /**
+         * Direction of the annotations the annotation_* filters target
+         */
+        annotation_direction?: InOutEnum;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/step/{step_id}/tasks';
+};
+
+export type ReadStepTasksStepStepIdTasksGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReadStepTasksStepStepIdTasksGetError = ReadStepTasksStepStepIdTasksGetErrors[keyof ReadStepTasksStepStepIdTasksGetErrors];
+
+export type ReadStepTasksStepStepIdTasksGetResponses = {
+    /**
+     * Response Read Step Tasks Step  Step Id  Tasks Get
+     *
+     * Successful Response
+     */
+    200: Array<TaskListPerStep>;
+};
+
+export type ReadStepTasksStepStepIdTasksGetResponse = ReadStepTasksStepStepIdTasksGetResponses[keyof ReadStepTasksStepStepIdTasksGetResponses];
+
 export type CreateTaskTaskPostData = {
     body: TaskBaseDto;
     path?: never;
@@ -3774,6 +4295,44 @@ export type UpdateTaskStatusTaskTaskIdStatusPostResponses = {
 };
 
 export type UpdateTaskStatusTaskTaskIdStatusPostResponse = UpdateTaskStatusTaskTaskIdStatusPostResponses[keyof UpdateTaskStatusTaskTaskIdStatusPostResponses];
+
+export type ActivateTasksTasksActivatePatchData = {
+    /**
+     * Tasks Ids
+     */
+    body: Array<number>;
+    path?: never;
+    query?: never;
+    url: '/tasks/activate';
+};
+
+export type ActivateTasksTasksActivatePatchErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ActivateTasksTasksActivatePatchError = ActivateTasksTasksActivatePatchErrors[keyof ActivateTasksTasksActivatePatchErrors];
+
+export type ActivateTasksTasksActivatePatchResponses = {
+    /**
+     * Response Activate Tasks Tasks Activate Patch
+     *
+     * Successful Response
+     */
+    200: Array<TaskListDto>;
+};
+
+export type ActivateTasksTasksActivatePatchResponse = ActivateTasksTasksActivatePatchResponses[keyof ActivateTasksTasksActivatePatchResponses];
 
 export type UpdateTasksStatusTasksStatusPostData = {
     /**

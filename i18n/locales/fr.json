@@ -54,6 +54,8 @@
   "project": {
     "title": "Projets",
     "statusPlaceholder": "Statut",
+    "searchPlaceholder": "Chercher un projet",
+    "noResults": "Aucun projet trouvé",
     "newProject": "Nouveau projet",
     "editProject": "Modifier {title}",
     "status": {
@@ -78,6 +80,9 @@
     },
     "annotation":{
       "saveFailed": "Une erreur est survenu. Cette annotation n'a pas pu être enregistrée."
+    },
+    "refresh":{
+      "invalidProjectNumber": "Le nombre de projets doit être un nombre valide"
     }
   },
   "segmentation": {

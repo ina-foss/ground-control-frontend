@@ -2,7 +2,7 @@
 
 import type { Client, Composable, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ArchiveProjectProjectIdArchivePostData, ArchiveProjectProjectIdArchivePostError, ArchiveProjectProjectIdArchivePostResponse, AssignRolesUsersEmailRolesPostData, AssignRolesUsersEmailRolesPostError, AssignRolesUsersEmailRolesPostResponse, BulkCreateUsersUsersBulkPostData, BulkCreateUsersUsersBulkPostError, BulkCreateUsersUsersBulkPostResponse, CreateAnnotationAnnotationPostData, CreateAnnotationAnnotationPostError, CreateAnnotationAnnotationPostResponse, CreateMediaMediaPostData, CreateMediaMediaPostError, CreateMediaMediaPostResponse, CreatePluginPluginPostData, CreatePluginPluginPostError, CreatePluginPluginPostResponse, CreateProjectProjectPostData, CreateProjectProjectPostError, CreateProjectProjectPostResponse, CreateRoleRolesPostData, CreateRoleRolesPostError, CreateRoleRolesPostResponse, CreateStepStepPostData, CreateStepStepPostError, CreateStepStepPostResponse, CreateTagTagPostData, CreateTagTagPostError, CreateTagTagPostResponse, CreateTaskCommentTaskCommentPostData, CreateTaskCommentTaskCommentPostError, CreateTaskCommentTaskCommentPostResponse, CreateTaskTaskPostData, CreateTaskTaskPostError, CreateTaskTaskPostResponse, CreateUserUsersPostData, CreateUserUsersPostError, CreateUserUsersPostResponse, DeleteMediaMediaMediaIdDeleteData, DeleteMediaMediaMediaIdDeleteError, DeleteMediaMediaMediaIdDeleteResponse, DeletePluginPluginPluginIdDeleteData, DeletePluginPluginPluginIdDeleteError, DeletePluginPluginPluginIdDeleteResponse, DeleteProjectProjectProjectIdDeleteData, DeleteProjectProjectProjectIdDeleteError, DeleteProjectProjectProjectIdDeleteResponse, DeleteRoleRolesRoleIdDeleteData, DeleteRoleRolesRoleIdDeleteError, DeleteRoleRolesRoleIdDeleteResponse, DeleteStepStepStepIdDeleteData, DeleteStepStepStepIdDeleteError, DeleteStepStepStepIdDeleteResponse, DeleteTagTagTagKeyDeleteData, DeleteTagTagTagKeyDeleteError, DeleteTagTagTagKeyDeleteResponse, DeleteTaskCommentTaskCommentTaskCommentIdDeleteData, DeleteTaskCommentTaskCommentTaskCommentIdDeleteError, DeleteTaskCommentTaskCommentTaskCommentIdDeleteResponse, DeleteTaskTaskTaskIdDeleteData, DeleteTaskTaskTaskIdDeleteError, DeleteTaskTaskTaskIdDeleteResponse, DeleteUserUsersEmailDeleteData, DeleteUserUsersEmailDeleteError, DeleteUserUsersEmailDeleteResponse, FinishAnnotationAnnotationFinishAnnotationIdPatchData, FinishAnnotationAnnotationFinishAnnotationIdPatchError, FinishAnnotationAnnotationFinishAnnotationIdPatchResponse, FinishProjectProjectIdFinishPostData, FinishProjectProjectIdFinishPostError, FinishProjectProjectIdFinishPostResponse, GetAllAnnotationsAnnotationsGetData, GetAllAnnotationsAnnotationsGetError, GetAllAnnotationsAnnotationsGetResponse, GetAllRolesUserRolesGetData, GetAllRolesUserRolesGetError, GetAllRolesUserRolesGetResponse, GetAnnotationByTaskIdAnnotationsTaskIdGetData, GetAnnotationByTaskIdAnnotationsTaskIdGetError, GetAnnotationByTaskIdAnnotationsTaskIdGetResponse, GetAnnotationsByIdAnnotationAnnotationIdGetData, GetAnnotationsByIdAnnotationAnnotationIdGetError, GetAnnotationsByIdAnnotationAnnotationIdGetResponse, GetHealthManagementHealthGetData, GetHealthManagementHealthGetError, GetHealthManagementHealthGetResponse, GetHealthMetricsManagementMetricsGetData, GetHealthMetricsManagementMetricsGetError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostData, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostResponse, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetData, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetError, GetRoleRolesRoleIdGetData, GetRoleRolesRoleIdGetError, GetRoleRolesRoleIdGetResponse, GetTranscriptionTranscriptionGetData, GetTranscriptionTranscriptionGetError, GetUserByEmailUserGetData, GetUserByEmailUserGetError, GetUserinfoUserinfoGetData, GetUserinfoUserinfoGetResponse, GetUserRolesUsersEmailRolesGetData, GetUserRolesUsersEmailRolesGetError, GetUserRolesUsersEmailRolesGetResponse, ListRolesRolesGetData, ListRolesRolesGetResponse, ListUserEmailsUsersEmailsGetData, ListUserEmailsUsersEmailsGetResponse, ListUsersUsersGetData, ListUsersUsersGetError, ListUsersUsersGetResponse, ReadAllPluginsPluginsStepStepIdDisplayGetData, ReadAllPluginsPluginsStepStepIdDisplayGetError, ReadAllPluginsPluginsStepStepIdDisplayGetResponse, ReadMediaMediaMediaIdGetData, ReadMediaMediaMediaIdGetError, ReadMediaMediaMediaIdGetResponse, ReadMediasMediasGetData, ReadMediasMediasGetError, ReadMediasMediasGetResponse, ReadPluginPluginPluginIdGetData, ReadPluginPluginPluginIdGetError, ReadPluginPluginPluginIdGetResponse, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetData, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetError, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetResponse, ReadProjectBasicProjectProjectIdBasicGetData, ReadProjectBasicProjectProjectIdBasicGetError, ReadProjectBasicProjectProjectIdBasicGetResponse, ReadProjectParametersProjectIdParametersGetData, ReadProjectParametersProjectIdParametersGetError, ReadProjectParametersProjectIdParametersGetResponse, ReadProjectProjectProjectIdGetData, ReadProjectProjectProjectIdGetError, ReadProjectProjectProjectIdGetResponse, ReadProjectsSummaryProjectsSummaryGetData, ReadProjectsSummaryProjectsSummaryGetError, ReadProjectsSummaryProjectsSummaryGetResponse, ReadProjectStepsProjectsProjectIdStepsGetData, ReadProjectStepsProjectsProjectIdStepsGetError, ReadProjectStepsProjectsProjectIdStepsGetResponse, ReadStepsStepsGetData, ReadStepsStepsGetError, ReadStepsStepsGetResponse, ReadStepStepStepIdGetData, ReadStepStepStepIdGetError, ReadStepStepStepIdGetResponse, ReadTagsTagsGetData, ReadTagsTagsGetError, ReadTagsTagsGetResponse, ReadTagTagTagKeyGetData, ReadTagTagTagKeyGetError, ReadTagTagTagKeyGetResponse, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetData, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetError, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetResponse, ReadTaskCommentsTaskCommentsGetData, ReadTaskCommentsTaskCommentsGetError, ReadTaskCommentsTaskCommentsGetResponse, ReadTaskCommentTaskCommentTaskCommentIdGetData, ReadTaskCommentTaskCommentTaskCommentIdGetError, ReadTaskCommentTaskCommentTaskCommentIdGetResponse, ReadTaskTaskTaskIdGetData, ReadTaskTaskTaskIdGetError, ReadTaskTaskTaskIdGetResponse, RemoveRoleUsersEmailRolesRoleIdDeleteData, RemoveRoleUsersEmailRolesRoleIdDeleteError, RemoveRoleUsersEmailRolesRoleIdDeleteResponse, ReplaceRolesByNameUsersEmailRolesUpdatePutData, ReplaceRolesByNameUsersEmailRolesUpdatePutError, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse, ReplaceRolesUsersEmailRolesPutData, ReplaceRolesUsersEmailRolesPutError, ReplaceRolesUsersEmailRolesPutResponse, SearchPluginsPluginsPluginIdSearchGetData, SearchPluginsPluginsPluginIdSearchGetError, SearchPluginsPluginsPluginIdSearchGetResponse, SkipAnnotationAnnotationSkipAnnotationIdPatchData, SkipAnnotationAnnotationSkipAnnotationIdPatchError, SkipAnnotationAnnotationSkipAnnotationIdPatchResponse, TaskInjectStepStepIdPostData, TaskInjectStepStepIdPostError, TaskInjectStepStepIdPostResponse, UnarchiveProjectProjectIdUnarchivePostData, UnarchiveProjectProjectIdUnarchivePostError, UnarchiveProjectProjectIdUnarchivePostResponse, UpdateAnnotationResultAnnotationAnnotationIdPatchData, UpdateAnnotationResultAnnotationAnnotationIdPatchError, UpdateAnnotationResultAnnotationAnnotationIdPatchResponse, UpdateDataMediaMediaMediaIdPatchData, UpdateDataMediaMediaMediaIdPatchError, UpdateDataMediaMediaMediaIdPatchResponse, UpdateDataStepStepStepIdPatchData, UpdateDataStepStepStepIdPatchError, UpdateDataStepStepStepIdPatchResponse, UpdateDataTaskTaskTaskIdPatchData, UpdateDataTaskTaskTaskIdPatchError, UpdateDataTaskTaskTaskIdPatchResponse, UpdatePluginPluginPluginIdPatchData, UpdatePluginPluginPluginIdPatchError, UpdatePluginPluginPluginIdPatchResponse, UpdateProjectProjectProjectIdPutData, UpdateProjectProjectProjectIdPutError, UpdateProjectProjectProjectIdPutResponse, UpdateRoleRolesRoleIdPutData, UpdateRoleRolesRoleIdPutError, UpdateRoleRolesRoleIdPutResponse, UpdateStepSettingsStepStepIdSettingsPutData, UpdateStepSettingsStepStepIdSettingsPutError, UpdateStepSettingsStepStepIdSettingsPutResponse, UpdateTagTagTagKeyPatchData, UpdateTagTagTagKeyPatchError, UpdateTagTagTagKeyPatchResponse, UpdateTaskCommentTaskCommentTaskCommentIdPatchData, UpdateTaskCommentTaskCommentTaskCommentIdPatchError, UpdateTaskCommentTaskCommentTaskCommentIdPatchResponse, UpdateTasksStatusTasksStatusPostData, UpdateTasksStatusTasksStatusPostError, UpdateTasksStatusTasksStatusPostResponse, UpdateTaskStatusTaskTaskIdStatusPostData, UpdateTaskStatusTaskTaskIdStatusPostError, UpdateTaskStatusTaskTaskIdStatusPostResponse } from './types.gen';
+import type { ActivateTasksTasksActivatePatchData, ActivateTasksTasksActivatePatchError, ActivateTasksTasksActivatePatchResponse, ArchiveProjectProjectIdArchivePostData, ArchiveProjectProjectIdArchivePostError, ArchiveProjectProjectIdArchivePostResponse, AssignRolesUsersEmailRolesPostData, AssignRolesUsersEmailRolesPostError, AssignRolesUsersEmailRolesPostResponse, BulkCreateUsersUsersBulkPostData, BulkCreateUsersUsersBulkPostError, BulkCreateUsersUsersBulkPostResponse, CreateAnnotationAnnotationPostData, CreateAnnotationAnnotationPostError, CreateAnnotationAnnotationPostResponse, CreateMediaMediaPostData, CreateMediaMediaPostError, CreateMediaMediaPostResponse, CreatePluginPluginPostData, CreatePluginPluginPostError, CreatePluginPluginPostResponse, CreateProjectProjectPostData, CreateProjectProjectPostError, CreateProjectProjectPostResponse, CreateRoleRolesPostData, CreateRoleRolesPostError, CreateRoleRolesPostResponse, CreateStepStepPostData, CreateStepStepPostError, CreateStepStepPostResponse, CreateTagTagPostData, CreateTagTagPostError, CreateTagTagPostResponse, CreateTaskCommentTaskCommentPostData, CreateTaskCommentTaskCommentPostError, CreateTaskCommentTaskCommentPostResponse, CreateTaskTaskPostData, CreateTaskTaskPostError, CreateTaskTaskPostResponse, CreateUserUsersPostData, CreateUserUsersPostError, CreateUserUsersPostResponse, DeleteMediaMediaMediaIdDeleteData, DeleteMediaMediaMediaIdDeleteError, DeleteMediaMediaMediaIdDeleteResponse, DeletePluginPluginPluginIdDeleteData, DeletePluginPluginPluginIdDeleteError, DeletePluginPluginPluginIdDeleteResponse, DeleteProjectProjectProjectIdDeleteData, DeleteProjectProjectProjectIdDeleteError, DeleteProjectProjectProjectIdDeleteResponse, DeleteRoleRolesRoleIdDeleteData, DeleteRoleRolesRoleIdDeleteError, DeleteRoleRolesRoleIdDeleteResponse, DeleteStepStepStepIdDeleteData, DeleteStepStepStepIdDeleteError, DeleteStepStepStepIdDeleteResponse, DeleteTagTagTagKeyDeleteData, DeleteTagTagTagKeyDeleteError, DeleteTagTagTagKeyDeleteResponse, DeleteTaskCommentTaskCommentTaskCommentIdDeleteData, DeleteTaskCommentTaskCommentTaskCommentIdDeleteError, DeleteTaskCommentTaskCommentTaskCommentIdDeleteResponse, DeleteTaskTaskTaskIdDeleteData, DeleteTaskTaskTaskIdDeleteError, DeleteTaskTaskTaskIdDeleteResponse, DeleteUserUsersEmailDeleteData, DeleteUserUsersEmailDeleteError, DeleteUserUsersEmailDeleteResponse, FinishAnnotationAnnotationFinishAnnotationIdPatchData, FinishAnnotationAnnotationFinishAnnotationIdPatchError, FinishAnnotationAnnotationFinishAnnotationIdPatchResponse, FinishProjectProjectIdFinishPostData, FinishProjectProjectIdFinishPostError, FinishProjectProjectIdFinishPostResponse, GetAllAnnotationsAnnotationsGetData, GetAllAnnotationsAnnotationsGetError, GetAllAnnotationsAnnotationsGetResponse, GetAllRolesUserRolesGetData, GetAllRolesUserRolesGetError, GetAllRolesUserRolesGetResponse, GetAnnotationByTaskIdAnnotationsTaskIdGetData, GetAnnotationByTaskIdAnnotationsTaskIdGetError, GetAnnotationByTaskIdAnnotationsTaskIdGetResponse, GetAnnotationsByIdAnnotationAnnotationIdGetData, GetAnnotationsByIdAnnotationAnnotationIdGetError, GetAnnotationsByIdAnnotationAnnotationIdGetResponse, GetHealthManagementHealthGetData, GetHealthManagementHealthGetError, GetHealthManagementHealthGetResponse, GetHealthMetricsManagementMetricsGetData, GetHealthMetricsManagementMetricsGetError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostData, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostResponse, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetData, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetError, GetRoleRolesRoleIdGetData, GetRoleRolesRoleIdGetError, GetRoleRolesRoleIdGetResponse, GetTranscriptionTranscriptionGetData, GetTranscriptionTranscriptionGetError, GetUserByEmailUserGetData, GetUserByEmailUserGetError, GetUserinfoUserinfoGetData, GetUserinfoUserinfoGetResponse, GetUserRolesUsersEmailRolesGetData, GetUserRolesUsersEmailRolesGetError, GetUserRolesUsersEmailRolesGetResponse, ListRolesRolesGetData, ListRolesRolesGetResponse, ListUserEmailsUsersEmailsGetData, ListUserEmailsUsersEmailsGetResponse, ListUsersUsersGetData, ListUsersUsersGetError, ListUsersUsersGetResponse, ReadAllPluginsPluginsStepStepIdDisplayGetData, ReadAllPluginsPluginsStepStepIdDisplayGetError, ReadAllPluginsPluginsStepStepIdDisplayGetResponse, ReadMediaMediaMediaIdGetData, ReadMediaMediaMediaIdGetError, ReadMediaMediaMediaIdGetResponse, ReadMediasMediasGetData, ReadMediasMediasGetError, ReadMediasMediasGetResponse, ReadPluginPluginPluginIdGetData, ReadPluginPluginPluginIdGetError, ReadPluginPluginPluginIdGetResponse, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetData, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetError, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetResponse, ReadProjectBasicProjectProjectIdBasicGetData, ReadProjectBasicProjectProjectIdBasicGetError, ReadProjectBasicProjectProjectIdBasicGetResponse, ReadProjectParametersProjectIdParametersGetData, ReadProjectParametersProjectIdParametersGetError, ReadProjectParametersProjectIdParametersGetResponse, ReadProjectProjectProjectIdGetData, ReadProjectProjectProjectIdGetError, ReadProjectProjectProjectIdGetResponse, ReadProjectsSummaryProjectsSummaryGetData, ReadProjectsSummaryProjectsSummaryGetError, ReadProjectsSummaryProjectsSummaryGetResponse, ReadProjectStepsProjectsProjectIdStepsGetData, ReadProjectStepsProjectsProjectIdStepsGetError, ReadProjectStepsProjectsProjectIdStepsGetResponse, ReadStepsStepsGetData, ReadStepsStepsGetError, ReadStepsStepsGetResponse, ReadStepStepStepIdGetData, ReadStepStepStepIdGetError, ReadStepStepStepIdGetResponse, ReadStepTasksStepStepIdTasksGetData, ReadStepTasksStepStepIdTasksGetError, ReadStepTasksStepStepIdTasksGetResponse, ReadTagsTagsGetData, ReadTagsTagsGetError, ReadTagsTagsGetResponse, ReadTagTagTagKeyGetData, ReadTagTagTagKeyGetError, ReadTagTagTagKeyGetResponse, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetData, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetError, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetResponse, ReadTaskCommentsTaskCommentsGetData, ReadTaskCommentsTaskCommentsGetError, ReadTaskCommentsTaskCommentsGetResponse, ReadTaskCommentTaskCommentTaskCommentIdGetData, ReadTaskCommentTaskCommentTaskCommentIdGetError, ReadTaskCommentTaskCommentTaskCommentIdGetResponse, ReadTaskTaskTaskIdGetData, ReadTaskTaskTaskIdGetError, ReadTaskTaskTaskIdGetResponse, ReadUserPreferencesUserPreferencesGetData, ReadUserPreferencesUserPreferencesGetError, ReadUserPreferencesUserPreferencesGetResponse, RemoveRoleUsersEmailRolesRoleIdDeleteData, RemoveRoleUsersEmailRolesRoleIdDeleteError, RemoveRoleUsersEmailRolesRoleIdDeleteResponse, ReplaceRolesByNameUsersEmailRolesUpdatePutData, ReplaceRolesByNameUsersEmailRolesUpdatePutError, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse, ReplaceRolesUsersEmailRolesPutData, ReplaceRolesUsersEmailRolesPutError, ReplaceRolesUsersEmailRolesPutResponse, SearchPluginsPluginsPluginIdSearchGetData, SearchPluginsPluginsPluginIdSearchGetError, SearchPluginsPluginsPluginIdSearchGetResponse, SkipAnnotationAnnotationSkipAnnotationIdPatchData, SkipAnnotationAnnotationSkipAnnotationIdPatchError, SkipAnnotationAnnotationSkipAnnotationIdPatchResponse, TaskInjectStepStepIdPostData, TaskInjectStepStepIdPostError, TaskInjectStepStepIdPostResponse, UnarchiveProjectProjectIdUnarchivePostData, UnarchiveProjectProjectIdUnarchivePostError, UnarchiveProjectProjectIdUnarchivePostResponse, UpdateAnnotationResultAnnotationAnnotationIdPatchData, UpdateAnnotationResultAnnotationAnnotationIdPatchError, UpdateAnnotationResultAnnotationAnnotationIdPatchResponse, UpdateDataMediaMediaMediaIdPatchData, UpdateDataMediaMediaMediaIdPatchError, UpdateDataMediaMediaMediaIdPatchResponse, UpdateDataStepStepStepIdPatchData, UpdateDataStepStepStepIdPatchError, UpdateDataStepStepStepIdPatchResponse, UpdateDataTaskTaskTaskIdPatchData, UpdateDataTaskTaskTaskIdPatchError, UpdateDataTaskTaskTaskIdPatchResponse, UpdatePluginPluginPluginIdPatchData, UpdatePluginPluginPluginIdPatchError, UpdatePluginPluginPluginIdPatchResponse, UpdateProjectProjectProjectIdPutData, UpdateProjectProjectProjectIdPutError, UpdateProjectProjectProjectIdPutResponse, UpdateRoleRolesRoleIdPutData, UpdateRoleRolesRoleIdPutError, UpdateRoleRolesRoleIdPutResponse, UpdateStepSettingsStepStepIdSettingsPutData, UpdateStepSettingsStepStepIdSettingsPutError, UpdateStepSettingsStepStepIdSettingsPutResponse, UpdateTagTagTagKeyPatchData, UpdateTagTagTagKeyPatchError, UpdateTagTagTagKeyPatchResponse, UpdateTaskCommentTaskCommentTaskCommentIdPatchData, UpdateTaskCommentTaskCommentTaskCommentIdPatchError, UpdateTaskCommentTaskCommentTaskCommentIdPatchResponse, UpdateTasksStatusTasksStatusPostData, UpdateTasksStatusTasksStatusPostError, UpdateTasksStatusTasksStatusPostResponse, UpdateTaskStatusTaskTaskIdStatusPostData, UpdateTaskStatusTaskTaskIdStatusPostError, UpdateTaskStatusTaskTaskIdStatusPostResponse, UpdateUserPreferencesUserPreferencesPutData, UpdateUserPreferencesUserPreferencesPutError, UpdateUserPreferencesUserPreferencesPutResponse } from './types.gen';
 
 export type Options<TComposable extends Composable = '$fetch', TData extends TDataShape = TDataShape, ResT = unknown, DefaultT = undefined> = Options2<TComposable, TData, ResT, DefaultT> & {
     /**
@@ -25,7 +25,6 @@ export class Users {
      * Return a paginated list of all users with their roles.
      *
      * Args:
-     * request: The current FastAPI request.
      * page: Zero-based page index (default 0).
      * page_size: Items per page, max 100 (default 20).
      * sort_by: Field to sort by (``email``, ``firstname``, etc.).
@@ -448,13 +447,54 @@ export class User {
             ...options
         });
     }
+    
+    /**
+     * Read User Preferences
+     *
+     * Return the preferences of the authenticated user.
+     *
+     * The preferences are strictly individual. A user who never saved any choice
+     * gets the defaults, so the endpoint never fails for an existing user.
+     */
+    public static readUserPreferencesUserPreferencesGet<TComposable extends Composable = '$fetch', DefaultT extends ReadUserPreferencesUserPreferencesGetResponse = ReadUserPreferencesUserPreferencesGetResponse>(options: Options<TComposable, ReadUserPreferencesUserPreferencesGetData, ReadUserPreferencesUserPreferencesGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ReadUserPreferencesUserPreferencesGetResponse | DefaultT, ReadUserPreferencesUserPreferencesGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/user/preferences',
+            ...options
+        });
+    }
+    
+    /**
+     * Update User Preferences
+     *
+     * Persist the preferences of the authenticated user.
+     *
+     * The choice is stored per user (keyed by email), so it is restored after a
+     * logout/login and never leaks to another user.
+     */
+    public static updateUserPreferencesUserPreferencesPut<TComposable extends Composable = '$fetch', DefaultT extends UpdateUserPreferencesUserPreferencesPutResponse = UpdateUserPreferencesUserPreferencesPutResponse>(options: Options<TComposable, UpdateUserPreferencesUserPreferencesPutData, UpdateUserPreferencesUserPreferencesPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, UpdateUserPreferencesUserPreferencesPutResponse | DefaultT, UpdateUserPreferencesUserPreferencesPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/user/preferences',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
 }
 
 export class Project {
     /**
      * Read Projects Summary
      *
-     * Retrieve a list of projects with pagination support (optimized).
+     * Retrieve a list of projects with cumulative filters, sorting and pagination.
+     *
+     * Every filter is cumulative (``AND``) and applied by the database, which then
+     * sorts the whole result set before the ``skip``/``limit`` pagination is
+     * applied, so a page always reflects the global ranking. The total number of
+     * matching projects is exposed through the ``X-Total-Count`` response header.
      */
     public static readProjectsSummaryProjectsSummaryGet<TComposable extends Composable = '$fetch', DefaultT extends ReadProjectsSummaryProjectsSummaryGetResponse = ReadProjectsSummaryProjectsSummaryGetResponse>(options: Options<TComposable, ReadProjectsSummaryProjectsSummaryGetData, ReadProjectsSummaryProjectsSummaryGetResponse, DefaultT>) {
         return (options.client ?? client).get<TComposable, ReadProjectsSummaryProjectsSummaryGetResponse | DefaultT, ReadProjectsSummaryProjectsSummaryGetError, DefaultT>({
@@ -676,6 +716,49 @@ export class Task {
     }
     
     /**
+     * Read Step Tasks
+     *
+     * Retrieve the paginated tasks of a step, with optional cumulative filters.
+     *
+     * Pagination mirrors the projects listing: ``skip``/``limit`` query params and
+     * the total number of matching tasks exposed through the ``X-Total-Count``
+     * response header.
+     *
+     * Args:
+     * step_id (int): The step whose tasks are listed.
+     * search (str): Optional text searched in name/instruction/documentation.
+     * search_mode (SearchMode): ``EXACT`` (SQL substring) or ``FUZZY`` (typo tolerant).
+     * search_fields (list[TaskSearchField]): Task fields the search targets
+     * (defaults to name/instruction/documentation when omitted).
+     * min_score (float): Minimum similarity score for fuzzy search.
+     * tasks_ids (list[int]): Optional restriction to a set of task ids.
+     * status (Status): Optional exact match on the task status.
+     * expiration (ExpirationFilter): Optional expiration restriction.
+     * created_from (datetime): Optional inclusive lower bound on the creation date.
+     * created_to (datetime): Optional inclusive upper bound on the creation date.
+     * updated_from (datetime): Optional inclusive lower bound on the update date.
+     * updated_to (datetime): Optional inclusive upper bound on the update date.
+     * annotation_user_email (str): Optional author of an OUT annotation of the task.
+     * annotation_status (Status): Optional status of an OUT annotation of the task.
+     * annotation_created_from (datetime): Optional lower bound on the annotation creation date.
+     * annotation_created_to (datetime): Optional upper bound on the annotation creation date.
+     * annotation_updated_from (datetime): Optional lower bound on the annotation update date.
+     * annotation_updated_to (datetime): Optional upper bound on the annotation update date.
+     * annotation_direction (InOutEnum): Direction (in/out, default out) of the annotations
+     * targeted by the annotation_* filters.
+     *
+     * Returns:
+     * list[TaskListPerStep]: The matching tasks for the requested page.
+     */
+    public static readStepTasksStepStepIdTasksGet<TComposable extends Composable = '$fetch', DefaultT extends ReadStepTasksStepStepIdTasksGetResponse = ReadStepTasksStepStepIdTasksGetResponse>(options: Options<TComposable, ReadStepTasksStepStepIdTasksGetData, ReadStepTasksStepStepIdTasksGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ReadStepTasksStepStepIdTasksGetResponse | DefaultT, ReadStepTasksStepStepIdTasksGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/step/{step_id}/tasks',
+            ...options
+        });
+    }
+    
+    /**
      * Create Task
      *
      * Create a new task.
@@ -729,6 +812,34 @@ export class Task {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/task/{task_id}/status',
             ...options
+        });
+    }
+    
+    /**
+     * Activate Tasks
+     *
+     * Activate a list of tasks.
+     *
+     * A DRAFT task becomes PENDING, a SKIPPED task is restored to its previous
+     * status along with its annotations.
+     *
+     * Args:
+     * tasks_ids (List[int]): The unique identifiers of the tasks to activate.
+     *
+     * Returns:
+     * List[TaskListDto]: The activated tasks.
+     * Raises:
+     * GroundControlException: If one of the tasks is not found.
+     */
+    public static activateTasksTasksActivatePatch<TComposable extends Composable = '$fetch', DefaultT extends ActivateTasksTasksActivatePatchResponse = ActivateTasksTasksActivatePatchResponse>(options: Options<TComposable, ActivateTasksTasksActivatePatchData, ActivateTasksTasksActivatePatchResponse, DefaultT>) {
+        return (options.client ?? client).patch<TComposable, ActivateTasksTasksActivatePatchResponse | DefaultT, ActivateTasksTasksActivatePatchError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/tasks/activate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     

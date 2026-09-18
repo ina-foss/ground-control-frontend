@@ -1,7 +1,19 @@
 <template>
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
+    <!-- Placed on the breadcrumb line (header is 70px tall) via fixed positioning -->
+    <div class="fixed right-2 top-25 
+    ">
+      <span class="pi pi-search absolute left-2 top-3 -translate-y-1/2 text-xs text-gray-400 dark:text-surface-500" />
+      <InputText
+        v-model="searchQuery"
+        type="text"
+        class="dashboard-search-input w-full items-center h-[33px] pl-9!"
+        :placeholder="t('project.searchPlaceholder')"
+        @input="onSearchInput"
+      />
+    </div>
     <div
-      :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
+      :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex gap-2 top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
       <label class="font-semibold p-2">{{ t('project.title') }}</label>
       <Select
         :key="$i18n.locale"
@@ -26,6 +38,13 @@
       <MoleculeProjectCard
         v-for="(project) in filteredProjects " :key="project.id" :project=project
         />
+
+      <div
+        v-if="status !== 'pending' && status !== 'error' && filteredProjects.length === 0"
+        class="col-span-full flex flex-col items-center justify-center gap-4 py-16 text-center"
+      >
+        <p class="text-lg font-semibold">{{ t('project.noResults') }}</p>
+      </div>
     </div>
     </div>
     <div class="w-full h-fit">
@@ -63,6 +82,7 @@
 </template>
 
 <script setup>
+import _ from 'lodash'
 import {useRefreshStore} from '../stores/refresh';
 import {storeToRefs} from 'pinia'
 import {Permission} from "../api/generate";
@@ -76,11 +96,19 @@ const {fetchProjects} = refreshStore
 const {getProjectNumber} = storeToRefs(refreshStore)
 const first = ref(0)
 const selectedStatus = ref(null);
+const searchQuery = ref('')
 const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 9)
 const { t,locale } = useI18n()
 // On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
-const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value),{server:false})
+const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value),{server:false})
 
+// Debounce the backend search so typing does not fire a request per keystroke.
+const runSearch = _.debounce(() => {
+  first.value = 0
+  refresh()
+}, 400)
+
+const onSearchInput = () => runSearch()
 const dashboardRef = ref()
 localStorage.setItem('breadcrumbItems', null);
 const { $application } = useService();
@@ -135,5 +163,14 @@ provide('refreshProject', refresh)
   border:red;
   font-size: 14px; /* Taille de texte personnalisée */
 }
+.dashboard-search-input.p-inputtext,
+.dashboard-search-input.p-inputtext:enabled:hover,
+.dashboard-search-input.p-inputtext:enabled:not(:placeholder-shown) {
+  border: 1px solid var(--grey-200);
+  border-radius: 6px;
+}
 
+.dashboard-search-input.p-inputtext:enabled:focus {
+  border: 1px solid var(--blue-800);
+}
 </style>

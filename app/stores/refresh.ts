@@ -33,19 +33,24 @@ export const useRefreshStore = defineStore('refresh', {
       this.data = newData
     },
     setProjectNumber(newNumber:number | null){
-      if(!newNumber) throw new TypeError("newNumber should be a valid number")
+      // 0 is a valid count (no projects), so only reject null/NaN.
+      if(newNumber == null || Number.isNaN(newNumber)) throw new TypeError(useNuxtApp().$i18n.t('error.refresh.invalidProjectNumber'))
       this.project_number = newNumber
     },
     setParameters(newParams: Partial<ProjectParametersResponse>) {
       this.strategy_parameters = { ...this.strategy_parameters, ...newParams }
     },
-    async fetchProjects(skip: number, limit: number) {
+    async fetchProjects(skip: number, limit: number, search?: string) {
       const default_limit = window.innerWidth > 1600 ? 20 : 16
       const { access_token } = storeToRefs(useAuth())
+      const trimmedSearch = search?.trim()
       const res = await client.get({
         query: {
           skip: skip ?? this.last_index,
           limit: limit ?? default_limit,
+          // Backend search by project name (title, priority field) / description.
+          // Omitted when empty so the default listing behaviour is preserved.
+          ...(trimmedSearch ? { search: trimmedSearch } : {}),
         },
         url: '/projects/summary',
         headers: { Authorization: `Bearer ${access_token.value}` },

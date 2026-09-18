@@ -54,6 +54,8 @@
   "project": {
     "title": "Projects",
     "statusPlaceholder": "Status",
+    "searchPlaceholder": "Search for a project...",
+    "noResults": "No project found",
     "newProject": "New project",
     "editProject": "Edit {title}",
     "status": {
@@ -78,6 +80,9 @@
     },
     "annotation":{
       "saveFailed": "An error occured. This annotation could not be saved."
+    },
+    "refresh":{
+      "invalidProjectNumber": "newNumber should be a valid number"
     }
   },
   "segmentation": {
