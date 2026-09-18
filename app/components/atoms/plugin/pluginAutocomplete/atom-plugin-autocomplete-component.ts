@@ -67,7 +67,7 @@ export default defineComponent({
       if (options){
         return options?.map(item => {
           let parsedImage ;
-          if(item.image){
+          if(item.image && item.image!=="None"){
             try {
               parsedImage = JSON.parse(item.image.replace(/'/g, '"'));
             } catch {
