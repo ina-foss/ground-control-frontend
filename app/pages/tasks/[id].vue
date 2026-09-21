@@ -169,22 +169,34 @@ const { data: annotations_in, status: status_in } = useLazyAsyncData(
   },
 );
 
+const lastGoodAnnotationsOut = ref<Awaited<
+  ReturnType<typeof Annotation.getAnnotationByTaskIdAnnotationsTaskIdGet>
+> | null>(null);
+
 const {
   data: annotations_out,
   status: pending_out,
   refresh: refresh_out,
 } = useAsyncData(
   'annotation_out',
-  async () =>
-    await Annotation.getAnnotationByTaskIdAnnotationsTaskIdGet({
-      path: {
-        task_id: data.value.id
-      },
-      query: {
-        user_email: route.query.email,
-        direction: "out"
-      }
-    }),
+  async () => {
+    try {
+      const res = await Annotation.getAnnotationByTaskIdAnnotationsTaskIdGet({
+        path: {
+          task_id: data.value.id
+        },
+        query: {
+          user_email: route.query.email?.toString(),
+          direction: "out"
+        }
+      });
+      lastGoodAnnotationsOut.value = res;
+      return res;
+    } catch (e) {
+      // if error, return the last positive response to keep `annotations_out` defined
+      return lastGoodAnnotationsOut.value;
+    }
+  },
   {
     server: false,
     immediate: false,
