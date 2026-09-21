@@ -18,15 +18,14 @@ export default class AuthService {
     private initializedOidc() {
         try {
             const config = getApplicationConfiguration()
-            // Base path for sub-path deployments (e.g. `/IAGC-801/`); `/` locally.
-            const base = getBasePath()
-            const origin = `${window.location.origin}${base.slice(0, -1)}`
+            const origin = window.location.origin
             const settings: UserManagerSettings = {
                 authority: `${config['authorityUrl']}`,
                 client_id: config['clientId'],
-                // `window.redirect_url` is only used to derive the base path;
-                // the OIDC callback must land on the `/auth` page, which runs
-                // `signinCallback()` to exchange the authorization code.
+                // Callback URIs stay at the origin root, independent of the
+                // base path, so the OIDC client only needs exact redirect URIs.
+                // Sub-path deployments announce their base to the serving proxy
+                // through a cookie instead (see `setBasePathCookie`).
                 redirect_uri: `${origin}/auth`,
                 silent_redirect_uri: `${origin}/silent-refresh`,
                 post_logout_redirect_uri: origin,
@@ -85,8 +84,17 @@ export default class AuthService {
         }
     }
 
+    // Lets the proxy route the root-level OIDC callbacks back to a sub-path
+    // deployment (e.g. `/IAGC-801/`). No-op when the app is served at `/`.
+    private setBasePathCookie() {
+        const base = getBasePath()
+        if (base === '/') return
+        document.cookie = `gc_base_path=${base}; path=/; max-age=300; SameSite=Lax`
+    }
+
     public signInRedirect(location: string) {
       if (window.location.search.search('state=') === -1) {
+        this.setBasePathCookie();
         return this.userManager.signinRedirect({url_state: location});
       }
     }
@@ -102,6 +110,7 @@ export default class AuthService {
           return Promise.resolve(null);
         }
         this.isRenewing = true;
+        this.setBasePathCookie();
         return this.userManager.signinSilent().catch((err) => {
           this.isRenewing = false;
           throw err;

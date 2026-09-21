@@ -16,8 +16,9 @@ declare global {
  * A single static build is served under an arbitrary prefix by an outer proxy
  * that strips the prefix before nginx. The prefix only survives in the browser
  * URL, so `app.baseURL` must be patched at runtime (see
- * `plugins/00.runtime-base-path.client.ts`) and the OIDC redirect URIs must
- * include it (see `auth-service.ts`).
+ * `plugins/00.runtime-base-path.client.ts`). The OIDC callbacks stay at the
+ * origin root; `auth-service.ts` hands the base to the proxy through a cookie
+ * so it can route them back to the right deployment.
  *
  * The base is derived from the deploy-injected `window.redirect_url` so no
  * extra injection point is needed. Falls back to `/` in local dev.
