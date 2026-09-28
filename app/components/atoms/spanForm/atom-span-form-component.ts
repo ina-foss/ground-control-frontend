@@ -141,6 +141,28 @@ export default defineNuxtComponent({
       * Callback after clicking on the "Confirmed" button
       */
      function handleConfirmationButton (){
+       showErrorMessage.value = false
+
+       // When delete modal, don't check for validation
+       if (deleteLayout.value) {
+         deleteSpan(currentSpan.value)
+         close()
+         return
+       }
+
+       const pluginCheck = pluginComponent.value?.checkPluginValues({check_all: isGroup.value}) ?? {}
+       //validation for virtual span case (check every plugin in the form with label)
+       const missingVirtualValue = isVirtual.value && (!virtualSpanCategory.value || !defaultLabel.value)
+       // validation for deletedNum when isForResearch is false (with suppression plugin selected)
+       const missingDeletedNum = !isForResearch.value && pluginComponent.value?.pluginSelected !== ''
+         && (nodesCount.value > 1 || !deletedNum.value || deletedNum.value === 0)
+
+       // Keep the form open and leave the span untouched when a value is missing
+       if (missingVirtualValue || missingDeletedNum || !Object.values(pluginCheck).every(value => value)) {
+         showErrorMessage.value = pluginCheck
+         return
+       }
+
        if(currentSpan.value)
        {
          const hasChanged = !_.isEqual(currentSpan.value.plugins, pluginValues)
@@ -150,39 +172,17 @@ export default defineNuxtComponent({
          if(hasChanged ||status !== undefined)
            currentSpan.value.verified = status === Status.VERIFIED
        }
-       showErrorMessage.value = false
 
-       // When delete modal, don't check for validation
-       if (deleteLayout.value) {
-         deleteSpan(currentSpan.value)
+       if (isGroup.value) {
+         createGroup()
+       } else if(isVirtual.value){
+         createSpanVirtuel()
        }
-       else if (
-         //validation for virtual span case (check every plugin in the form with label)
-         (isVirtual.value && (!virtualSpanCategory.value ||  !defaultLabel.value) )
-        ||
-         !Object.values(pluginComponent.value.checkPluginValues({check_all: isGroup.value}) ?? {} ).every(value=>value)
-         ||
-         // validation for deletedNum when isForResearch is false (with suppression plugin selected)
-         (!isForResearch.value  && pluginComponent.value?.pluginSelected !== '' &&  (nodesCount.value > 1
-           || !deletedNum.value || deletedNum.value === 0))
-       ) {
-         showErrorMessage.value = pluginComponent.value.checkPluginValues({check_all: isGroup.value})
+       else {
+         createSpan()
        }
-       else{
-         if (isGroup.value) {
-           createGroup()
-         } else if(isVirtual.value){
-           createSpanVirtuel()
-         }
-           else {
-           createSpan()
-         }
-           emit('update:spansChanged', true)
-           close()
-       }
-
-       // Close the modal if no error
-       if(!showErrorMessage.value) close()
+       emit('update:spansChanged', true)
+       close()
      }
 
 

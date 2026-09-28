@@ -101,16 +101,16 @@ export default defineComponent({
 
 
     function checkPluginValues(checkPluginOption?){
-     const result =  tidiedPluginList.value[zone]?.reduce((acc,plugin) => {
+     const result =  tidiedPluginList.value[zone.value]?.reduce((acc,plugin) => {
         const pluginCheck = ( !plugin.display_config?.required_value && !plugin.display_config?.main_plugin) && !checkPluginOption?.check_all || (Boolean(pluginValues[readPluginValues(plugin)]?.length) && pluginValues[readPluginValues(plugin)][0] )
         acc[plugin.name] = pluginCheck // store check value for main plugins
         plugin.children?.filter(child=>plugin.available_plugins?.[pluginValues[readPluginValues(plugin)]?.[0]?.ext_id] == child.name).forEach((child)=>{
-         const childCheck = !child.display_config?.required_value ||  Boolean(pluginValues[readPluginValues(child)].length)
+         const childCheck = !child.display_config?.required_value ||  Boolean(pluginValues[readPluginValues(child)]?.length)
          acc[child.name] = childCheck // store check value for current child plugin
         })
         return acc
       },{})
-      return result
+      return result ?? {}
     }
 
     function pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, resultForProperty) {
@@ -169,9 +169,23 @@ export default defineComponent({
       return result
     }
 
+    /**
+     * Refresh the error map with the new state of {pluginName}.
+     * The check of the other plugins is recomputed so each label keeps its own error state,
+     * and the whole error is cleared as soon as every plugin is valid.
+     */
+    function refreshErrorState(pluginName: string, isValid: boolean){
+      const errors = { ...checkPluginValues(), [pluginName]: isValid }
+      showErrorMessage.value = Object.values(errors).every(Boolean) ? false : errors
+    }
+
     function pluginChangeValue(plugin: PluginWithIdDto,event){
-      if( (plugin.display_config.main_plugin || plugin.display_config.required_value || PickErrorByPlugin(plugin.name, false) ) && event.length != 0 && event[0] != null ) showErrorMessage.value = false
-      else if( (plugin.display_config.main_plugin  || plugin.display_config.required_value ) && ( event.length == 0 || event[0] == null)) showErrorMessage.value = true
+      const isEmptyValue = !event?.length || event[0] == null
+      const isRequired = Boolean(plugin.display_config?.main_plugin || plugin.display_config?.required_value)
+      // A required value that has just been removed must show the error right away,
+      // without waiting for the user to click on the confirmation button
+      if( isRequired ) refreshErrorState(plugin.name, !isEmptyValue)
+      else if( !isEmptyValue && PickErrorByPlugin(plugin.name, false) ) refreshErrorState(plugin.name, true)
     }
 
 

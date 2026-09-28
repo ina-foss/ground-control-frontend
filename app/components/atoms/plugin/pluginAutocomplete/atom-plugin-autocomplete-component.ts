@@ -214,7 +214,7 @@ export default defineComponent({
       }
     });
     onBeforeUnmount(() => {
-      debouncedSearch.cancel()
+      throttledSearch.cancel()
       const inputEl = getOwnInputEl()
       if (inputEl) {
         inputEl.removeEventListener('keydown', keydownHandler, { capture: true })
