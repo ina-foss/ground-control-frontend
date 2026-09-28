@@ -3,7 +3,9 @@
     class="h-[70px] w-full flex items-center gap-2 px-3 border-b border-[#EDEDED] justify-between bg-white dark:bg-surface-800 z-[1]"
   >
     <div class="flex items-center">
-      <AtomLogo size="md" />
+      <NuxtLink class="self-center" :to="localePath('/dashboard')">
+        <AtomLogo size="md" />
+      </NuxtLink>
       <div>
         <NuxtLink class="self-center text-title text-3xl font-black p-6 pr-2" :to="localePath('/dashboard')">Ground Control</NuxtLink>
       </div>

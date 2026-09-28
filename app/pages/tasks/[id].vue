@@ -194,6 +194,7 @@ const {
       return res;
     } catch (e) {
       // if error, return the last positive response to keep `annotations_out` defined
+      console.warn(`The annotation fetch failed : ${e}. It will use the last saved version of the annotation still in memory`)
       return lastGoodAnnotationsOut.value;
     }
   },

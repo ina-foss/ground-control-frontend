@@ -1,7 +1,7 @@
 <template>
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
     <!-- Placed on the breadcrumb line (header is 70px tall) via fixed positioning -->
-    <div class="fixed right-2 top-25 
+    <div class="fixed right-2 top-25
     ">
       <span class="pi pi-search absolute left-2 top-3 -translate-y-1/2 text-xs text-gray-400 dark:text-surface-500" />
       <InputText
@@ -98,9 +98,9 @@ const first = ref(0)
 const selectedStatus = ref(null);
 const searchQuery = ref('')
 const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 9)
-const { t,locale } = useI18n()
+const { t } = useI18n()
 // On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
-const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value),{server:false})
+const {data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value),{server:false})
 
 // Debounce the backend search so typing does not fire a request per keystroke.
 const runSearch = _.debounce(() => {

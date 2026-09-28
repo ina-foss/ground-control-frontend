@@ -18,7 +18,7 @@ export default class AuthService {
     private initializedOidc() {
         try {
             const config = getApplicationConfiguration()
-            const origin = window.location.origin
+            const origin = globalThis.location.origin
             const settings: UserManagerSettings = {
                 authority: `${config['authorityUrl']}`,
                 client_id: config['clientId'],
@@ -48,7 +48,7 @@ export default class AuthService {
 
           // Détecte que le token a expiré (fail du silent renew)
           this.userManager.events.addAccessTokenExpired(() => {
-             
+
             console.warn("⛔ Token expiré et non renouvelé !");
             this.isRenewing = false;
           });
