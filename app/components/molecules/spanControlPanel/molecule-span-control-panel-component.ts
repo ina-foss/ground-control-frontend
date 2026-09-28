@@ -24,21 +24,11 @@ export default defineComponent({
     const {isAnnotationEditable, isEvaluatedSpan } = props
     const { t } = useI18n()
 
-    const { getStepSettings } = storeToRefs(useRefreshStore())
+    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextMenuOptions,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,contextMenuModel, openSpanMenu,openReadMenu,getContextMenuAvailableOptions} = useSpanService()
 
-    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextMenuOptions,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,contextMenuModel, openSpanMenu,openReadMenu,contextMenuReadOptions} = useSpanService()
-
-    const availableContexteMenuOptions = computed(() => {
-      return (isAnnotationEditable ? contextMenuOptions.value : contextMenuReadOptions.value)
-      .filter((option) => {
-            return getStepSettings.value?.actions?.includes(option.permission)
-        })
-
-    })
-
+    const availableContexteMenuOptions = getContextMenuAvailableOptions(isAnnotationEditable)
 
     const { unixToTimestamp } = useService().$application
-
 
     const { pluginList } = storeToRefs(usePluginStore())
     const { getPluginList, getAllPluginOptionList } = usePluginStore()

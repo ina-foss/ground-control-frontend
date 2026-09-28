@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction } from '~/api/generate'
+import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction, type SpanSettings } from '~/api/generate'
 import {useOptions} from '~/stores/annotation-options'
 import {usePluginStore} from "~/stores/plugins";
 import {computeColorByLabel, useI18n} from '#imports'
@@ -54,7 +54,7 @@ function createSpanService (){
   const segmentForm = ref()
   const spansChanged = ref(false)
   const {getStepSettings} = storeToRefs(useRefreshStore())
-
+  const settings = computed<SpanSettings | undefined>(()=>getStepSettings.value)
 
   // Tags appended to the DOM but not positioned yet, see `scheduleOverlapPass`
   const pendingTags = new Set<HTMLDivElement>()
@@ -84,6 +84,14 @@ function createSpanService (){
   ])
 
   const contextMenuReadOptions = ref([{label:  t('contextMenu.showProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})}])
+
+  function getContextMenuAvailableOptions(isAnnotationEditable: boolean = true){
+    return (isAnnotationEditable ? contextMenuOptions.value : contextMenuReadOptions.value)
+      .filter((option) => {
+        return !option.permission || settings.value?.actions?.includes(option.permission)
+      })
+  }
+
   const contextControlPanelMenuOptions = ref([{label: t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value})},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value,suppression: true}) }])
 
   const contextMenuOptionsSegment = ref([{
@@ -1038,7 +1046,7 @@ function createSpanService (){
   }
 
   return{
-    focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, selectionCallback, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
+    getContextMenuAvailableOptions, focusGroup, saveSpan, extractTextFromSpanNodes, dragData,showDragPin, reccursiveSibling, deleteSpan, loadSpan, newFocus, handleDrop, recordSpanId, spanForm, op, spanMenuSelected, applySpan, spanMenu, spanArray, selectionCallback, onDeleteSpan, spanClicked,linkMode, labelSelected,isForResearch,deletedNum,
     affectPluginValues, initPluginValues, pluginValues,contextMenuOptions, mainPluginId, createSpanColorPalette,readPluginValues,mainPluginIndex,createdPluginOptionsList,contextControlPanelMenuOptions, contextMenuOptionsSegment, spanControlPanelMenu, spanControlPanelMenuSegment, appendAllSpansToDOM, isSpan, isSpanGroup, isVirtualSpan,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,hideDragPin,
     spansChanged, resetSpansChanged, applySpanNoColor, segmentForm,tagContextMenuEvent,tagContextMenuSpan,contextMenuModel,openSpanMenu,tagOverlayPanel,contextMenuReadOptions,openReadMenu
   }

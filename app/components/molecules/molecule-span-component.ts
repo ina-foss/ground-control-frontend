@@ -32,24 +32,21 @@ export default defineComponent({
     const { unixToTimestamp } = $application
     const store = useOptions()
     const { options } = storeToRefs(store)
-    const {getStepSettings } = storeToRefs(useRefreshStore())
 
     let $amalia : Promise<AmaliaPlayerService> | AmaliaPlayerService
 
-    const settings = computed<SpanSettings | undefined>(()=>getStepSettings.value)
 
     const playerTime = ref()
     let intervalCheckTime : NodeJS.Timeout
 
-    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, selectionCallback, onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged,contextMenuReadOptions} = useSpanService()
+    const blockArray = ref<HTMLDivElement|null>(null)
+    const listSegment = computed(() => blockArray.value?.children)
+    const {locals} = inject('span')
+    const isAnnotationEditable = inject('isAnnotationEditable')
 
-    const availableContexteMenuOptions = computed(() => {
-      return (isAnnotationEditable.value ? contextMenuOptions.value : contextMenuReadOptions.value)
-      .filter((option) => {
-            return settings.value?.actions?.includes(option.permission)
-        })
+    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, selectionCallback, onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged ,contextMenuReadOptions,getContextMenuAvailableOptions} = useSpanService()
 
-    })
+    const availableContexteMenuOptions = getContextMenuAvailableOptions(isAnnotationEditable.value)
 
     onMounted(async()=>{
       $amalia = await usePlayer()
@@ -70,10 +67,6 @@ export default defineComponent({
       emit('update:spansChanged', true)
     })
 
-    const blockArray = ref<HTMLDivElement|null>(null)
-    const listSegment = computed(() => blockArray.value?.children)
-    const {locals} = inject('span')
-    const isAnnotationEditable = inject('isAnnotationEditable')
 
     const aggregatedLocals = computed(() => {
       const result : any = []
