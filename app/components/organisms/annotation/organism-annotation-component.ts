@@ -197,9 +197,9 @@ export default defineComponent({
     const locals = computed(() => {
       if (!allFetched.value) return []
       const block = getMetadataBlock(result.value, typeBlock.value)
-
+      const globalSummaryTiltle = annotationsIn.value?.[0]?.result?.data.find((obj) => obj.type == typeBlock.value )?.metadata?.task_request_data?.title
       const globalSummary = block?.localisation?.[0]?.data?.text[0] && block?.localisation?.[0]?.type == "global-summary"
-        ? [normalizeAndSplit(block?.localisation?.[0],block?.label||"")]
+        ? [normalizeAndSplit(block?.localisation?.[0],globalSummaryTiltle||block?.label||"")]
         : []
 
       const subLocs = _.sortBy(
@@ -209,7 +209,7 @@ export default defineComponent({
 
       return [...globalSummary, ...subLocs]
     })
-
+    
     const result = computed(() => {
       if(allFetched.value){
       return (annotationInfo.value == null)
