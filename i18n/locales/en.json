@@ -49,7 +49,8 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "refreshToken": "Refresh token",
-    "logout": "Logout"
+    "logout": "Logout",
+    "version": "Version"
   },
   "project": {
     "title": "Projects",

@@ -9,7 +9,6 @@
       <main class="flex-grow w-full text-text bg-secondary overflow-hidden h-full">
         <slot />
       </main>
-      <MoleculeFooter />
     </div>
   </div>
 </template>
@@ -19,7 +18,6 @@
 <script setup>
 import MoleculeHeader from '~/components/molecules/MoleculeHeader.vue';
 import AtomBreadcrumbs from "~/components/atoms/AtomBreadcrumbs.vue";
-import MoleculeFooter from "~/components/molecules/MoleculeFooter.vue";
 </script>
 
 <style >

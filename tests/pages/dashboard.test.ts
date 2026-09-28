@@ -1,7 +1,6 @@
 import {expect, describe, it,vi }  from 'vitest'
 import Dashboard from '../../app/pages/dashboard.vue'
 import MoleculeProjectCard from '~/components/molecules/MoleculeProjectCard.vue'
-import MoleculeFooter from '~/components/molecules/MoleculeFooter.vue'
 import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { Paginator, Select, Skeleton} from 'primevue'
