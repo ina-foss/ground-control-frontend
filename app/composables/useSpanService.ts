@@ -1005,9 +1005,7 @@ function createSpanService (){
     event.stopPropagation()
     tagOverlayPanel.value?.hide()
     spanMenuSelected.value = span.id
-    contextMenuReadOptions.value = span?.type == 'segment'
-        ? contextMenuOptionsSegment.value
-        : contextMenuReadOptions.value
+    contextMenuReadOptions.value = contextMenuReadOptions.value
     spanControlPanelMenu.value.show(event)
   }
 
