@@ -1,7 +1,7 @@
 import { acceptHMRUpdate, defineStore } from "pinia";
 import type { User } from "oidc-client-ts";
 import { computed } from "vue";
-import { Permission, Users, type RoleResponse } from "~/api/generate";
+import { Permission, type RoleResponse } from "~/api/generate";
 
 export const useAuth = defineStore("auth", () => {
   const authUser = ref<User | null>(null);
@@ -40,9 +40,9 @@ export const useAuth = defineStore("auth", () => {
   };
 
   // Renseigne les rôles applicatifs en les récupérant de la BDD.
-  const setDbRoles = async () => {
-    dbRoles.value =  await Users.getUserRolesUsersEmailRolesGet({path:{email:userEmail.value}})
-    rolesLoadedAt.value = Date.now();
+  const setDbRoles = () => {
+      dbRoles.value = (authUser.value?.profile?.roles as RoleResponse[] | undefined) ?? [];
+      rolesLoadedAt.value = Date.now();
   };
 
   // Vérifie si l'utilisateur possède le rôle / la permission donné.
