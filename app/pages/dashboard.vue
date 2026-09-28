@@ -163,6 +163,11 @@ provide('refreshProject', refresh)
   border:red;
   font-size: 14px; /* Taille de texte personnalisée */
 }
+.p-step-active .p-step-title{
+  color:var(--grey-900);
+  font-weight: 700;
+  font-size: 14px;
+}
 .dashboard-search-input.p-inputtext,
 .dashboard-search-input.p-inputtext:enabled:hover,
 .dashboard-search-input.p-inputtext:enabled:not(:placeholder-shown) {

@@ -155,6 +155,7 @@
       "descriptionPlaceholder": "Entrez la description du projet"
     },
     "settings": {
+      "intro": "Entrez les paramètres de stratégie",
       "redundancy": "Redondance",
       "coverage": "Couverture des tâches",
       "maxTasks": "Max tâche par personne",
@@ -164,7 +165,17 @@
     "steps": {
       "available": "Disponibles",
       "selected": "Sélectionnés",
-      "presences": "Présents"
+      "presences": "Présents",
+      "alreadyPresent": "Déja présent",
+      "selectTypeOfStep":"Sélectionner un ou plusieurs types pour cette étape",
+      "spanType":{
+        "title": "Span",
+        "spanMode": "Mode de span",
+        "spanModeOptions": {
+          "mono": "Mono",
+          "multi": "Multi"
+        }
+      }
     }
   },
   "spanControlPanel": {

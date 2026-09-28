@@ -155,6 +155,7 @@
       "descriptionPlaceholder": "Enter the project description"
     },
     "settings": {
+      "intro": "Enter the policy settings.",
       "redundancy": "Redundancy",
       "coverage": "Task coverage",
       "maxTasks": "Max tasks per person",
@@ -164,7 +165,17 @@
     "steps": {
       "available": "Available",
       "selected": "Selected",
-      "presences": "Presences"
+      "presences": "Presences",
+      "alreadyPresent": "Already present",
+      "selectTypeOfStep":"Select one or more types for this step",
+      "spanType":{
+        "title": "Span",
+        "spanMode": "Span mode",
+        "spanModeOptions": {
+          "mono": "Mono",
+          "multi": "Multi"
+        }
+      }
     }
   },
   "spanControlPanel": {
