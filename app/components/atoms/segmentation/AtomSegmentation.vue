@@ -35,7 +35,7 @@ v-tooltip.bottom="{ value: title, showDelay: 400, class: 'single-line-tooltip' }
                       <p  class="text-ellipsis font-bold line-clamp-2"> {{title }} </p>
 
                   </div>
-                  <Button v-if="isAnnotationEditable" class="min-w-[33px] "  icon="pi pi-pencil" severity="contrast" text @click="editTitle = true" />
+                  <Button v-if="isAnnotationEditable && annotation_type == AnnotationType.SEGMENTATION" class="min-w-[33px] "  icon="pi pi-pencil" severity="contrast" text @click="editTitle = true" />
                 </div>
                 <AtomPluginBlock
 v-model:plugin-values="pluginValues" :topic-index="topicIndex" :is-topic-first-segment="isTopicFirstSegment"
@@ -48,7 +48,7 @@ v-model:plugin-values="pluginValues" :topic-index="topicIndex" :is-topic-first-s
                 <b>Ignoré</b>
               </div>
             </div>
-            <div v-if="!showSecondaryButtons">
+            <div v-if="showSecondaryButtons">
               <Button class="min-w-[33px] " icon="pi pi-ellipsis-h" severity="contrast" text :disabled="!isAnnotationEditable" @click="dialogVisible = true" />
               <Button severity="contrast" icon="pi pi-ban" text @click="emit('deactivateTopic', { index: index })" />
               <Button severity="contrast" icon="pi pi-check" text @click="emit('activateTopic', { index: index })" />

@@ -15,6 +15,13 @@ declare interface VideoElements {
     editEnd: HTMLElement | null;
 }
 
+declare interface SegmentEditElements {
+  annotate: boolean
+  updateTime: boolean,
+  remove: boolean,
+  split: boolean
+}
+
 declare interface Segment {
   start: number | Date,
   end: number | Date,
@@ -23,11 +30,7 @@ declare interface Segment {
   group: string,
   subgroup: string,
   style: string,
-  editable:{
-    updateTime: boolean,
-    remove: boolean,
-    split: boolean
-  },
+  editable:SegmentEditElements,
   plugins?: Record<string,PluginAutocompleteValueDto[]>
 }
 
@@ -40,11 +43,7 @@ declare interface GroupSegment {
   is_verifiable?: boolean,
   subgroupStack: boolean,
   subgroupOrder: string,
-  editable?:{
-    updateTime: boolean,
-    remove: boolean,
-    split: boolean
-  },
+  editable?: SegmetnEditElements,
 }
 
 declare interface AmaliaSegment {

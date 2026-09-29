@@ -131,7 +131,7 @@ export default defineComponent({
           }
         }
 
-        if(segment){
+        if(segment && timelineManager.plugins.isThisGroupAnnotable(segment.group)){
           const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
           if(pluginsToShow?.length) currentGroupPlugins.value = pluginsToShow
           else currentGroupPlugins.value = undefined

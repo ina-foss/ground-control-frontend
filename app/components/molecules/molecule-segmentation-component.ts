@@ -112,7 +112,7 @@ export default defineComponent({
       applyEdgeShift(start, end)
 
       // check if topics still exists
-      if( !topics.includes(currentTopic) || !topics.includes(nextTopic)){
+      if( nextTopic && ( !topics.includes(currentTopic) || !topics.includes(nextTopic))){
           console.warn('moving edge should not delete topic')
           $handleApiError({message:t('segmentation.moveEdges.errors.cannotRemoveTopic'),title:t('error.title.impossibleShift')})
 

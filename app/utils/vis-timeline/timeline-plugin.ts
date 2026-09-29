@@ -40,6 +40,11 @@ export default class TimelinePlugin {
       ?.remove;
   }
 
+  isThisGroupAnnotable = (id?: string) => {
+    return this.groupArray.find((g) => g.id == id)?.editable
+      ?.annotate;
+  }
+
   isThisGroupSplittable = (id: string) => {
     return this.groupArray.find((g) => g.id == id)?.editable
       ?.split;
@@ -93,17 +98,8 @@ export default class TimelinePlugin {
         if (b?.display_config?.order == null) return -1;
         return a?.display_config?.order - b?.display_config?.order;
       })
-      .map((plugin) => ({
-        id: plugin.data_property,
-        content: plugin.display_config?.label,
-        default_value: plugin.display_config?.default_value,
-        editable: plugin.display_config?.editable,
-        style: plugin.display_config?.style ?? "",
-        subgroupStack: plugin.display_config?.stack ?? false,
-        subgroupOrder: plugin.display_config?.stack
-          ? 'start'
-          : undefined,
-      }));
+      .map((plugin) => this.createSaticPluginGroup(plugin)
+      );
     const dynamicPlugin = this.plugins
       .find(p=> p.display_config?.autobind)
     if(dynamicPlugin){
@@ -111,18 +107,7 @@ export default class TimelinePlugin {
         .filter((segment:Segment)=> !staticGroupArray.map(p=>p.id).includes(segment.group)  )
         .reduce(( acc: GroupSegment[] , segment ) => {
           if(!acc.map(p=>p?.id).includes(segment.group)){
-            acc.push(        {
-              id: segment.group,
-              content: segment.label,
-              editable: dynamicPlugin.display_config?.editable,
-              autobind: undefined,
-              style: (dynamicPlugin.display_config?.style ?? ""),
-              default_value: dynamicPlugin.display_config?.default_value,
-              subgroupStack: dynamicPlugin.display_config?.stack ?? false,
-              subgroupOrder: dynamicPlugin.display_config?.stack
-                ? 'start'
-                : undefined,
-          })
+            acc.push(  this.createDynamicPluginGroup(segment, dynamicPlugin))
         }
             return acc
       },[])
@@ -133,6 +118,47 @@ export default class TimelinePlugin {
     this.groupArray = staticGroupArray
     return staticGroupArray
   }
+
+  createSaticPluginGroup = (
+    plugin: PluginWithIdDto
+  ) => ({
+    id: plugin.data_property,
+    content: plugin.display_config?.label,
+    default_value: plugin.display_config?.default_value,
+    editable: this.segmentActionFactory(plugin.display_config?.editable as Partial<SegmentEditElements>),
+    style: plugin.display_config?.style ?? "",
+    subgroupStack: plugin.display_config?.stack ?? false,
+    subgroupOrder: plugin.display_config?.stack
+      ? 'start'
+      : undefined,
+  })
+
+  createDynamicPluginGroup = (
+    segment: Segment,
+    dynamicPlugin: PluginWithIdDto
+  ) => ({
+    id: segment.group,
+    content: segment.label,
+    editable: this.segmentActionFactory(dynamicPlugin.display_config?.editable as Partial<SegmentEditElements>),
+    autobind: undefined,
+    style: (dynamicPlugin.display_config?.style ?? ""),
+    default_value: dynamicPlugin.display_config?.default_value,
+    subgroupStack: dynamicPlugin.display_config?.stack ?? false,
+    subgroupOrder: dynamicPlugin.display_config?.stack
+      ? 'start'
+      : undefined,
+  })
+
+  segmentActionFactory(values?: Partial<SegmentEditElements>): SegmentEditElements {
+    return {
+            annotate: true,
+            updateTime: true,
+            split: true,
+            remove: false,
+            ...values
+          }
+  }
+
 
   /**
   * @brief Resolve a group id into its plugin's `data_property`.
