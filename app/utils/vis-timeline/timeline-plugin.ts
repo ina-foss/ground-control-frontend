@@ -84,13 +84,31 @@ export default class TimelinePlugin {
       })
     }
 
+  createTimelineGroupItem(plugin:PluginWithIdDto): GroupSegment{
+
+    return {
+        id: plugin.data_property ?? '' ,
+        content: plugin.display_config?.label ?? undefined,
+        default_value: plugin.display_config?.default_value ?? undefined,
+        editable: plugin.display_config?.editable as EditableSegmentRules ,
+        order: plugin.display_config?.order ?? null,
+        style: plugin.display_config?.style as string ?? "",
+        subgroupStack: plugin.display_config?.stack as boolean ?? false,
+        subgroupOrder: plugin.display_config?.stack
+          ? 'start'
+          : undefined,
+    }
+  }
+
   /**
   * @brief Build the vis-timeline group definitions from the plugin list.
   * Groups are ordered by their `display_config.order` (plugins without an order
   * are pushed to the end) and mapped to the group shape the timeline expects.
   **/
   configureTimelineGroupFromPlugin = (initialItems?: Segment[]) => {
-   let staticGroupArray : GroupSegment[] = this.plugins
+
+    // find all the static plugins
+    let staticGroupArray : GroupSegment[] = this.plugins
       .filter(p=> !p.display_config?.autobind)
       .sort((a, b) => {
         if ( a?.display_config?.order == null && b?.display_config?.order == null) return 0;
@@ -105,7 +123,7 @@ export default class TimelinePlugin {
     if(dynamicPlugin){
       const dynamicGroupArray = initialItems
         .filter((segment:Segment)=> !staticGroupArray.map(p=>p.id).includes(segment.group)  )
-        .reduce(( acc: GroupSegment[] , segment ) => {
+        .reduce(( acc: GroupSegment[] , segment: Segment  ) => {
           if(!acc.map(p=>p?.id).includes(segment.group)){
             acc.push(  this.createDynamicPluginGroup(segment, dynamicPlugin))
         }

@@ -34,15 +34,16 @@ declare interface Segment {
   plugins?: Record<string,PluginAutocompleteValueDto[]>
 }
 
+
 declare interface GroupSegment {
   id: string,
   order: number?,
   content?: string,
-  default_value: string,
+  default_value?: string,
   style?: string,
   is_verifiable?: boolean,
   subgroupStack: boolean,
-  subgroupOrder: string,
+  subgroupOrder?: string,
   editable?: SegmetnEditElements,
 }
 

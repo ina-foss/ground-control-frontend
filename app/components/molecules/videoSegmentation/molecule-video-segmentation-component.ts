@@ -9,6 +9,7 @@ import {extractVideoSegments, convertDatasetToAmalia, toMs} from '~/utils/vis-ti
 import {SegmentNotFoundError} from '~/utils/errors/errors'
 import type {TimelineEventPropertiesResult} from "vis-timeline/standalone"
 import { createTimelineHelper, type TimelineHelper } from '~/helpers/timelineHelper';
+import type { VideoSegmentationSettings } from '~/api/generate';
 
 export default defineComponent({
   name: 'MoleculeVideoSegmentation',
@@ -29,6 +30,8 @@ export default defineComponent({
     const currentGroupPlugins = ref<PluginWithIdDto[]>([])
     const {$application} = useService()
     const {unixToTimestamp} = $application
+    const {getStepSettings} = storeToRefs(useRefreshStore())
+    const settings = computed<VideoSegmentationSettings | undefined>(()=>getStepSettings.value)
 
     onUnmounted(() => {
       resetTimeline();
@@ -114,7 +117,7 @@ export default defineComponent({
 
         // decide to wether or not add item
 
-        if(!segment &&  (timelineManager.plugins.isThisGroupBlank(event.group) || timelineManager.plugins.isThisGroupAdd(event.group) ) ) {
+        if(!segment &&  (timelineManager.plugins.isThisGroupBlank(event.group) && timelineManager.plugins.isThisGroupAdd(event.group) ) ) {
           try{
             const id = timelineManager.items.add({
               start: event.time.getTime(),
@@ -131,7 +134,8 @@ export default defineComponent({
           }
         }
 
-        if(segment && timelineManager.plugins.isThisGroupAnnotable(segment.group)){
+        // Show the modal only if the options is enable step-wide
+        if(segment && !settings.value?.quick_create  && timelineManager.plugins.isThisGroupAnnotable(segment.group) ){
           const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
           if(pluginsToShow?.length) currentGroupPlugins.value = pluginsToShow
           else currentGroupPlugins.value = undefined

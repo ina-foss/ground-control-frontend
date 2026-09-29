@@ -2535,6 +2535,12 @@ export type VideoSegmentationSettings = {
      * Comments
      */
     comments?: boolean;
+    /**
+     * Quick Create
+     *
+     * Allow to create segment without automatically opening its modal
+     */
+    quick_create?: boolean;
 };
 
 /**
