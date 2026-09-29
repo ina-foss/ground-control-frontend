@@ -52,6 +52,10 @@ export default defineComponent({
       return allOptions.value.some(option=>option.group)
     })
 
+    const isCountVisibile = computed(()=>{
+      return plugin.value?.display_config?.count_visibility
+    })
+
     const groupByOptions =  computed(()=>_.groupBy(allOptions.value,"group"))
 
     const pluginValue = computed({
@@ -101,7 +105,8 @@ export default defineComponent({
       customizedLabel,
       error,
       t,
-      isAnnotationEditable
+      isAnnotationEditable,
+      isCountVisibile
     }
   },
 })

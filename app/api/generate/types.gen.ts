@@ -2481,6 +2481,20 @@ export const SpanMode = { MONO: 'mono', MULTI: 'multi' } as const;
 export type SpanMode = typeof SpanMode[keyof typeof SpanMode];
 
 /**
+ * SpanUI
+ *
+ * Enum for span UI
+ */
+export const SpanUi = { CLASSIC: 'classic', NEW: 'new' } as const;
+
+/**
+ * SpanUI
+ *
+ * Enum for span UI
+ */
+export type SpanUi = typeof SpanUi[keyof typeof SpanUi];
+
+/**
  * SpanSettings
  */
 export type SpanSettings = {
@@ -2491,6 +2505,10 @@ export type SpanSettings = {
      */
     comments?: boolean;
     mode?: SpanMode;
+    /**
+     * The UI to use for the span step.
+     */
+    ui?: SpanUi;
     metadata?: SpanMetadata;
     /**
      * Actions

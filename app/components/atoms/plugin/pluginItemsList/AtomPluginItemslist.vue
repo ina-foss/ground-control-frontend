@@ -44,7 +44,7 @@
                      :class="Object.keys(groupByOptions).length <= 2 ? 'flex-1' : 'flex-1 max-w-[33%]'" >
         <group-name class="flex justify-between items-center">
           <p>{{name ?? plugin.display_config.label }}</p>
-          <span class="bg-disabled rounded-full p-3 text-sm/2">{{group.length}}</span>
+          <span v-if="isCountVisibile" class="bg-disabled rounded-full p-3 text-sm/2">{{group.length}}</span>
         </group-name>
         <group-options-wrapper class="flex flex-col gap-3" >
           <ToggleButton
