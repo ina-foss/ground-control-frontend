@@ -72,7 +72,14 @@
     "assignedTasksSoon": "New tasks will be assigned to you soon.",
     "finishConfirmTitle": "Are you sure you want to finish this project?",
     "archiveConfirmTitle": "Are you sure you want to archive this project?",
-    "tasksInProgress": "{count} task in progress| {count} tasks in progress"
+    "tasksInProgress": "{count} task in progress| {count} tasks in progress",
+    "sortBy": "Sort by:",
+    "sort": {
+      "recent": "Most recent",
+      "oldest": "Oldest",
+      "nameAsc": "Name A → Z",
+      "nameDesc": "Name Z → A"
+    }
   },
   "error":{
     "title": {

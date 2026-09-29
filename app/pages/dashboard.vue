@@ -1,8 +1,8 @@
 <template>
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
     <!-- Placed on the breadcrumb line (header is 70px tall) via fixed positioning -->
-    <div class="fixed right-2 top-25
-    ">
+     <div class="flex fixed right-2 top-25 gap-3">
+    <div>
       <span class="pi pi-search absolute left-2 top-3 -translate-y-1/2 text-xs text-gray-400 dark:text-surface-500" />
       <InputText
         v-model="searchQuery"
@@ -11,6 +11,29 @@
         :placeholder="t('project.searchPlaceholder')"
         @input="onSearchInput"
       />
+    </div>
+    <div>
+      <Select
+        :key="`sort-${$i18n.locale}`"
+        v-model="selectedSort"
+        append-to="body"
+        :options="sortOptions"
+        option-label="label"
+        option-value="value"
+        class="w-fit items-center h-[33px]"
+      >
+        <template #value="{ value }">
+          <span class="text-[var(--grey-400)]">{{ t('project.sortBy')+' ' }} </span>
+          <span class="font-bold text-black">{{ sortOptions.find(o => o.value === value)?.label }}</span>
+        </template>
+        <template #option="{ option }">
+          <div class="flex items-center justify-between w-full gap-4">
+            <span class="font-bold">{{ option.label }}</span>
+            <i v-if="option.value === selectedSort" class="pi pi-check" />
+          </div>
+        </template>
+      </Select>
+    </div>
     </div>
     <div
       :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex gap-2 top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
@@ -21,7 +44,7 @@
         append-to="body"
         :options="status_map"
         option-label="label"
-        class="w-fit items-center h-[33px]"
+        class="w-fit items-center h-[33px] mr-2"
         :placeholder="t('project.statusPlaceholder')"
         show-clear
       />
@@ -88,9 +111,11 @@ import {storeToRefs} from 'pinia'
 import {Permission} from "../api/generate";
 import MoleculeProjectCard from "~/components/molecules/MoleculeProjectCard.vue";
 import {useStatusMap} from "~/helpers/statusMap";
+import {useProjectSort} from "~/composables/useProjectSort";
 import { useI18n } from '#imports'
 
 const status_map = useStatusMap();
+const { sortOptions, selectedSort, currentSort } = useProjectSort()
 const refreshStore = useRefreshStore()
 const {fetchProjects} = refreshStore
 const {getProjectNumber} = storeToRefs(refreshStore)
@@ -99,8 +124,15 @@ const selectedStatus = ref(null);
 const searchQuery = ref('')
 const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 9)
 const { t } = useI18n()
-// On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
-const {data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value),{server:false})
+const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value, {
+  sort_order: currentSort.value.sort_order,
+}),{server:false})
+
+// Reset to the first page when the sort changes, then refetch with the new order.
+watch(selectedSort, () => {
+  first.value = 0
+  refresh()
+})
 
 // Debounce the backend search so typing does not fire a request per keystroke.
 const runSearch = _.debounce(() => {

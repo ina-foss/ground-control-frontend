@@ -40,7 +40,7 @@ export const useRefreshStore = defineStore('refresh', {
     setParameters(newParams: Partial<ProjectParametersResponse>) {
       this.strategy_parameters = { ...this.strategy_parameters, ...newParams }
     },
-    async fetchProjects(skip: number, limit: number, search?: string) {
+    async fetchProjects(skip: number, limit: number, search?: string, sort?: { sort_order: string }) {
       const default_limit = window.innerWidth > 1600 ? 20 : 16
       const { access_token } = storeToRefs(useAuth())
       const trimmedSearch = search?.trim()
@@ -51,6 +51,7 @@ export const useRefreshStore = defineStore('refresh', {
           // Backend search by project name (title, priority field) / description.
           // Omitted when empty so the default listing behaviour is preserved.
           ...(trimmedSearch ? { search: trimmedSearch } : {}),
+          ...(sort ? { sort_order: sort.sort_order } : {}),
         },
         url: '/projects/summary',
         headers: { Authorization: `Bearer ${access_token.value}` },

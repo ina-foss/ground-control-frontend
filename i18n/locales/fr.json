@@ -72,7 +72,14 @@
     "assignedTasksSoon": "De nouvelles tâches vous seront bientôt attribuées.",
     "finishConfirmTitle": "Êtes-vous sûr de vouloir terminer ce projet ?",
     "archiveConfirmTitle": "Êtes-vous sûr de vouloir archiver ce projet ?",
-    "tasksInProgress": "{count} tâche en cours| {count} tâches en cours"
+    "tasksInProgress": "{count} tâche en cours| {count} tâches en cours",
+    "sortBy": "Trier par :",
+    "sort": {
+      "recent": "Plus récents",
+      "oldest": "Plus anciens",
+      "nameAsc": "Nom A → Z",
+      "nameDesc": "Nom Z → A"
+    }
   },
   "error":{
     "title": {

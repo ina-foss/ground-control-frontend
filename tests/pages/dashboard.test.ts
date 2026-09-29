@@ -150,7 +150,10 @@ describe('Paginator', () => {
     })
 
      it('should filter project on status', async ()=>{
-      const selectWrapper = wrapper.findComponent(Select)
+      // The dashboard now renders two Selects (sort + status filter); the status
+      // filter is the last one, so target it explicitly.
+      const selects = wrapper.findAllComponents(Select)
+      const selectWrapper = selects[selects.length - 1]
       await selectWrapper.setValue({label:'En attente', value: 'pending'})
 
       expect(wrapper.findAllComponents(MoleculeProjectCard).length).toBe(1)
