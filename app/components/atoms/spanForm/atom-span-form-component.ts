@@ -3,7 +3,7 @@ import AtomPluginItemslist from "../plugin/pluginItemsList/AtomPluginItemslist.v
 import {usePluginStore} from '~/stores/plugins'
 import {Status, useI18n} from '#imports'
 import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atom-dialog-filter-group-component";
-import { cleanText } from '~/utils/span';
+import { cleanText, isPluginValueRequired } from '~/utils/span';
 import AtomVerifyToggle from "~/components/atoms/verifyToggle/atom-verify-toggle-component";
 import {inject} from "vue";
 
@@ -33,9 +33,17 @@ export default defineNuxtComponent({
     )
     const {getPluginList} = storeToRefs(usePluginStore())
     const { selectComponent } = usePluginStore()
-    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor } = useSpanService()
+    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor,mainPlugin } = useSpanService()
     const defaultLabel = ref()
     const pluginComponent = ref()
+
+    /**
+     * Whether the span cannot be confirmed without a value on the main plugin.
+     * Driven by `display_config.is_required`, see {isPluginValueRequired}
+     */
+    const isMainPluginRequired = computed(()=>isPluginValueRequired(mainPlugin.value))
+    const mainPluginValue = computed(()=> mainPluginIndex.value ? pluginValues[mainPluginIndex.value] : undefined)
+    const isMainPluginValueEmpty = computed(()=> !mainPluginValue.value?.length || mainPluginValue.value[0] == null)
 
     const showContext = computed(()=>nodes.value.length == 0)
     const isGroup = computed(()=>isSpanGroup(currentSpan.value))
@@ -136,6 +144,18 @@ export default defineNuxtComponent({
       event.preventDefault()
       handleConfirmationButton()
     }
+    /**
+     * Give up the span being edited: an already annotated span is removed, while a span still
+     * being created is simply dropped - it only lands in {spanArray} once confirmed.
+     */
+    function dropCurrentSpan(){
+      const span = currentSpan.value
+      if (!span || spanArray.value[span.id] === undefined) return
+      spanMenuSelected.value = span.id
+      deleteSpan(span)
+      emit('update:spansChanged', true)
+    }
+
     const pendingVerifiedStatus = ref<Status.PENDING | Status.VERIFIED>(Status.PENDING)
      /**
       * Callback after clicking on the "Confirmed" button
@@ -151,6 +171,17 @@ export default defineNuxtComponent({
        }
 
        const pluginCheck = pluginComponent.value?.checkPluginValues({check_all: isGroup.value}) ?? {}
+
+       // An optional main plugin left without any value means "no annotation": the span being
+       // edited is removed, and a span being created is dropped, without any error displayed.
+       // Only relevant when the main plugin is one of the plugins this form displays
+       const mainPluginName = mainPlugin.value?.name
+       if (!isGroup.value && !isVirtual.value && mainPluginName && mainPluginName in pluginCheck
+         && !isMainPluginRequired.value && isMainPluginValueEmpty.value) {
+         dropCurrentSpan()
+         close()
+         return
+       }
        //validation for virtual span case (check every plugin in the form with label)
        const missingVirtualValue = isVirtual.value && (!virtualSpanCategory.value || !defaultLabel.value)
        // validation for deletedNum when isForResearch is false (with suppression plugin selected)
@@ -201,6 +232,7 @@ export default defineNuxtComponent({
       if(role) virtualSpanCategory.value=role.value
       pluginSelected.value=''
       affectPluginValues(span.plugins)
+      showErrorMessage.value = false
       deletedNum.value =  span.deletedItems
       // labelSelected.value = spanArray.value[spanId]?.type ?? []
       nodes.value = span.nodes ?? []

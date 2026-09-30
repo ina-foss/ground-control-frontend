@@ -1,7 +1,7 @@
 
 import type { DisplayZone } from "~/api/generate"
 import AtomVerifyToggle from "~/components/atoms/verifyToggle/AtomVerifyToggle.vue";
-import {cleanText} from "~/utils/span";
+import {cleanText, isPluginValueRequired} from "~/utils/span";
 import {Status} from "~/api/generate";
 
 export default defineComponent({
@@ -102,10 +102,11 @@ export default defineComponent({
 
     function checkPluginValues(checkPluginOption?){
      const result =  tidiedPluginList.value[zone.value]?.reduce((acc,plugin) => {
-        const pluginCheck = ( !plugin.display_config?.required_value && !plugin.display_config?.main_plugin) && !checkPluginOption?.check_all || (Boolean(pluginValues[readPluginValues(plugin)]?.length) && pluginValues[readPluginValues(plugin)][0] )
+        const hasValue = Boolean(pluginValues[readPluginValues(plugin)]?.length && pluginValues[readPluginValues(plugin)][0])
+        const pluginCheck = (!isPluginValueRequired(plugin) && !checkPluginOption?.check_all) || hasValue
         acc[plugin.name] = pluginCheck // store check value for main plugins
         plugin.children?.filter(child=>plugin.available_plugins?.[pluginValues[readPluginValues(plugin)]?.[0]?.ext_id] == child.name).forEach((child)=>{
-         const childCheck = !child.display_config?.required_value ||  Boolean(pluginValues[readPluginValues(child)]?.length)
+         const childCheck = !isPluginValueRequired(child) ||  Boolean(pluginValues[readPluginValues(child)]?.length)
          acc[child.name] = childCheck // store check value for current child plugin
         })
         return acc
@@ -181,7 +182,8 @@ export default defineComponent({
 
     function pluginChangeValue(plugin: PluginWithIdDto,event){
       const isEmptyValue = !event?.length || event[0] == null
-      const isRequired = Boolean(plugin.display_config?.main_plugin || plugin.display_config?.required_value)
+      const isRequired = isPluginValueRequired(plugin)
+
       // A required value that has just been removed must show the error right away,
       // without waiting for the user to click on the confirmation button
       if( isRequired ) refreshErrorState(plugin.name, !isEmptyValue)
@@ -244,6 +246,7 @@ export default defineComponent({
       if (!selected || selected.editable === "" || selected.editable ===null) return false
 
       return true
+
     })
 
     watch(

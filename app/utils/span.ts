@@ -1,3 +1,5 @@
+import type { PluginWithIdDto } from '~/api/generate'
+
 /**
   * Type predicate for Span in text
   */
@@ -37,4 +39,11 @@ export function cleanText(text?: string): string {
   while (end >= start && TRIM_CHARS.has(text[end])) end--;
 
   return text.slice(start, end + 1);
+}
+
+export function isPluginValueRequired(plugin?: PluginWithIdDto | null): boolean {
+  const displayConfig = plugin?.display_config
+  if (!displayConfig) return false
+  if (displayConfig.is_required != null) return Boolean(displayConfig.is_required)
+  return Boolean(displayConfig.main_plugin || displayConfig.required_value)
 }
