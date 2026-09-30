@@ -116,6 +116,7 @@
                 :is="annotationComponent.video.component"
                 v-bind="annotationComponent.video.props"
                 :state="annotationsOut[annotationInfo?.index]?.annotation_status"
+                v-on="annotationComponent.video.events"
               />
         </SplitterPanel>
       </Splitter>

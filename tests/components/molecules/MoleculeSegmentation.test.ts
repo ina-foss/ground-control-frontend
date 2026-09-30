@@ -1,4 +1,4 @@
-import {expect, describe, it, vi, beforeEach }  from 'vitest'
+import {expect, describe, it, vi, beforeEach, beforeAll }  from 'vitest'
 import PrimeVue from 'primevue/config';
 import {computed} from 'vue'
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
@@ -29,6 +29,14 @@ vi.mock('~/utils/colors',()=>({
   computeColor: vi.fn(),
   textColorPicker: vi.fn(),
 }))
+
+const playerMock = {
+  createPlayer: vi.fn(() => document.createElement('div')),
+  updateCurrentTc: vi.fn(),
+  callSeek: vi.fn(() => 123.456)
+}
+
+vi.mock('~/composables/usePlayer',()=>({ usePlayer: () => playerMock }))
 
 describe('Molecule Segmentation', ()=>{
   let wrapper : VueWrapper

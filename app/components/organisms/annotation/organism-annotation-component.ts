@@ -65,7 +65,7 @@ export default defineComponent({
     const{setTcOffset}= useTcOffset()
     const refresh = useRefreshStore()
     const { getParameters } = storeToRefs(refresh)
-    const spansChanged = ref(false)
+    const hasAnnotationBeenEdited = ref(false)
     const tabsRef = ref()
     const abondanDialog = ref(false)
     const finishDialog = ref(false)
@@ -414,7 +414,7 @@ export default defineComponent({
             props: { isAnnotationEditable: isAnnotationEditable.value, isEvaluatedSpan: isEvaluatedSpan.value},
             events:{ 'on-segment-click': handleSegmentClick,
                     'update:spansChanged': (val) => {
-                      spansChanged.value = val
+                      hasAnnotationBeenEdited.value = val
                     }
              }
           }
@@ -441,6 +441,11 @@ export default defineComponent({
               component: MoleculeVideoSegmentation,
               props: {
                 block: getMetadataBlock(result.value,'timeline'),
+              },
+              events:{
+                "update:timeline" : (event) => {
+                  hasAnnotationBeenEdited.value = event
+                }
               }
             }
         }
@@ -501,13 +506,13 @@ export default defineComponent({
     }
   })
 
-  let autoSaveInterval = null;
+  let autoSaveInterval: NodeJS.Timeout | null = null
    onMounted(()=>{
     autoSaveInterval = setInterval(() => {
       const lastAutoSave = new Date().toLocaleTimeString('fr-FR')
-      if(spansChanged.value){
+      if(hasAnnotationBeenEdited.value && isAnnotationEditable.value){
         handleSubmit({ showToast: true, message:  t('annotation.toasts.lastAutoSave', { time :lastAutoSave }) })
-        spansChanged.value = false
+        hasAnnotationBeenEdited.value = false
       }
     }, 60 * 1000)
 

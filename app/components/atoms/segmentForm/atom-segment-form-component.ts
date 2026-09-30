@@ -64,6 +64,11 @@ export default defineComponent({
       isOpen.value = false
     }
 
+    function onCancel()  {
+      if(cancelCallback) cancelCallback()
+      isOpen.value = false
+    }
+
     function onClose(){
       showErrorMessage.value = false
       initPluginValues(pluginList.value)

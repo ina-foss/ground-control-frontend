@@ -17,7 +17,8 @@ export default defineComponent({
   props:{
     block: Object
   },
-  setup(props) {
+  emits:["update:timeline"],
+  setup(props, {emit}) {
 
     const {block} = props
 
@@ -277,6 +278,9 @@ export default defineComponent({
               }
             });
             helper = createTimelineHelper(timelineManager)
+            timelineManager.on('update:timeline', (event:string) => {
+              emit('update:timeline',event)
+            })
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
             // TODO rename event to `transcription-segmentation`
@@ -337,8 +341,6 @@ export default defineComponent({
       segment.content = Object.values(segment.plugins)?.find(plugin=>plugin.length)?.[0]?.label ?? ""
       timelineManager.items.update(segment)
     }
-
-
 
 
     return {

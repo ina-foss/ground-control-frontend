@@ -69,7 +69,7 @@ export default defineComponent({
   const isAnnotationEditable = inject('isAnnotationEditable') && annotation_type.includes('segmentation')
 
   const showSecondaryButtons = computed(()=>{
-    return topicIndex != 0 && isAnnotationEditable && annotation_type == AnnotationType.SEGMENTATION
+    return topicIndex.value != 0 && isAnnotationEditable && annotation_type == AnnotationType.SEGMENTATION
     })
 
   const isTopicFirstSegment = computed(() => {

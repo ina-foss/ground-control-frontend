@@ -32,6 +32,7 @@ type TimelineEvent = {
   "doubleClick" : [event: any],
   "transcription-split": [event:{tc: string | number}],
   "transcription-fusion": [event:{tc: string | number}],
+  "update:timeline" : [event: string]
 
 }
 
@@ -120,25 +121,17 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.videoSync = new VideoSync(this.elements.video,this.timeline,this.elements,this.video);
         this.segmentManager = new SegmentManager(this.items,this.timeline,this.videoSync)
         this.initShortcuts(parameters?.shortcuts)
+
         this.forwardAllEvents(this.segmentManager,this)
-        this.timeline.on('select',(event) =>{
-          this.emit('select',event)
-        })
-        this.timeline.on('doubleClick', (event) => {
-            // only bubble vis-timeline event which all have a 'time' property
-            if (event.time) this.emit('doubleClick', event);
-        })
+        this.setupEventListeners()
 
         this.resizeToolTip = new ResizeTooltip(this.timeline, this.items,this.segmentManager)
         this.resizeToolTip.init()
         this.redrawTimeout = setTimeout(()=>{
           this.timeline.redraw() // redraw the timeline after initialization has been completed
         }, 200)
+    }
 
-        // this.initModules();
-        // this.bindcvents();
-        // this.checkAutosave();
-  }
 
     getElements() : VideoElements {
         return {
@@ -159,6 +152,18 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         };
     }
 
+    setupEventListeners(){
+        this.items.on('*', (event) => {
+          this.emit('update:timeline',event)
+        })
+        this.timeline.on('select',(event) =>{
+          this.emit('select',event)
+        })
+        this.timeline.on('doubleClick', (event) => {
+            // only bubble vis-timeline event which all have a 'time' property
+            if (event.time) this.emit('doubleClick', event);
+        })
+    }
 
     initDatasets(duration: number,itemsFromAnnotation?: Segment[]) {
         this.groups = new DataSet(this.plugins.configureTimelineGroupFromPlugin(itemsFromAnnotation))

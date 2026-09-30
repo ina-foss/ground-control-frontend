@@ -38,6 +38,12 @@ export default defineComponent({
     const isAnnotationEditable = inject('isAnnotationEditable')
     const {t} = useI18n()
 
+    const player = ref(null)
+
+    onMounted(async()=>{
+     player.value = await usePlayer()
+    })
+
 
     const handleSegmentation = (event) => {
       if(!isAnnotationEditable) return
@@ -280,7 +286,8 @@ export default defineComponent({
       contextMenuOptions,
       spanMenu,
       handleDragStart,
-      handleDragEnd
+      handleDragEnd,
+      player
     }
 
 
