@@ -58,6 +58,7 @@ export default defineComponent({
     const { t } = useI18n()
     const authStore = useAuth()
     const optionStore = useOptions()
+    const { options } = storeToRefs(optionStore)
     let $amalia : AmaliaPlayerService | undefined
     const {$application} = useService()
     const {addTimecodeHistory} = useTimecodeHistory()
@@ -96,7 +97,6 @@ export default defineComponent({
     const media_type = ref(annotationsIn.value?.[0]?.result.asset.media_type)
     const moleculeAnnotationLeftPanelRef= ref()
     const { userEmail } = storeToRefs(authStore)
-    const { options } = storeToRefs(optionStore)
     const annotationStatus = Status.DONE
     const config = ref(null)
     const route = useRoute();
@@ -276,10 +276,12 @@ export default defineComponent({
     return res
   })
 
+
   const tabsProps = computed(()=>{
       return {data: data.value,
               transcriptions: data.value.step?.annotation_type == 'auto-summary' ? transcriptions.value  : undefined,
               userAnnotations: userAnnotations.value,
+              withTC: options.value.last_timecodes,
               algos: algos.value,
               status: annotationsOut.value[annotationInfo.value?.index]?.annotation_status
       }
@@ -733,6 +735,7 @@ export default defineComponent({
   return {
     annotationInfo,
     isAdmin,
+    options,
     annotation_type,
     annotationStatus,
     handleSubmit,

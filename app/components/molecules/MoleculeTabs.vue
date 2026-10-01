@@ -19,7 +19,7 @@
         <TabPanel v-for="(tab,index) in tabs" v-if="tabs.length > 0" :key="index" :value="index" class="p-sm">
             <AtomMarkdown :content="tab.text"/>
         </TabPanel>
-        <TabPanel :value="(tabs.length > 0 && tabs.length==2)?2:(tabs.length > 0 && tabs.length==1)?1:0">
+        <TabPanel v-if="withTC" :value="(tabs.length > 0 && tabs.length==2)?2:(tabs.length > 0 && tabs.length==1)?1:0">
           <AtomTimecodeList class="pb-4" :thumbnail-url="data?.media?.player_parameters?.thumbnail_base_url"/>
         </TabPanel>
         <TabPanel v-if="transcriptions" :value="4">
@@ -107,11 +107,12 @@ const props = defineProps({
   },
   withTC: {
     type: Boolean,
-    default: true
+    default: false
   }
 })
 
 const  { transcriptions } = props
+const {withTC} = toRefs(props)
 
 onMounted(()=>{
   if( props.data?.instruction!== "" && props.data?.instruction!== null){

@@ -1,7 +1,7 @@
 <template>
   <div :class="[ 'flex-col flex pl-5 max-h-full', { 'w-full h-full min-w-0 min-h-0': fitPlayer }, panelSize  ]">
 
-    <AtomVideoAmalia ref="videoPlayer"  v-model:focus-player="isPlayerFocused" :fit-container="fitPlayer" :video-src="videoSrc" :media_params="media_params" :media_type="media_type" :locals="locals" @timecode-update="emits('scroll-to-segment',$event)" />
+    <AtomVideoAmalia ref="videoPlayer" :withTC="options.last_timecodes" v-model:focus-player="isPlayerFocused" :fit-container="fitPlayer" :video-src="videoSrc" :media_params="media_params" :media_type="media_type" :locals="locals" @timecode-update="emits('scroll-to-segment',$event)" />
 
     <slot/>
   </div>
@@ -14,7 +14,8 @@
 
 
   const {$application}  = useService()
-  const { options } = useOptions()
+  const { options } = storeToRefs(useOptions())
+
 
   let $amalia
 
@@ -87,14 +88,14 @@
   });
 
   watch(()=>currentTime.value, (newCurrentTime) => {
-    if (pauseTime.value !== 0 && options.loop_bloc &&  ((!options.jump_after_offset &&  newCurrentTime >= pauseTime.value) || newCurrentTime >=pauseTime.value + options.jump_after_offset ) )  {
+    if (pauseTime.value !== 0 && options.value.loop_bloc &&  ((!options.value.jump_after_offset &&  newCurrentTime >= pauseTime.value) || newCurrentTime >=pauseTime.value + options.value.jump_after_offset ) )  {
       $amalia.onPause();
       pauseTime.value=0;
     }
   });
 
   watch(()=>currentTime.value, (time, oldTime) => {
-    if(options.player && time != undefined && Math.abs(time-oldTime)< 1 ) {
+    if(options.value.player && time != undefined && Math.abs(time-oldTime)< 1 ) {
         videoPlayer.value.seek(true)
     }
   })

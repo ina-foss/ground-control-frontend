@@ -143,7 +143,7 @@
                 :media_params="data.media?.player_parameters"
                 :locals="pureTranscriptions"
                 @scroll-to-segment="handleVideoTimelineClick"
-              ><MoleculeTabs :withTC="false" ref="tabsRef" v-bind="tabsProps" /></MoleculeAnnotationLeftPanel>
+              ><MoleculeTabs ref="tabsRef" v-bind="tabsProps" /></MoleculeAnnotationLeftPanel>
             </SplitterPanel>
             <SplitterPanel class=" min-h-0" :size="70">
               <div

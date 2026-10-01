@@ -33,6 +33,7 @@ v-model:visible="visibleRight"  :header="t('player.config.title')" position="lef
       </div>
       <div  ref="actionsRef" class="player-actions w-full flex justify-between bg-grey-150">
         <Button
+          v-if="withTC"
           data-testid="rewind-btn"
           text
           :disabled="!showRollback"

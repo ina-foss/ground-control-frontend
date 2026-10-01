@@ -33,6 +33,10 @@ export default defineComponent({
     fitContainer: {
       type: Boolean,
       default: false
+    },
+    withTC: {
+      type: Boolean,
+      default: false,
     }
   },
   setup(props, { emit,expose }) {
@@ -41,7 +45,7 @@ export default defineComponent({
 
     let $amalia : AmaliaPlayerService
     const {$application} = useService()
-    const { media_params,media_type,locals,videoSrc } = toRefs(props)
+    const { media_params,media_type,locals,videoSrc, withTC } = toRefs(props)
     const { t } = useI18n();
     const myplayer = ref()
     let lastIndex = 0
@@ -56,6 +60,7 @@ export default defineComponent({
     const categories = ref([]);
     const selectedCategories = ref([]);
 
+    const { options } = storeToRefs(useOptions())
 
     let amaliaOptionPM
 
@@ -381,6 +386,7 @@ export default defineComponent({
     return {
       showRollback,
       handleRewindTimecode,
+      withTC,
       seek,
       myplayer,
       dynamicSrc,
@@ -388,6 +394,7 @@ export default defineComponent({
       categories,
       selectedCategories,
       focusPlayerModel,
+      options,
       t,
       resizeIcon,
       resizeLabel,

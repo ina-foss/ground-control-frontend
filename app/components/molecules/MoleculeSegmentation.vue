@@ -85,21 +85,26 @@
         </div>
       </div>
     </div>
-    <div class="@max-[900px]:hidden flex max-h-full h-full flex-col px-xl basis-200">
-      <div class="flex-grow h-0">
-        <div class="h-full max-w-full flex flex-col items-center gap-3">
-          <Tabs value="topics" class="w-full grow !h-0 !max-h-full">
-            <TabList>
-              <Tab value="topics">Topics</Tab>
-              <Tab value="parameters">Paramètres</Tab>
-            </TabList>
-            <TabPanels class="!bg-secondary !px-0 !pb-2 h-full">
-              <TabPanel class="max-w-full h-fit max-h-full flex flex-col items-center gap-3" value="topics">
-                <Skeleton v-for="n in 6" :key="n" height="2.5rem" />
-              </TabPanel>
-            </TabPanels>
-          </Tabs>
-        </div>
+    <div class=" @max-[900px]:hidden flex  max-h-full h-full flex-col px-xl basis-200 ">
+        <div class="flex-grow h-0" >
+          <div class="h-full  max-w-full  flex flex-col items-center gap-3 ">
+            <Tabs value="topics" class=" w-full  grow !h-0 !max-h-full">
+                <TabList  >
+                  <Tab value="topics"  >Topics</Tab>
+                  <Tab value="parameters">Paramètres</Tab>
+                </TabList>
+                <TabPanels class="!bg-secondary !px-0  !pb-2 h-full">
+                  <TabPanel class="max-w-full  h-fit max-h-full  flex  flex-col items-center gap-3" value="topics">
+                    <AtomTopicList class="mb-3" :topics="topics" @topic-click="jumpToTopic"/>
+                  </TabPanel>
+                  <TabPanel value="parameters" class="max-w-full flex flex-col items-center gap-3">
+                    <AtomSpanOption  v-model:timecode-bloc="options.timecode_bloc"  v-model:timecode-segment="options.timecode_segment" v-model:number_segment="options.number_segment" v-model:last_timecodes="options.last_timecodes"  />
+                    <atom-video-option />
+                    <AtomTaskComment />
+                  </TabPanel>
+                </TabPanels>
+              </Tabs>
+              </div>
       </div>
     </div>
   </div>

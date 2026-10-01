@@ -21,6 +21,10 @@
               <span >Numéro segment</span>
               <ToggleSwitch v-model="number_segment" />
             </div>
+            <div  class="flex justify-between items-center self-stretch py-1">
+              <span >Derniers Timecodes</span>
+              <ToggleSwitch v-model="last_timecodes" />
+            </div>
           </div>
         </AccordionContent>
       </AccordionPanel>
@@ -36,7 +40,7 @@ const timecode_bloc = defineModel<boolean | undefined>('timecodeBloc',{default: 
 const bloc = defineModel<boolean | undefined>('bloc',{default: undefined})
 const timecode_segment = defineModel<boolean | undefined>('timecodeSegment',{default: undefined})
 const number_segment = defineModel<boolean | undefined>('number_segment',{default: undefined})
-
+const last_timecodes = defineModel<boolean | undefined>('last_timecodes',{default: undefined})
 
 const timecodeDisabled = ref(false)
 

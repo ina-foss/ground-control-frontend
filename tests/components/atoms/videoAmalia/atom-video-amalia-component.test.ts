@@ -116,6 +116,7 @@ describe('AtomVideoAmalia', () => {
 
     wrapper = mount(AtomVideoAmalia, {
       props: {
+        withTC:true,
         media_params: {
           thumbnail_base_url: '/thumbs',
           download_base_url: '/download',
