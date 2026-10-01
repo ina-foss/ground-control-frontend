@@ -26,7 +26,7 @@ export default defineComponent({
 
     const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextMenuOptions,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,contextMenuModel, openSpanMenu,openReadMenu,getContextMenuAvailableOptions} = useSpanService()
 
-    const availableContexteMenuOptions = getContextMenuAvailableOptions(isAnnotationEditable)
+    const availableContexteMenuOptions = computed(() => getContextMenuAvailableOptions(isAnnotationEditable, true))
 
     const { unixToTimestamp } = useService().$application
 

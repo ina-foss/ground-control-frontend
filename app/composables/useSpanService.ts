@@ -63,48 +63,48 @@ function createSpanService (){
   // Word wrappers and their timecode bounds, valid only during `appendAllSpansToDOM`
   let wordWrapperIndex : {wrapper: HTMLElement, firstTc: number, lastTc: number}[] | null = null
 
-  const contextMenuOptions = ref([
-    {
-      label:  t('contextMenu.editProperties'),
-      command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]}),
-      permission: SpanAction.EDIT_PROPERTIES
-    },
-    {
-      id:1,
-      label:t('contextMenu.editBounds'),
-      command:(event)=>showDragPin(event),
-      permission: SpanAction.EDIT_EDGES
-    },
-    {
-      id:2,
-      label: t('contextMenu.delete'),
-      command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value], suppression: true,}),
-      permission: SpanAction.REMOVE
+  const menuSpan = () => spanArray.value[spanMenuSelected.value]
+  const groupPayload = (suppression = false) => ({
+    span: menuSpan(),
+    role: spanRole,
+    selectedGroup: selectedGroupVirtual.value,
+    mainGroupPluginIndex: mainGroupPluginIndexVirtual.value,
+    ...(suppression ? { suppression: true } : {}),
+  })
+
+  function buildContextMenuOptions(type?: string, editable = true, controlPanel = false) {
+    const form = type === 'segment' ? segmentForm : spanForm
+    if (!editable) {
+      return [{
+        label: t('contextMenu.showProperties'),
+        command: () => form.value?.open(type === 'segment' ? groupPayload() : { span: menuSpan() }),
+      }]
     }
-  ])
-
-  const contextMenuReadOptions = ref([{label:  t('contextMenu.showProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value]})}])
-
-  function getContextMenuAvailableOptions(isAnnotationEditable: boolean = true){
-    return (isAnnotationEditable ? contextMenuOptions.value : contextMenuReadOptions.value)
-      .filter((option) => {
-        return !option.permission || settings.value?.actions?.includes(option.permission)
-      })
+    if (type === 'segment' || controlPanel) {
+      return [
+        { label: t('contextMenu.editProperties'), command: () => form.value?.open(groupPayload()) },
+        { id: 2, label: t('contextMenu.delete'), command: () => form.value?.open(groupPayload(true)) },
+      ]
+    }
+    return [
+      { label: t('contextMenu.editProperties'), command: () => spanForm.value?.open({ span: menuSpan() }), permission: SpanAction.EDIT_PROPERTIES },
+      { id: 1, label: t('contextMenu.editBounds'), command: (event) => showDragPin(event), permission: SpanAction.EDIT_EDGES },
+      { id: 2, label: t('contextMenu.delete'), command: () => spanForm.value?.open({ span: menuSpan(), suppression: true }), permission: SpanAction.REMOVE },
+    ]
   }
 
-  const contextControlPanelMenuOptions = ref([{label: t('contextMenu.editProperties'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value})},{id:2, label: t('contextMenu.delete'), command: ()=>spanForm.value?.open({span:spanArray.value[spanMenuSelected.value],role:spanRole,selectedGroup:selectedGroupVirtual.value,mainGroupPluginIndex:mainGroupPluginIndexVirtual.value,suppression: true}) }])
+  const contextMenuOptions = computed(() => buildContextMenuOptions())
+  const contextMenuOptionsSegment = computed(() => buildContextMenuOptions('segment'))
+  const contextMenuReadOptions = computed(() => buildContextMenuOptions(undefined, false))
+  const contextControlPanelMenuOptions = computed(() => buildContextMenuOptions(undefined, true, true))
 
-  const contextMenuOptionsSegment = ref([{
-    label: t('contextMenu.editProperties'),
-    command: ()=>segmentForm.value?.open({span:spanArray.value[spanMenuSelected.value],
-    role:spanRole,
-    selectedGroup:selectedGroupVirtual.value,
-    mainGroupPluginIndex:mainGroupPluginIndexVirtual.value})}
-    ,{id:2, label: t('contextMenu.delete'),
-      command: ()=>segmentForm.value?.open({span:spanArray.value[spanMenuSelected.value],
-        role:spanRole,selectedGroup:selectedGroupVirtual.value,
-        mainGroupPluginIndex:mainGroupPluginIndexVirtual.value,
-        suppression: true}) }])
+  function getContextMenuAvailableOptions(isAnnotationEditable: boolean = true, controlPanel: boolean = false){
+    return buildContextMenuOptions(menuSpan()?.type, isAnnotationEditable, controlPanel)
+      .filter((option) => {
+        const permission = (option as { permission?: SpanAction }).permission
+        return !permission || settings.value?.actions?.includes(permission)
+      })
+  }
   const tagContextMenuEvent = ref<MouseEvent | null>(null)
   const tagContextMenuSpan = ref<any>(null)
   const contextMenuModel = ref([])
@@ -998,9 +998,13 @@ function createSpanService (){
     tagOverlayPanel.value?.hide()
     spanMenuSelected.value = span.id
 
-    contextMenuModel.value = span?.type == 'segment'
-        ? contextMenuOptionsSegment.value
-        : contextControlPanelMenuOptions.value
+    // Span rows carry their own role but aren't opened inside a group; reset the
+    // group context so the form doesn't inherit stale values from a previous
+    // virtual-span menu (see `getContextMenuAvailableOptions(..., true)`).
+    spanRole.value = span?.role
+    selectedGroupVirtual.value = undefined
+    mainGroupPluginIndexVirtual.value = undefined
+
     spanControlPanelMenu.value.show(event)
   }
 

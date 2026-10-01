@@ -408,7 +408,6 @@ const availableType = ref(Object.values(AnnotationType).sort((a, b) => a.localeC
 const selectedType = ref(project?.steps ? project?.steps.map(type =>type.annotation_type) : [])
 const span_mode = ref(SpanMode.MONO)
 const formatTypeLabel = (type) => {
-  debugger
   const labels= {
     "auto-summary": 'Auto-summary',
     "segmentation": 'Segmentation',
