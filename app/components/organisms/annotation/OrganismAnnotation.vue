@@ -93,6 +93,7 @@
                   <MoleculeAnnotationLeftPanel
                     ref="moleculeAnnotationLeftPanelRef"
                     class="grow"
+                    fit-player
                     :video-src="videoSrc"
                     :media_type="media_type"
                     :media_params="data.media?.player_parameters"

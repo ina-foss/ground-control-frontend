@@ -26,6 +26,13 @@ export default defineComponent({
     focusPlayer: {
       type: Boolean,
       default: false
+    },
+    /**
+     * Le player (video + barre d'actions) se dimensionne pour tenir entierement dans son parent
+     **/
+    fitContainer: {
+      type: Boolean,
+      default: false
     }
   },
   setup(props, { emit,expose }) {

@@ -539,7 +539,7 @@ export default defineComponent({
   });
 
   function triggerResize() {
-    window.dispatchEvent(new Event('resize'));
+    globalThis.dispatchEvent(new Event('resize'));
   }
 
   const handleSpacebar = (event) => {

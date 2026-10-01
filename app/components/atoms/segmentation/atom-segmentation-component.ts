@@ -80,7 +80,7 @@ export default defineComponent({
   })
 
   const computeTopicHeight = async () => {
-    if (isTopicFirstSegment.value) {
+    if (isTopicFirstSegment.value, titleContainer.value) {
       await nextTick()
       let id = index
       let topicHeight = 0

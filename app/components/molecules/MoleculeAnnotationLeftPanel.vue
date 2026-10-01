@@ -1,7 +1,7 @@
 <template>
-  <div :class="[ 'flex-col flex pl-5 max-h-full', panelSize  ]">
+  <div :class="[ 'flex-col flex pl-5 max-h-full', { 'w-full h-full min-w-0 min-h-0': fitPlayer }, panelSize  ]">
 
-    <AtomVideoAmalia ref="videoPlayer"  v-model:focus-player="isPlayerFocused" :video-src="videoSrc" :media_params="media_params" :media_type="media_type" :locals="locals" @timecode-update="emits('scroll-to-segment',$event)" />
+    <AtomVideoAmalia ref="videoPlayer"  v-model:focus-player="isPlayerFocused" :fit-container="fitPlayer" :video-src="videoSrc" :media_params="media_params" :media_type="media_type" :locals="locals" @timecode-update="emits('scroll-to-segment',$event)" />
 
     <slot/>
   </div>
@@ -39,6 +39,10 @@
     panelSize: {
       type: String,
       default : 'large'
+    },
+    fitPlayer: {
+      type: Boolean,
+      default: false
     }
   });
   const { locals, videoSrc, media_type, panelSize } = props;
