@@ -1,9 +1,10 @@
 import {expect, describe, it }  from 'vitest'
 import id from '../../app/pages/projects/[id].vue'
-import type { VueWrapper } from '@vue/test-utils'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
 import { DataTable, Tag, Select, Button} from 'primevue';
 import MoleculeFormTask from '~/components/molecules/MoleculeFormTask.vue';
+import { Task } from '~/api/generate';
 
 
 const mockedProjectView = ref({
@@ -323,13 +324,17 @@ describe('Project detail view',()=>{
       }
     })
 
-    vi.mock('~/api/generate/',async (importOrigial)=>{
-      const original = await importOrigial()
-      return {
-        ...original,
-        TaskService: {deleteTaskTaskTaskIdDelete: vi.fn().mockResolvedValue({id: 1}) },
-      }
-    })
+    // Tasks are now loaded per-step through GET /step/{step_id}/tasks
+    // (OrganismStepTasks). Return the mock tasks of the requested step.
+    vi.spyOn(Task, 'readStepTasksStepStepIdTasksGet').mockImplementation(
+      (options: any) =>
+        Promise.resolve(
+          mockedProjectView.value.steps.find(
+            (s: any) => s.id === options.path.step_id,
+          )?.tasks ?? [],
+        ) as any,
+    )
+    vi.spyOn(Task, 'deleteTaskTaskTaskIdDelete').mockResolvedValue({ id: 1 } as any)
   })
 
   beforeEach(async()=>{
@@ -368,6 +373,8 @@ describe('Project detail view',()=>{
   it('should display the subDataTable',async ()=>{
     wrapper.find('[class="p-datatable-row-toggle-button"]').trigger('click')
     await nextTick()
+    await flushPromises() // wait for the per-step tasks fetch to resolve
+    await nextTick()
     expect(wrapper.find('[class="p-datatable-row-toggle-button"]').exists()).toBe(true)
     expect(wrapper.findAllComponents(Tag).length).toBe(7)
   })
@@ -404,9 +411,11 @@ describe('Project detail view',()=>{
   it('should filter the expanded table on title', async ()=>{
     //Expand the 1st step DataTable
     await wrapper.find('[class="p-datatable-row-toggle-button"]').trigger('click')
+    await flushPromises() // wait for the per-step tasks fetch to resolve
+    await nextTick()
 
     // Filter task by title 'test'
-    await wrapper.find('input').setValue('test')
+    await wrapper.find('input[placeholder="Rechercher par titre ..."]').setValue('test')
 
     // chekc if the filter works
     expect(wrapper.findAllComponents(DataTable)[1].text()).toContain('test')

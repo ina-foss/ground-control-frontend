@@ -293,7 +293,10 @@
     "statusPlaceholder": "Statut",
     "empty": "Ce projet ne comporte aucune étape",
     "tasks": {
-      "seeInstructions": "Cliquer pour consulter les instructions de cette tâche"
+      "seeInstructions": "Cliquer pour consulter les instructions de cette tâche",
+      "notFound": "Aucune tâche trouvée.",
+      "loadError": "Impossible de charger les tâches",
+      "pageReport": "Page {current} sur {totalPages} — {total} tâches"
     }
   },
   "strategy": {
@@ -314,7 +317,8 @@
       "eligibilityInfo": "Éligibilité des tâches\nSelon le statut attribué, une tâche peut être activée ou désactivée automatiquement.",
       "deleteTask": "Supprimer la tâche",
       "noEligibleActivate": "Aucune tâche éligible à activer",
-      "noEligibleDeactivate": "Aucune tâche éligible à désactiver"
+      "noEligibleDeactivate": "Aucune tâche éligible à désactiver",
+      "clearFilters": "Effacer tous les filtres"
     },
     "export": "Exporter",
     "createTask": "Créer des tâches",

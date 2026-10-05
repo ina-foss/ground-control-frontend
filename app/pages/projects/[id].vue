@@ -254,429 +254,13 @@ style="color: #0B7698 !important;
         body-class="text-sm p-3"
       />
       <template #expansion="slotProps">
-        <div
-          class="border-surface-200 shadow-lg table-border-left"
-          style="box-shadow: 0 4px 6px rgba(237, 237, 237, 1)"
-        >
-          <DataTable
-            v-model:filters="filters"
-            filter-display="row"
-            :global-filter-fields="['name']"
-            :row-class="
-              (rowData) =>
-                rowData.status === Status.DRAFT
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'hover:bg-surface-100 cursor-pointer'
-            "
-            class="overflow-scroll"
-            table-style="table-layout: fixed; width: 100%"
-            :value="slotProps.data.tasks"
-            :sort-order="0"
-            breakpoint="300px"
-            column-resize-mode="fit"
-            :pt="{
-              row: {
-                class: 'p-3',
-                style: { backgroundColor: 'black', color: 'white' },
-              },
-              style: { height: '88px', padding: '20px !important' },
-            }"
-            @row-click="handleRowClick($event)"
-          >
-            <template #empty>Aucune tâche trouvée.</template>
-            <Column
-              class="txt"
-              body-class="text-sm"
-              field="name"
-              header="Titre"
-              style="width: 17%"
-            >
-              <template #editor="{ index: nestedIndex }">
-                <InputText
-                  v-model="data.steps[slotProps.index].tasks[nestedIndex].name"
-                />
-              </template>
-              <template #body="{ data: nestedData }">
-                <div class="min-w-0">
-                  <p
-                    class=" truncate"
-                    @mouseenter="setNameTooltip($event, nestedData)"
-                    @mouseleave="hoveredTaskId = null"
-                  >
-                    <span
-                      :key="hoveredTaskId === nestedData.id ? `tooltip-${nestedData.id}` : `no-tooltip-${nestedData.id}`"
-                      v-tooltip.top="
-                        nestedData.status === Status.DRAFT
-                          ? `Soit sûr d'avoir la permission et activer la tâche pour la commencer`
-                          : hoveredTaskId === nestedData.id
-                            ? nestedData.name
-                            : null
-                      "
-                    >
-                      {{ nestedData.name }}
-                    </span>
-                  </p>
-              </div>
-              </template>
-              <template #filter="{ filterModel, filterCallback }">
-                <InputText
-                  v-model="filterModel.value"
-                  type="text"
-                  placeholder="Rechercher par titre ..."
-                  @input="filterCallback()"
-                />
-              </template>
-            </Column>
-            <Column
-              field="id"
-              header="ID"
-              class="txt"
-              style="width: 17%"
-              body-class="p-3"
-            >
-              <template #body="slotProps">
-                <p>{{ slotProps.data.id }}</p>
-              </template>
-              <template #filter="{ filterModel, filterCallback }">
-                <InputText
-                  v-model="filterModel.value"
-                  type="text"
-                  placeholder="Rechercher par ID ..."
-                  @input="filterCallback()"
-                />
-              </template>
-            </Column>
-            <Column
-              header="Statut"
-              class="txt"
-              style="width: 100px"
-              field="status"
-              filter-field="status"
-              :show-filter-menu="false"
-            >
-              <template #body="{ data: nestedData }">
-                <Tag
-                  class="mb-1 scale-90"
-                  style="font-weight: 500"
-                  :style="{
-                    color:
-                      status_map.find((s) => s.value === nestedData.status)
-                        ?.colorText || '#000',
-                    backgroundColor:
-                      status_map.find((s) => s.value === nestedData.status)
-                        ?.colorBg || '#ccc',
-                  }"
-                >
-                  {{
-                    status_map.find((s) => s.value === nestedData.status)
-                      ?.label || nestedData.status
-                  }}
-                </Tag>
-              </template>
-              <template #filter="{ filterModel, filterCallback }">
-                <Dropdown
-                  v-model="filterModel.value"
-                  :options="statusOptions"
-                  :empty-message="'Aucune option disponible'"
-                  option-label="label"
-                  option-value="value"
-                  placeholder="Toutes"
-                  show-clear
-                  class="w-full"
-                  @change="filterCallback()"
-                />
-              </template>
-            </Column>
-            <Column
-              class="txt"
-              body-class="text-sm"
-              header="Annotateurs"
-              style="width: 12rem"
-            >
-              <template #body="{ data: nestedData }">
-                <div @click.stop class="w-fit">
-                  <AnnotatorVisualizer :user-has-annotation-review="isTaskReviewer" :annotation-list="nestedData.annotations"
-                    @avatar-click="event=> navigateToTask(nestedData.id,'read',event)"   />
-                </div>
-              </template>
-            </Column>
-            <Column
-              field="name"
-              sortable
-              class="txt"
-              style="width: 8rem; min-width: 70px"
-              body-class="p-3"
-            >
-              <template #header>
-                <span
-                  class="flex justify-center items-center gap-1 text-sm font-bold"
-                >
-                  Création
-                  <i
-                    v-tooltip="'Date de création'"
-                    class="pi pi-info-circle text-gray-500 cursor-help"
-                  />
-                </span>
-              </template>
-              <template #body="slotProps">
-                <p>
-                  {{
-                    slotProps.data.created_at
-                      ? new Date(slotProps.data.created_at).toLocaleDateString()
-                      : "__"
-                  }}
-                </p>
-              </template>
-            </Column>
-
-            <Column
-              field="expiration_date"
-              sortable
-              data-type="date"
-              style="width: 10rem"
-              :show-filter-menu="false"
-            >
-              <template #header>
-                <span
-                  class="flex justify-center items-center gap-1 text-sm font-bold"
-                >
-                  Fin
-                  <i
-                    v-tooltip="'Date de fin de traitement'"
-                    class="pi pi-info-circle text-gray-500 cursor-help"
-                  />
-                </span>
-              </template>
-              <template #body="{ data }">
-                <Calendar
-                  :modelValue="
-                    data.expiration_date && new Date(data.expiration_date)
-                  "
-                  dateFormat="dd/mm/yy"
-                  showIcon
-                  :disabled="
-                    !roleUpdateExpirationDate ||
-                    data.status == Status.ARCHIVED
-                  "
-                  class="w-full"
-                  :invalid="data.expiration_date && new Date(data.expiration_date) < new Date()"
-                  :min-date="new Date()"
-                  @update:model-value="(value) => onExpirationDateChange(value, data)"
-                />
-              </template>
-              <template #filter="{ filterModel, filterCallback }">
-                <Dropdown
-                  v-model="filterModel.value"
-                  :options="[
-                    { label: 'Expirée', value: 'expired' },
-                    { label: 'Non expirée', value: 'active' },
-                  ]"
-                  placeholder="Toutes"
-                  option-label="label"
-                  option-value="value"
-                  show-clear
-                  class="w-full"
-                  @change="filterCallback()"
-                />
-              </template>
-            </Column>
-            <Column
-              class="txt"
-              body-class="text-sm"
-              field="instruction"
-              header="Instructions"
-            >
-              <template #body="{ data: nestedData }">
-                <div
-                    v-if="nestedData.instruction"
-                    v-tooltip="t('steps.tasks.seeInstructions')"
-                    class="hover:bg-hover/25 rounded-full w-8.5 h-8.5 flex justify-center"
-                    @click.stop="toggleInstructionPopover($event,nestedData)"
-                >
-                  <img
-                    src="/icons/icons-svg/icons-svg/list-icon-atom.svg"
-                    alt="instruction icon"
-                    style="
-                      height: 30px;
-                      width: 20px;"
-                  />
-                </div>
-              </template>
-            </Column>
-            <Column class="txt" body-class="text-sm" field="voir" header="Voir">
-              <template #body="{ data: nestedData }">
-                <Button
-                  severity="primary"
-                  outlined
-                  style="height: 32px; width: 32px; border-radius: 9999px; padding: 0; margin: auto;"
-                  text
-                  rounded
-                  title="Consulter la tâche"
-                  @click="consultTask(nestedData.id)"
-                >
-                  <img
-                    src="/icons/icons-svg/icons-svg/view-icon.svg"
-                    alt="View Icon"
-                    style="height: 30px;
-                    width: 20px;"
-
-                    />
-                </Button>
-              </template>
-            </Column>
-            <Column
-              field="activation"
-              class="txt"
-              body-class="text-sm !p-0"
-              v-if="roleActivateTask"
-              :showFilterMenu="false"
-            >
-              <template #header>
-                <div
-                  class="flex justify-center items-center gap-1 text-sm font-bold w-full"
-                >
-                  Activation
-                  <i
-                    class="pi pi-info-circle text-gray-500 cursor-help"
-                    v-tooltip="t('task.tooltip.eligibilityInfo')"
-                  />
-                </div>
-              </template>
-              <template #filter>
-                <div class="flex justify-center items-center gap-2 w-full">
-                  <span
-                    v-tooltip="
-                      !filteredTasks.some(
-                        (task) =>
-                          task.status === Status.DRAFT ||
-                          task.status === Status.SKIPPED,
-                      )
-                        ? t('task.tooltip.noEligibleActivate')
-                        : null
-                    "
-                  >
-                    <Button
-                      :label="t('task.activateAll')"
-                      icon="pi pi-check"
-                      size="small"
-                      outlined
-                      class="whitespace-nowrap"
-                      :severity="
-                        !filteredTasks.some(
-                          (task) =>
-                            task.status === Status.DRAFT ||
-                            task.status === Status.SKIPPED,
-                        )
-                          ? 'secondary'
-                          : 'primary'
-                      "
-                      :style="
-                        !filteredTasks.some(
-                          (task) =>
-                            task.status === Status.DRAFT ||
-                            task.status === Status.SKIPPED,
-                        )
-                          ? {}
-                          : {color: '#0B7698', borderColor: '#0B7698'}
-                      "
-                      @click="activateTasks(true)"
-                    />
-                  </span>
-                  <span
-                    v-tooltip="
-                      !filteredTasks?.some(
-                        (task) => task.status === Status.PENDING,
-                      )
-                        ? t('task.tooltip.noEligibleDeactivate')
-                        : null
-                    "
-                  >
-                    <Button
-                      :label="t('task.desactivateAll')"
-                      icon="pi pi-times"
-                      size="small"
-                      class="whitespace-nowrap"
-                      outlined
-                      :severity="
-                        !filteredTasks?.some(
-                          (task) => task.status === Status.PENDING,
-                        )
-                          ? 'secondary'
-                          : 'primary'
-                      "
-                      :style="
-                        !filteredTasks?.some(
-                          (task) => task.status === Status.PENDING,
-                        )
-                          ? {}
-                          : { color: '#0B7698', borderColor: '#0B7698' }
-                      "
-                      @click="activateTasks(false)"
-                    />
-                  </span>
-                </div>
-              </template>
-              <template #body="{ data }">
-                <div
-                  v-if="data.status !== Status.DONE && data.status !== Status.ARCHIVED && data.status !== Status.IN_PROGRESS"
-                  class="flex justify-center w-full"
-                >
-                  <InputSwitch
-                    :key="data.id"
-                    :model-value="
-                      data.status !== Status.DRAFT &&
-                      data.status !== Status.SKIPPED
-                    "
-                    @click="activateTask(data)"
-                  />
-                </div>
-              </template>
-            </Column>
-            <Column v-if="roleDeleteTask" bodyClass="!p-0" class="txt">
-              <template #body="{ data: nestedData }">
-                <Button
-                  severity="danger"
-                  outlined
-                  :disabled="nestedData.status == Status.ARCHIVED"
-                  @click="showDeleteTaskModal(nestedData)"
-                  style="height: 32px; width:32px; border-radius: 9999px; padding: 0; margin: auto;"
-                  text
-                  rounded
-                  title="Supprimer la tâche"
-                >
-                  <img
-                    src="/icons/icons-svg/icons-svg/trash-icon.svg"
-                      alt="Trash Icon"
-                      style="
-                        height: 18px;
-                        width: 18px;
-                        filter: brightness(0) saturate(100%) invert(48%)
-                        sepia(72%) saturate(4640%) hue-rotate(337deg)
-                        brightness(98%) contrast(91%);
-                        "
-                    />
-                </Button>
-              </template>
-            </Column>
-          </DataTable>
-        </div>
+        <OrganismStepTasks
+          :ref="(el) => setStepTasksRef(el, slotProps.data.id)"
+          :step="slotProps.data"
+          @instruction="toggleInstructionPopover"
+        />
       </template>
     </DataTable>
-    <MoleculeDialogConfirm
-      v-model:visible="deleteModal.visible"
-      :title="`Voulez vous supprimer la tâche ${deleteModal.data.name?.slice(0, 17) != deleteModal.data.name ? deleteModal.data.name?.slice(0, 17) + '...' : deleteModal.data.name}  ? `"
-      :cancel-button="{
-        label: t('actions.cancel'),
-        severity: 'secondary',
-        variant: 'text'
-      }"
-      :confirm-button="{
-        label: t('actions.delete'),
-        icon: 'pi pi-times',
-        severity: 'danger',
-      }"
-      @confirm="deleteTask(deleteModal.data.id)"
-    />
 
     <Popover ref="instructionPopover">
         <ScrollPanel class=" min-h-fit h-100 w-100" >
@@ -689,7 +273,7 @@ style="color: #0B7698 !important;
       v-if="dialogVisible"
       :dialog-visible="dialogVisible"
       :step-object="formStepClick"
-      @refresh-data="refresh()"
+      @refresh-data="onTaskCreated()"
       @toggle-dialog="dialogVisible = false"
     />
     <MoleculeDialogConfigPlugin
@@ -869,7 +453,7 @@ import _ from "lodash";
 import { ref } from "vue";
 import MoleculeFormTask from "~/components/molecules/MoleculeFormTask.vue";
 import MoleculeDialogConfigPlugin from "~/components/molecules/moleculeDialogConfigPlugin/MoleculeDialogConfigPlugin.vue";
-import { FilterMatchMode, FilterService } from "@primevue/core/api";
+import OrganismStepTasks from "~/components/organisms/stepTasks/OrganismStepTasks.vue";
 import AtomMarkdown from "~/components/atoms/AtomMarkdown.vue";
 import { useI18n } from '#imports';
 import { Project, Permission, type PluginWithIdDto } from "~/api/generate";
@@ -877,45 +461,24 @@ import {Status, Task, type TaskWithIdDto, Plugin } from "~/api/generate/index.js
 import {useStatusMap} from "~/helpers/statusMap"
 
 const { t } = useI18n()
-const localePath = useLocalePath()
-
-FilterService.register("expirationFilter", (value, filter) => {
-  if (!filter) return true
-
-  const today = new Date()
-  if (filter === "active") {
-    return !value || new Date(value) >= today
-  }
-
-  if (filter === "expired") {
-    return value && new Date(value) < today
-  }
-
-  return true;
-});
 
 const status_map = useStatusMap();
 const route = useRoute();
 const refreshStore = useRefreshStore();
 const toast = useToast();
-const {userEmail} = useAuth()
 const instructionPopover = ref();
 let instructionData = "";
 const { $application } = useService();
 const { fetchTasks } = refreshStore;
-const { getTasks } = storeToRefs(refreshStore)
 const dialogVisible = ref(false)
 const showDialogConfig = ref(false)
-const deleteModal = reactive({ visible: false, data: {}, loading: false })
 const formStepClick = ref()
 const loadingExport = ref(false)
 const buttonMenu = ref()
 const selectedRow = ref()
 const selectedStatus = ref(null)
 const showStrategy = ref(false)
-const hoveredTaskId = ref<number | null>(null)
 const { $handleApiError } = useNuxtApp()
-const statusOptions = ref<StatusOption[]>([])
 const selectedStepId = ref<number | null>(null)
 const pluginsPopover = ref()
 const currentPopoverStep = ref<any>(null)
@@ -979,26 +542,8 @@ const toggleStrategy = () => {
   showStrategy.value = !showStrategy.value
 }
 
-const filters = ref<DataTableFilterMeta>({
-  global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  name: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  id: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  expiration_date: { value: null, matchMode: "expirationFilter" },
-  status: { value: null, matchMode: FilterMatchMode.EQUALS },
-})
-
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
-const isTaskReviewer = computed(()=> $application.hasRole(Permission.GROUND_CONTROL_ANNOTATION_REVIEW))
 
-const roleDeleteTask = computed(() =>
-  $application.hasRole(Permission.GROUND_CONTROL_TASK_DELETE),
-)
-const roleActivateTask = computed(() =>
-  $application.hasRole(Permission.GROUND_CONTROL_TASK_ACTIVATE),
-)
-const roleUpdateExpirationDate = computed(() =>
-  $application.hasRole(Permission.GROUND_CONTROL_TASK_UPDATE_EXPIRATION_DATTE),
-)
 const roleCreatePlugin = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PLUGIN_CREATE),
 )
@@ -1013,11 +558,6 @@ const getFirstLine = (markdownText) => {
 function  toggleInstructionPopover(event, data){
   instructionPopover.value.toggle(event)
   instructionData = data.instruction
-}
-
-function setNameTooltip(event: MouseEvent, task: any) {
-  const el = event.currentTarget as HTMLElement
-  hoveredTaskId.value = el.scrollWidth > el.clientWidth ? task.id : null
 }
 
 const onRowClick = ({ data }) => {
@@ -1075,29 +615,6 @@ watch(projectParameters, (newVal) => {
   }
 })
 
-watch(
-  getTasks,
-  (newTasks) => {
-    if (!newTasks) return
-    const taskStatuses = newTasks.map((t) => t.status)
-    const uniqueStatuses = status_map.filter((status) =>
-      taskStatuses.some((taskStatus) => taskStatus == status.value),
-    )
-    statusOptions.value = uniqueStatuses
-  },
-  { immediate: true },
-)
-
-const filteredTasks = computed(() => {
-  if (!getTasks.value) return []
-
-  const statusFilter = filters.value.status?.value
-  const tasks = statusFilter
-    ? getTasks.value.filter((task) => task.status === statusFilter)
-    : getTasks.value
-  return tasks
-})
-
 const buttonItems = [
   {
     label: t("export.total"),
@@ -1147,76 +664,6 @@ const buttonItems = [
   }
 ]
 
-const showDeleteTaskModal = (rowData) => {
-  deleteModal.loading = false
-  deleteModal.visible = true
-  deleteModal.data = rowData
-}
-
-const activateTask = (task) => {
-  Task.activateTasksTasksActivatePatch({
-      body: [task.id],
-    })
-      .then(() => refresh());
-}
-
-const activateTasks = (activate = true) => {
-  const selectedTaskStatus = filters.value?.status?.value ?? null
-  const tasksToUpdate = selectedTaskStatus
-    ? getTasks.value?.filter(
-        (task) => !selectedTaskStatus || task.status === selectedTaskStatus,
-      )
-    : activate
-      ? getTasks.value?.filter(
-          (task) =>
-            task.status === Status.DRAFT ||
-            task.status === Status.SKIPPED,
-        )
-      : getTasks.value?.filter((task) => task.status === Status.PENDING)
-
-  const tasks_id = tasksToUpdate.map((task) => task.id)
-
-  Task.activateTasksTasksActivatePatch({
-      body: tasks_id,
-    }).then(() => {
-      const count  = tasks_id.length
-      refresh()
-      const actionLabel = activate
-        ? t("task.activation")
-        : t("task.deactivation")
-      const tasksLabel = t(`task.${activate ? "activated" : "deactivated"}`, { count })
-      const summaryLabel = t("task.eligible", count, { count })
-
-      toast.add({
-        severity: "info",
-        summary: t("task.actionDoneFor", {
-          action: actionLabel,
-          summary: summaryLabel
-        }),
-        detail: `${tasksLabel} : ${tasks_id.join(" - ")}`,
-        life: 4000,
-        })
-      })
-    .catch((err) => {
-      console.error("❌ Error updating expiration date:", err)
-      $handleApiError(err)
-    })
-}
-
-const hideDeleteTaskModal = () => {
-  deleteModal.visible = false
-  deleteModal.data = {}
-}
-
-const deleteTask = (task_id: number) => {
-  deleteModal.loading = true;
-  Task.deleteTaskTaskTaskIdDelete({
-    path: { task_id }
-  })
-    .then(() => refresh())
-    .then(() => hideDeleteTaskModal())
-}
-
 // Filtrer les projets en fonction du statut sélectionné
 const filteredProjects = computed(() => {
   if (!selectedStatus.value) return data.value.steps // Si aucun statut n'est sélectionné, retourne toutes les étapes
@@ -1242,8 +689,12 @@ const clickButtonMenu = (event, step) => {
 }
 
 const exportOut = async (step: StepDetailDto , group : 'task' | 'all' | 'one', mode : 'dump' | "importLike" = "importLike" )   => {
-  const tasks = step.tasks;
   loadingExport.value = true;
+  // Source the step tasks from the dedicated endpoint (whole step, unpaginated)
+  const tasks = await Task.readStepTasksStepStepIdTasksGet({
+    path: { step_id: step.id },
+    query: { skip: 0, limit: 100000 },
+  });
   const annos = {};
   for (const task of tasks) {
     try {
@@ -1310,25 +761,24 @@ function triggerDownload(data: AnnotationDto, name: string, mode: 'dump'|'import
   window.URL.revokeObjectURL(url)
 }
 
-const navigateToTask = (
-  id: number,
-  mode: "edit" | "read" = "edit",
-  email?: string | null
-) => {
-  navigateTo({
-    path: localePath(`/tasks/${id}`),
-    query: {
-      email: email,
-      project_id: route.params.id,
-      mode: mode,
-    },
-  })
-}
-
 const stepCreate = (stepId) => {
   formStepClick.value = _.find(data.value.steps, ["id", stepId], 0)
 
   dialogVisible.value = true
+}
+
+// Keep a handle on each expanded step's task list so we can refresh it in place.
+const stepTasksRefs = ref<Record<number, any>>({})
+const setStepTasksRef = (el: any, stepId: number) => {
+  if (el) stepTasksRefs.value[stepId] = el
+  else delete stepTasksRefs.value[stepId]
+}
+
+// After creating a task, reload the impacted step's list with its current filters.
+const onTaskCreated = () => {
+  refresh()
+  const stepId = formStepClick.value?.id
+  if (stepId != null) stepTasksRefs.value[stepId]?.reload()
 }
 
 const createConfig = (stepId) => {
@@ -1378,46 +828,6 @@ async function deletePlugin() {
 
 const onFilesSelected = (files: File[]) => {
   if (!selectedStepId.value) return
-}
-
-function canTaskBeEdited (task:TaskWithIdDto) {
-  if(task.status === Status.DONE || task.status === Status.SKIPPED || task.status === Status.ARCHIVED)  return false
-  return true
-}
-
-const handleRowClick = (event: {originalEvent: MouseEvent , data: TaskWithIdDto } ) => {
-  // callback when the event is triggered by clicking the row
-
-  if (event.data?.status === Status.DRAFT ) return;
-
-  // only apply `read` mode if the task have the right status, orhterwise `edit`
-  const targetMode = canTaskBeEdited(event.data) ? 'edit' : 'read'
-
-  navigateToTask(event.data.id, targetMode,userEmail );
-
-};
-
-const consultTask = (annotation_id: number) => {
-  navigateToTask(annotation_id, "read")
-}
-
-const onExpirationDateChange = async (value: Date, row: any) => {
-  const oldValue = row.expiration_date
-  row.expiration_date = value.toISOString().split("T")[0]
-  try {
-    await Task.updateDataTaskTaskTaskIdPatch({
-      path: {
-        task_id: row.id
-      },
-      body: {
-        expiration_date: row.expiration_date
-      }
-    });
-  } catch (err: any) {
-    console.error("❌ Error updating expiration date:", err)
-    $handleApiError(err)
-    row.expiration_date = oldValue
-  }
 }
 
 </script>

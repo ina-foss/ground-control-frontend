@@ -245,7 +245,10 @@
     "statusPlaceholder": "Status",
     "empty": "This project has no steps",
     "tasks":{
-     "seeInstructions": "Click to see task instructions"
+     "seeInstructions": "Click to see task instructions",
+     "notFound": "No task found.",
+     "loadError": "Unable to load tasks",
+     "pageReport": "Page {current} of {totalPages} — {total} tasks"
     }
   },
   "strategy": {
@@ -314,7 +317,8 @@
       "eligibilityInfo": "Task eligibility\nDepending on the assigned status, a task can be automatically activated or deactivated.",
       "deleteTask": "Delete task",
       "noEligibleActivate": "No task eligible for activation",
-      "noEligibleDeactivate": "No task eligible for deactivation"
+      "noEligibleDeactivate": "No task eligible for deactivation",
+      "clearFilters": "Clear all filters"
     },
     "export": "Export",
     "createTask": "Create tasks",

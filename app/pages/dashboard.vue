@@ -96,9 +96,9 @@
           },
 
       }"
-        class="custom-paginator sticky bg-surface-color" :always-show="false" :rows="paginatorSize" :total-records="getProjectNumber"
-        template="FirstPageLink PrevPageLink PageLinks NextPageLink  LastPageLink"
-        @update:first="refresh"
+        class="custom-paginator sticky bg-surface-color" :always-show="true" v-model:rows="paginatorSize" :rows-per-page-options="rowsPerPageOptions" :total-records="getProjectNumber"
+        template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
+        @page="onPage"
       />
     </div>
   </div>
@@ -122,17 +122,12 @@ const {getProjectNumber} = storeToRefs(refreshStore)
 const first = ref(0)
 const selectedStatus = ref(null);
 const searchQuery = ref('')
-const paginatorSize = computed(()=> window.innerWidth > 1600 ? 20 : 9)
-const { t } = useI18n()
-const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value, {
-  sort_order: currentSort.value.sort_order,
-}),{server:false})
-
-// Reset to the first page when the sort changes, then refetch with the new order.
-watch(selectedSort, () => {
-  first.value = 0
-  refresh()
-})
+// Rows-per-page: default 8, user-selectable. Preserved across page navigation.
+const paginatorSize = ref(8)
+const rowsPerPageOptions = [8, 16, 32]
+const { t,locale } = useI18n()
+// On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
+const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value),{server:false})
 
 // Debounce the backend search so typing does not fire a request per keystroke.
 const runSearch = _.debounce(() => {
@@ -141,6 +136,14 @@ const runSearch = _.debounce(() => {
 }, 400)
 
 const onSearchInput = () => runSearch()
+// Paginator navigation / rows-per-page change. PrimeVue resets `first` to 0 when
+// the page size changes, so switching rows-per-page always lands on the first page.
+const onPage = (event) => {
+  first.value = event.first
+  paginatorSize.value = event.rows
+  refresh()
+}
+
 const dashboardRef = ref()
 localStorage.setItem('breadcrumbItems', null);
 const { $application } = useService();
