@@ -41,6 +41,10 @@ declare interface GroupSegment {
   content?: string,
   default_value?: string,
   style?: string,
+  /** CSS applied to the group's segments (plugin `display_config.style`) */
+  itemStyle?: string,
+  /** vis-timeline: hide the row when false */
+  visible?: boolean,
   is_verifiable?: boolean,
   subgroupStack: boolean,
   subgroupOrder?: string,

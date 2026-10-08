@@ -1,127 +1,205 @@
 <template>
-  <molecule-video-segmentaion-wrapper class="flex h-full w-full bg-secondary">
-    <Skeleton v-if="!player" height="100%" />
-    <timeline  id="visualization" />
+  <div class="flex h-full w-full gap-md bg-neutral p-md">
+    <section class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-secondary bg-surface">
+      <header class="flex flex-row-reverse flex-wrap items-center justify-between gap-md border-b border-secondary px-md py-sm">
+        <div class="flex items-baseline gap-sm hidden">
+          <h2 class="m-0 text-xl font-bold text-title">{{ t('timeline.title') }}</h2>
+          <span data-test="timeline-summary" class="text-[13px] text-subtitle">
+            {{ t('timeline.summary', { rows: stats.rows, segments: stats.segments }) }}
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <!-- <AtomTimelineLegend :entries="legend" /> -->
+          <Button
+            v-if="visibleRowIds.length < rows.length"
+            size="small"
+            icon="pi pi-refresh"
+            severity="secondary"
+            text
+            outlined
+            @click="resetVisibleRows"
+          />
+          <MultiSelect
+            ref="rowsFilter"
+            v-model="visibleRowIds"
+            data-test="timeline-rows-filter"
+            :options="rows"
+            option-label="label"
+            option-value="id"
+            :max-selected-labels="0"
+            :selected-items-label="t('timeline.rows.selected', { count: visibleRowIds.length, total: rows.length })"
+            :placeholder="t('timeline.rows.none')"
+            :filter-placeholder="t('timeline.rows.search')"
+            :aria-label="t('timeline.rows.label')"
+            :disabled="!ready"
+            filter
+            size="small"
+          />
+          <div class="flex hidden items-center gap-1">
+            <Button
+              v-for="control in zoomControls"
+              :key="control.key"
+              v-tooltip.bottom="t(`timeline.${control.key}`)"
+              :data-test="`timeline-${control.key}`"
+              :icon="control.icon"
+              :aria-label="t(`timeline.${control.key}`)"
+              :disabled="!ready"
+              text
+              size="small"
+              severity="secondary"
+              @click="control.action"
+            />
+          </div>
+        </div>
+      </header>
+
+      <div class="relative min-h-0 flex-1">
+        <Skeleton v-if="!player" class="!absolute inset-0" height="100%" />
+        <div id="visualization" class="gc-timeline h-full w-full" />
+      </div>
+    </section>
+
+    <AtomSegmentDetails
+      class="w-[300px] flex-none"
+      :segment="selectedSegment"
+      @play="playSegment"
+      @edit="editSegment"
+    />
+
     <AtomSegmentForm ref="segmentForm" :plugins="currentGroupPlugins" @create:segment="createSegment" />
-  </molecule-video-segmentaion-wrapper>
+  </div>
 </template>
 
 
 <script src="./molecule-video-segmentation-component.ts"></script>
-<style>
-.vis-item.vis-range {
-  height: 50px;
+
+<!--
+  vis-timeline builds its own DOM, hence :deep(). Colours come from the design
+  system tokens (theme.css) so light and dark modes follow. A plugin
+  `display_config.style` is applied inline by vis-timeline and still wins over
+  the default segment colours.
+-->
+<style scoped>
+.gc-timeline {
+  --gc-timeline-label-width: 140px;
+  --gc-timeline-item-height: 26px;
+  --gc-timeline-border: 1px solid var(--secondary-color);
+  /* translucent so the time grid stays visible through the striped rows */
+  --gc-timeline-row-alt-background: color-mix(in srgb, var(--secondary-color) 50%, transparent);
+
+  font-family: Lato, sans-serif;
+  color: var(--text);
 }
 
-.vis-vertical-scroll{
+/* ---- frame & panels ---- */
+.gc-timeline :deep(.vis-timeline) {
+  border: 0;
+}
+
+.gc-timeline :deep(.vis-panel) {
+  border-color: var(--secondary-color);
+}
+
+/* ---- row labels ---- */
+.gc-timeline :deep(.vis-labelset .vis-label) {
+  border-bottom: var(--gc-timeline-border);
+  background-color: transparent;
+  color: var(--text);
+}
+
+.gc-timeline :deep(.vis-labelset .vis-label .vis-inner) {
+  box-sizing: border-box;
+  width: var(--gc-timeline-label-width);
+  padding: var(--space-sm);
+  font-size: 13px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gc-timeline :deep(.vis-foreground .vis-group) {
+  border-bottom: var(--gc-timeline-border);
+}
+
+/* zebra rows: labels and tracks are rendered in the same order, so the stripes line up */
+.gc-timeline :deep(.vis-labelset .vis-label:nth-child(even)),
+.gc-timeline :deep(.vis-foreground .vis-group:nth-child(even)) {
+  background-color: var(--gc-timeline-row-alt-background);
+}
+
+/* ---- time axis ---- */
+.gc-timeline :deep(.vis-time-axis .vis-text) {
+  padding-left: 4px;
+  color: var(--subtitle);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gc-timeline :deep(.vis-time-axis .vis-text.vis-major) {
+  font-weight: 700;
+}
+
+.gc-timeline :deep(.vis-time-axis .vis-grid.vis-minor) {
+  border-color: var(--secondary-color);
+}
+
+.gc-timeline :deep(.vis-time-axis .vis-grid.vis-major) {
+  border-color: var(--disabled);
+}
+
+/* ---- segments ---- */
+.gc-timeline :deep(.vis-item) {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-color);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 0.15s ease;
+}
+
+.gc-timeline :deep(.vis-item.vis-range) {
+  height: var(--gc-timeline-item-height);
+}
+
+.gc-timeline :deep(.vis-item .vis-item-content) {
+  padding: 0 var(--space-xs);
+  line-height: var(--gc-timeline-item-height);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gc-timeline :deep(.vis-item:hover) {
+  background-color: var(--hover);
+}
+
+.gc-timeline :deep(.vis-item.vis-selected) {
+  z-index: 2;
+  background-color: var(--blue-900);
+  box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 4px var(--accent-color);
+}
+
+/* ---- playhead (custom time added by VideoSync) ---- */
+.gc-timeline :deep(.vis-custom-time.playhead) {
+  width: 2px;
+  background-color: var(--accent-color);
+}
+
+/* ---- scrollbars ---- */
+.gc-timeline :deep(.vis-vertical-scroll) {
   scrollbar-width: auto;
   scrollbar-color: var(--p-scrollpanel-bar-background) transparent;
 }
 
-.vis-vertical-scroll::-webkit-scrollbar {
+.gc-timeline :deep(.vis-vertical-scroll::-webkit-scrollbar) {
   width: 9px;
   height: 9px;
 }
 
-.vis-left.vis-panel.vis-vertical-scroll::-webkit-scrollbar-thumb {
+.gc-timeline :deep(.vis-left.vis-panel.vis-vertical-scroll::-webkit-scrollbar-thumb) {
   background: var(--p-scrollpanel-bar-background);
-  border-radius: var(--p-border-radius-sm);
-}
-
-
-.resize-tooltip {
-    position: absolute;
-    z-index: 1000;
-    pointer-events: none;
-    background-color: #111827;
-    border: 1px solid #374151;
-    border-radius: 8px;
-    padding: 6px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-}
-
-.resize-tooltip-img {
-    display: block;
-    width: 160px;
-    height: auto;
-    border-radius: 4px;
-}
-
-.resize-tooltip-tc {
-    margin-top: 4px;
-    text-align: center;
-    color: #ffffff;
-    font-family: monospace;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.resize-tooltip-meta {
-    margin-top: 2px;
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    color: #9ca3af;
-    font-family: monospace;
-    font-size: 10px;
-}
-
-.resize-tooltip-delta {
-    color: #d1d5db;
-    font-weight: 600;
-}
-
-.resize-tooltip-hint {
-    margin-top: 2px;
-    text-align: center;
-    color: #34d399;
-    font-size: 10px;
-    font-weight: 600;
-    display: none;
-}
-
-/* Precision mode (Alt held) */
-.resize-tooltip--precise {
-    border-color: #34d399;
-    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.5), 0 6px 20px rgba(0, 0, 0, 0.5);
-}
-
-.resize-tooltip--precise .resize-tooltip-hint {
-    display: block;
-}
-
-/* Alignment guide (snap line) */
-.snap-guide {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 0;
-    border-left: 1px dashed #34d399;
-    pointer-events: none;
-    z-index: 5;
-}
-
-.snap-guide--second {
-    border-left-color: #34d399; /* green: whole second */
-}
-
-.snap-guide--neighbour {
-    border-left-color: #60a5fa; /* blue: neighbour edge */
-    border-left-style: solid;
-}
-
-.snap-guide--playhead {
-    border-left-color: #f87171; /* red: playhead */
-    border-left-width: 2px;
-}
-
-/* Overlap warning */
-.resize-tooltip--overlap {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.6), 0 6px 20px rgba(0, 0, 0, 0.5);
-}
-
-.resize-tooltip--overlap .resize-tooltip-tc {
-    color: #fca5a5;
+  border-radius: var(--radius-sm);
 }
 </style>

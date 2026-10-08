@@ -50,11 +50,17 @@ export default class TimelinePlugin {
       ?.split;
   }
 
+  /**
+  * @brief Resolve the plugin a timeline group comes from: the static plugin whose
+  * `data_property` is the group id, otherwise the autobind plugin (dynamic groups).
+  **/
+  getPluginFromGroupId = (id: string) => {
+    return this.plugins.find((p) => p.data_property == id)
+      ?? this.plugins.find(p => p.display_config?.autobind)
+  }
+
   getPluginsFromGroupId = (id: string) => {
-    // if it's a dynamic group, return the dynamic group children
-    const matchingStaticPlugin = this.plugins.find((p) => p.data_property == id)
-    if(matchingStaticPlugin) return matchingStaticPlugin?.children;
-    return this.plugins.find(p => p.display_config?.autobind)?.children
+    return this.getPluginFromGroupId(id)?.children
   }
 
   /**
@@ -125,7 +131,7 @@ export default class TimelinePlugin {
         .filter((segment:Segment)=> !staticGroupArray.map(p=>p.id).includes(segment.group)  )
         .reduce(( acc: GroupSegment[] , segment: Segment  ) => {
           if(!acc.map(p=>p?.id).includes(segment.group)){
-            acc.push(  this.createDynamicPluginGroup(segment, dynamicPlugin))
+            acc.push(this.createDynamicPluginGroup(segment, dynamicPlugin))
         }
             return acc
       },[])
@@ -144,7 +150,7 @@ export default class TimelinePlugin {
     content: plugin.display_config?.label,
     default_value: plugin.display_config?.default_value,
     editable: this.segmentActionFactory(plugin.display_config?.editable as Partial<SegmentEditElements>),
-    style: plugin.display_config?.style ?? "",
+    itemStyle: plugin.display_config?.style ?? "",
     subgroupStack: plugin.display_config?.stack ?? false,
     subgroupOrder: plugin.display_config?.stack
       ? 'start'
@@ -159,13 +165,14 @@ export default class TimelinePlugin {
     content: segment.label,
     editable: this.segmentActionFactory(dynamicPlugin.display_config?.editable as Partial<SegmentEditElements>),
     autobind: undefined,
-    style: (dynamicPlugin.display_config?.style ?? ""),
+    itemStyle: (dynamicPlugin.display_config?.style ?? ""),
     default_value: dynamicPlugin.display_config?.default_value,
     subgroupStack: dynamicPlugin.display_config?.stack ?? false,
-    subgroupOrder: dynamicPlugin.display_config?.stack
-      ? 'start'
-      : undefined,
-  })
+    subgroupOrder: dynamicPlugin.display_config?.orderKey ??
+      (dynamicPlugin.display_config?.stack ?
+        "start"
+        : undefined),
+    })
 
   segmentActionFactory(values?: Partial<SegmentEditElements>): SegmentEditElements {
     return {
@@ -229,8 +236,8 @@ export default class TimelinePlugin {
      return new DataSet( items.map((item: Partial<Segment>,id ) => {
       const plugin = this.getPlugin(item.group)
       const newItem = {
+        style: plugin?.itemStyle as string,
         ...item,
-        style: plugin?.style as string,
         subgroup: plugin?.subgroupStack? id : undefined,
         editable: {
           updateTime: this.isThisGroupTimeEditable(item.group),

@@ -6,6 +6,11 @@ import AmaliaPlayerService from '~/services/amalia-player-service.js';
 import { formatTimeDetailed, formatDate } from '../utils';
 import type {Timeline, TimelineEventPropertiesResult} from "vis-timeline/standalone"
 
+// player time updates are coarse: margin used to tell "reached the end" from "seeked away"
+const RANGE_TOLERANCE_MS = 1000
+
+type PlaybackRange = { start: number, end: number, armed: boolean }
+
 export class VideoSync {
 
   public elements: VideoElements
@@ -14,6 +19,8 @@ export class VideoSync {
   public playheadId: string
   public mediaPlayer : any
   private eventEmitter : any
+  // range played by playRange(), paused automatically at its end
+  private playbackRange: PlaybackRange | null = null
   private readonly onTimeUpdateBound = () => this.onTimeUpdate()
   private readonly onTimelineClickBound = (props: TimelineEventPropertiesResult) => this.onTimelineClick(props)
 
@@ -50,7 +57,34 @@ export class VideoSync {
         const currentTime = this.video.callSeek()
         const currentMs = currentTime * 1000;
         this.timeline.setCustomTime(currentMs, this.playheadId);
+        this.stopAtRangeEnd(currentMs)
         // this.elements.currentTime.textContent = formatTimeDetailed(currentMs);
+    }
+
+    /**
+     * @brief Play `[startMs, endMs]` then pause. Seeking outside the range cancels the auto pause.
+     */
+    playRange(startMs: number, endMs: number) {
+        this.playbackRange = { start: startMs, end: endMs, armed: false }
+        this.video.updateCurrentTc(startMs / 1000)
+        this.video.onPlay()
+    }
+
+    private stopAtRangeEnd(currentMs: number) {
+        const range = this.playbackRange
+        if (!range) return
+        // the first updates may still report the time from before the seek
+        if (!range.armed) {
+            range.armed = currentMs >= range.start - RANGE_TOLERANCE_MS && currentMs < range.end
+            return
+        }
+        if (currentMs >= range.end) {
+            this.playbackRange = null
+            if (currentMs <= range.end + RANGE_TOLERANCE_MS) this.video.onPause()
+        }
+        else if (currentMs < range.start - RANGE_TOLERANCE_MS) {
+            this.playbackRange = null
+        }
     }
 
     onMetadataLoaded() {
@@ -65,6 +99,7 @@ export class VideoSync {
 
     onTimelineClick(props: TimelineEventPropertiesResult ) {
         if(!props.item){
+          this.playbackRange = null
           this.timeline.setCustomTime(props.time, this.playheadId);
           this.video.updateCurrentTc(formatDate(props.time))
         }

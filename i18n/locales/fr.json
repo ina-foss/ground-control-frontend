@@ -198,6 +198,7 @@
   "actions": {
     "abandon": "Abandonner et quitter",
     "add": "Ajouter",
+    "annotate": "Annoter",
     "archive": "Archiver",
     "cancel": "Annuler",
     "configure": "Configurer",
@@ -215,6 +216,30 @@
     "unarchive": "Désarchiver",
     "upload": "Télécharger",
     "search": "Rechercher"
+  },
+  "timeline": {
+    "title": "Segments",
+    "summary": "{rows} lignes · {segments} segments",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Afficher tout le média",
+    "rows": {
+      "label": "Lignes affichées",
+      "selected": "Lignes ({count}/{total})",
+      "none": "Aucune ligne affichée",
+      "search": "Rechercher une ligne"
+    },
+    "details": {
+      "title": "Segment sélectionné",
+      "untitled": "Segment sans titre",
+      "start": "TC entrée",
+      "end": "TC sortie",
+      "duration": "Durée",
+      "play": "Lire le segment",
+      "edit": "Modifier",
+      "empty": "Sélectionnez un segment sur la frise pour afficher son détail.",
+      "summarySectionTitle": "Résumé"
+    }
   },
   "player": {
     "actions": {

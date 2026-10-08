@@ -198,6 +198,7 @@
   "actions": {
     "abandon": "Abandon and quit",
     "add": "Add",
+    "annotate": "Annotate",
     "archive": "Archive",
     "cancel": "Cancel",
     "configure": "Configure",
@@ -215,6 +216,30 @@
     "unarchive": "Unarchive",
     "upload": "Upload",
     "search": "Search"
+  },
+  "timeline": {
+    "title": "Segments",
+    "summary": "{rows} rows · {segments} segments",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show the whole media",
+    "rows": {
+      "label": "Displayed rows",
+      "selected": "Rows ({count}/{total})",
+      "none": "No row displayed",
+      "search": "Search a row"
+    },
+    "details": {
+      "title": "Selected segment",
+      "untitled": "Untitled segment",
+      "start": "TC in",
+      "end": "TC out",
+      "duration": "Duration",
+      "play": "Play segment",
+      "edit": "Edit",
+      "empty": "Select a segment on the timeline to see its details.",
+      "summarySectionTitle": "Summary"
+    }
   },
   "player": {
     "actions": {

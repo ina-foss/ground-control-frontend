@@ -12,6 +12,7 @@ import { formatTimeDetailed } from '~/utils/utils.js';
 import { SegmentManager } from './segment-manager';
 import { Timeline } from 'vis-timeline/standalone';
 import _ from 'lodash'
+import './resize-tooltip.css'
 
 const PREVIEW_IMAGE = 'https://placehold.co/600x400.png';
 const PRECISION_FACTOR = 0.2;  // Alt held -> edge moves 5x slower than the mouse
@@ -153,7 +154,7 @@ export default class ResizeTooltip {
         this.guide?.remove();
     }
 
-    updateThumbnailUrl(popupElement: HTMLDivElement, thumbnailUrl?: string,tc: number){
+    updateThumbnailUrl(popupElement: HTMLDivElement, tc: number, thumbnailUrl?: string){
 
       if(!popupElement || !thumbnailUrl ) return
 
@@ -232,7 +233,7 @@ export default class ResizeTooltip {
         this.popup.classList.toggle('resize-tooltip--overlap', overlap);
 
         // throttle the thumbail update to prevent request overflow
-        this.throttledUpdate(this.popup,this.thumbnailUrl,movedStart ? start : end)
+        this.throttledUpdate(this.popup,movedStart ? start : end,this.thumbnailUrl)
 
         this.popup.style.display = 'block';
         this.position();

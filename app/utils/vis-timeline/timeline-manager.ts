@@ -28,6 +28,7 @@ export type TimelineParameters =  {
 }
 
 type TimelineEvent = {
+  "ready" : [],
   "select" : [event: {items: number[], event: Event}],
   "doubleClick" : [event: any],
   "transcription-split": [event:{tc: string | number}],
@@ -130,8 +131,9 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.redrawTimeout = setTimeout(()=>{
           this.timeline.redraw() // redraw the timeline after initialization has been completed
         }, 200)
+        // datasets and timeline only exist from here, since the player resolves asynchronously
+        this.emit('ready')
     }
-
 
     getElements() : VideoElements {
         return {

@@ -4,6 +4,10 @@ import type AmaliaPlayerService from '~/services/amalia-player-service';
 import type TimelineManager from '~/utils/vis-timeline/timeline-manager';
 import TimelinePlugin from '~/utils/vis-timeline/timeline-plugin';
 import AtomSegmentForm from '~/components/atoms/segmentForm/AtomSegmentForm.vue';
+import AtomSegmentDetails from '~/components/atoms/timeline/AtomSegmentDetails.vue';
+import AtomTimelineLegend from '~/components/atoms/timeline/AtomTimelineLegend.vue';
+import { useTimelineOverview } from '~/composables/useTimelineOverview';
+import type { SegmentDetails } from '~/utils/vis-timeline/timeline-ui';
 import _ from 'lodash'
 import {extractVideoSegments, convertDatasetToAmalia, toMs} from '~/utils/vis-timeline/video';
 import {SegmentNotFoundError} from '~/utils/errors/errors'
@@ -13,7 +17,7 @@ import type { VideoSegmentationSettings } from '~/api/generate';
 
 export default defineComponent({
   name: 'MoleculeVideoSegmentation',
-  components: {AtomSegmentForm},
+  components: {AtomSegmentForm, AtomSegmentDetails, AtomTimelineLegend},
   props:{
     block: Object
   },
@@ -33,6 +37,26 @@ export default defineComponent({
     const {unixToTimestamp} = $application
     const {getStepSettings} = storeToRefs(useRefreshStore())
     const settings = computed<VideoSegmentationSettings | undefined>(()=>getStepSettings.value)
+    const { t } = useI18n()
+
+    // ---- TOOLBAR & SELECTED SEGMENT PANEL ---- //
+
+    const overview = useTimelineOverview()
+
+    const zoomControls = [
+      { key: 'zoomOut', icon: 'pi pi-minus', action: () => timelineManager.zoomOut() },
+      { key: 'fit', icon: 'pi pi-arrows-h', action: () => timelineManager.fitTimeline() },
+      { key: 'zoomIn', icon: 'pi pi-plus', action: () => timelineManager.zoomIn() },
+    ]
+
+    function playSegment(segment: SegmentDetails) {
+      timelineManager.videoSync.playRange(segment.startMs, segment.endMs)
+    }
+
+    function editSegment(segment: SegmentDetails) {
+      const item = timelineManager.items.get(segment.id)
+      if (item) openSegmentForm(item)
+    }
 
     onUnmounted(() => {
       resetTimeline();
@@ -97,6 +121,7 @@ export default defineComponent({
         const segments = timelineManager.segmentManager.getSegmentsByTime(tc,plugin.data_property)
         timelineManager.segmentManager.fusionItems(segments)
       })
+
     }
 
     // visually update subgroup stacking order, it limit the number of stacking lines
@@ -135,14 +160,13 @@ export default defineComponent({
           }
         }
 
-        // Show the modal only if the options is enable step-wide
-        if(segment && !settings.value?.quick_create  && timelineManager.plugins.isThisGroupAnnotable(segment.group) ){
-          const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
-          if(pluginsToShow?.length) currentGroupPlugins.value = pluginsToShow
-          else currentGroupPlugins.value = undefined
-          // open the segment modal
-          segmentForm.value.open(toMs(segment),{cancel: deleteCreatedSegment})
-        }
+        if(segment && !settings.value?.quick_create  && timelineManager.plugins.isThisGroupAnnotable(segment.group)) openSegmentForm(segment, deleteCreatedSegment)
+    }
+
+    function openSegmentForm(segment: Segment, cancel?: () => void) {
+      const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
+      currentGroupPlugins.value = pluginsToShow?.length ? pluginsToShow : undefined
+      segmentForm.value.open(toMs(segment),{cancel})
     }
 
     function hasOnlyOneEdgeHasBeenMoved(item: Segment){
@@ -281,6 +305,7 @@ export default defineComponent({
             timelineManager.on('update:timeline', (event:string) => {
               emit('update:timeline',event)
             })
+            timelineManager.once('ready', () => overview.bind(timelineManager))
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
             // TODO rename event to `transcription-segmentation`
@@ -337,6 +362,14 @@ export default defineComponent({
     });
 
 
+    // filter of the MultiSelect Primevue component
+    const rowsFilter = ref<{ filterValue: string | null }>()
+
+    function resetVisibleRows() {
+      overview.visibleRowIds.value = overview.rows.value.map(r => r.id)
+      if (rowsFilter.value) rowsFilter.value.filterValue = null
+    }
+
     function createSegment(segment: Segment){
       segment.content = Object.values(segment.plugins)?.find(plugin=>plugin.length)?.[0]?.label ?? ""
       timelineManager.items.update(segment)
@@ -344,6 +377,18 @@ export default defineComponent({
 
 
     return {
+      t,
+      ready: overview.ready,
+      stats: overview.stats,
+      legend: overview.legend,
+      rows: overview.rows,
+      visibleRowIds: overview.visibleRowIds,
+      rowsFilter,
+      resetVisibleRows,
+      selectedSegment: overview.selectedSegment,
+      zoomControls,
+      playSegment,
+      editSegment,
       player,
       segmentForm,
       createSegment,

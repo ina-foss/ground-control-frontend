@@ -96,7 +96,10 @@ export default class AmaliaPlayerService {
 
   private loadSource() {
     const version = extractSemver(dependencies['@ina/amalia']);
-    const scriptElement = document.querySelector(`script[src="/amalia/amalia-${version}.min.js"]`);
+    // Resolve against the deploy-injected <base href="/IAGC-XXX/"> for sub-path deployments ("/" otherwise).
+    const baseHref = document.querySelector('base')?.getAttribute('href') ?? '/';
+    const scriptSrc = `${baseHref.endsWith('/') ? baseHref : `${baseHref}/`}amalia/amalia-${version}.min.js`;
+    const scriptElement = document.querySelector(`script[src="${scriptSrc}"]`);
     if (scriptElement) {
       amaliaSourceLoaded = true;
     }
@@ -105,7 +108,7 @@ export default class AmaliaPlayerService {
     } else {
       const script = document.createElement('script');
       script.setAttribute('type', 'module');
-      script.src = `/amalia/amalia-${version}.min.js`;
+      script.src = scriptSrc;
       document.body.appendChild(script)
       amaliaSourceLoaded = true;
     }

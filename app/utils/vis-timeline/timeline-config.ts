@@ -59,6 +59,8 @@ export function createTimelineOptions(checkOverlapFn, duration: number, options:
         stackSubgroups: false,
         snap: null,
         orientation: 'top',
+        // row height = item height (see MoleculeVideoSegmentation) + vertical margins
+        margin: { axis: 8, item: { horizontal: 0, vertical: 12 } },
         min: 0,
         max: duration,
         start: 0,
