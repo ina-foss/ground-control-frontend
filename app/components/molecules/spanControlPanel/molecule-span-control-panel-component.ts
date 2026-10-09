@@ -201,19 +201,18 @@ export default defineComponent({
         .filter(matchesVerificationFilter)
     );
     const visiblePluginTypes = computed(() => {
-      const map = new Map();
-
-      visibleSpanOnlyArray.value.forEach(span => {
+      const options: Span['plugins'] = [];
+      spanOnlyArray.value.forEach(span => {
         const plugins = span.plugins?.[mainPluginIndex.value] ?? [];
 
         plugins.forEach(plugin => {
-          if (!map.has(plugin.id)) {
-            map.set(plugin.id, plugin);
+          if (plugin && !options.some(option => _.isEqual(option, plugin))) {
+            options.push(plugin);
           }
         });
       });
 
-      return [...map.values()];
+      return options;
     })
     const hasVerifiablePlugin = computed(() => {
       const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
