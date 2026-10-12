@@ -1,7 +1,7 @@
 /**
  * Utils for format
  */
-import { Metadata } from '@ina/amalia-model';
+import { Metadata } from '../metadata/model/metadata';
 import { TranscriptionAnnotation, TranscriptionLocalisation } from '../metadata/model/transcription-localisation';
 import { Histogram } from '../metadata/model/histogram';
 import { TimelineLocalisation } from '../metadata/model/timeline-localisation';

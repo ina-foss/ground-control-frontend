@@ -21,9 +21,13 @@ export interface ConfigData {
         baseUrl?: string;
         tcParam?: string;
         enableThumbnail?: boolean;
-        enableThumbnailPreview?: boolean;
-        debounceTime?: number;
+        /** Largeur (px) des petites vignettes : survol de la progress-bar et éclaireur rafale. Absent => URL sans width. */
         width?: number;
+        /**
+         * Largeur (px) des grandes vignettes : overlay plein cadre (rafale ±5s, drag du slider, lecture par images).
+         * Absent => URL sans width (rétro-compat des hôtes qui soudent le width dans baseUrl).
+         */
+        previewWidth?: number;
     };
     debug?: boolean;
     logLevel?: string;

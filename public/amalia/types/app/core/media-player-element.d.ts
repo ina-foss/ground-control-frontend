@@ -2,11 +2,12 @@ import { ConfigurationManager } from './config/configuration-manager';
 import { PlayerState } from './constant/player-state';
 import { MetadataManager } from './metadata/metadata-manager';
 import { Loader } from './loader/loader';
-import { Metadata } from '@ina/amalia-model';
+import { Metadata } from './metadata/model/metadata';
 import { ConfigData } from './config/model/config-data';
 import { PluginConfigData } from './config/model/plugin-config-data';
 import { MediaElement } from './media/media-element';
-import { EventEmitter } from 'events';
+import { EventEmitter } from './utils/event-emitter';
+import { PlaybackState } from './state/playback-state';
 import { PreferenceStorageManager } from './storage/preference-storage-manager';
 import AmaliaPlayer from '../player/photo/components/AmaliaPlayer';
 import { AmaliaPlayerSettings } from '../player/photo/business/AmaliaPlayerSettings';
@@ -14,7 +15,6 @@ import { AmaliaPlayerSettings } from '../player/photo/business/AmaliaPlayerSetti
  * In charge to create player
  */
 export declare class MediaPlayerElement {
-    private static readonly THUMBNAIL_TC_STEP;
     private static pictureHostCounter;
     configurationManager: ConfigurationManager;
     _metadataManager: MetadataManager;
@@ -31,6 +31,13 @@ export declare class MediaPlayerElement {
     private readonly _preferenceStorageManager;
     private readonly logger;
     private readonly _eventEmitter;
+    /**
+     * Store de signals de l'état de lecture (phase 6 du plan perf) : alimenté hors zone
+     * depuis l'EventEmitter interne, consommé progressivement par les plugins via
+     * `playback.currentTime()` etc. Une instance par MediaPlayerElement, connectée une
+     * seule fois par vie de l'instance dans {@link setMediaPlayer}.
+     */
+    readonly playback: PlaybackState;
     isMetadataLoaded: boolean;
     width: number;
     constructor();
@@ -39,7 +46,7 @@ export declare class MediaPlayerElement {
      * Selected aspectRatio
      */
     _aspectRatio: '16:9' | '4:3';
-    get aspectRatio(): '16:9' | '4:3';
+    get aspectRatio(): "16:9" | "4:3";
     set aspectRatio(value: '16:9' | '4:3');
     get eventEmitter(): EventEmitter;
     /**
@@ -88,6 +95,14 @@ export declare class MediaPlayerElement {
     selectPictureImage(imageSrc: string, imageName?: string): void;
     private getPictureHostSize;
     private applyPicturePlayerLayoutFromHost;
+    /** Delays (ms, relative to the previous attempt) for the layout-refresh retries below.
+     *  A single 200ms fallback was sometimes not enough for the host container to settle to
+     *  its final size on a slow network/machine (image still downloading, surrounding grid
+     *  layout still reflowing) — when that single attempt also measured too early, nothing
+     *  else corrected the control bar's layout for the rest of the session, so the user had
+     *  to reload the page. Several staggered attempts give the layout more chances to
+     *  self-correct without a reload. */
+    private static readonly PICTURE_LAYOUT_RETRY_DELAYS_MS;
     private schedulePicturePlayerLayoutRefresh;
     private generatePictureHostId;
     /**
@@ -114,7 +129,6 @@ export declare class MediaPlayerElement {
      * @param tc time code
      */
     getThumbnailUrl(tc: number, onHover?: boolean): string;
-    private roundThumbnailTimeCode;
     /**
      * Set mediaPlayer width for responsive grid
      */

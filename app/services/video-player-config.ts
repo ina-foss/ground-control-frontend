@@ -5,6 +5,7 @@ export class VideoPlayerConfig {
     backwardsSrc: '',
     src: '',
     autoplay: false,
+    keepPlaybackRateOnPause: true,
     hls: {
       enable: false,
       config: {

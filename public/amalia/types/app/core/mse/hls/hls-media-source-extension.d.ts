@@ -1,7 +1,7 @@
 import { MediaSourceExtension } from '../media-source-extension';
 import Hls from 'hls.js';
 import { PlayerConfigData } from '../../config/model/player-config-data';
-import { EventEmitter } from 'events';
+import { EventEmitter } from '../../utils/event-emitter';
 import { LoggerInterface } from '../../logger/logger-interface';
 import { C2PAConfig, C2paHlsBridge, C2paManifestHelper } from '../../utils/hls-c2pa-bridge';
 /**
@@ -58,6 +58,13 @@ export declare class HLSMediaSourceExtension implements MediaSourceExtension {
      * @param event channel
      */
     private handleAudioChannelChange;
+    /**
+     * Invoked on accurate-seek toggle — armed by the control bar at slide-mode mouseup only
+     * (the drag's live seeks stay on normal fragments), consumed one-shot by
+     * CustomFragmentLoader on the landing fragment.
+     * @param enabled true while the next fragment must carry accurate_seek=1
+     */
+    private handleAccurateSeekChange;
     getConfig(): import("hls.js").HlsConfig;
     setMaxBufferLengthConfig(value: any): void;
     /**

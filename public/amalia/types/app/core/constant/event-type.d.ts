@@ -210,6 +210,12 @@ export declare enum PlayerEventType {
      */
     AUDIO_CHANNEL_CHANGE = "ina.player.audioChannelChange",
     /**
+     * Invoked when frame-accurate segment loading is toggled (armed at slide-mode mouseup):
+     * payload boolean, true while the next HLS fragment must carry accurate_seek=1
+     * (consumed one-shot by the fragment loader on the landing fragment).
+     */
+    ACCURATE_SEEK_CHANGE = "ina.player.accurateSeekChange",
+    /**
      * Invoked when audio channel changed
      */
     ASPECT_RATIO_CHANGE = "ina.player.aspectRatioChange",
@@ -354,6 +360,21 @@ export declare enum PlayerEventType {
     /**
      * Annotations linked to a material with an idDocument
      */
-    OPEN_NOTILUS_MATERIAL = "ina.OPEN_NOTILUS_MATERIAL"
+    OPEN_NOTILUS_MATERIAL = "ina.OPEN_NOTILUS_MATERIAL",
+    /**
+     * Invoked when user changes the storyboard thumbnail size
+     * Payload : { size: 'medium' | 'large' }
+     */
+    STORYBOARD_SIZE_CHANGE = "ina.player.STORYBOARD_SIZE_CHANGE",
+    /**
+     * Invoked when user changes the storyboard display interval
+     * Payload : { type: 'tc' | 'frame', value: number }
+     */
+    STORYBOARD_INTERVAL_CHANGE = "ina.player.STORYBOARD_INTERVAL_CHANGE",
+    /**
+     * Invoked when user changes the timeline display filters (validate panel or close a track)
+     * Payload : { filters: { [dataType: string]: boolean } } — seuls les types présents dans le média
+     */
+    TIMELINE_DISPLAY_FILTERS_CHANGE = "ina.player.TIMELINE_DISPLAY_FILTERS_CHANGE"
 }
 //# sourceMappingURL=event-type.d.ts.map

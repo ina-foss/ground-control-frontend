@@ -1,9 +1,23 @@
 
-import type { DisplayZone } from "~/api/generate"
+import type {DisplayZone, PluginWithIdDto} from "~/api/generate"
 import AtomVerifyToggle from "~/components/atoms/verifyToggle/AtomVerifyToggle.vue";
 import {cleanText, isPluginValueRequired} from "~/utils/span";
 import { Status, SpanMode } from "~/api/generate";
+type PluginItem = { ext_id: string }
 
+const compareByOptionOrder =
+    (optionOrder: PluginItem[]) => (typeA: PluginItem, typeB: PluginItem) => {
+        const indexA = optionOrder.findIndex(option => option.ext_id === typeA.ext_id)
+        const indexB = optionOrder.findIndex(option => option.ext_id === typeB.ext_id)
+        if (indexA === -1) return 1
+        if (indexB === -1) return -1
+        return indexA - indexB
+    }
+
+const findChildByName =(
+    children: PluginWithIdDto[],
+    name: string | undefined
+): PluginWithIdDto | undefined => children.find(child => child.name === name)
 
 export default defineComponent({
   name:"MoleculePluginComponent",
@@ -53,7 +67,7 @@ export default defineComponent({
     const isMulti = computed(
       () => getStepSettings.value?.mode === SpanMode.MULTI
     )
-    
+
     const typeGroupRefs = ref<Record<string, HTMLElement>>({})
 
     function setTypeGroupRef(extId: string, el: Element | null) {
@@ -91,7 +105,7 @@ export default defineComponent({
     })
 
     let filteredPlugins=[]
-   
+
 
     const tidiedPluginList = computed(()=>{
       const listPlugin= getPluginList.value
@@ -181,7 +195,7 @@ export default defineComponent({
 
      return result ?? {}
     }
-  
+
     function pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, resultForProperty) {
       const syncTargetName = childrenPlugin.display_config?.search_sync_target
       if (!syncTargetName) return
@@ -244,21 +258,9 @@ export default defineComponent({
           const optionOrder =
             selectComponent(parentPlugin)?.props?.pluginItemsConfig ?? []
 
-          const selectedTypes = [...(pluginValues[parentKey] ?? [])].sort(
-            (typeA, typeB) => {
-              const indexA = optionOrder.findIndex(
-                option => option.ext_id === typeA.ext_id
-              )
-              const indexB = optionOrder.findIndex(
-                option => option.ext_id === typeB.ext_id
-              )
-
-              if (indexA === -1) return 1
-              if (indexB === -1) return -1
-
-              return indexA - indexB
-            }
-          )
+            const selectedTypes = [...(pluginValues[parentKey] ?? [])].sort(
+                compareByOptionOrder(optionOrder)
+            )
 
           const activeChildren = childPluginMap.value[parentKey] ?? []
 
@@ -270,23 +272,19 @@ export default defineComponent({
           const groups = selectedTypes.flatMap(selectedType => {
             const extId = selectedType?.ext_id
 
-         
+
             if (extId == null || !availablePlugins) return []
 
             const childName = availablePlugins[extId]
-            const primaryChild = activeChildren.find(
-              child => child.name === childName
-            )
+            const primaryChild = findChildByName(activeChildren, childName)
 
-            const children = primaryChild ? [primaryChild] : []
+              const children = primaryChild ? [primaryChild] : []
             const syncTargetName = primaryChild?.display_config?.search_sync_target
 
             if (syncTargetName && syncTargetName !== primaryChild?.name) {
-              const syncTarget = activeChildren.find(
-                child => child.name === syncTargetName
-              )
+              const syncTarget = findChildByName(activeChildren, syncTargetName)
 
-              if (syncTarget) {
+                if (syncTarget) {
                 children.push(syncTarget)
               }
             }
@@ -352,11 +350,11 @@ export default defineComponent({
             readPluginValues(child)
           )
         )
-
+          const plugins = getPluginList.value ?? []
         const allMappedChildKeys = new Set(
           Object.values(parentPlugin.available_plugins)
             .map(childName =>
-              getPluginList.value?.find(plugin => plugin.name === childName)
+                findChildByName(plugins, childName)
             )
             .filter(child => child != null)
             .map(child => readPluginValues(child))

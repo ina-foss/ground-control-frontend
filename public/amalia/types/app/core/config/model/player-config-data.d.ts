@@ -1,10 +1,16 @@
-import * as Hls from "hls.js";
+import type { HlsConfig } from "hls.js";
 export interface PlayerConfigData {
     src: string | MediaStream | MediaSource | Blob | null;
     backwardsSrc?: string | MediaStream | MediaSource | Blob | null;
     poster?: string;
     posterBackground?: "amalia-player-bg-color1" | "amalia-primary-color" | "amalia-secondary-color";
     autoplay?: boolean;
+    /**
+     * Conserve la vitesse de lecture courante à la pause (bouton play/pause, espace, clic vidéo, vitesse 0…).
+     * Par défaut `false` : la pause ramène la vitesse à 1x (comportement historique).
+     * En mode reverse (vitesse négative), la pause ramène toujours à 1x, quelle que soit l'option.
+     */
+    keepPlaybackRateOnPause?: boolean;
     duration?: number;
     defaultVolume?: number;
     crossOrigin?: string;
@@ -12,7 +18,7 @@ export interface PlayerConfigData {
     framerate?: number;
     hls?: {
         enable: boolean;
-        config?: Hls.HlsConfig;
+        config?: HlsConfig;
     };
     mpegDash?: {
         enable: boolean;

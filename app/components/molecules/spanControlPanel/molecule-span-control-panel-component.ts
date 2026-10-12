@@ -10,7 +10,17 @@ import {useI18n} from "#i18n"
 import type { Span, SpanType } from '~/types/span';
 import { resolveSpanTypeTag } from '~/utils/span'
 
+const findOptionDataById = (
+    entries: { data: PluginAutocompleteValueDto[]; id: number }[],
+    id: number
+) => entries.find(entry => entry.id === id)?.data ?? []
 
+type TypeOption = { label: string; ext_id: string }
+
+const findTypeOwnerOption = (options: TypeOption[], type: TypeOption) =>
+    options.find(
+        option => option.label === type.label && option.ext_id === type.ext_id
+    )
 
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
@@ -29,21 +39,21 @@ export default defineComponent({
 
 
     const isMulti = computed(
-      () => getStepSettings.value?.mode === SpanMode.MULTI
+        () => getStepSettings.value?.mode === SpanMode.MULTI
     )
 
 
     const { t } = useI18n()
 
-    const { 
-      focusGroup, 
+    const {
+      focusGroup,
       readPluginValues,
-      mainPluginIndex, 
-      extractTextFromSpanNodes, 
-      spanForm, 
-      spanArray, 
+      mainPluginIndex,
+      extractTextFromSpanNodes,
+      spanForm,
+      spanArray,
       newFocus,
-      isForResearch, 
+      isForResearch,
       createSpanColorPalette,
       mainPluginId,
       createdPluginOptionsList,
@@ -54,7 +64,7 @@ export default defineComponent({
       spanRole,
       selectedGroupVirtual,
       mainGroupPluginIndexVirtual,
-      contextMenuModel, 
+      contextMenuModel,
       openSpanMenu,
       openReadMenu,
       isSpanManagementMenuOpen,
@@ -78,7 +88,7 @@ export default defineComponent({
     const unauthorizedSpanDropped = ref(false);
     const authorizedGroupList = ref<string[]>([])
     const spanFilter = ref<
-      PluginAutocompleteValueDto | PluginAutocompleteValueDto[] | null
+        PluginAutocompleteValueDto | PluginAutocompleteValueDto[] | null
     >(null)
     const groupFilter = ref()
     const spanLinkFilter = ref()
@@ -103,16 +113,16 @@ export default defineComponent({
         throw new Error('panel is not defined')
       }
       panel.forEach(pan=>{ if(Object.keys(panelCollapseController).includes(pan)){
-          panelCollapseController[pan] = false
-        }
-        else throw new Error('incorrect panel name')
+        panelCollapseController[pan] = false
+      }
+      else throw new Error('incorrect panel name')
       })
     }
 
     const deleteDialogVisible = ref(false)
     watchEffect(()=>{
-        if(groupDeleted.value && !deleteDialogVisible.value) deleteDialogVisible.value = true
-        else if( !groupDeleted.value && deleteDialogVisible.value ) deleteDialogVisible.value = false
+      if(groupDeleted.value && !deleteDialogVisible.value) deleteDialogVisible.value = true
+      else if( !groupDeleted.value && deleteDialogVisible.value ) deleteDialogVisible.value = false
     })
 
     const groupFilledFilter = ref()
@@ -140,7 +150,7 @@ export default defineComponent({
       }
 
       const spanIndex = blocks.value.findIndex(
-        block => block.key === 'span'
+          block => block.key === 'span'
       )
 
       if (spanIndex === -1) {
@@ -148,12 +158,12 @@ export default defineComponent({
       }
 
       return blocks.value
-        .slice(spanIndex + 1)
-        .some(
-          block =>
-            block.key === 'currentGroup' ||
-            block.key === 'groupsList'
-        )
+          .slice(spanIndex + 1)
+          .some(
+              block =>
+                  block.key === 'currentGroup' ||
+                  block.key === 'groupsList'
+          )
     })
 
     const mainGroupPluginIndex = computed(()=> readPluginValues(pluginList.value.find(p=>p.id == mainGroupPluginId.value)))
@@ -164,28 +174,28 @@ export default defineComponent({
     )
 
     const spanOnlyArray = computed(() =>
-      spanArray.value
-        .filter((span: Span) => span && span.nodes)
-        .sort((a: Span, b: Span) => {
-          // 1. Primary: segment index
-          const aIndex = a.segmentIndex ?? Number.MAX_SAFE_INTEGER;
-          const bIndex = b.segmentIndex ?? Number.MAX_SAFE_INTEGER;
+        spanArray.value
+            .filter((span: Span) => span && span.nodes)
+            .sort((a: Span, b: Span) => {
+              // 1. Primary: segment index
+              const aIndex = a.segmentIndex ?? Number.MAX_SAFE_INTEGER;
+              const bIndex = b.segmentIndex ?? Number.MAX_SAFE_INTEGER;
 
-          if (aIndex !== bIndex) {
-            return aIndex - bIndex;
-          }
+              if (aIndex !== bIndex) {
+                return aIndex - bIndex;
+              }
 
-          // 2. Secondary: annotation type
-          const aOrder = a.type ? annotationOrder[a.type] : 999;
-          const bOrder = b.type ? annotationOrder[b.type] : 999;
+              // 2. Secondary: annotation type
+              const aOrder = a.type ? annotationOrder[a.type] : 999;
+              const bOrder = b.type ? annotationOrder[b.type] : 999;
 
-          if (aOrder !== bOrder) {
-            return aOrder - bOrder;
-          }
+              if (aOrder !== bOrder) {
+                return aOrder - bOrder;
+              }
 
-          // 3. Tertiary: time
-          return unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin);
-        })
+              // 3. Tertiary: time
+              return unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin);
+            })
     )
     watch(
         () => spanOnlyArray.value.length,
@@ -201,16 +211,16 @@ export default defineComponent({
     )
 
     const isSpanLinked = (span: Span): boolean =>
-      groupArray.value.some(group =>
-        group.spans.some(s => s.spanId === span.id)
-      );
+        groupArray.value.some(group =>
+            group.spans.some(s => s.spanId === span.id)
+        );
 
     const isSpanUnlinked = (span: Span): boolean =>
-      groupArray.value.every(group =>
-        group.spans.every(s => s.spanId !== span.id)
-      )
-    
-     const visiblePluginTypes = computed(() => {
+        groupArray.value.every(group =>
+            group.spans.every(s => s.spanId !== span.id)
+        )
+
+    const visiblePluginTypes = computed(() => {
       const map = new Map()
 
       spanOnlyArray.value.forEach(span => {
@@ -228,26 +238,26 @@ export default defineComponent({
 
     const matchesSpanFilter = (span: Span): boolean => {
       const selectedFilters = Array.isArray(spanFilter.value)
-        ? spanFilter.value
-        : spanFilter.value
-          ? [spanFilter.value]
-          : []
+          ? spanFilter.value
+          : spanFilter.value
+              ? [spanFilter.value]
+              : []
 
       if (selectedFilters.length === 0) return true
 
       const availableTypes = visiblePluginTypes.value
 
       const allTypesSelected =
-        availableTypes.length > 0 &&
-        availableTypes.every(option =>
-          selectedFilters.some(filter => filter.id === option.id)
-        )
+          availableTypes.length > 0 &&
+          availableTypes.every(option =>
+              selectedFilters.some(filter => filter.id === option.id)
+          )
 
       if (allTypesSelected) return true
 
       return _.some(
-        span?.plugins?.[mainPluginIndex.value],
-        item => selectedFilters.some(filter => _.isEqual(item, filter))
+          span?.plugins?.[mainPluginIndex.value],
+          item => selectedFilters.some(filter => _.isEqual(item, filter))
       )
     }
 
@@ -267,7 +277,7 @@ export default defineComponent({
       if (span.verified) return false;
 
       const mainPlugin = pluginList.value.find(
-        x => x.id === mainPluginId.value
+          x => x.id === mainPluginId.value
       );
 
       if (!mainPlugin) return false;
@@ -280,7 +290,7 @@ export default defineComponent({
         const pluginName = availablePlugins?.[extId];
 
         const pluginConfig = pluginList.value.find(
-          x => x.name === pluginName
+            x => x.name === pluginName
         );
 
         return pluginConfig?.display_config?.is_verifiable === true;
@@ -290,10 +300,10 @@ export default defineComponent({
     }
 
     const visibleSpanOnlyArray = computed<Span[]>(() =>
-      spanOnlyArray.value
-        .filter(matchesSpanFilter)
-        .filter(matchesLinkFilter)
-        .filter(matchesVerificationFilter)
+        spanOnlyArray.value
+            .filter(matchesSpanFilter)
+            .filter(matchesLinkFilter)
+            .filter(matchesVerificationFilter)
     );
 
 
@@ -311,26 +321,26 @@ export default defineComponent({
       return mainPlugin.display_config?.is_verifiable === true
     })
     const spanNone = computed(()=>
-      spanArray.value.filter(span=>span && span.id == 0).pop()
+        spanArray.value.filter(span=>span && span.id == 0).pop()
     )
 
     const groupArray = computed<SpanGroup[]>(()=>
-      spanArray.value
-          .filter(span=> span && span.spans)
+        spanArray.value
+            .filter(span=> span && span.spans)
     )
 
     const isGroupFilled = (group): boolean => {
       const roles = group.plugins?.[mainGroupPluginIndex.value]?.[0]?.categories ?? [];
 
       return roles.every(role =>
-        group.spans.some(span => _.isEqual(span?.role, role))
+          group.spans.some(span => _.isEqual(span?.role, role))
       );
     };
     const isGroupUnfilled = (group): boolean => {
       const roles = group.plugins?.[mainGroupPluginIndex.value]?.[0]?.categories ?? [];
 
       return roles.some(role =>
-        group.spans.every(span => !_.isEqual(span?.role, role))
+          group.spans.every(span => !_.isEqual(span?.role, role))
       );
     }
     const matchesGroupFilledFilter = (group): boolean => {
@@ -347,18 +357,18 @@ export default defineComponent({
       if (!groupFilter.value) return true;
 
       return _.some(
-        group.plugins?.[mainGroupPluginIndex.value],
-        item => item.id === groupFilter.value.id
+          group.plugins?.[mainGroupPluginIndex.value],
+          item => item.id === groupFilter.value.id
       );
     }
     const visibleGroupArray = computed(() =>
-      groupArray.value
-        .filter(matchesGroupFilledFilter)
-        .filter(matchesGroupFilter)
+        groupArray.value
+            .filter(matchesGroupFilledFilter)
+            .filter(matchesGroupFilter)
     )
 
     const sortedVisibleGroupArray = computed(() =>
-      [...visibleGroupArray.value].sort((a, b) => b.id - a.id)
+        [...visibleGroupArray.value].sort((a, b) => b.id - a.id)
     )
 
     const selectedGroup = computed((oldValue)=>{
@@ -468,7 +478,7 @@ export default defineComponent({
         if(span?.label =="" || span?.plugins[mainPluginData_property.value]?.[0].label){
           let isAuthorized=false
           if(span?.label !=="")
-           isAuthorized = category?.authorized_types?.includes(span?.plugins[mainPluginData_property.value]?.[0].label);
+            isAuthorized = category?.authorized_types?.includes(span?.plugins[mainPluginData_property.value]?.[0].label);
 
           if(isAuthorized || span?.label =="" || category?.authorized_types == undefined){
             if(!_.some(group.spans,span=>_.isEqual(span,{spanId: parseInt(spanId), role: category}))){
@@ -550,15 +560,15 @@ export default defineComponent({
 
     function getSpanTypeDetails(span: Span) {
       const parentPlugin =
-        span.type === 'segment'
-          ? pluginList.value.find(
-              plugin =>
-                plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT &&
-                readPluginValues(plugin) === 'research_base_item'
-            )
-          : pluginList.value.find(
-              plugin => plugin.id === mainPluginId.value
-            )
+          span.type === 'segment'
+              ? pluginList.value.find(
+                  plugin =>
+                      plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT &&
+                      readPluginValues(plugin) === 'research_base_item'
+              )
+              : pluginList.value.find(
+                  plugin => plugin.id === mainPluginId.value
+              )
 
       if (!parentPlugin) {
         return []
@@ -567,22 +577,22 @@ export default defineComponent({
       const parentKey = readPluginValues(parentPlugin)
 
       const spanPlugins = span.plugins as unknown as
-        | Record<string, unknown>
-        | undefined
+          | Record<string, unknown>
+          | undefined
 
       const rawTypes = spanPlugins?.[parentKey]
       const optionOrder =
-        getAllPluginOptionList.find(
-          pluginOptions => pluginOptions.id === parentPlugin.id
-        )?.data ?? []
+          getAllPluginOptionList.find(
+              pluginOptions => pluginOptions.id === parentPlugin.id
+          )?.data ?? []
 
       const selectedTypes = Array.isArray(rawTypes)
-        ? [...rawTypes].sort((typeA, typeB) => {
+          ? [...rawTypes].sort((typeA, typeB) => {
             const indexA = optionOrder.findIndex(
-              option => option.ext_id === typeA.ext_id
+                option => option.ext_id === typeA.ext_id
             )
             const indexB = optionOrder.findIndex(
-              option => option.ext_id === typeB.ext_id
+                option => option.ext_id === typeB.ext_id
             )
 
             if (indexA === -1) return 1
@@ -590,14 +600,14 @@ export default defineComponent({
 
             return indexA - indexB
           })
-        : []
+          : []
 
       return selectedTypes.map(type => {
 
         const ownerZone =
-          span.type === 'segment'
-            ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-            : DisplayZone.SPAN_MODAL_LEFT
+            span.type === 'segment'
+                ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+                : DisplayZone.SPAN_MODAL_LEFT
 
         let typeOwnerOption
 
@@ -612,53 +622,48 @@ export default defineComponent({
             return false
           }
 
-          const pluginOptions =
-            getAllPluginOptionList.find(entry => entry.id === plugin.id)?.data ?? []
+          const pluginOptions = findOptionDataById(getAllPluginOptionList, plugin.id)
 
-          typeOwnerOption = pluginOptions.find(
-            option =>
-              option.label === type.label &&
-              option.ext_id === type.ext_id
-          )
+          typeOwnerOption = findTypeOwnerOption(pluginOptions, type)
 
           return Boolean(typeOwnerOption)
         })
 
         const commentChildName =
-          typeOwnerPlugin?.available_plugins?.[type.ext_id]
+            typeOwnerPlugin?.available_plugins?.[type.ext_id]
 
         const commentChildPlugin =
-          typeOwnerPlugin?.children?.find(
-            child => child.name === commentChildName
-          )
-          ?? pluginList.value.find(
-            plugin => plugin.name === commentChildName
-          )
+            typeOwnerPlugin?.children?.find(
+                child => child.name === commentChildName
+            )
+            ?? pluginList.value.find(
+                plugin => plugin.name === commentChildName
+            )
 
         const commentKey = commentChildPlugin
-          ? readPluginValues(commentChildPlugin)
-          : undefined
+            ? readPluginValues(commentChildPlugin)
+            : undefined
 
         const rawComment = commentKey
-          ? spanPlugins?.[commentKey]
-          : undefined
+            ? spanPlugins?.[commentKey]
+            : undefined
 
         const comment =
-          typeof rawComment === 'string'
-            ? rawComment.trim()
-            : ''
+            typeof rawComment === 'string'
+                ? rawComment.trim()
+                : ''
 
         const colorPluginId =
-          typeOwnerPlugin?.id ?? parentPlugin.id
+            typeOwnerPlugin?.id ?? parentPlugin.id
 
         const colorPluginValue =
-          typeOwnerOption ?? type
+            typeOwnerOption ?? type
 
-                const color = createSpanColorPalette(
-                  colorPluginId,
-                  [colorPluginValue],
-                  1
-                )
+        const color = createSpanColorPalette(
+            colorPluginId,
+            [colorPluginValue],
+            1
+        )
 
         return {
           type,
@@ -675,17 +680,17 @@ export default defineComponent({
 
     function getSpanFilterOptionDetail(option: PluginAutocompleteValueDto) {
       const span = spanOnlyArray.value.find(span =>
-        _.some(
-          span.plugins?.[mainPluginIndex.value],
-          type => _.isEqual(type, option)
-        )
+          _.some(
+              span.plugins?.[mainPluginIndex.value],
+              type => _.isEqual(type, option)
+          )
       )
 
       return span
-        ? getSpanTypeDetails(span).find(detail =>
-            _.isEqual(detail.type, option)
+          ? getSpanTypeDetails(span).find(detail =>
+              _.isEqual(detail.type, option)
           )
-        : undefined
+          : undefined
     }
 
     const expandedSpanIds = ref<Set<number>>(new Set())
@@ -702,9 +707,9 @@ export default defineComponent({
     }
 
     function startCommentEditing(
-      spanId: number,
-      typeExtId: string,
-      currentComment = ''
+        spanId: number,
+        typeExtId: string,
+        currentComment = ''
     ): void {
       editingCommentKey.value = getCommentEditKey(spanId, typeExtId)
       commentDraft.value = currentComment
@@ -717,7 +722,7 @@ export default defineComponent({
 
     function saveInlineComment(span: Span, typeExtId: string): void {
       const detail = getSpanTypeDetails(span).find(
-        detail => detail.type.ext_id === typeExtId
+          detail => detail.type.ext_id === typeExtId
       )
 
       if (!detail?.commentKey) {
@@ -725,7 +730,7 @@ export default defineComponent({
       }
 
       const spanPlugins =
-        span.plugins as unknown as Record<string, unknown>
+          span.plugins as unknown as Record<string, unknown>
 
       span.plugins = {
         ...spanPlugins,
@@ -764,16 +769,16 @@ export default defineComponent({
     }
 
     const expandableVisibleSpanIds = computed(() =>
-      visibleSpanOnlyArray.value
-        .filter(span => getSpanTypeDetails(span).length > 1)
-        .map(span => span.id)
+        visibleSpanOnlyArray.value
+            .filter(span => getSpanTypeDetails(span).length > 1)
+            .map(span => span.id)
     )
 
     const hasExpandableSpans = computed(
-      () => expandableVisibleSpanIds.value.length > 0
+        () => expandableVisibleSpanIds.value.length > 0
     )
 
-  
+
 
     function isSpanDetailsOpen(spanId: number): boolean {
       return expandedSpanIds.value.has(spanId)
@@ -795,15 +800,15 @@ export default defineComponent({
       areAllSpanDetailsExpanded.value = !areAllSpanDetailsExpanded.value
 
       expandedSpanIds.value = areAllSpanDetailsExpanded.value
-        ? new Set(expandableVisibleSpanIds.value)
-        : new Set()
+          ? new Set(expandableVisibleSpanIds.value)
+          : new Set()
     }
 
     function getSpanCommentCount(span: Span): number {
       const details = getSpanTypeDetails(span)
 
       return getSpanTypeDetails(span).filter(
-        detail => detail.comment.length > 0
+          detail => detail.comment.length > 0
       ).length
     }
 
@@ -838,15 +843,15 @@ export default defineComponent({
     function getSpanDisplayValue(span: Span): string {
       if (!isEvaluatedSpan) {
         return capitalize(
-          span?.label ?? extractTextFromSpanNodes(span?.nodes)
+            span?.label ?? extractTextFromSpanNodes(span?.nodes)
         )
       }
 
       const typeDetails = getSpanTypeDetails(span)
 
       const comments = typeDetails
-        .map(detail => detail.comment)
-        .filter(comment => comment.length > 0)
+          .map(detail => detail.comment)
+          .filter(comment => comment.length > 0)
 
       if (comments.length > 0) {
         return comments.join(' · ')

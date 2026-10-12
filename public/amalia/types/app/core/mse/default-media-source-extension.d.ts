@@ -1,6 +1,6 @@
 import { MediaSourceExtension } from './media-source-extension';
 import { PlayerConfigData } from '../config/model/player-config-data';
-import { EventEmitter } from 'events';
+import { EventEmitter } from '../utils/event-emitter';
 import { LoggerInterface } from '../logger/logger-interface';
 /**
  * In  charge to handle default media sources (Supported by browsers)

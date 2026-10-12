@@ -5,6 +5,7 @@ export class AudioPlayerConfig {
     backwardsSrc: '',
     src: '',
     autoplay: false,
+    keepPlaybackRateOnPause: true,
     hls: {
       enable: true,
       config: {

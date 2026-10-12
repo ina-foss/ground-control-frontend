@@ -1,6 +1,6 @@
 import { Loader } from '../../loader/loader';
 import { Converter } from '../../converter/converter';
-import { Metadata } from '@ina/amalia-model';
+import { Metadata } from '../../metadata/model/metadata';
 export interface ConfigDataSource {
     url: string;
     headers?: Array<string>;

@@ -1,4 +1,4 @@
-import { EventEmitter } from 'events';
+import { EventEmitter } from '../utils/event-emitter';
 import { PlayerEventType } from '../constant/event-type';
 import { MediaSourceExtension } from '../mse/media-source-extension';
 import { PlayerConfigData } from '../config/model/player-config-data';
@@ -22,6 +22,10 @@ export declare class MediaElement {
      * Video framerate used for foreword and backward
      */
     private _framerate;
+    /**
+     * Conserve la vitesse de lecture à la pause (option `player.keepPlaybackRateOnPause`, défaut false = retour à 1x)
+     */
+    private _keepPlaybackRateOnPause;
     /**
      * Media poster
      */
@@ -72,11 +76,15 @@ export declare class MediaElement {
     set withMergeVolume(value: boolean);
     get framerate(): number;
     set framerate(value: number);
+    get keepPlaybackRateOnPause(): boolean;
+    set keepPlaybackRateOnPause(value: boolean);
     get poster(): string;
     set poster(value: string);
     play(): Promise<void>;
     /**
-     * Invoked for paused player
+     * Invoked for paused player.
+     * Sans `keepPlaybackRateOnPause`, la vitesse est ramenée à 1x. En mode reverse, le retour à 1x est
+     * toujours appliqué : c'est lui qui coupe l'intervalle de rembobinage et rebascule sur la source principale.
      */
     pause(ignore?: any): void;
     /**
@@ -135,6 +143,13 @@ export declare class MediaElement {
      * @return boolean true is paused
      */
     isPaused(): boolean;
+    /**
+     * Borne un timecode de navigation par frames sur [0, duration - 1/framerate] :
+     * les sauts (±5s/±10s, pas-à-pas) ne doivent jamais atterrir exactement à duration —
+     * cela déclencherait l'état ended (arrêt de lecture) en pleine navigation rapide.
+     * seekToEnd, lui, garde le droit d'aller à duration.
+     */
+    private clampToLastFrame;
     /**
      * In charge to move next number of frame
      * @param nbFrames number of frame

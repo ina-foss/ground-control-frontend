@@ -1,4 +1,4 @@
-import { Metadata } from '@ina/amalia-model';
+import { Metadata } from './model/metadata';
 import { ConfigurationManager } from '../config/configuration-manager';
 import { LoggerInterface } from '../logger/logger-interface';
 import { Loader } from '../loader/loader';
@@ -13,7 +13,6 @@ export declare class MetadataManager {
     private logger;
     private configurationManager;
     private listOfMetadata;
-    private toLoadData;
     private readonly defaultLoader;
     /**
      * Dedicated loader used when a {@link ConfigDataSource} declares
@@ -39,6 +38,12 @@ export declare class MetadataManager {
      * @param plugin ce paramètre correspond au nom du plugin
      */
     loadDataSourceForPlugin(plugin: string): Promise<any>;
+    /**
+     * Charge toutes les sources pictures-gallery ensemble : un GET par vignette,
+     * agrégées en une unique Metadata 'pictures-gallery-metadata'. Une vignette en
+     * échec est ignorée (catchError du loader) — jamais de reject global.
+     */
+    private loadPicturesGalleryDataSources;
     /**
      * Get Metadata block
      * @param metadataId metadata id

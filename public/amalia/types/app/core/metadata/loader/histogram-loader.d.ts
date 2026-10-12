@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Metadata } from '@ina/amalia-model';
+import { Metadata } from '../model/metadata';
 import { LoggerInterface } from '../../logger/logger-interface';
 import { Loader } from '../../loader/loader';
 /**
