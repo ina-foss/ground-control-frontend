@@ -1,5 +1,5 @@
 <template>
-  <div v-if="userHasAnnotationReview" class="flex justify-start gap-2">
+  <div v-if="userHasAnnotationReview" class="flex flex-wrap justify-start gap-2  max-w-full">
     <Avatar
       v-for="(annotation, index) in annotationList" :key="index" v-tooltip.top="annotation.user_email"
       class="avatarClass"

@@ -151,7 +151,7 @@
         style="width: 12rem"
       >
         <template #body="{ data: nestedData }">
-          <div @click.stop class="w-fit">
+          <div @click.stop class="w-full">
             <AnnotatorVisualizer
               :user-has-annotation-review="isTaskReviewer"
               :annotation-list="nestedData.annotations"
