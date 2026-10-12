@@ -61,6 +61,9 @@ export default defineComponent({
 
     const {pluginList } = storeToRefs(usePluginStore())
     const moleculeSpanControlPanelRef = ref()
+    const {getStepSettings} = storeToRefs(useRefreshStore())
+    // missing on steps created before the setting existed, so shown by default
+    const showControlPanel = computed(() => (getStepSettings.value as SpanSettings | undefined)?.control_panel !== false)
 
 
     watch(() => spanArray.value.length, () => {
@@ -160,6 +163,7 @@ export default defineComponent({
       mainPluginId,
       pluginList,
       moleculeSpanControlPanelRef,
+      showControlPanel,
       focusGroup,
       handleWordClick,
       playerTime,

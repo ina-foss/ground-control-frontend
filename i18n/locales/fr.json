@@ -183,7 +183,8 @@
         "spanModeOptions": {
           "mono": "Mono",
           "multi": "Multi"
-        }
+        },
+        "controlPanel": "Afficher le panneau de contrôle"
       }
     }
   },

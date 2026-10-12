@@ -2509,6 +2509,12 @@ export type SpanSettings = {
      * The UI to use for the span step.
      */
     ui?: SpanUi;
+    /**
+     * Control Panel
+     *
+     * Whether the span control panel is shown in the task view.
+     */
+    control_panel?: boolean;
     metadata?: SpanMetadata;
     /**
      * Actions

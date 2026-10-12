@@ -346,6 +346,15 @@
                   </button>
                 </div>
                 </div>
+                <div class="span-control-panel-section">
+                  <span class="span-mode-label">
+                    {{ t('moleculeFormProject.steps.spanType.controlPanel') }}
+                  </span>
+
+                  <ToggleSwitch
+                      v-model="span_control_panel"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -407,6 +416,7 @@ const max_tasks_per_person = ref(1)
 const availableType = ref(Object.values(AnnotationType).sort((a, b) => a.localeCompare(b)))
 const selectedType = ref(project?.steps ? project?.steps.map(type =>type.annotation_type) : [])
 const span_mode = ref(SpanMode.MONO)
+const span_control_panel = ref(true)
 const formatTypeLabel = (type) => {
   const labels= {
     "auto-summary": 'Auto-summary',
@@ -431,7 +441,7 @@ const toggleType = (type) => {
 }
 const buildStepSettings = (type) => {
   if (type === AnnotationType.SPAN) {
-    return { mode: span_mode.value }
+    return { mode: span_mode.value, control_panel: span_control_panel.value }
   }
   return null
 }
@@ -460,13 +470,20 @@ const existingStepOptions = computed(() => {
     label: formatTypeLabel(step.annotation_type)+" (ID:"+" "+step.id+")",
   }))
 })
+const existingSpanSteps = ref([])
 watch(
     projectSteps,
-    (steps) => {
+    async (steps) => {
       if (project?.id && steps) {
         selectedType.value = steps.map(
             step => step.annotation_type
         )
+        existingSpanSteps.value = await Promise.all(
+            steps
+                .filter(step => step.annotation_type === AnnotationType.SPAN)
+                .map(step => Step.readStepStepStepIdGet({ path: { step_id: step.id } }))
+        )
+        span_control_panel.value = existingSpanSteps.value[0]?.settings?.control_panel ?? true
       }
     },
     { immediate: true }
@@ -525,6 +542,14 @@ const headerTitle = computed(() => {
               $handleApiError(err)
             });
       });
+      await Promise.all(
+          existingSpanSteps.value
+              .filter(step => (step.settings?.control_panel ?? true) !== span_control_panel.value)
+              .map(step => Step.updateStepSettingsStepStepIdSettingsPut({
+                path: { step_id: step.id },
+                body: { ...step.settings, control_panel: span_control_panel.value }
+              }))
+      )
       emits('toggle-dialog');
       await refreshNuxtData('projects-summary')    } catch (error) {
       $handleApiError(error)
@@ -594,6 +619,7 @@ const resetForm = () => {
   max_tasks_per_person.value = 1
   errorVisible.value = false
   span_mode.value = SpanMode.MONO
+  span_control_panel.value = true
 }
 
 </script>
@@ -995,6 +1021,14 @@ const resetForm = () => {
   display: flex;
   align-items: center;
   margin-top: -20px;
+  margin-left: 18px;
+  gap: 12px;
+}
+
+.span-control-panel-section {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
   margin-left: 18px;
   gap: 12px;
 }
