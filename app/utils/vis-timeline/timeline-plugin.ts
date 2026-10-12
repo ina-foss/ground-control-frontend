@@ -32,7 +32,7 @@ export default class TimelinePlugin {
   }
 
   isThisGroupAdd = (id?: string)=>{
-    return this.groupArray.find(g=>g.id = id).editable?.add
+    return this.groupArray.find((g) => g.id == id)?.editable?.add
   }
 
   isThisGroupRemovable = (id?: string) => {
@@ -122,7 +122,9 @@ export default class TimelinePlugin {
         if (b?.display_config?.order == null) return -1;
         return a?.display_config?.order - b?.display_config?.order;
       })
-      .map((plugin) => this.createSaticPluginGroup(plugin)
+      .map((plugin) =>{
+      return this.createStaticPluginGroup(plugin)
+    }
       );
     const dynamicPlugin = this.plugins
       .find(p=> p.display_config?.autobind)
@@ -143,7 +145,7 @@ export default class TimelinePlugin {
     return staticGroupArray
   }
 
-  createSaticPluginGroup = (
+  createStaticPluginGroup = (
     plugin: PluginWithIdDto
   ) => ({
     id: plugin.data_property,
@@ -176,6 +178,7 @@ export default class TimelinePlugin {
 
   segmentActionFactory(values?: Partial<SegmentEditElements>): SegmentEditElements {
     return {
+            add: true,
             annotate: true,
             updateTime: true,
             split: true,

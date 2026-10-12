@@ -1,4 +1,4 @@
-import _, { every } from 'lodash'
+import _ from 'lodash'
 import AtomSpanTag from './AtomSpanTag.vue'
 import { DisplayZone, SpanMode, type PluginAutocompleteValueDto } from '~/api/generate'
 import draggable from 'vuedraggable';
@@ -220,22 +220,6 @@ export default defineComponent({
             group.spans.every(s => s.spanId !== span.id)
         )
 
-    const visiblePluginTypes = computed(() => {
-      const map = new Map()
-
-      spanOnlyArray.value.forEach(span => {
-        const plugins = span.plugins?.[mainPluginIndex.value] ?? []
-
-        plugins.forEach(plugin => {
-          if (!map.has(plugin.id)) {
-            map.set(plugin.id, plugin)
-          }
-        })
-      })
-
-      return [...map.values()]
-    })
-
     const matchesSpanFilter = (span: Span): boolean => {
       const selectedFilters = Array.isArray(spanFilter.value)
           ? spanFilter.value
@@ -305,7 +289,10 @@ export default defineComponent({
             .filter(matchesLinkFilter)
             .filter(matchesVerificationFilter)
     );
-
+    const visiblePluginTypes = computed(() => {
+      const options = _.uniqWith(spanOnlyArray.value.flatMap(span => span.plugins?.[mainPluginIndex.value] ?? []),_.isEqual);
+      return options;
+    })
 
     const hasVerifiablePlugin = computed(() => {
       const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)

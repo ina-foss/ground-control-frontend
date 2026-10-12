@@ -141,6 +141,9 @@ export default defineComponent({
 
         let deleteCreatedSegment = undefined
 
+        // Wether a segment has been created by the double-click or not
+        let segmentHasBeenCreated = false
+
         // decide to wether or not add item
 
         if(!segment &&  (timelineManager.plugins.isThisGroupBlank(event.group) && timelineManager.plugins.isThisGroupAdd(event.group) ) ) {
@@ -153,6 +156,7 @@ export default defineComponent({
             })[0]
             if(!id) return
             timelineManager.items.update({id,subgroup:`${id}`})
+            segmentHasBeenCreated = true
             deleteCreatedSegment = () => {timelineManager.items.remove(segment.id)}
             segment = timelineManager.items.get(id)
           } catch(e){
@@ -160,7 +164,8 @@ export default defineComponent({
           }
         }
 
-        if(segment && !settings.value?.quick_create  && timelineManager.plugins.isThisGroupAnnotable(segment.group)) openSegmentForm(segment, deleteCreatedSegment)
+        if(segment && (!settings.value?.quick_create || !segmentHasBeenCreated ) && timelineManager.plugins.isThisGroupAnnotable(segment.group)) openSegmentForm(segment, deleteCreatedSegment)
+
     }
 
     function openSegmentForm(segment: Segment, cancel?: () => void) {

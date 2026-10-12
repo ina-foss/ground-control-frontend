@@ -16,6 +16,7 @@ declare interface VideoElements {
 }
 
 declare interface SegmentEditElements {
+  add: boolean,
   annotate: boolean
   updateTime: boolean,
   remove: boolean,
