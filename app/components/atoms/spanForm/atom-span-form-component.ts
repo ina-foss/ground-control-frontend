@@ -194,8 +194,9 @@ export default defineNuxtComponent({
          return
        }
 
-       if(currentSpan.value)
-       {
+       pluginComponent.value?.cleanupInactiveChildPluginValues()
+
+       if(currentSpan.value) {
          const hasChanged = !_.isEqual(currentSpan.value.plugins, pluginValues)
          currentSpan.value.plugins = _.cloneDeep(pluginValues)
          const verifiableKey = Object.keys(pluginComponent.value?.verifyStatus ?? {})[0]
@@ -215,8 +216,6 @@ export default defineNuxtComponent({
        emit('update:spansChanged', true)
        close()
      }
-
-
 
     /**
       * Open the span form in a Primevue Dialog

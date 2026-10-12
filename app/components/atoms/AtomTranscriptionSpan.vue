@@ -39,19 +39,65 @@
           </div></span-transcription-wrapper>
       </div>
       </div>
-      <div v-if="hasSegmentPlugin && local.type != 'global-summary'" class="flex items-center">
-        <Tag v-if="segmentSpanId"
-          value="1"
-          class="cursor-none"
-          severity="success"/>
+
+      <div
+        v-if="hasSegmentPlugin && local.type != 'global-summary'"
+        class="flex items-center"
+      >
+        <span
+          v-if="segmentSpan"
+          @mouseenter="spanTypesPopover?.show($event)"
+          @mouseleave="spanTypesPopover?.hide()"
+        
+        >
+          <Tag
+            :value="segmentSpan.plugins?.research_base_item?.length ?? 0"
+            class="cursor-pointer !rounded-lg !bg-[var(--info-state)] !text-[var(--text-state)]"
+            
+          />
+        </span>
+
+        <Popover ref="spanTypesPopover" 
+          class="span-types-popover !rounded-md !border-0 !shadow-[0_8px_16px_0_rgba(0,0,0,0.15)] " 
+          >
+          <div class="min-w-max">
+            <div class="mb-3 text-lg font-bold !text-grey-900">
+              Type du span
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div
+                v-for="item in sortedSegmentTypes"
+                :key="item.id ?? item.ext_id"
+                class="flex items-center gap-3 whitespace-nowrap"
+              >
+                <span
+                  class="inline-block h-4 w-4 shrink-0"
+                  :style="{ backgroundColor: getSegmentTypeColor(item) }"
+                />
+
+                <span>
+                  <span class="!text-grey-900 font-bold">
+                    {{ getSegmentTypeTagLabel(item) }}
+                  </span>
+                  - {{ item.label }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </Popover>
+
         <Button
           icon="pi pi-ellipsis-h"
           text
           rounded
-          :class="{ 'cursor-not-allowed': route.query.mode == 'read' && !segmentSpanId }"
-          :disabled="route.query.mode =='read' && !segmentSpanId"
+          class="!text-[var(--text-state)]"
+          :class="{
+            'cursor-not-allowed': route.query.mode == 'read' && !segmentSpan
+          }"
+          :disabled="route.query.mode == 'read' && !segmentSpan"
           @click="openSegmentForm"
-          />
+        />
       </div>
     </div>
     <span-transcription-wrapper class="bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
@@ -85,6 +131,26 @@ import _ from 'lodash'
 import { Plugin, useService } from '#imports';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
 import type { SpanType } from '~/types/span';
+import { resolveSpanTypeTag } from '~/utils/span'
+
+const spanTypesPopover = ref()
+
+
+function getSegmentTypeTagLabel(item: any): string {
+  return resolveSpanTypeTag(item.label, item.tag_label)
+}
+
+function getSegmentTypeColor(item: any): string {
+  const pluginId = researchBaseItemPlugin.value?.id
+
+  const color = createSpanColorPalette(
+    pluginId,
+    [item],
+    1
+  )
+
+  return color ?? '#cbd5e1'
+}
 
 const { local, playerTime, isEvaluatedSpan, segmentIndex } = defineProps({
   local: {
@@ -99,18 +165,31 @@ const { local, playerTime, isEvaluatedSpan, segmentIndex } = defineProps({
   segmentIndex: { type: Number, required: true }
 })
 
-const { handleDrop, dragData } = useSpanService()
+const {
+  handleDrop,
+  dragData,
+  createSpanColorPalette,
+  readPluginValues
+} = useSpanService()
 const {options} = useOptions()
 const route = useRoute();
 const { $application } = useService()
 const { timestampToUnix, unixToTimestamp } = $application
 const { spanArray, segmentForm } = useSpanService()
 
+
 defineEmits(['handleWordClick','selection'])
 
 let currentSelection : Node[]
 
-const {getPluginList} = storeToRefs(usePluginStore())
+const { getPluginList, getAllPluginOptionList } = storeToRefs(usePluginStore())
+const researchBaseItemPlugin = computed(() =>
+  getPluginList.value.find(
+    plugin =>
+      readPluginValues(plugin) === 'research_base_item'
+      && plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+  )
+)
 const hasSegmentPlugin = getPluginList.value.filter(plugin=>plugin.display_zone==DisplayZone.SPAN_MODAL_LEFT_SEGMENT).length > 0
 
 /**
@@ -203,17 +282,40 @@ function getSegmentNodes(): HTMLElement[] {
 }
 
 
-const segmentSpanId = computed(() => {
-  const span = spanArray.value?.find((span: any) => {
+const segmentSpan = computed(() => {
+  return spanArray.value?.find((span: any) => {
     return (
       span?.type === 'segment' &&
-      (span.tcin) === firstTcin.value &&
-      (span.tcout) === lastTcout.value
+      span.tcin === firstTcin.value &&
+      span.tcout === lastTcout.value
     )
   })
-
-  return span?.id
 })
+
+const sortedSegmentTypes = computed(() => {
+  const rawTypes = segmentSpan.value?.plugins?.research_base_item ?? []
+  const optionOrder =
+    getAllPluginOptionList.value.find(
+      pluginOptions => pluginOptions.id === researchBaseItemPlugin.value?.id
+    )?.data ?? []
+
+  return Array.isArray(rawTypes)
+    ? [...rawTypes].sort((typeA, typeB) => {
+        const indexA = optionOrder.findIndex(
+          option => option.ext_id === typeA.ext_id
+        )
+        const indexB = optionOrder.findIndex(
+          option => option.ext_id === typeB.ext_id
+        )
+
+        if (indexA === -1) return 1
+        if (indexB === -1) return -1
+
+        return indexA - indexB
+      })
+    : []
+})
+
 
 const normalizedLabel = computed(()=>
  ({
@@ -245,19 +347,23 @@ const normalizedLabel = computed(()=>
 
 function openSegmentForm(event: MouseEvent) {
   if (!segmentForm.value?.open) return
+
   const nodes = getSegmentNodes()
   const id = spanArray.value.length
-  segmentSpanId?.value ? segmentForm.value.open({span:spanArray.value[segmentSpanId.value]}):segmentForm.value.open({
-    span: {
-      id,
-      tcin: firstTcin.value,
-      tcout: lastTcout.value,
-      nodes,
-      type: 'segment' as SpanType,
-      segmentIndex
-    },
-    event
-  })
+
+  segmentSpan.value
+    ? segmentForm.value.open({ span: segmentSpan.value })
+    : segmentForm.value.open({
+        span: {
+          id,
+          tcin: firstTcin.value,
+          tcout: lastTcout.value,
+          nodes,
+          type: 'segment' as SpanType,
+          segmentIndex
+        },
+        event
+      })
 }
 </script>
 <style scoped>
@@ -277,5 +383,21 @@ function openSegmentForm(event: MouseEvent) {
   :deep(.p-button.cursor-not-allowed) {
   cursor: not-allowed;
   }
+
+:global(.span-types-popover:not(.p-popover-flipped)::after) {
+  border-bottom-color: white !important;
+}
+
+:global(.span-types-popover:not(.p-popover-flipped)::before) {
+  border-bottom-color: transparent !important;
+}
+
+:global(.span-types-popover.p-popover-flipped::after) {
+  border-top-color: white !important;
+}
+
+:global(.span-types-popover.p-popover-flipped::before) {
+  border-top-color: transparent !important;
+}
   
 </style>

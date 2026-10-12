@@ -20,7 +20,7 @@
         </context-header>
         <div :class="['w-full  justify-center items-center  gap-1 text-sm/6 ', expandedContext ? 'inline'  : 'flex']"  >
           <span :class="[!expandedContext ?  ' truncate ' : '  text-justify']" :style="{'direction': expandedContext ? 'ltr' : 'rtl'}" style="flex: 0 1 content; min-width: 0px; " > {{ prevNodes.map(n=>n.firstChild?.nodeValue).join(' ') + " " }}</span>
-          <span :class="[ ' max-w-full text-justify rounded px-2 border-2 !border-[--extra-1]  ', expandedContext ? '' : 'truncate' ]" style="flex: 0 0 content; background-color: #86d4ff40 ;" >
+          <span :class="[ ' max-w-full text-justify rounded px-2 border-2 !border-blue-900 !bg-blue-900/10', expandedContext ? '' : 'truncate' ]" style="flex: 0 0 content;" >
             {{extractTextFromSpanNodes(nodes)}}
             </span>
           <span :class="[!expandedContext ?  '  truncate ' : 'text-justify ']" style="flex: 0 1 content;min-width: 0px; "> {{ " " + nextNodes.map(n=>n.firstChild?.nodeValue).join(' ') }} </span>
@@ -87,8 +87,21 @@
       </delete-wrapper>
 
       <div class="flex flex-row justify-end gap-4">
-        <Button :disabled="!isAnnotationEditable" outlined severity="primary" icon="pi pi-times" :label="t('actions.cancel')" @click=" close()" />
-        <Button :disabled="!isAnnotationEditable" :label="t('actions.confirm')" icon="pi pi-check" @click=" handleConfirmationButton() " />
+        <Button 
+          :disabled="!isAnnotationEditable" 
+          outlined severity="primary" 
+          icon="pi pi-times" 
+          :label="t('actions.cancel')" 
+          class="!border-blue-950 !text-blue-950"
+          @click=" close()" 
+        />
+        <Button 
+          :disabled="!isAnnotationEditable" 
+          :label="t('actions.confirm')" 
+          icon="pi pi-check" 
+          class="!bg-blue-800 !border-blue-800"
+          @click=" handleConfirmationButton() " 
+        />
       </div>
 
     </div>

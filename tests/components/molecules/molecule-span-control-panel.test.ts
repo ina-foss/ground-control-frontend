@@ -22,7 +22,9 @@ vi.mock('~/stores/plugins', async () => {
 
       // Getters (optional, only if you use them elsewhere)
       getPluginList: computed(() => configMock),
-      getAllPluginOptionList: computed(() => pluginItemsMock),
+        get getAllPluginOptionList() {
+      return pluginItemsMock
+    },
 
     })
   }
@@ -283,7 +285,7 @@ describe('MoleculeSpanControlPanel', ()=>{
 
 
     // ---- FILTER GROUP LIST ----
-    await wrapper.findAllComponents(Select)[3].trigger('click')
+    await wrapper.findAllComponents(Select)[2].trigger('click')
     expect(wrapper.vm.groupArray.length).toBe(2)
     const options = wrapper.findAll('.p-select-list-container li')
     expect(options[0].text()).toBe('Citation')

@@ -2,7 +2,8 @@
 import type { DisplayZone } from "~/api/generate"
 import AtomVerifyToggle from "~/components/atoms/verifyToggle/AtomVerifyToggle.vue";
 import {cleanText, isPluginValueRequired} from "~/utils/span";
-import {Status} from "~/api/generate";
+import { Status, SpanMode } from "~/api/generate";
+
 
 export default defineComponent({
   name:"MoleculePluginComponent",
@@ -40,11 +41,29 @@ export default defineComponent({
   setup(props,{emit,expose}) {
     const { t } = useI18n()
     const { selectComponent } = usePluginStore()
-    const {readPluginValues,pluginValues,isForResearch,mainPluginIndex} = useSpanService()
+    const { readPluginValues, pluginValues,isForResearch, mainPluginIndex, createSpanColorPalette } = useSpanService()
     const {getPluginList} = storeToRefs(usePluginStore())
     const labelTitle = ref()
     const {textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
     const {zone,plugins} = toRefs(props)
+
+    const { getStepSettings } = storeToRefs(useRefreshStore())
+
+
+    const isMulti = computed(
+      () => getStepSettings.value?.mode === SpanMode.MULTI
+    )
+    
+    const typeGroupRefs = ref<Record<string, HTMLElement>>({})
+
+    function setTypeGroupRef(extId: string, el: Element | null) {
+      if (el) {
+        typeGroupRefs.value[extId] = el as HTMLElement
+      } else {
+        delete typeGroupRefs.value[extId]
+      }
+    }
+
     /**
      *@brief List of plugins visually displayed on the component
      * If `plugins` props is not empty, those values will be displayed;
@@ -72,7 +91,7 @@ export default defineComponent({
     })
 
     let filteredPlugins=[]
-    const pluginSelected=ref('');
+   
 
     const tidiedPluginList = computed(()=>{
       const listPlugin= getPluginList.value
@@ -84,36 +103,85 @@ export default defineComponent({
     })
 
 
-    const extIdMap = computed(()=>{
-      const newVal = pluginValues
-      const firstObj = Array.isArray(newVal) ? newVal[0] ?? {} : newVal ?? {};
-      const result = Object.entries(firstObj).reduce<Record<string, string>>((acc, [dataProperty, value]) => {
-        const val = Array.isArray(value) ? value[0] : value;
-        acc[dataProperty] = "";
-        if (val && typeof val === "object" && "ext_id" in val) {
-          acc[dataProperty] = val.ext_id;
-        }
-        return acc;
-      }, {})
-      return result
-    })
+    const extIdMap = computed(() => {
+    const newVal = pluginValues
+    const firstObj = Array.isArray(newVal) ? newVal[0] ?? {} : newVal ?? {}
 
+    const result = Object.entries(firstObj)
+      .reduce<Record<string, string[]>>((acc, [dataProperty, value]) => {
+        const values = Array.isArray(value) ? value : [value]
+
+        acc[dataProperty] = values
+          .filter(
+            value =>
+              value &&
+              typeof value === "object" &&
+              "ext_id" in value
+          )
+          .map(value => value.ext_id)
+
+        return acc
+      }, {})
+
+    return result
+  })
+
+  const derivedPluginSelected = computed(() => {
+
+    for (const [dataProperty, extIds] of Object.entries(extIdMap.value)) {
+      const usedPlugin = pluginListRead.value?.find(
+        plugin => readPluginValues(plugin) === dataProperty
+      )
+
+      if (!usedPlugin?.available_plugins) continue
+
+      for (const extId of extIds) {
+        const pName = (usedPlugin.available_plugins as Record<string, any>)[extId]
+        if (!pName) continue
+
+        const childrenPlugin =
+          usedPlugin.children?.find(child => child.name === pName)
+          ?? getPluginList.value?.find(plugin => plugin.name === pName)
+
+        if (!childrenPlugin) {
+          return pName
+        }
+      }
+    }
+
+  return ''
+})
 
 
     function checkPluginValues(checkPluginOption?){
-     const result =  tidiedPluginList.value[zone.value]?.reduce((acc,plugin) => {
-        const hasValue = Boolean(pluginValues[readPluginValues(plugin)]?.length && pluginValues[readPluginValues(plugin)][0])
-        const pluginCheck = (!isPluginValueRequired(plugin) && !checkPluginOption?.check_all) || hasValue
-        acc[plugin.name] = pluginCheck // store check value for main plugins
-        plugin.children?.filter(child=>plugin.available_plugins?.[pluginValues[readPluginValues(plugin)]?.[0]?.ext_id] == child.name).forEach((child)=>{
-         const childCheck = !isPluginValueRequired(child) ||  Boolean(pluginValues[readPluginValues(child)]?.length)
-         acc[child.name] = childCheck // store check value for current child plugin
-        })
-        return acc
-      },{})
-      return result ?? {}
-    }
+      const result = tidiedPluginList.value[zone.value]?.reduce((acc, plugin) => {
+        const hasValue = Boolean(
+          pluginValues[readPluginValues(plugin)]?.some(value => value != null)
+        )
 
+        const pluginCheck =
+          (!isPluginValueRequired(plugin) && !checkPluginOption?.check_all) ||
+          hasValue
+
+        acc[plugin.name] = pluginCheck
+
+        const activeChildren =
+          childPluginMap.value[readPluginValues(plugin)] ?? []
+
+        activeChildren.forEach(child => {
+          const childCheck =
+            !isPluginValueRequired(child) ||
+            Boolean(pluginValues[readPluginValues(child)]?.length)
+
+          acc[child.name] = childCheck
+        })
+
+        return acc
+      }, {})
+
+     return result ?? {}
+    }
+  
     function pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, resultForProperty) {
       const syncTargetName = childrenPlugin.display_config?.search_sync_target
       if (!syncTargetName) return
@@ -128,68 +196,207 @@ export default defineComponent({
 
     function resolveChildForProperty(usedPlugin, extId, result, dataProperty) {
       const pName = (usedPlugin.available_plugins as Record<string, any>)[extId]
+
       if (!pName) {
-        pluginSelected.value = ""
         return
       }
 
-      const childrenPlugin = getPluginList.value?.find(plugin => plugin.name === pName)
-      if (!childrenPlugin) {
-        pluginSelected.value = pName
-        return
-      }
+      const childrenPlugin =
+        usedPlugin.children?.find(child => child.name === pName)
+        ?? getPluginList.value?.find(plugin => plugin.name === pName)
 
-      if (!result[dataProperty]) {
-        result[dataProperty] = []
-        pluginSelected.value = ""
-      }
-      result[dataProperty].push(childrenPlugin)
+        if (!childrenPlugin) {
+          return
+        }
 
-      pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, result[dataProperty])
-    }
+        if (!result[dataProperty]) {
+          result[dataProperty] = []
+        }
+        result[dataProperty].push(childrenPlugin)
+
+        pushSyncTargetIfNeeded(usedPlugin, childrenPlugin, result[dataProperty])
+      }
 
     const childPluginMap = computed(() => {
-      const result = {}
 
-      Object.entries(extIdMap.value).forEach(([dataProperty, extId]) => {
-        const usedPlugin = getPluginList.value?.find(
+      const result: Record<string, PluginWithIdDto[]> = {}
+
+      Object.entries(extIdMap.value).forEach(([dataProperty, extIds]) => {
+        const usedPlugin = pluginListRead.value?.find(
           plugin => readPluginValues(plugin) === dataProperty
         )
 
         const hasChildren = usedPlugin?.available_plugins && usedPlugin.children?.length !== 0
         if (!hasChildren) return
 
-        resolveChildForProperty(usedPlugin, extId, result, dataProperty)
+        extIds.forEach(extId => {
+          resolveChildForProperty(usedPlugin, extId, result, dataProperty)
+        })
       })
 
       return result
     })
+
+    const selectedTypeChildPluginMap = computed(() =>
+      Object.fromEntries(
+        (pluginListRead.value ?? []).map(parentPlugin => {
+          const parentKey = readPluginValues(parentPlugin)
+          const optionOrder =
+            selectComponent(parentPlugin)?.props?.pluginItemsConfig ?? []
+
+          const selectedTypes = [...(pluginValues[parentKey] ?? [])].sort(
+            (typeA, typeB) => {
+              const indexA = optionOrder.findIndex(
+                option => option.ext_id === typeA.ext_id
+              )
+              const indexB = optionOrder.findIndex(
+                option => option.ext_id === typeB.ext_id
+              )
+
+              if (indexA === -1) return 1
+              if (indexB === -1) return -1
+
+              return indexA - indexB
+            }
+          )
+
+          const activeChildren = childPluginMap.value[parentKey] ?? []
+
+          const availablePlugins = parentPlugin.available_plugins as
+            | Record<string, string>
+            | null
+            | undefined
+
+          const groups = selectedTypes.flatMap(selectedType => {
+            const extId = selectedType?.ext_id
+
+         
+            if (extId == null || !availablePlugins) return []
+
+            const childName = availablePlugins[extId]
+            const primaryChild = activeChildren.find(
+              child => child.name === childName
+            )
+
+            const children = primaryChild ? [primaryChild] : []
+            const syncTargetName = primaryChild?.display_config?.search_sync_target
+
+            if (syncTargetName && syncTargetName !== primaryChild?.name) {
+              const syncTarget = activeChildren.find(
+                child => child.name === syncTargetName
+              )
+
+              if (syncTarget) {
+                children.push(syncTarget)
+              }
+            }
+
+            return children.length
+              ? [{
+                  type: selectedType,
+                  tagLabel: resolveSpanTypeTag(
+                    selectedType.label,
+                    selectedType.tag_label
+                  ),
+                  children
+                }]
+              : []
+          })
+
+          return [parentKey, groups]
+        })
+      )
+    )
+
+
+    function getSelectedTypeIds(map: typeof selectedTypeChildPluginMap.value): string[] {
+      return Object.values(map)
+        .flat()
+        .map(group => group.type.ext_id)
+    }
+
+    let previousSelectedTypeIds = new Set(
+      getSelectedTypeIds(selectedTypeChildPluginMap.value)
+    )
+
+    watch(
+      selectedTypeChildPluginMap,
+      async (newMap) => {
+        const currentIds = getSelectedTypeIds(newMap)
+
+        const addedId = currentIds.find(
+          id => !previousSelectedTypeIds.has(id)
+        )
+
+        previousSelectedTypeIds = new Set(currentIds)
+
+        if (!addedId) return
+
+        await nextTick()
+
+        typeGroupRefs.value[addedId]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest'
+        })
+      }
+    )
+
+    function cleanupInactiveChildPluginValues() {
+      tidiedPluginList.value[zone.value]?.forEach(parentPlugin => {
+        if (!parentPlugin.available_plugins) return
+
+        const parentKey = readPluginValues(parentPlugin)
+
+        const activeChildKeys = new Set(
+          (childPluginMap.value[parentKey] ?? []).map(child =>
+            readPluginValues(child)
+          )
+        )
+
+        const allMappedChildKeys = new Set(
+          Object.values(parentPlugin.available_plugins)
+            .map(childName =>
+              getPluginList.value?.find(plugin => plugin.name === childName)
+            )
+            .filter(child => child != null)
+            .map(child => readPluginValues(child))
+        )
+
+        allMappedChildKeys.forEach(childKey => {
+          if (!activeChildKeys.has(childKey)) {
+            pluginValues[childKey] = []
+          }
+        })
+      })
+    }
 
     function PickErrorByPlugin(pluginName,target){
       const result = Object.entries(showErrorMessage.value).find(([name,value] )=> name == pluginName && target? value :  !value)
       return result
     }
 
-    /**
-     * Refresh the error map with the new state of {pluginName}.
-     * The check of the other plugins is recomputed so each label keeps its own error state,
-     * and the whole error is cleared as soon as every plugin is valid.
-     */
-    function refreshErrorState(pluginName: string, isValid: boolean){
+    function refreshErrorState(pluginName: string, isValid: boolean) {
       const errors = { ...checkPluginValues(), [pluginName]: isValid }
       showErrorMessage.value = Object.values(errors).every(Boolean) ? false : errors
     }
 
-    function pluginChangeValue(plugin: PluginWithIdDto,event){
-      const isEmptyValue = !event?.length || event[0] == null
+    function pluginChangeValue(plugin: PluginWithIdDto, event: unknown) {
+      const pluginKey = readPluginValues(plugin)
+
+      const hasValue = Array.isArray(event)
+        ? event.some(value => value != null)
+        : event != null
+
       const isRequired = isPluginValueRequired(plugin)
 
       // A required value that has just been removed must show the error right away,
       // without waiting for the user to click on the confirmation button
-      if( isRequired ) refreshErrorState(plugin.name, !isEmptyValue)
-      else if( !isEmptyValue && PickErrorByPlugin(plugin.name, false) ) refreshErrorState(plugin.name, true)
+      if (isRequired) {
+        refreshErrorState(plugin.name, hasValue)
+      } else if (hasValue && PickErrorByPlugin(plugin.name, false)) {
+        refreshErrorState(plugin.name, true)
+      }
     }
-
 
     const verifyStatus = ref<Record<string, 'pending' | 'verified'>>({})
 
@@ -216,27 +423,6 @@ export default defineComponent({
           })
         },
         { deep: true }
-    )
-
-    watch(
-      extIdMap,
-      (newMap, oldMap) => {
-        tidiedPluginList.value[zone]?.forEach(topPlugin => {
-          if (!topPlugin.available_plugins) return
-
-          const key = readPluginValues(topPlugin)
-          if (!oldMap || newMap[key] === oldMap[key]) return
-
-          // le type change : on reinitialise les children
-          topPlugin.children?.forEach(child => {
-            const childKey = readPluginValues(child)
-            if (pluginValues[childKey]?.length) {
-              pluginValues[childKey] = []
-            }
-          })
-        })
-      },
-      { deep: true }
     )
 
     const showLabelInput = computed(() => {
@@ -299,9 +485,10 @@ export default defineComponent({
     )
 
     expose({
-      pluginSelected,
+      pluginSelected: derivedPluginSelected,
       checkPluginValues,
-      verifyStatus
+      verifyStatus,
+      cleanupInactiveChildPluginValues
     })
 
     return{
@@ -309,12 +496,13 @@ export default defineComponent({
       pluginChangeValue,
       tidiedPluginList,
       childPluginMap,
+      selectedTypeChildPluginMap,
       extIdMap,
       showErrorMessage,
       selectComponent,
       readPluginValues,
+      createSpanColorPalette,
       pluginValues,
-      pluginSelected,
       textSpan,
       defaultLabel,
       t,
@@ -324,7 +512,9 @@ export default defineComponent({
       showLabelInput,
       labelTitle,
       isAnnotationEditable,
-      setComponentRef
+      setComponentRef,
+      setTypeGroupRef,
+      isMulti,
     }
   }
 })

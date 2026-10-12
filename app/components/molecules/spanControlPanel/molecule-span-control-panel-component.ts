@@ -1,6 +1,6 @@
 import _, { every } from 'lodash'
 import AtomSpanTag from './AtomSpanTag.vue'
-import { DisplayZone } from '~/api/generate'
+import { DisplayZone, SpanMode, type PluginAutocompleteValueDto } from '~/api/generate'
 import draggable from 'vuedraggable';
 import AtomSpanForm from "~/components/atoms/spanForm/AtomSpanForm.vue";
 import {useService} from "~/composables/useService";
@@ -8,6 +8,9 @@ import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atomDial
 import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/molecule-dialog-confirm-component";
 import {useI18n} from "#i18n"
 import type { Span, SpanType } from '~/types/span';
+import { resolveSpanTypeTag } from '~/utils/span'
+
+
 
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
@@ -22,9 +25,41 @@ export default defineComponent({
   },
   setup(props,{emit,expose}){
     const {isAnnotationEditable, isEvaluatedSpan } = props
+    const { getStepSettings } = storeToRefs(useRefreshStore())
+
+
+    const isMulti = computed(
+      () => getStepSettings.value?.mode === SpanMode.MULTI
+    )
+
+
     const { t } = useI18n()
 
-    const { focusGroup, readPluginValues ,mainPluginIndex, extractTextFromSpanNodes, spanForm, spanArray, newFocus,isForResearch , createSpanColorPalette, mainPluginId,createdPluginOptionsList,contextMenuOptions,contextControlPanelMenuOptions,spanControlPanelMenu,spanMenuSelected,spanRole,selectedGroupVirtual,mainGroupPluginIndexVirtual,contextMenuModel, openSpanMenu,openReadMenu,getContextMenuAvailableOptions} = useSpanService()
+    const { 
+      focusGroup, 
+      readPluginValues,
+      mainPluginIndex, 
+      extractTextFromSpanNodes, 
+      spanForm, 
+      spanArray, 
+      newFocus,
+      isForResearch, 
+      createSpanColorPalette,
+      mainPluginId,
+      createdPluginOptionsList,
+      contextMenuOptions,
+      contextControlPanelMenuOptions,
+      spanControlPanelMenu,
+      spanMenuSelected,
+      spanRole,
+      selectedGroupVirtual,
+      mainGroupPluginIndexVirtual,
+      contextMenuModel, 
+      openSpanMenu,
+      openReadMenu,
+      isSpanManagementMenuOpen,
+      getContextMenuAvailableOptions
+    } = useSpanService()
 
     const availableContexteMenuOptions = computed(() => getContextMenuAvailableOptions(isAnnotationEditable, true))
 
@@ -42,10 +77,14 @@ export default defineComponent({
     const groupDeleted = ref<SpanGroup | null>(null)
     const unauthorizedSpanDropped = ref(false);
     const authorizedGroupList = ref<string[]>([])
-    const spanFilter = ref()
+    const spanFilter = ref<
+      PluginAutocompleteValueDto | PluginAutocompleteValueDto[] | null
+    >(null)
     const groupFilter = ref()
     const spanLinkFilter = ref()
     const spanFormRef = ref<InstanceType<typeof AtomSpanForm> | null>(null)
+    const spanTypesPopover = ref()
+    const hoveredSpan = ref<Span | null>(null)
     const showUnverifiedOnly = ref(false)
     const panelCollapseController = reactive({
       spanList: true,
@@ -94,6 +133,29 @@ export default defineComponent({
     const mainGroupPluginId = computed(()=>{
       return pluginList.value.find(plugin=>plugin.display_zone==DisplayZone.GROUP_MODAL)?.id
     })
+
+    const hasPanelsBelow = computed(() => {
+      if (!(isForResearch.value && mainGroupPluginId.value)) {
+        return false
+      }
+
+      const spanIndex = blocks.value.findIndex(
+        block => block.key === 'span'
+      )
+
+      if (spanIndex === -1) {
+        return false
+      }
+
+      return blocks.value
+        .slice(spanIndex + 1)
+        .some(
+          block =>
+            block.key === 'currentGroup' ||
+            block.key === 'groupsList'
+        )
+    })
+
     const mainGroupPluginIndex = computed(()=> readPluginValues(pluginList.value.find(p=>p.id == mainGroupPluginId.value)))
     const groupIsSelected = computed(()=> newFocus?.value != null && !spanArray?.value[newFocus?.value]?.tcin)
 
@@ -147,13 +209,46 @@ export default defineComponent({
       groupArray.value.every(group =>
         group.spans.every(s => s.spanId !== span.id)
       )
+    
+     const visiblePluginTypes = computed(() => {
+      const map = new Map()
+
+      spanOnlyArray.value.forEach(span => {
+        const plugins = span.plugins?.[mainPluginIndex.value] ?? []
+
+        plugins.forEach(plugin => {
+          if (!map.has(plugin.id)) {
+            map.set(plugin.id, plugin)
+          }
+        })
+      })
+
+      return [...map.values()]
+    })
 
     const matchesSpanFilter = (span: Span): boolean => {
-      if (!spanFilter.value) return true;
+      const selectedFilters = Array.isArray(spanFilter.value)
+        ? spanFilter.value
+        : spanFilter.value
+          ? [spanFilter.value]
+          : []
+
+      if (selectedFilters.length === 0) return true
+
+      const availableTypes = visiblePluginTypes.value
+
+      const allTypesSelected =
+        availableTypes.length > 0 &&
+        availableTypes.every(option =>
+          selectedFilters.some(filter => filter.id === option.id)
+        )
+
+      if (allTypesSelected) return true
+
       return _.some(
         span?.plugins?.[mainPluginIndex.value],
-        item => _.isEqual(item, spanFilter.value)
-      );
+        item => selectedFilters.some(filter => _.isEqual(item, filter))
+      )
     }
 
     const matchesLinkFilter = (span: Span): boolean => {
@@ -200,20 +295,8 @@ export default defineComponent({
         .filter(matchesLinkFilter)
         .filter(matchesVerificationFilter)
     );
-    const visiblePluginTypes = computed(() => {
-      const options: Span['plugins'] = [];
-      spanOnlyArray.value.forEach(span => {
-        const plugins = span.plugins?.[mainPluginIndex.value] ?? [];
 
-        plugins.forEach(plugin => {
-          if (plugin && !options.some(option => _.isEqual(option, plugin))) {
-            options.push(plugin);
-          }
-        });
-      });
 
-      return options;
-    })
     const hasVerifiablePlugin = computed(() => {
       const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
       if (!mainPlugin) return false
@@ -442,23 +525,331 @@ export default defineComponent({
       }
     }
 
-    function getSpanDisplayValue(span: any): string {
+    function showSpanTypesPopover(event: Event, span: Span): void {
+      if (!isMulti.value || isSpanManagementMenuOpen.value) {
+        return
+      }
+
+      hoveredSpan.value = span
+      spanTypesPopover.value?.show(event)
+    }
+
+    function hideSpanTypesPopover(): void {
+      spanTypesPopover.value?.hide()
+    }
+
+    function onSpanTypeContextMenu(): void {
+      isSpanManagementMenuOpen.value = true
+      hideSpanTypesPopover()
+    }
+
+    function onSpanManagementMenuHide(): void {
+      isSpanManagementMenuOpen.value = false
+    }
+
+
+    function getSpanTypeDetails(span: Span) {
+      const parentPlugin =
+        span.type === 'segment'
+          ? pluginList.value.find(
+              plugin =>
+                plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT &&
+                readPluginValues(plugin) === 'research_base_item'
+            )
+          : pluginList.value.find(
+              plugin => plugin.id === mainPluginId.value
+            )
+
+      if (!parentPlugin) {
+        return []
+      }
+
+      const parentKey = readPluginValues(parentPlugin)
+
+      const spanPlugins = span.plugins as unknown as
+        | Record<string, unknown>
+        | undefined
+
+      const rawTypes = spanPlugins?.[parentKey]
+      const optionOrder =
+        getAllPluginOptionList.find(
+          pluginOptions => pluginOptions.id === parentPlugin.id
+        )?.data ?? []
+
+      const selectedTypes = Array.isArray(rawTypes)
+        ? [...rawTypes].sort((typeA, typeB) => {
+            const indexA = optionOrder.findIndex(
+              option => option.ext_id === typeA.ext_id
+            )
+            const indexB = optionOrder.findIndex(
+              option => option.ext_id === typeB.ext_id
+            )
+
+            if (indexA === -1) return 1
+            if (indexB === -1) return -1
+
+            return indexA - indexB
+          })
+        : []
+
+      return selectedTypes.map(type => {
+
+        const ownerZone =
+          span.type === 'segment'
+            ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+            : DisplayZone.SPAN_MODAL_LEFT
+
+        let typeOwnerOption
+
+        const typeOwnerPlugin = pluginList.value.find(plugin => {
+          if (plugin.display_zone !== ownerZone) {
+            return false
+          }
+
+          const pluginKey = readPluginValues(plugin)
+
+          if (spanPlugins?.[pluginKey] === undefined) {
+            return false
+          }
+
+          const pluginOptions =
+            getAllPluginOptionList.find(entry => entry.id === plugin.id)?.data ?? []
+
+          typeOwnerOption = pluginOptions.find(
+            option =>
+              option.label === type.label &&
+              option.ext_id === type.ext_id
+          )
+
+          return Boolean(typeOwnerOption)
+        })
+
+        const commentChildName =
+          typeOwnerPlugin?.available_plugins?.[type.ext_id]
+
+        const commentChildPlugin =
+          typeOwnerPlugin?.children?.find(
+            child => child.name === commentChildName
+          )
+          ?? pluginList.value.find(
+            plugin => plugin.name === commentChildName
+          )
+
+        const commentKey = commentChildPlugin
+          ? readPluginValues(commentChildPlugin)
+          : undefined
+
+        const rawComment = commentKey
+          ? spanPlugins?.[commentKey]
+          : undefined
+
+        const comment =
+          typeof rawComment === 'string'
+            ? rawComment.trim()
+            : ''
+
+        const colorPluginId =
+          typeOwnerPlugin?.id ?? parentPlugin.id
+
+        const colorPluginValue =
+          typeOwnerOption ?? type
+
+                const color = createSpanColorPalette(
+                  colorPluginId,
+                  [colorPluginValue],
+                  1
+                )
+
+        return {
+          type,
+          typeLabel: type.label || '',
+          tagLabel: resolveSpanTypeTag(type.label, type.tag_label),
+          color,
+          colorPluginId,
+          colorPluginValue,
+          comment,
+          commentKey
+        }
+      })
+    }
+
+    function getSpanFilterOptionDetail(option: PluginAutocompleteValueDto) {
+      const span = spanOnlyArray.value.find(span =>
+        _.some(
+          span.plugins?.[mainPluginIndex.value],
+          type => _.isEqual(type, option)
+        )
+      )
+
+      return span
+        ? getSpanTypeDetails(span).find(detail =>
+            _.isEqual(detail.type, option)
+          )
+        : undefined
+    }
+
+    const expandedSpanIds = ref<Set<number>>(new Set())
+    const areAllSpanDetailsExpanded = ref(false)
+    const editingCommentKey = ref<string | null>(null)
+    const commentDraft = ref('')
+
+    function getCommentEditKey(spanId: number, typeExtId: string): string {
+      return `${spanId}-${typeExtId}`
+    }
+
+    function isCommentEditing(spanId: number, typeExtId: string): boolean {
+      return editingCommentKey.value === getCommentEditKey(spanId, typeExtId)
+    }
+
+    function startCommentEditing(
+      spanId: number,
+      typeExtId: string,
+      currentComment = ''
+    ): void {
+      editingCommentKey.value = getCommentEditKey(spanId, typeExtId)
+      commentDraft.value = currentComment
+    }
+
+    function cancelCommentEditing(): void {
+      editingCommentKey.value = null
+      commentDraft.value = ''
+    }
+
+    function saveInlineComment(span: Span, typeExtId: string): void {
+      const detail = getSpanTypeDetails(span).find(
+        detail => detail.type.ext_id === typeExtId
+      )
+
+      if (!detail?.commentKey) {
+        return
+      }
+
+      const spanPlugins =
+        span.plugins as unknown as Record<string, unknown>
+
+      span.plugins = {
+        ...spanPlugins,
+        [detail.commentKey]: commentDraft.value
+      } as unknown as typeof span.plugins
+
+      spanArray.value[span.id] = span
+
+      emit('update:spansChanged', true)
+      cancelCommentEditing()
+    }
+
+    function deleteInlineComment(span: Span, typeExtId: string): void {
+      commentDraft.value = ''
+      saveInlineComment(span, typeExtId)
+    }
+
+    function onAddCommentClick(span: Span): void {
+      const details = getSpanTypeDetails(span)
+
+      // Span multi-type : on ouvre les détails pour choisir le type à commenter
+      if (details.length > 1) {
+        if (!isSpanDetailsOpen(span.id)) {
+          toggleSpanDetails(span.id)
+        }
+
+        return
+      }
+
+      // Span mono-type : on ouvre directement l'éditeur du commentaire
+      const typeExtId = details[0]?.type.ext_id
+
+      if (typeExtId) {
+        startCommentEditing(span.id, typeExtId)
+      }
+    }
+
+    const expandableVisibleSpanIds = computed(() =>
+      visibleSpanOnlyArray.value
+        .filter(span => getSpanTypeDetails(span).length > 1)
+        .map(span => span.id)
+    )
+
+    const hasExpandableSpans = computed(
+      () => expandableVisibleSpanIds.value.length > 0
+    )
+
+  
+
+    function isSpanDetailsOpen(spanId: number): boolean {
+      return expandedSpanIds.value.has(spanId)
+    }
+
+    function toggleSpanDetails(spanId: number): void {
+      const next = new Set(expandedSpanIds.value)
+
+      if (next.has(spanId)) {
+        next.delete(spanId)
+      } else {
+        next.add(spanId)
+      }
+
+      expandedSpanIds.value = next
+    }
+
+    function toggleAllSpanDetails(): void {
+      areAllSpanDetailsExpanded.value = !areAllSpanDetailsExpanded.value
+
+      expandedSpanIds.value = areAllSpanDetailsExpanded.value
+        ? new Set(expandableVisibleSpanIds.value)
+        : new Set()
+    }
+
+    function getSpanCommentCount(span: Span): number {
+      const details = getSpanTypeDetails(span)
+
+      return getSpanTypeDetails(span).filter(
+        detail => detail.comment.length > 0
+      ).length
+    }
+
+    function getSpanCommentLabel(span: Span): string {
+      const count = getSpanCommentCount(span)
+
+      if (count === 0) {
+        return t('comment.addComment')
+      }
+
+      return t('comment.commentCount', { count })
+    }
+
+    function getMainRowCommentLabel(span: Span): string {
+      return getSpanCommentLabel(span)
+    }
+
+    function shouldDisplayEditableLabel(span: Span): boolean {
+      if (isMulti.value) {
+        return false
+      }
+
+      if (isForResearch.value) {
+        return true
+      }
+
+      const editable = getSpanTypeDetails(span)[0]?.colorPluginValue?.editable
+
+      return typeof editable === 'string' && editable.trim().length > 0
+    }
+
+    function getSpanDisplayValue(span: Span): string {
       if (!isEvaluatedSpan) {
         return capitalize(
           span?.label ?? extractTextFromSpanNodes(span?.nodes)
         )
       }
 
-      const plugin = pluginList.value.find(x => x.id === mainPluginId.value)
-      const extId = span?.plugins?.[mainPluginIndex.value]?.[0]?.ext_id
-      const mappedIndex = plugin?.available_plugins?.[extId]
-      const evaluated =
-        mappedIndex != null
-          ? span?.plugins?.[mappedIndex]
-          : null
+      const typeDetails = getSpanTypeDetails(span)
 
-      if (evaluated?.length) {
-        return evaluated
+      const comments = typeDetails
+        .map(detail => detail.comment)
+        .filter(comment => comment.length > 0)
+
+      if (comments.length > 0) {
+        return comments.join(' · ')
       }
 
       return t('comment.noComment')
@@ -484,6 +875,8 @@ export default defineComponent({
       unixToTimestamp,
       isForResearch,
       createSpanColorPalette,
+      getSpanFilterOptionDetail,
+      resolveSpanTypeTag,
       mainPluginId,
       isEqual : _.isEqual,
       lodashOrder: _.orderBy,
@@ -536,8 +929,33 @@ export default defineComponent({
       contextMenuModel,
       hasVerifiablePlugin,
       isEvaluatedSpan,
+      spanTypesPopover,
+      hoveredSpan,
+      showSpanTypesPopover,
+      hideSpanTypesPopover,
+      getSpanTypeDetails,
+      getSpanCommentCount,
+      getSpanCommentLabel,
+      getMainRowCommentLabel,
+      shouldDisplayEditableLabel,
       getSpanDisplayValue,
       openReadMenu,
+      hasExpandableSpans,
+      areAllSpanDetailsExpanded,
+      isSpanDetailsOpen,
+      toggleSpanDetails,
+      isMulti,
+      toggleAllSpanDetails,
+      commentDraft,
+      isCommentEditing,
+      startCommentEditing,
+      cancelCommentEditing,
+      saveInlineComment,
+      deleteInlineComment,
+      onAddCommentClick,
+      onSpanTypeContextMenu,
+      onSpanManagementMenuHide,
+      hasPanelsBelow,
       availableContexteMenuOptions,
       visiblePluginTypes
     }

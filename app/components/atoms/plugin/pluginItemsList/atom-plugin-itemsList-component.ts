@@ -1,6 +1,6 @@
 import _ from 'lodash'
-import type { PluginWithIdDto } from '~/api/generate'
-import { Plugin } from '~/api/generate'
+import type { PluginWithIdDto, SpanSettings } from '~/api/generate'
+import { Plugin, SpanMode } from '~/api/generate'
 import { useI18n } from '#imports'
 import {inject} from "vue";
 
@@ -18,6 +18,18 @@ export default defineComponent({
   emits:['update:pluginValue'],
   setup(props, {emit}) {
     const { isForResearch } = useSpanService()
+    const { getStepSettings } = storeToRefs(useRefreshStore())
+    const settings = computed<SpanSettings | undefined>(
+  () => getStepSettings.value
+  )
+
+
+  const isMulti = computed(
+    () => settings.value?.mode === SpanMode.MULTI
+  )
+
+
+
     const { t } = useI18n()
     const isAnnotationEditable = inject('isAnnotationEditable')
     const {error,groupDisplay,plugin,pluginItemsConfig : pluginItemsConfig} = toRefs(props)
@@ -59,9 +71,76 @@ export default defineComponent({
     const groupByOptions =  computed(()=>_.groupBy(allOptions.value,"group"))
 
     const pluginValue = computed({
-        get: () => Array.isArray(props.pluginValue) ? props.pluginValue[0] : props.pluginValue,
-        set : newValue => Array.isArray(newValue) ? emit('update:pluginValue',newValue) : emit('update:pluginValue',[newValue])
+        get: () => {
+           if (isMulti.value) {
+            return  Array.isArray(props.pluginValue) 
+            ? props.pluginValue 
+            : props.pluginValue
+              ? [props.pluginValue]
+              : []
+          }
+
+           return Array.isArray(props.pluginValue)
+            ? props.pluginValue[0]
+            : props.pluginValue
+        },
+
+        set : newValue => 
+          Array.isArray(newValue) 
+            ? emit('update:pluginValue',newValue) 
+            : emit('update:pluginValue',[newValue])
     })
+
+
+  function isOptionSelected(option: any) {
+    if (isMulti.value) {
+      return Array.isArray(pluginValue.value)
+        && pluginValue.value.some(value => _.isEqual(value, option))
+    }
+
+    return _.isEqual(pluginValue.value, option)
+  }
+
+  function toggleOption(option: any) {
+  if (!isAnnotationEditable) return
+
+  if (!isMulti.value) {
+    pluginValue.value = isOptionSelected(option) ? null : option
+    return
+  }
+
+  const currentValues = Array.isArray(pluginValue.value)
+    ? [...pluginValue.value]
+    : []
+
+  const optionIndex = currentValues.findIndex(value => _.isEqual(value, option))
+
+  if (optionIndex >= 0) {
+    currentValues.splice(optionIndex, 1)
+  } else {
+    currentValues.push(option)
+  }
+
+  pluginValue.value = currentValues
+}
+
+function handleDropdownSelection(option: any) {
+  if (!option) {
+    if (!isMulti.value) {
+      pluginValue.value = null
+    }
+    return
+  }
+
+  if (isMulti.value) {
+    if (!isOptionSelected(option)) {
+      toggleOption(option)
+    }
+    return
+  }
+
+  pluginValue.value = option
+}
 
 
 
@@ -106,7 +185,11 @@ export default defineComponent({
       error,
       t,
       isAnnotationEditable,
-      isCountVisibile
+      isCountVisibile,
+      isMulti,
+      isOptionSelected,
+      toggleOption,
+      handleDropdownSelection,
     }
   },
 })
