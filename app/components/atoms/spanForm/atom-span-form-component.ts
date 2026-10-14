@@ -213,7 +213,6 @@ export default defineNuxtComponent({
        else {
          createSpan()
        }
-       emit('update:spansChanged', true)
        close()
      }
 

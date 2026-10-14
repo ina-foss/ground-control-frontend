@@ -67,6 +67,18 @@ export default defineComponent({
     const refresh = useRefreshStore()
     const { getParameters } = storeToRefs(refresh)
     const hasAnnotationBeenEdited = ref(false)
+    const spansSignature = computed(() =>
+      JSON.stringify(spanService.spanArray.value, (key, value) =>
+        key === 'nodes' || key === 'text' ? undefined : value,
+      ),
+    )
+    let savedSpansSignature: string | null = null
+    watch(spansSignature, (signature) => {
+      if (savedSpansSignature === null) return
+      if (signature !== savedSpansSignature) {
+        hasAnnotationBeenEdited.value = true
+      }
+    })
     const tabsRef = ref()
     const abondanDialog = ref(false)
     const finishDialog = ref(false)
@@ -515,6 +527,7 @@ export default defineComponent({
       if(hasAnnotationBeenEdited.value && isAnnotationEditable.value){
         handleSubmit({ showToast: true, message:  t('annotation.toasts.lastAutoSave', { time :lastAutoSave }) })
         hasAnnotationBeenEdited.value = false
+        savedSpansSignature = spansSignature.value
       }
     }, 60 * 1000)
 
@@ -530,6 +543,9 @@ export default defineComponent({
     })
 
     watch(()=>moleculeAnnotationRef.value,(value)=>{
+        if (value && savedSpansSignature === null){
+          savedSpansSignature = spansSignature.value
+        }
         if (value && annotationsOut.value.length < 1){
           handleSubmit({showToast: false})
         }
