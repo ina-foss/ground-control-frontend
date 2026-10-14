@@ -339,6 +339,53 @@ export default defineComponent({
       }
     )
 
+    const getMappedChildName = (parentPlugin: PluginWithIdDto, extId: string): string | undefined =>
+      (parentPlugin.available_plugins as Record<string, string> | null | undefined)?.[extId]
+
+    /**
+     * @brief Names of the children displayed for a type: the child mapped in `available_plugins`
+     * and its `search_sync_target`
+     */
+    function getChildNamesForType(parentPlugin: PluginWithIdDto, extId: string): string[] {
+      const childName = getMappedChildName(parentPlugin, extId)
+      if (!childName) return []
+
+      const child = findChildByName(parentPlugin.children ?? [], childName)
+      const syncTargetName = child?.display_config?.search_sync_target
+      return syncTargetName ? [childName, syncTargetName] : [childName]
+    }
+
+    // When a type is deselected (or replaced by another one), reset the values of its children,
+    // including its sync target (its value was synced from the removed type's child),
+    // but keep the children mapped to the types that are still selected
+    watch(
+      extIdMap,
+      (newMap, oldMap) => {
+        Object.entries(oldMap ?? {}).forEach(([dataProperty, oldExtIds]) => {
+          const parentPlugin = pluginListRead.value?.find(
+            plugin => readPluginValues(plugin) === dataProperty
+          )
+          if (!parentPlugin?.available_plugins) return
+
+          const newExtIds = newMap[dataProperty] ?? []
+          const removedExtIds = oldExtIds.filter(extId => !newExtIds.includes(extId))
+          if (!removedExtIds.length) return
+
+          const stillUsedNames = new Set(
+            newExtIds.map(extId => getMappedChildName(parentPlugin, extId))
+          )
+
+          removedExtIds
+            .flatMap(extId => getChildNamesForType(parentPlugin, extId))
+            .filter(childName => !stillUsedNames.has(childName))
+            .forEach(childName => {
+              const child = findChildByName(parentPlugin.children ?? [], childName)
+              if (child) pluginValues[readPluginValues(child)] = []
+            })
+        })
+      }
+    )
+
     function cleanupInactiveChildPluginValues() {
       tidiedPluginList.value[zone.value]?.forEach(parentPlugin => {
         if (!parentPlugin.available_plugins) return
@@ -402,7 +449,7 @@ export default defineComponent({
         pluginValues,
         (newValues) => {
           //parent
-          tidiedPluginList.value[zone]?.forEach((plugin) => {
+          tidiedPluginList.value[zone.value]?.forEach((plugin) => {
             const key = readPluginValues(plugin)
             if (plugin.display_config?.is_verifiable) {
               verifyStatus.value[key] = newValues[key]?.length && newValues[key][0] != null
