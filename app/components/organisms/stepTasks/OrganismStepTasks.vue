@@ -335,7 +335,7 @@
                     ? {}
                     : {color: '#0B7698', borderColor: '#0B7698'}
                 "
-                @click="activateTasks(true)"
+                @click="activateAllTasks(true)"
               />
             </span>
             <span
@@ -367,7 +367,7 @@
                     ? {}
                     : { color: '#0B7698', borderColor: '#0B7698' }
                 "
-                @click="activateTasks(false)"
+                @click="activateAllTasks(false)"
               />
             </span>
           </div>
@@ -383,7 +383,7 @@
                 data.status !== Status.DRAFT &&
                 data.status !== Status.SKIPPED
               "
-              @click="activateTask(data)"
+              @click="activateTasks(data)"
             />
           </div>
         </template>
@@ -759,24 +759,34 @@ function setNameTooltip(event: MouseEvent, task: TaskListPerStep) {
 }
 
 // ─── Task mutations (refetch the current page afterwards) ────────────────
-const activateTask = (task: TaskListPerStep) => {
-  const { status } = task;
-  const new_status =
-    status === Status.DRAFT || status === Status.SKIPPED
-      ? Status.PENDING
-      : status === Status.PENDING
-        ? Status.DRAFT
-        : status;
-  Task.updateTaskStatusTaskTaskIdStatusPost({
-    path: { task_id: task.id },
-    query: { status: new_status },
-  }).then(() => {
+const activateTasks = async (task: TaskListPerStep) => {
+  try {
+    if (task.status === Status.SKIPPED) {
+      await Task.activateTasksTasksActivatePatch({ body: [task.id] });
+    } else if (
+      task.status === Status.DRAFT ||
+      task.status === Status.PENDING
+    ) {
+      const newStatus =
+        task.status === Status.DRAFT ? Status.PENDING : Status.DRAFT;
+
+      await Task.updateTaskStatusTaskTaskIdStatusPost({
+        path: { task_id: task.id },
+        query: { status: newStatus },
+      });
+    } else {
+      return;
+    }
+
     load(true);
     loadStatusOptions();
-  });
+  } catch (err) {
+    console.error("Error activating task:", err);
+    $handleApiError(err);
+  }
 };
 
-const activateTasks = async (activate = true) => {
+const activateAllTasks = async (activate = true) => {
   // Fetch the full step task set (respecting the current filters) so the bulk
   // action targets every eligible task, not only the visible page.
   const all = (await Task.readStepTasksStepStepIdTasksGet({
@@ -795,12 +805,14 @@ const activateTasks = async (activate = true) => {
       : all.filter((task) => task.status === Status.PENDING);
 
   const tasks_id = tasksToUpdate.map((task) => task.id);
-  const new_status = activate ? Status.PENDING : Status.DRAFT;
+  const mutation = activate
+    ? Task.activateTasksTasksActivatePatch({ body: tasks_id })
+    : Task.updateTasksStatusTasksStatusPost({
+        body: tasks_id,
+        query: { status: Status.DRAFT },
+      });
 
-  Task.updateTasksStatusTasksStatusPost({
-    body: tasks_id,
-    query: { status: new_status },
-  })
+  mutation
     .then(() => {
       const count = tasks_id.length;
       load(true);
@@ -821,7 +833,7 @@ const activateTasks = async (activate = true) => {
       });
     })
     .catch((err) => {
-      console.error("❌ Error updating tasks status:", err);
+      console.error("Error activating tasks:", err);
       $handleApiError(err);
     });
 };
