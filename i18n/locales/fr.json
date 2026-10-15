@@ -185,6 +185,14 @@
           "multi": "Multi"
         },
         "controlPanel": "Afficher le panneau de contrôle"
+      },
+      "segmentationType": {
+        "title": "Segmentation",
+        "controlPanel": "Afficher le panneau de contrôle"
+      },
+      "videoSegmentationType": {
+        "title": "Vidéo-segmentation",
+        "controlPanel": "Afficher le panneau de contrôle"
       }
     }
   },

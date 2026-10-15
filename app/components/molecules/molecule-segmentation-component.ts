@@ -8,7 +8,7 @@ import AtomTaskComment from '../atoms/AtomTaskComment.vue';
 import atomVideoOption from '../atoms/atom-video-option.vue';
 import _ from 'lodash'
 import AtomTopicList from "~/components/atoms/topicList/AtomTopicList.vue";
-import type {Status} from '~/api/generate/';
+import type {SegmentationSettings, Status} from '~/api/generate/';
 import AtomHelp from "../atoms/AtomHelp.vue";
 import { useAnnotationTypeRegistry } from '~/composables/useAnnotationTypeRegistry';
 
@@ -39,6 +39,9 @@ export default defineComponent({
     const {t} = useI18n()
 
     const player = ref(null)
+    const {getStepSettings} = storeToRefs(useRefreshStore())
+    // missing on steps created before the setting existed, so shown by default
+    const showControlPanel = computed(() => (getStepSettings.value as SegmentationSettings | undefined)?.control_panel !== false)
 
     onMounted(async()=>{
      player.value = await usePlayer()
@@ -287,7 +290,8 @@ export default defineComponent({
       spanMenu,
       handleDragStart,
       handleDragEnd,
-      player
+      player,
+      showControlPanel
     }
 
 

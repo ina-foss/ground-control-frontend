@@ -37,6 +37,8 @@ export default defineComponent({
     const {unixToTimestamp} = $application
     const {getStepSettings} = storeToRefs(useRefreshStore())
     const settings = computed<VideoSegmentationSettings | undefined>(()=>getStepSettings.value)
+    // missing on steps created before the setting existed, so shown by default
+    const showControlPanel = computed(() => settings.value?.control_panel !== false)
     const { t } = useI18n()
 
     // ---- TOOLBAR & SELECTED SEGMENT PANEL ---- //
@@ -383,6 +385,7 @@ export default defineComponent({
 
     return {
       t,
+      showControlPanel,
       ready: overview.ready,
       stats: overview.stats,
       legend: overview.legend,

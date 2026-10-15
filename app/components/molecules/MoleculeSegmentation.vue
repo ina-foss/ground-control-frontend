@@ -45,7 +45,7 @@
       </div>
       </div>
     </div>
-    <div class=" @max-[900px]:hidden flex  max-h-full h-full flex-col px-xl basis-200 ">
+    <div v-if="showControlPanel" class=" @max-[900px]:hidden flex  max-h-full h-full flex-col px-xl basis-200 ">
         <div class="flex-grow h-0" >
           <div class="h-full  max-w-full  flex flex-col items-center gap-3 ">
             <Tabs value="topics" class=" w-full  grow !h-0 !max-h-full">
@@ -85,7 +85,7 @@
         </div>
       </div>
     </div>
-    <div class=" @max-[900px]:hidden flex  max-h-full h-full flex-col px-xl basis-200 ">
+    <div v-if="showControlPanel" class=" @max-[900px]:hidden flex  max-h-full h-full flex-col px-xl basis-200 ">
         <div class="flex-grow h-0" >
           <div class="h-full  max-w-full  flex flex-col items-center gap-3 ">
             <Tabs value="topics" class=" w-full  grow !h-0 !max-h-full">

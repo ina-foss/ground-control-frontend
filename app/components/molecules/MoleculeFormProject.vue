@@ -352,7 +352,35 @@
                   </span>
 
                   <ToggleSwitch
-                      v-model="span_control_panel"
+                      v-model="control_panel[AnnotationType.SPAN]"
+                  />
+                </div>
+              </div>
+              <div v-if="selectedType.includes(AnnotationType.SEGMENTATION)">
+                <div class="form-intro mt-5">
+                  {{ t('moleculeFormProject.steps.segmentationType.title') }}
+                </div>
+                <div class="span-control-panel-section">
+                  <span class="span-mode-label">
+                    {{ t('moleculeFormProject.steps.segmentationType.controlPanel') }}
+                  </span>
+
+                  <ToggleSwitch
+                      v-model="control_panel[AnnotationType.SEGMENTATION]"
+                  />
+                </div>
+              </div>
+              <div v-if="selectedType.includes(AnnotationType.VIDEO_SEGMENTATION)">
+                <div class="form-intro mt-5">
+                  {{ t('moleculeFormProject.steps.videoSegmentationType.title') }}
+                </div>
+                <div class="span-control-panel-section">
+                  <span class="span-mode-label">
+                    {{ t('moleculeFormProject.steps.videoSegmentationType.controlPanel') }}
+                  </span>
+
+                  <ToggleSwitch
+                      v-model="control_panel[AnnotationType.VIDEO_SEGMENTATION]"
                   />
                 </div>
               </div>
@@ -416,7 +444,10 @@ const max_tasks_per_person = ref(1)
 const availableType = ref(Object.values(AnnotationType).sort((a, b) => a.localeCompare(b)))
 const selectedType = ref(project?.steps ? project?.steps.map(type =>type.annotation_type) : [])
 const span_mode = ref(SpanMode.MONO)
-const span_control_panel = ref(true)
+// step types whose task view has a control panel that can be hidden
+const CONTROL_PANEL_TYPES = [AnnotationType.SPAN, AnnotationType.SEGMENTATION, AnnotationType.VIDEO_SEGMENTATION]
+const defaultControlPanel = () => Object.fromEntries(CONTROL_PANEL_TYPES.map(type => [type, true]))
+const control_panel = ref(defaultControlPanel())
 const formatTypeLabel = (type) => {
   const labels= {
     "auto-summary": 'Auto-summary',
@@ -441,7 +472,10 @@ const toggleType = (type) => {
 }
 const buildStepSettings = (type) => {
   if (type === AnnotationType.SPAN) {
-    return { mode: span_mode.value, control_panel: span_control_panel.value }
+    return { mode: span_mode.value, control_panel: control_panel.value[type] }
+  }
+  if (type === AnnotationType.SEGMENTATION || type === AnnotationType.VIDEO_SEGMENTATION) {
+    return { control_panel: control_panel.value[type] }
   }
   return null
 }
@@ -470,7 +504,7 @@ const existingStepOptions = computed(() => {
     label: formatTypeLabel(step.annotation_type)+" (ID:"+" "+step.id+")",
   }))
 })
-const existingSpanSteps = ref([])
+const existingControlPanelSteps = ref([])
 watch(
     projectSteps,
     async (steps) => {
@@ -478,12 +512,15 @@ watch(
         selectedType.value = steps.map(
             step => step.annotation_type
         )
-        existingSpanSteps.value = await Promise.all(
+        existingControlPanelSteps.value = await Promise.all(
             steps
-                .filter(step => step.annotation_type === AnnotationType.SPAN)
+                .filter(step => CONTROL_PANEL_TYPES.includes(step.annotation_type))
                 .map(step => Step.readStepStepStepIdGet({ path: { step_id: step.id } }))
         )
-        span_control_panel.value = existingSpanSteps.value[0]?.settings?.control_panel ?? true
+        for (const type of CONTROL_PANEL_TYPES) {
+          control_panel.value[type] = existingControlPanelSteps.value
+              .find(step => step.annotation_type === type)?.settings?.control_panel ?? true
+        }
       }
     },
     { immediate: true }
@@ -543,11 +580,11 @@ const headerTitle = computed(() => {
             });
       });
       await Promise.all(
-          existingSpanSteps.value
-              .filter(step => (step.settings?.control_panel ?? true) !== span_control_panel.value)
+          existingControlPanelSteps.value
+              .filter(step => (step.settings?.control_panel ?? true) !== control_panel.value[step.annotation_type])
               .map(step => Step.updateStepSettingsStepStepIdSettingsPut({
                 path: { step_id: step.id },
-                body: { ...step.settings, control_panel: span_control_panel.value }
+                body: { ...step.settings, control_panel: control_panel.value[step.annotation_type] }
               }))
       )
       emits('toggle-dialog');
@@ -619,7 +656,7 @@ const resetForm = () => {
   max_tasks_per_person.value = 1
   errorVisible.value = false
   span_mode.value = SpanMode.MONO
-  span_control_panel.value = true
+  control_panel.value = defaultControlPanel()
 }
 
 </script>

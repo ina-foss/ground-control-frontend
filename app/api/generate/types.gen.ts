@@ -2427,6 +2427,12 @@ export type SegmentationSettings = {
      * Comments
      */
     comments?: boolean;
+    /**
+     * Control Panel
+     *
+     * Whether the segmentation control panel is shown in the task view.
+     */
+    control_panel?: boolean;
 };
 
 /**
@@ -2547,6 +2553,12 @@ export type VideoSegmentationSettings = {
      * Allow to create segment without automatically opening its modal
      */
     quick_create?: boolean;
+    /**
+     * Control Panel
+     *
+     * Whether the video segmentation control panel is shown in the task view.
+     */
+    control_panel?: boolean;
 };
 
 /**

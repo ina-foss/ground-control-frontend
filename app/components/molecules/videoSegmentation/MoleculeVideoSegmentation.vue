@@ -60,6 +60,7 @@
     </section>
 
     <AtomSegmentDetails
+      v-if="showControlPanel"
       class="w-[300px] flex-none"
       :segment="selectedSegment"
       @play="playSegment"
