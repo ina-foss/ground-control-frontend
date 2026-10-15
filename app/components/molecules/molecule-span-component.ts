@@ -66,9 +66,11 @@ export default defineComponent({
     const showControlPanel = computed(() => (getStepSettings.value as SpanSettings | undefined)?.control_panel !== false)
 
 
+    // spans loaded from the annotation are not a user modification
+    let spansLoaded = false
     watch(() => spanArray.value.length, () => {
-      emit('update:spansChanged', true)
-    })
+      if (spansLoaded) emit('update:spansChanged', true)
+    }, { flush: 'sync' })
 
 
     const aggregatedLocals = computed(() => {
@@ -135,6 +137,7 @@ export default defineComponent({
     expose({listRefs: listSegment })
 
     await loadSpan(locals)
+    spansLoaded = true
 
     return{
       Status,

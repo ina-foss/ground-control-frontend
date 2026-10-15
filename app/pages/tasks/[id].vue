@@ -375,6 +375,11 @@ onMounted(() => {
   fetchTasks(undefined,false)
 });
 
+// runs after the annotation components are unmounted: unsaved changes of this task must not leak on the next page
+onUnmounted(() => {
+  window.onbeforeunload = null;
+});
+
 const handleSubmit = async (event, action) => {
   const timeAnnotationEnd = new Date().getTime();
 

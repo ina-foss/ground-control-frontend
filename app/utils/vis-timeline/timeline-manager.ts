@@ -100,10 +100,11 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
           if (this.segmentManagerOriginalEmit) this.segmentManager.emit = this.segmentManagerOriginalEmit
           this.segmentManager.removeAllListeners()
         }
+        // before clearing the datasets, otherwise clearing them is reported as a timeline modification
+        this.removeAllListeners()
         this.items?.clear()
         this.groups?.clear()
         try { this.timeline?.destroy() } catch (e) { console.warn('vis-timeline destroy failed', e) }
-        this.removeAllListeners()
   }
 
 

@@ -11,6 +11,7 @@ import AtomTopicList from "~/components/atoms/topicList/AtomTopicList.vue";
 import type {SegmentationSettings, Status} from '~/api/generate/';
 import AtomHelp from "../atoms/AtomHelp.vue";
 import { useAnnotationTypeRegistry } from '~/composables/useAnnotationTypeRegistry';
+import { markUnsavedChanges } from '~/utils/unsaved-changes';
 
 
 export default defineComponent({
@@ -48,13 +49,13 @@ export default defineComponent({
     })
 
 
+    const markAsModified = () => {
+      if (unref(isAnnotationEditable) !== false) markUnsavedChanges()
+    }
+
     const handleSegmentation = (event) => {
       if(!isAnnotationEditable) return
-      if(window.onbeforeunload == null) {
-        window.onbeforeunload = function () {
-          return confirm("You didn't saved your progression")
-        }
-      }
+      markAsModified()
 
       const referenceDiv = segmentationRefs.value[event.index] // Get the HTML element of the div where your create/break the topic
       const initialYPosition = referenceDiv.getBoundingClientRect().top // Get the vertical position of this div
@@ -249,9 +250,17 @@ export default defineComponent({
 
     const registerAnnotation = useAnnotationTypeRegistry()
 
+    // started once the topics are loaded, so that only user modifications are tracked
+    // (breaks, edge drags, topic activation, titles and labels)
+    let stopWatchModifications: (() => void) | undefined
+    onBeforeUnmount(() => stopWatchModifications?.())
+
     onMounted(() => {
       loadTopics()
       loadSpan(spans)
+      nextTick(() => {
+        stopWatchModifications = watch([() => topics, topicList], markAsModified, { deep: true })
+      })
 
       registerAnnotation(
         'segmentation',

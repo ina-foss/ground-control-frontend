@@ -18,6 +18,7 @@ import AtomPophover from "~/components/atoms/pophover/AtomPophover.vue";
 import { nextTick } from 'vue'
 import {SegmentNotFoundError} from '~/utils/errors/errors'
 import {scrollSegmentIntoView} from '~/utils/scroll'
+import {markUnsavedChanges} from '~/utils/unsaved-changes'
 
 export default defineComponent({
   name: "OrganismAnnotation",
@@ -401,6 +402,10 @@ export default defineComponent({
       if (firstTranscriptionIndex >= 0) scrollSegmentIntoView(moleculeAnnotationRef.value.listRefs[firstTranscriptionIndex].firstElementChild, 'start')
     }
 
+  const markAsModified = () => {
+    if (isAnnotationEditable.value) markUnsavedChanges()
+  }
+
   const annotationComponent = computed(() => {
     switch (annotation_type) {
       case 'segmentation':
@@ -429,6 +434,7 @@ export default defineComponent({
             events:{ 'on-segment-click': handleSegmentClick,
                     'update:spansChanged': (val) => {
                       hasAnnotationBeenEdited.value = val
+                      if (val) markAsModified()
                     }
              }
           }
@@ -459,6 +465,7 @@ export default defineComponent({
               events:{
                 "update:timeline" : (event) => {
                   hasAnnotationBeenEdited.value = event
+                  if (event) markAsModified()
                 }
               }
             }

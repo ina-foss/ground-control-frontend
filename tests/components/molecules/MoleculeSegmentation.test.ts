@@ -4,7 +4,7 @@ import {computed} from 'vue'
 import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import MoleculeSegmentation from '~/components/molecules/MoleculeSegmentation.vue'
 import {mockedReturn, mockedTransciptionsWithoutTopics, mockedTransciptionsWithTopics} from '../../mock';
-import { mount } from '@vue/test-utils';
+import { mount, flushPromises } from '@vue/test-utils';
 import type { VueWrapper } from '@vue/test-utils';
 import AtomTopicList  from '@/components/atoms/topicList/AtomTopicList.vue'
 import AtomProgressBar  from '@/components/atoms/AtomProgressBar.vue';
@@ -228,6 +228,36 @@ describe('Molecule Segmentation', ()=>{
 
     expect(wrapper2.text()).toContain('Topic 1')
     expect(wrapper2.text()).not.toContain('Ignor')
+  })
+
+
+  it('should only flag unsaved changes on user modifications', async()=>{
+    window.onbeforeunload = null
+    const wrapper3 = mount(MoleculeSegmentation,{
+      global: {
+        plugins: [PrimeVue,i18n],
+        provide: {
+          jumpToTopic: vi.fn(),
+          annotation_type: 'segmentation',
+          isAnnotationEditable: computed(()=>true),
+        }
+      },
+      props: {
+        tcOffset: 0,
+        locals: mockedTransciptionsWithTopics,
+        colors: ['#BEBEBE'],
+        topics: [],
+        block: mockedReturn,
+        transcriptions: []
+      },
+    })
+    await flushPromises()
+    expect(window.onbeforeunload).toBeNull()
+
+    wrapper3.vm.topicList[1].title = 'Edited topic'
+    await flushPromises()
+    expect(window.onbeforeunload).toBeTypeOf('function')
+    wrapper3.unmount()
   })
 
 })
