@@ -9,17 +9,11 @@
 
 <script setup lang="js">
   import AtomVideoAmalia from '../atoms/videoAmalia/AtomVideoAmalia.vue';
-  import { useService } from '#imports';
   import { usePlayer } from '~/composables/usePlayer';
 
 
-  const {$application}  = useService()
   const { options } = storeToRefs(useOptions())
-
-
   let $amalia
-
-
 
   const props = defineProps({
     media_params: {
@@ -58,8 +52,8 @@
   const currentTime = ref(0);
 
   const updateVideoTimecode = (event) => {
-    $amalia.updateCurrentTc($application.unixToTimestamp(event.tcin) )
-    pauseTime.value=$application.unixToTimestamp(event.tcout)
+    $amalia.updateCurrentTc(unixToTimestamp(event.tcin) )
+    pauseTime.value=unixToTimestamp(event.tcout)
     if(!event.fromSpan){
       $amalia.onPlay()
     }

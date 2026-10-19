@@ -6,7 +6,7 @@ import { Tag } from 'primevue';
 import AtomSpanDetail from "~/components/atoms/AtomSpanDetail.vue";
 import AtomSpanOption from "~/components/atoms/AtomSpanOption.vue";
 import AtomSearch from "~/components/atoms/search/AtomSearch.vue";
-import AtomTranscriptionSpan from "../atoms/AtomTranscriptionSpan.vue";
+import AtomTranscriptionSpan from "~/components/atoms/transcriptionSpan/AtomTranscriptionSpan.vue";
 import AtomTaskComment from "../atoms/AtomTaskComment.vue";
 import atomVideoOption from '../atoms/atom-video-option.vue';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
@@ -28,12 +28,16 @@ export default defineComponent({
   },
   async setup(props, { emit, expose }) {
     const { isEvaluatedSpan } = props
-    const { $application } = useService()
-    const { unixToTimestamp } = $application
     const store = useOptions()
     const { options } = storeToRefs(store)
 
+    const refreshStore = useRefreshStore()
+    const {getStepSettings} = storeToRefs(refreshStore)
+
+
     let $amalia : Promise<AmaliaPlayerService> | AmaliaPlayerService
+
+    const settings = computed(()=> getStepSettings.value as SpanSettings)
 
 
     const playerTime = ref()
@@ -46,7 +50,7 @@ export default defineComponent({
 
     const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, selectionCallback, onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged ,contextMenuReadOptions,getContextMenuAvailableOptions} = useSpanService()
 
-    const availableContexteMenuOptions = getContextMenuAvailableOptions(isAnnotationEditable.value)
+    const availableContexteMenuOptions = computed(()=>getContextMenuAvailableOptions(isAnnotationEditable.value))
 
     onMounted(async()=>{
       $amalia = await usePlayer()
@@ -61,9 +65,8 @@ export default defineComponent({
 
     const {pluginList } = storeToRefs(usePluginStore())
     const moleculeSpanControlPanelRef = ref()
-    const {getStepSettings} = storeToRefs(useRefreshStore())
     // missing on steps created before the setting existed, so shown by default
-    const showControlPanel = computed(() => (getStepSettings.value as SpanSettings | undefined)?.control_panel !== false)
+    const showControlPanel = computed(()=>settings.value?.control_panel !== false)
 
 
     // spans loaded from the annotation are not a user modification
@@ -170,7 +173,8 @@ export default defineComponent({
       focusGroup,
       handleWordClick,
       playerTime,
-      isEvaluatedSpan
+      isEvaluatedSpan,
+      settings
     }
 
   }

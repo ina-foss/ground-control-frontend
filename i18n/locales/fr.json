@@ -103,6 +103,7 @@
     }
   },
   "span":{
+    "assignedTypes": "Types assignés",
     "highlight": {
       "errors": {
         "emptySpan" : "Un span doit contenir au moins un mot."

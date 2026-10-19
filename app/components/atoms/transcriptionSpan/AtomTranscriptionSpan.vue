@@ -12,7 +12,7 @@
         <div
           v-if="local?.label && isEvaluatedSpan"
         >
-        <span-transcription-wrapper class="bg-white rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
+        <span-transcription-wrapper class="bg-white rounded-md scroll-m-12 flex flex-wrap gap-y-12 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
           <div
             v-for="word in normalizedLabel.sublocalisations.localisation"
             :key="word.tcin"
@@ -48,17 +48,17 @@
           v-if="segmentSpan"
           @mouseenter="spanTypesPopover?.show($event)"
           @mouseleave="spanTypesPopover?.hide()"
-        
+
         >
           <Tag
             :value="segmentSpan.plugins?.research_base_item?.length ?? 0"
             class="cursor-pointer !rounded-lg !bg-[var(--info-state)] !text-[var(--text-state)]"
-            
+
           />
         </span>
 
-        <Popover ref="spanTypesPopover" 
-          class="span-types-popover !rounded-md !border-0 !shadow-[0_8px_16px_0_rgba(0,0,0,0.15)] " 
+        <Popover ref="spanTypesPopover"
+          class="span-types-popover !rounded-md !border-0 !shadow-[0_8px_16px_0_rgba(0,0,0,0.15)] "
           >
           <div class="min-w-max">
             <div class="mb-3 text-lg font-bold !text-grey-900">
@@ -100,18 +100,21 @@
         />
       </div>
     </div>
-    <span-transcription-wrapper class="bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
+    <span-transcription-wrapper :class="{'bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2': true, ' gap-y-10 py-10': spanUi == SpanUi.NEW }">
+      <AtomSpanPopover v-if="spanUi == SpanUi.NEW" ref="atomSpanPopover"/>
        <div
         v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
         :key="word.tcin"
         :data-tc="word.tcin"
         :tcin="unixToTimestamp(word.tcin)"
         :tcout="unixToTimestamp(word.tcout)"
-        :class="{'inline-block hover:bg-surface-200 relative whitespace-pre ': true, 'text-active  '
+        :class="{' hover:bg-surface-200 relative whitespace-pre inline ': true, 'text-active  '
         : playerTime && !isEvaluatedSpan && playerTime > unixToTimestamp(word.tcin),}"
         @drop="handleDrop"
         @dragleave="removeSpanPreview"
         @dragover="addSpanPrewiev"
+        @showPopover.capture="atomSpanPopover?.showSpanPopover"
+        @hidePopover.capture="atomSpanPopover?.hideSpanPopover"
         @mouseup="$emit('selection', {
               event: $event,
               type: 'content' as SpanType,
@@ -129,9 +132,11 @@
 <script setup lang="ts">
 import _ from 'lodash'
 import { Plugin, useService } from '#imports';
-import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
+import AtomSpanForm from '~/components/atoms/spanForm/AtomSpanForm.vue'
+import { SpanUi } from '~/api/generate';
 import type { SpanType } from '~/types/span';
 import { resolveSpanTypeTag } from '~/utils/span'
+import AtomSpanPopover from './AtomSpanPopover.vue';
 
 const spanTypesPopover = ref()
 
@@ -152,7 +157,7 @@ function getSegmentTypeColor(item: any): string {
   return color ?? '#cbd5e1'
 }
 
-const { local, playerTime, isEvaluatedSpan, segmentIndex } = defineProps({
+const { local, playerTime, isEvaluatedSpan, segmentIndex, spanUi } = defineProps({
   local: {
     type: Object,
     default : () => {}
@@ -160,6 +165,10 @@ const { local, playerTime, isEvaluatedSpan, segmentIndex } = defineProps({
   playerTime :{
     type: Number,
     default : () => 0
+  },
+  spanUi: {
+    type: Object as PropType<SpanUi>,
+    default: () => SpanUi.CLASSIC
   },
   isEvaluatedSpan: { type: Boolean, default: false },
   segmentIndex: { type: Number, required: true }
@@ -173,10 +182,9 @@ const {
 } = useSpanService()
 const {options} = useOptions()
 const route = useRoute();
-const { $application } = useService()
-const { timestampToUnix, unixToTimestamp } = $application
 const { spanArray, segmentForm } = useSpanService()
 
+const atomSpanPopover = ref()
 
 defineEmits(['handleWordClick','selection'])
 
@@ -367,7 +375,7 @@ function openSegmentForm(event: MouseEvent) {
 }
 </script>
 <style scoped>
-  @reference "../../assets/css/app.css";
+  @reference "../../../assets/css/app.css";
 
   .selected-segment > span-transcription-wrapper {
     @apply border-active border-2
@@ -399,5 +407,5 @@ function openSegmentForm(event: MouseEvent) {
 :global(.span-types-popover.p-popover-flipped::before) {
   border-top-color: transparent !important;
 }
-  
+
 </style>

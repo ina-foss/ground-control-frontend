@@ -9,7 +9,7 @@ class="flex cursor-pointer items-center flex-start gap-2  w-full"
         <Tag :severity="tcColor" class="!text-black" >
           <div class="flex justify-center  items-center gap-3">
             <i class="pi pi-clock" style="font-size: 1.5rem"/>
-            <p class="text-sm">{{$application.timestampToUnix(transcriptions[0].tcin)  }}</p>
+            <p class="text-sm">{{timestampToUnix(transcriptions[0].tcin)  }}</p>
           </div>
         </Tag>
         <Tag
@@ -80,13 +80,11 @@ v-if="editTranscriptionTag != ' '"
 
 <script setup lang="js">
 import Textarea from 'primevue/textarea';
-import { useService } from '#imports';
 
 import { useTopicList } from '../../composables/useTopicList'
 import {Status as Status} from '../../api/generate';
 const emits = defineEmits(['confirm', 'onSegmentClick'])
 const toast = useToast()
-const { $application }  = useService()
 
 const { topicList } = useTopicList()
 

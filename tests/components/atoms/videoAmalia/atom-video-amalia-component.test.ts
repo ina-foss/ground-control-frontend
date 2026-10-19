@@ -5,16 +5,7 @@ import {ref} from "vue";
 import {createI18n} from "vue-i18n";
 
 const consumeTimecodeMock = vi.fn(() => 456)
-const unixToTimestampMock = vi.fn(() => 789)
 const updateCurrentTcMock = vi.fn()
-vi.mock('#imports', () => ({
-  useService: () => ({
-    $application: {
-      timestampToUnix: vi.fn(),
-      unixToTimestamp: unixToTimestampMock
-    }
-  })
-}))
 
 vi.mock('~/composables/usePlayer',()=>({
   usePlayer: ()=>({
@@ -235,20 +226,20 @@ describe('AtomVideoAmalia', () => {
         removeEventListener: vi.fn(),
         close: vi.fn()
       }
-      ;(window as any).documentPictureInPicture = {
+      ;(globalThis as any).documentPictureInPicture = {
         requestWindow: vi.fn(() => Promise.resolve(fakePipWindow))
       }
     }
 
     afterEach(() => {
-      delete (window as any).documentPictureInPicture
+      delete (globalThis as any).documentPictureInPicture
       pagehideHandler = undefined
       resizeHandler = undefined
       vi.restoreAllMocks()
     })
 
     it('hides the PiP button when the API is unsupported', async () => {
-      delete (window as any).documentPictureInPicture
+      delete (globalThis as any).documentPictureInPicture
       const w = await mountVideoComponent()
       expect(w.vm.isPipSupported).toBe(false)
       expect(w.find('[data-testid="pip-btn"]').exists()).toBe(false)
@@ -268,7 +259,7 @@ describe('AtomVideoAmalia', () => {
       await w.vm.togglePip()
       await nextTick()
 
-      expect((window as any).documentPictureInPicture.requestWindow).toHaveBeenCalled()
+      expect((globalThis as any).documentPictureInPicture.requestWindow).toHaveBeenCalled()
       expect(w.vm.isPipActive).toBe(true)
       // la div #PLAYER a ete deplacee hors du document principal, dans la fenetre PiP
       expect(fakePipWindow.document.body.querySelector('#PLAYER')).not.toBeNull()
@@ -306,7 +297,7 @@ describe('AtomVideoAmalia', () => {
     it('forwards a resize from the PiP window to the main window', async () => {
       enablePipApi()
       const w = await mountVideoComponent()
-      const dispatchSpy = vi.spyOn(window, 'dispatchEvent')
+      const dispatchSpy = vi.spyOn(globalThis, 'dispatchEvent')
 
       await w.vm.togglePip()
       await nextTick()

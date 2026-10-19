@@ -17,10 +17,8 @@ vi.mock('primevue/usetoast', () => ({
 vi.mock('#imports', () => ({
   useService: () => ({
     $application: {
-      timestampToUnix: vi.fn((tcin) => tcin),
       computeColor: vi.fn(() => ({ hex: '#000000' })),
       textColorPicker: vi.fn(() => 'black'),
-      unixToTimestamp: vi.fn(),
     }
   }),
   useAuth: () => ({

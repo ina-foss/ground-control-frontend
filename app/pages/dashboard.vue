@@ -1,8 +1,8 @@
 <template>
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
     <!-- Placed on the breadcrumb line (header is 70px tall) via fixed positioning -->
-     <div class="flex fixed right-2 top-25 gap-3">
-    <div>
+    <div class="flex fixed right-2 top-25 gap-3">
+      <div>
       <span class="pi pi-search absolute left-2 top-3 -translate-y-1/2 text-xs text-gray-400 dark:text-surface-500" />
       <InputText
         v-model="searchQuery"
@@ -126,8 +126,16 @@ const searchQuery = ref('')
 const paginatorSize = ref(8)
 const rowsPerPageOptions = [8, 16, 32]
 const { t,locale } = useI18n()
-// On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
-const {data:data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value),{server:false})
+
+const {data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value, {
+  sort_order: currentSort.value.sort_order,
+}),{server:false})
+
+// Reset to the first page when the sort changes, then refetch with the new order.
+watch(selectedSort, () => {
+  first.value = 0
+  refresh()
+})
 
 // Debounce the backend search so typing does not fire a request per keystroke.
 const runSearch = _.debounce(() => {

@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import {useService, useI18n} from '#imports';
+import {useI18n} from '#imports';
 import { ref,watch } from 'vue';
 import AmaliaPlayerService from '~/services/amalia-player-service';
 import { usePlayer } from '~/composables/usePlayer';
@@ -44,8 +44,7 @@ export default defineComponent({
     const settingIcon = '/icons/icons-svg/icons-svg/setting-icon.svg'
 
     let $amalia : AmaliaPlayerService
-    const {$application} = useService()
-    const { media_params,media_type,locals,videoSrc, withTC } = toRefs(props)
+    const { media_params,media_type,locals,videoSrc, withTC} = toRefs(props)
     const { t } = useI18n();
     const myplayer = ref()
     let lastIndex = 0
@@ -54,7 +53,6 @@ export default defineComponent({
     let dynamicBackwardsSrc = ref()
     const downloadUrl = ref()
     const waveformUrl = ref()
-    const {unixToTimestamp} = $application
     const {getHistory, consumeTimecode} = useTimecodeHistory()
 
     const categories = ref([]);
@@ -120,7 +118,7 @@ export default defineComponent({
       if (getFullscreenElement() === host) {
         exitFullscreen()
       } else {
-        (host.requestFullscreen ?? (host as any).webkitRequestFullscreen)?.call(host)
+        (host.requestFullscreen ?? host.webkitRequestFullscreen)?.call(host)
       }
     }
 
@@ -175,10 +173,10 @@ export default defineComponent({
       if (playerIsFullscreen === isFullscreen.value) return
 
       isFullscreen.value = playerIsFullscreen
-      window.dispatchEvent(new Event('resize'));
+      globalThis.dispatchEvent(new Event('resize'));
     }
 
-    const isPipSupported = computed(() => 'documentPictureInPicture' in window)
+    const isPipSupported = computed(() => 'documentPictureInPicture' in globalThis)
     const isPipActive = ref(false)
     let pipWindow: Window | null = null
     let placeholder: Comment | null = null
@@ -202,7 +200,7 @@ export default defineComponent({
       pipWindow = null
       isPipActive.value = false
       // Forcer le recalcul du player amalia
-      window.dispatchEvent(new Event('resize'))
+      globalThis.dispatchEvent(new Event('resize'))
     }
 
     async function togglePip() {
@@ -213,7 +211,7 @@ export default defineComponent({
       if (!myplayer.value || !isPipSupported.value) return
 
       // appel direct dans le handler de clic = user-gesture preserve
-      pipWindow = await (window as any).documentPictureInPicture.requestWindow({
+      pipWindow = await (globalThis as any).documentPictureInPicture.requestWindow({
         width: myplayer.value.clientWidth,
         height: myplayer.value.clientHeight,
       })
@@ -237,7 +235,7 @@ export default defineComponent({
 
       // le lecteur Amalia ecoute le resize de la fenetre principale : on reemet
       // un resize cote fenetre principale quand la fenetre PiP est redimensionnee
-      pipResizeHandler = () => window.dispatchEvent(new Event('resize'))
+      pipResizeHandler = () => globalThis.dispatchEvent(new Event('resize'))
       pipWindow!.addEventListener('resize', pipResizeHandler)
 
       pipWindow!.addEventListener('pagehide', restorePlayer)
@@ -370,10 +368,10 @@ export default defineComponent({
         let endIndex = locals.value.length - 1
         while (Math.abs(startIndex - endIndex) > 1) { // binary search of the 2 segments surruonding the videotime
           const mid = Math.floor(((endIndex + startIndex) / 2))
-          $application.unixToTimestamp(locals.value[mid].tcin) >= currentTime ? endIndex = mid : startIndex = mid
+          unixToTimestamp(locals.value[mid].tcin) >= currentTime ? endIndex = mid : startIndex = mid
         }
 
-        const bestIndex = currentTime < $application.unixToTimestamp(locals.value[endIndex].tcin) ? startIndex : endIndex
+        const bestIndex = currentTime < unixToTimestamp(locals.value[endIndex].tcin) ? startIndex : endIndex
 
         emit('timecode-update', {tcin: currentTime, lastIndex: lastIndex, bestIndex: bestIndex, fromHistory: fromHistory}) // emit both times to scroll and adapt css
         lastIndex = bestIndex

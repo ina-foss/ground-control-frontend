@@ -272,7 +272,11 @@ export default defineNuxtComponent({
       nodes.value = []
     }
 
-    expose({open})
+    expose({
+      open,
+      isEditingSpan: (spanId: number): boolean =>
+        Boolean(visible.value) && currentSpan.value?.id === spanId,
+    })
 
     return {
       handleConfirmationButton,

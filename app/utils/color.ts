@@ -211,6 +211,6 @@ export function getAbsolutePluginColor(
 }
 
 export function getColorWithOpacity(opacity: number) {
-  return `rgba(183, 177, 255, ${opacity})`
+  return `rgba(170, 177, 170, ${opacity})`
 }
 

@@ -131,10 +131,15 @@ onBeforeRouteLeave((to) => {
   return false;
 });
 
-const { data: project } = await useAsyncData(
-  `annotations_${route.params.id}`,
-  async () => await fetchAnnotations(route.params.id),
-);
+// step settings must be loaded before child annotation components mount,
+// since span nodes are styled once from them in appendAllSpansToDOM
+const [{ data: project }] = await Promise.all([
+  useAsyncData(
+    `annotations_${route.params.id}`,
+    async () => await fetchAnnotations(route.params.id),
+  ),
+  fetchTasks(undefined, false),
+]);
 
 const {
   data: relevantTask,
@@ -192,9 +197,9 @@ const {
       });
       lastGoodAnnotationsOut.value = res;
       return res;
-    } catch (e) {
+    } catch (err){
       // if error, return the last positive response to keep `annotations_out` defined
-      console.warn(`The annotation fetch failed : ${e}. It will use the last saved version of the annotation still in memory`)
+      console.warn(`Annotation fetch failed : ${err}, therefore the last successfull fetch will be used`)
       return lastGoodAnnotationsOut.value;
     }
   },
@@ -372,7 +377,6 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
 
 onMounted(() => {
   timeAnnotationStart = new Date().getTime();
-  fetchTasks(undefined,false)
 });
 
 // runs after the annotation components are unmounted: unsaved changes of this task must not leak on the next page

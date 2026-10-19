@@ -12,7 +12,7 @@
           <Tag severity="contrast">
             <div class="flex justify-center  items-center gap-3">
               <i class="pi pi-clock" />
-              <p class="text-sm">{{$application.timestampToUnix(phrase.tcin) }}</p>
+              <p class="text-sm">{{timestampToUnix(phrase.tcin) }}</p>
             </div>
           </Tag>
         </div>
@@ -33,7 +33,6 @@
 
 
 <script setup lang="ts">
-import {useService} from "~/composables/useService.js";
 import AtomPluginBlock from "./plugin/pluginBlock/AtomPluginBlock.vue";
 import type { PluginAutocompleteValueWithMetadata } from "~/composables/useSpanService";
 
@@ -49,5 +48,4 @@ const { dialogVisible, phrase, title, topicIndex, isTopicFirstSegment } = toRefs
 const emits = defineEmits(['toggle-dialog'])
 const deleteDialog = ref(false)
 const pluginValues = defineModel<Record<string,PluginAutocompleteValueWithMetadata>>('pluginValues')
-const { $application } = useService()
 </script>

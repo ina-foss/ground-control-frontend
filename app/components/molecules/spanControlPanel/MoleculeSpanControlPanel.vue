@@ -69,6 +69,7 @@
                       <span-filter v-if="mainPluginId" class="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 pr-3" @click.stop>
                         {{ capitalize(mainPluginName) }}
                        <MultiSelect
+                          v-if="isMulti"
                           v-model="spanFilter"
                           placeholder="Tous"
                           :options="visiblePluginTypes"
@@ -122,6 +123,15 @@
                             </div>
                           </template>
                         </MultiSelect>
+                        <Select
+                          v-else
+                          v-model="spanFilter"
+                          placeholder="Tous"
+                          :show-clear="true"
+                          :options="visiblePluginTypes"
+                          option-label="label"
+                          empty-message="Tous"
+                        />
                       </span-filter>
                     </span-filter-wrapper>
                   </panel-span-header>
@@ -457,11 +467,60 @@
                           </div>
                         </div>
                       </Popover>
-                      <ContextMenu
-                        ref="spanControlPanelMenu"
-                        :model="availableContexteMenuOptions"
-                        @hide="onSpanManagementMenuHide"
-                      />
+                        <ContextMenu
+                          ref="spanControlPanelMenu"
+                          :model="spanContextMenuOptions"
+                          @hide="onSpanManagementMenuHide"
+                        >
+                          <template
+                            v-if="contextMenuAssignedTypes.length"
+                            #item="{ item, props }"
+                          >
+                            <div
+                              v-if="item.id === 'assigned-types'"
+                              class="max-w-72 px-3 py-2"
+                              @keydown.enter.stop
+                              @keydown.space.stop
+                            >
+                              <p class="mb-2 text-sm font-semibold">
+                                Types assignés
+                              </p>
+
+                              <div class="flex flex-wrap gap-2">
+                                <span
+                                  v-for="detail in contextMenuAssignedTypes"
+                                  :key="detail.type.ext_id"
+                                  :title="detail.typeLabel"
+                                  class="inline-block max-w-full h-fit truncate rounded border-2 px-xs py-1 text-[10px] leading-4 font-bold text-text"
+                                  :style="{
+                                    backgroundColor: createSpanColorPalette(
+                                      detail.colorPluginId,
+                                      [detail.colorPluginValue]
+                                    ),
+                                    borderColor: detail.color
+                                  }"
+                                >
+                                  <span class="inline-flex items-center gap-1">
+                                    <span>{{ detail.tagLabel }}</span>
+                                    <button
+                                      type="button"
+                                      class="flex items-center justify-center text-text/50 hover:text-text cursor-pointer !pointer-events-auto disabled:!pointer-events-none"
+                                      :disabled="!isAnnotationEditable || isSelectedSpanFormOpen"
+                                      :aria-label="`Retirer le type ${detail.typeLabel}`"
+                                      @click.stop="removeContextMenuType(detail.type.ext_id)"
+                                    >
+                                      <i class="pi pi-times !text-[8px] [-webkit-text-stroke:0.5px]" aria-hidden="true" />
+                                    </button>
+                                  </span>
+                                </span>
+                              </div>
+                            </div>
+
+                            <a v-else v-bind="props.action">
+                              <span v-bind="props.label">{{ item.label }}</span>
+                            </a>
+                          </template>
+                        </ContextMenu>
                     </AtomScrollArea>
                   </span-wrapper>
 
@@ -512,7 +571,6 @@
                       :class="['pi pi-list text-2xl cursor-pointer pt-1', layout == 'list' ? 'opacity-100' : 'opacity-50']"
                       @click.stop="switchGroupLayout('list')"/>
                     <div class="flex items-center gap-1 cursor-pointer" @click.stop="openVirtualSpanForm">
-
                       <img
                           src="/icons/icons-svg/icons-svg/virtual-icon.svg"
                           alt="Virtual Icon"

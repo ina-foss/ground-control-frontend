@@ -8,7 +8,7 @@ import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atomDial
 import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/molecule-dialog-confirm-component";
 import {useI18n} from "#i18n"
 import type { Span, SpanType } from '~/types/span';
-import { resolveSpanTypeTag } from '~/utils/span'
+import { isSpan, resolveSpanTypeTag } from '~/utils/span'
 
 const findOptionDataById = (
     entries: { data: PluginAutocompleteValueDto[]; id: number }[],
@@ -45,22 +45,26 @@ export default defineComponent({
 
     const { t } = useI18n()
 
+
     const {
+      spanOnlyArray,
       focusGroup,
       readPluginValues,
       mainPluginIndex,
       extractTextFromSpanNodes,
       spanForm,
+      segmentForm,
       spanArray,
       newFocus,
       isForResearch,
       createSpanColorPalette,
       mainPluginId,
       createdPluginOptionsList,
-      contextMenuOptions,
       contextControlPanelMenuOptions,
       spanControlPanelMenu,
       spanMenuSelected,
+      applySpan,
+      applySpanNoColor,
       spanRole,
       selectedGroupVirtual,
       mainGroupPluginIndexVirtual,
@@ -68,12 +72,11 @@ export default defineComponent({
       openSpanMenu,
       openReadMenu,
       isSpanManagementMenuOpen,
-      getContextMenuAvailableOptions
+      getContextMenuAvailableOptions,
     } = useSpanService()
 
-    const availableContexteMenuOptions = computed(() => getContextMenuAvailableOptions(isAnnotationEditable, true))
 
-    const { unixToTimestamp } = useService().$application
+    const availableContexteMenuOptions = computed(() => getContextMenuAvailableOptions(isAnnotationEditable, true))
 
     const { pluginList } = storeToRefs(usePluginStore())
     const { getPluginList, getAllPluginOptionList } = usePluginStore()
@@ -102,11 +105,6 @@ export default defineComponent({
       groupList: true,
     })
 
-    const annotationOrder: Record<SpanType, number> = {
-      title: 1,
-      segment: 2,
-      content: 3,
-    }
 
     function showPanel(...panel : string[] | undefined){
       if(!panel){
@@ -173,30 +171,6 @@ export default defineComponent({
         layout.value == 'grid' ? 'repeat(auto-fit,minmax(150px,1fr))' : 'repeat(1fr)'
     )
 
-    const spanOnlyArray = computed(() =>
-        spanArray.value
-            .filter((span: Span) => span && span.nodes)
-            .sort((a: Span, b: Span) => {
-              // 1. Primary: segment index
-              const aIndex = a.segmentIndex ?? Number.MAX_SAFE_INTEGER;
-              const bIndex = b.segmentIndex ?? Number.MAX_SAFE_INTEGER;
-
-              if (aIndex !== bIndex) {
-                return aIndex - bIndex;
-              }
-
-              // 2. Secondary: annotation type
-              const aOrder = a.type ? annotationOrder[a.type] : 999;
-              const bOrder = b.type ? annotationOrder[b.type] : 999;
-
-              if (aOrder !== bOrder) {
-                return aOrder - bOrder;
-              }
-
-              // 3. Tertiary: time
-              return unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin);
-            })
-    )
     watch(
         () => spanOnlyArray.value.length,
         (length) => {
@@ -216,9 +190,9 @@ export default defineComponent({
         );
 
     const isSpanUnlinked = (span: Span): boolean =>
-        groupArray.value.every(group =>
-            group.spans.every(s => s.spanId !== span.id)
-        )
+      groupArray.value.every(group =>
+        group.spans.every(s => s.spanId !== span.id)
+      )
 
     const matchesSpanFilter = (span: Span): boolean => {
       const selectedFilters = Array.isArray(spanFilter.value)
@@ -237,7 +211,7 @@ export default defineComponent({
               selectedFilters.some(filter => filter.id === option.id)
           )
 
-      if (allTypesSelected) return true
+      if (isMulti.value && allTypesSelected) return true
 
       return _.some(
           span?.plugins?.[mainPluginIndex.value],
@@ -665,6 +639,153 @@ export default defineComponent({
       })
     }
 
+    const contextMenuAssignedTypes = computed(() => {
+      if (!isMulti.value || spanMenuSelected.value === undefined) {
+        return []
+      }
+
+      const span = spanArray.value[spanMenuSelected.value]
+      if (!isSpan(span)) return []
+
+      const details = getSpanTypeDetails(span)
+      return details.length >= 2 ? details : []
+    })
+
+    const spanContextMenuOptions = computed(() => {
+      const actions = availableContexteMenuOptions.value
+
+      return contextMenuAssignedTypes.value.length
+        ? [
+            {
+              id: 'assigned-types',
+              label: t('span.assignedTypes'),
+              class: '!opacity-100 !cursor-default'
+            },
+            { separator: true },
+            ...actions
+          ]
+        : actions
+    })
+
+    const isSelectedSpanFormOpen = computed(() => {
+      const spanId = spanMenuSelected.value
+      if (spanId === undefined) return false
+
+      return [spanForm.value, segmentForm.value].some(
+        form => form?.isEditingSpan?.(spanId),
+      )
+    })
+
+    function removeContextMenuType(typeExtId: string): void {
+      if (
+        !isMulti.value ||
+        !props.isAnnotationEditable ||
+        isSelectedSpanFormOpen.value
+      ) return
+
+      const spanId = spanMenuSelected.value
+      if (spanId === undefined) return
+
+      const span = spanArray.value[spanId]
+      if (!isSpan(span)) return
+
+      const zone = span.type === 'segment'
+        ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+        : DisplayZone.SPAN_MODAL_LEFT
+
+      const parent = span.type === 'segment'
+        ? pluginList.value.find(plugin =>
+            plugin.display_zone === zone &&
+            readPluginValues(plugin) === 'research_base_item'
+          )
+        : pluginList.value.find(plugin => plugin.id === mainPluginId.value)
+
+      if (!parent) return
+
+      const values = _.cloneDeep(
+        span.plugins as unknown as Record<string, unknown>
+      )
+      const parentKey = readPluginValues(parent)
+      const assigned = values[parentKey]
+
+      if (!Array.isArray(assigned) || assigned.length < 2) return
+
+      const index = assigned.findIndex(type => type?.ext_id === typeExtId)
+      if (index < 0) return
+
+      assigned.splice(index, 1)
+
+      const childIds = new Set(
+        pluginList.value.flatMap(plugin =>
+          plugin.children?.map(child => child.id) ?? []
+        )
+      )
+
+      const parents = pluginList.value.filter(plugin =>
+        plugin.display_zone === zone && !childIds.has(plugin.id)
+      )
+
+      const mappedKeys = new Set<string>()
+      const activeKeys = new Set<string>()
+
+      for (const owner of parents) {
+        const mapping = owner.available_plugins as Record<string, string> | undefined
+        if (!mapping) continue
+
+        for (const name of Object.values(mapping)) {
+          const child = pluginList.value.find(plugin => plugin.name === name)
+          if (child) mappedKeys.add(readPluginValues(child))
+        }
+
+        const selected = values[readPluginValues(owner)]
+        const selections = (
+          Array.isArray(selected) ? selected : [selected]
+        ) as PluginAutocompleteValueDto[]
+
+
+
+        for (const selection of selections) {
+          const extId = selection?.ext_id
+          if (!extId) continue
+
+          const name = mapping[extId]
+          if (!name) continue
+
+          const child = owner.children?.find(plugin => plugin.name === name)
+            ?? pluginList.value.find(plugin => plugin.name === name)
+
+          if (!child) continue
+
+          activeKeys.add(readPluginValues(child))
+
+          const targetName = child.display_config?.search_sync_target
+          const target = owner.children?.find(
+            plugin => plugin.name === targetName
+          )
+          if (target) activeKeys.add(readPluginValues(target))
+        }
+      }
+
+        for (const key of mappedKeys) {
+          if (!activeKeys.has(key)) values[key] = []
+        }
+
+        span.plugins = values as unknown as typeof span.plugins
+        spanArray.value[spanId] = span
+
+        if (assigned.length === 1 && isSpanDetailsOpen(spanId)) {
+          toggleSpanDetails(spanId)
+        }
+
+        if (span.type === 'segment') {
+          applySpanNoColor(span, undefined, { preserveFormState: true })
+        } else {
+          applySpan(span, undefined, true, { preserveFormState: true })
+        }
+
+        emit('update:spansChanged', true)
+      }
+
     function getSpanFilterOptionDetail(option: PluginAutocompleteValueDto) {
       const span = spanOnlyArray.value.find(span =>
           _.some(
@@ -864,7 +985,6 @@ export default defineComponent({
       extractTextFromSpanNodes,
       spanOnlyArray,
       handleGroupClick,
-      unixToTimestamp,
       isForResearch,
       createSpanColorPalette,
       getSpanFilterOptionDetail,
@@ -949,6 +1069,10 @@ export default defineComponent({
       onSpanManagementMenuHide,
       hasPanelsBelow,
       availableContexteMenuOptions,
+      contextMenuAssignedTypes,
+      spanContextMenuOptions,
+      removeContextMenuType,
+      isSelectedSpanFormOpen,
       visiblePluginTypes
     }
   }

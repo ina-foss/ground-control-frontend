@@ -20,8 +20,6 @@ export default defineComponent({
 
     const {zone,plugins} = toRefs(props)
     const {t} = useI18n()
-    const {$application} = useService()
-    const {timestampToUnix} = $application
     const {pluginList} = storeToRefs(usePluginStore())
     const isOpen = ref(false)
     const currentSegment = ref<Segment | null>(null)

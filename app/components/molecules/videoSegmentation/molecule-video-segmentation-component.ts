@@ -33,8 +33,6 @@ export default defineComponent({
     const player = ref<AmaliaPlayerService>();
     const segmentForm = ref()
     const currentGroupPlugins = ref<PluginWithIdDto[]>([])
-    const {$application} = useService()
-    const {unixToTimestamp} = $application
     const {getStepSettings} = storeToRefs(useRefreshStore())
     const settings = computed<VideoSegmentationSettings | undefined>(()=>getStepSettings.value)
     // missing on steps created before the setting existed, so shown by default

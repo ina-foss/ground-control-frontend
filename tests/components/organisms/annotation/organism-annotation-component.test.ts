@@ -59,8 +59,7 @@ vi.mock('~/stores/refresh', () => ({
 vi.mock('~/composables/useService', () => ({
   useService: vi.fn().mockReturnValue({
     $application: {
-      hasRole: vi.fn().mockReturnValue(false),
-      unixToTimestamp: vi.fn()
+      hasRole: vi.fn().mockReturnValue(false)
     }
   })
 }))

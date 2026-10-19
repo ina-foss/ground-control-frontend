@@ -1,11 +1,14 @@
-import {expect, describe, it }  from 'vitest'
+import { expect, describe, it, beforeEach, afterEach, vi } from 'vitest'
 import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
 import type { VueWrapper } from '@vue/test-utils';
 import { flushPromises } from '@vue/test-utils';
 import MoleculeSpanControlPanel  from '~/components/molecules/spanControlPanel/MoleculeSpanControlPanel.vue'
 import AtomSpanTag from '~/components/molecules/spanControlPanel/AtomSpanTag.vue'
-import {Select} from 'primevue'
+import { MultiSelect, Select } from 'primevue'
 import { createI18n } from 'vue-i18n'
+import { nextTick, ref, computed, defineComponent } from 'vue'
+import { DisplayZone, SpanMode } from '~/api/generate'
+import type useSpanServiceFactory from '~/composables/useSpanService'
 
 const mock =vi.fn()
 const i18n = createI18n({
@@ -20,11 +23,11 @@ vi.mock('~/stores/plugins', async () => {
       pluginList: ref(configMock),
       pluginOptionsList: ref(pluginItemsMock),
 
-      // Getters (optional, only if you use them elsewhere)
       getPluginList: computed(() => configMock),
-        get getAllPluginOptionList() {
-      return pluginItemsMock
-    },
+      get getAllPluginOptionList() {
+        return pluginItemsMock
+
+        },
 
     })
   }
@@ -57,16 +60,48 @@ const createdPluginOptionsListMock = [
 ]
 
 const configMock = [
-  { id: 4, name: 'plugin-4',available_plugins: {} ,display_config: { is_verifiable: false } },
-  { id: 2, name: 'plugin-2', display_zone: 'group_modal',available_plugins: {},display_config: { is_verifiable: false }  }
+  {
+    id: 4,
+    name: 'plugin-4',
+    display_zone: DisplayZone.SPAN_MODAL_LEFT,
+    available_plugins: {
+      a: 'comment-a',
+      '2': 'comment-b',
+    },
+    children: [],
+    display_config: { is_verifiable: false },
+  },
+  {
+    id: 2,
+    name: 'plugin-2',
+    display_zone: 'group_modal',
+    available_plugins: {},
+    display_config: { is_verifiable: false },
+  },
+  {
+    id: 10,
+    name: 'comment-a',
+    display_zone: DisplayZone.SPAN_MODAL_RIGHT,
+    available_plugins: {},
+    display_config: { is_verifiable: false },
+  },
+  {
+    id: 11,
+    name: 'comment-b',
+    display_zone: DisplayZone.SPAN_MODAL_RIGHT,
+    available_plugins: {},
+    display_config: { is_verifiable: false },
+  },
 ]
 
+const stepSettings = ref({ mode: SpanMode.MONO })
 
-mockNuxtImport('useSpanService', async()=>{
-  const actual = await vi.importActual('~/composables/useSpanService')
-  return ()=>({
-    ...actual.default(),
-      spanArray : ref([
+mockNuxtImport('useRefreshStore', () => () => ({
+  getStepSettings: stepSettings,
+}))
+
+
+const createSpanArrayMock = () => ([
         // SPAN NONE
         {
           id: 0,
@@ -135,24 +170,41 @@ mockNuxtImport('useSpanService', async()=>{
             ]
           }
         },
-      ]),
-      dropSpan: mock,
-    mainGroupPluginIndex: computed(()=>0),
-      mainPluginId: computed(()=>4),
-      mainPluginIndex: computed(()=>0),
-    mainPluginName: computed(()=>'plugin-4'),
-      newFocus: ref(),
-      createSpanColorPalette: vi.fn(),
-      extractTextFromSpanNodes : vi.fn().mockReturnValue('text in the span'),
-      createdPluginOptionsList: computed(() => createdPluginOptionsListMock),
-  })
-  })
+])
+
+let spanArrayMock = createSpanArrayMock()
+
+mockNuxtImport('useSpanService', async()=>{
+  const actual = await vi.importActual<{
+    default: typeof useSpanServiceFactory
+  }>('~/composables/useSpanService')
+    return ()=>{
+      const spanService = actual.default()
+      // populate with the mock value
+      spanService.spanArray.value = spanArrayMock
+      return {
+        ...spanService,
+        dropSpan: mock,
+        mainGroupPluginIndex: computed(()=>0),
+        mainPluginId: computed(()=>4),
+        mainPluginIndex: computed(() => 'plugin-4'),
+        mainPluginName: computed(()=>'plugin-4'),
+        newFocus: ref(),
+        createSpanColorPalette: vi.fn().mockReturnValue('rgba(170, 170, 170, 1)'),
+        applySpan: vi.fn(),
+        applySpanNoColor: vi.fn(),
+        extractTextFromSpanNodes : vi.fn().mockReturnValue('text in the span'),
+        createdPluginOptionsList: computed(() => createdPluginOptionsListMock),
+    }
+  }
+})
 
 
-
-describe('MoleculeSpanControlPanel', ()=>{
-  let wrapper : VueWrapper
-  beforeEach(async ()=>{
+describe('MoleculeSpanControlPanel', () => {
+  let wrapper: VueWrapper<InstanceType<typeof MoleculeSpanControlPanel>>
+  beforeEach(async () => {
+    stepSettings.value.mode = SpanMode.MONO
+    spanArrayMock = createSpanArrayMock()
     wrapper = await mountSuspended(MoleculeSpanControlPanel,{
       attachTo: document.body,
       props:{
@@ -285,7 +337,7 @@ describe('MoleculeSpanControlPanel', ()=>{
 
 
     // ---- FILTER GROUP LIST ----
-    await wrapper.findAllComponents(Select)[2].trigger('click')
+    await wrapper.get('group-filter').getComponent(Select).trigger('click')
     expect(wrapper.vm.groupArray.length).toBe(2)
     const options = wrapper.findAll('.p-select-list-container li')
     expect(options[0].text()).toBe('Citation')
@@ -434,6 +486,250 @@ describe('MoleculeSpanControlPanel', ()=>{
       await flushPromises()
 
       expect(wrapper.findAll('group-wrapper')[1].text()).toContain('2Co Ref0')
+
+
   })
 
+describe('Span rendering form-state preservation', () => {
+  for (const methodName of ['applySpan', 'applySpanNoColor'] as const) {
+    it.each([undefined, false, true])(
+      `should handle preserveFormState=%s in ${methodName}`,
+      async (preserveFormState) => {
+        const actual = await vi.importActual<{
+          default: typeof useSpanServiceFactory
+        }>('~/composables/useSpanService')
+
+        const service = actual.default()
+        const previousPluginValues = { ...service.pluginValues }
+        const previousDeletedNum = service.deletedNum.value
+        const pendingTypes = [pluginItemsMock[0].data[0]]
+        const span = {
+          id: 100,
+          label: 'Existing span',
+          nodes: [],
+          plugins: [],
+          deletedItems: 7,
+          verified: false,
+          tcin: 0,
+          tcout: 1,
+        }
+
+        try {
+          service.pluginValues['plugin-4'] = pendingTypes
+          service.deletedNum.value = 3
+
+          if (preserveFormState === undefined) {
+            service[methodName](span)
+          } else {
+            if (methodName === 'applySpan') {
+              service.applySpan(span, undefined, true, { preserveFormState })
+            } else {
+              service.applySpanNoColor(span, undefined, { preserveFormState })
+            }
+                      }
+
+          expect(service.pluginValues['plugin-4']).toEqual(
+            preserveFormState ? pendingTypes : [],
+          )
+          expect(service.deletedNum.value).toBe(
+            preserveFormState ? 3 : null,
+          )
+          expect(span.deletedItems).toBe(preserveFormState ? 7 : 3)
+        } finally {
+          for (const key of Object.keys(service.pluginValues)) {
+            delete service.pluginValues[key]
+          }
+          Object.assign(service.pluginValues, previousPluginValues)
+          service.deletedNum.value = previousDeletedNum
+        }
+      },
+    )
+  }
+})
+
+
+describe('Multi-type span management', () => {
+  it('should remove an assigned type and preserve the remaining comment', async () => {
+    const [typeToRemove, remainingType] = pluginItemsMock[0].data
+    const selectedSpan = wrapper.vm.spanArray[2]
+    if (!selectedSpan) throw new Error('Expected span 2')
+
+    stepSettings.value.mode = SpanMode.MULTI
+    Object.assign(selectedSpan.plugins, {
+      'plugin-4': [typeToRemove, remainingType],
+      'plugin-10': 'Comment for type A',
+      'plugin-11': 'Comment for type B',
+    })
+    wrapper.vm.spanMenuSelected = selectedSpan.id
+    await nextTick()
+
+    expect(wrapper.vm.isMulti).toBe(true)
+    expect(wrapper.vm.contextMenuAssignedTypes).toHaveLength(2)
+
+    const previousChangeCount =
+      wrapper.emitted('update:spansChanged')?.length ?? 0
+
+    wrapper.vm.removeContextMenuType(typeToRemove.ext_id)
+    await nextTick()
+
+    expect(selectedSpan.plugins).toMatchObject({
+      'plugin-4': [remainingType],
+      'plugin-10': [],
+      'plugin-11': 'Comment for type B',
+    })
+    expect(wrapper.vm.contextMenuAssignedTypes).toHaveLength(0)
+    expect(wrapper.vm.spanContextMenuOptions).toEqual(
+      wrapper.vm.availableContexteMenuOptions,
+    )
+
+    const changeEvents = wrapper.emitted('update:spansChanged') ?? []
+    expect(changeEvents).toHaveLength(previousChangeCount + 1)
+    expect(changeEvents[changeEvents.length - 1]).toEqual([true])
+  })
+
+  it('should prevent removal of the final assigned type', async () => {
+    const remainingType = pluginItemsMock[0].data[1]
+    const selectedSpan = wrapper.vm.spanArray[2]
+    if (!selectedSpan) throw new Error('Expected span 2')
+
+    stepSettings.value.mode = SpanMode.MULTI
+    Object.assign(selectedSpan.plugins, {
+      'plugin-4': [remainingType],
+      'plugin-11': 'Comment for type B',
+    })
+    wrapper.vm.spanMenuSelected = selectedSpan.id
+    await nextTick()
+
+    const originalPlugins = selectedSpan.plugins
+    const previousChangeCount =
+      wrapper.emitted('update:spansChanged')?.length ?? 0
+
+    wrapper.vm.removeContextMenuType(remainingType.ext_id)
+    await nextTick()
+
+    expect(selectedSpan.plugins).toBe(originalPlugins)
+    expect(selectedSpan.plugins).toMatchObject({
+      'plugin-4': [remainingType],
+      'plugin-11': 'Comment for type B',
+    })
+    expect(wrapper.vm.contextMenuAssignedTypes).toHaveLength(0)
+    expect(
+      wrapper.emitted('update:spansChanged')?.length ?? 0,
+    ).toBe(previousChangeCount)
+  })
+
+  it('should close only the affected accordion when one assigned type remains', async () => {
+    const assignedTypes = pluginItemsMock[0].data
+    const selectedSpan = wrapper.vm.spanArray[2]
+    const unaffectedSpan = wrapper.vm.spanArray[3]
+    if (!selectedSpan || !unaffectedSpan) {
+      throw new Error('Expected spans 2 and 3')
+    }
+
+    stepSettings.value.mode = SpanMode.MULTI
+    Object.assign(selectedSpan.plugins, {
+      'plugin-4': [...assignedTypes],
+    })
+    Object.assign(unaffectedSpan.plugins, {
+      'plugin-4': [...assignedTypes],
+    })
+    wrapper.vm.spanMenuSelected = selectedSpan.id
+    await nextTick()
+
+    wrapper.vm.toggleSpanDetails(selectedSpan.id)
+    wrapper.vm.toggleSpanDetails(unaffectedSpan.id)
+    await nextTick()
+
+    expect(wrapper.vm.isSpanDetailsOpen(selectedSpan.id)).toBe(true)
+    expect(wrapper.vm.isSpanDetailsOpen(unaffectedSpan.id)).toBe(true)
+
+    wrapper.vm.removeContextMenuType(assignedTypes[0].ext_id)
+    await nextTick()
+
+    expect(wrapper.vm.getSpanTypeDetails(selectedSpan)).toHaveLength(1)
+    expect(wrapper.vm.isSpanDetailsOpen(selectedSpan.id)).toBe(false)
+    expect(wrapper.vm.getSpanTypeDetails(unaffectedSpan)).toHaveLength(2)
+    expect(wrapper.vm.isSpanDetailsOpen(unaffectedSpan.id)).toBe(true)
+    expect(unaffectedSpan.plugins).toMatchObject({
+      'plugin-4': assignedTypes,
+    })
+  })
+
+  it('should filter spans using Select in MONO mode', async () => {
+    const [firstType, secondType] = pluginItemsMock[0].data
+    const typeFilter = wrapper.get('span-filter')
+
+    expect(wrapper.vm.isMulti).toBe(false)
+    expect(typeFilter.findComponent(MultiSelect).exists()).toBe(false)
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2, 3])
+
+    const singleTypeSelect = typeFilter.getComponent(Select)
+
+    singleTypeSelect.vm.$emit('update:modelValue', firstType)
+    await nextTick()
+
+    expect(wrapper.vm.spanFilter).toEqual(firstType)
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([3])
+
+    singleTypeSelect.vm.$emit('update:modelValue', secondType)
+    await nextTick()
+
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2])
+
+    singleTypeSelect.vm.$emit('update:modelValue', null)
+    await nextTick()
+
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2, 3])
+  })
+
+  it('should filter spans using MultiSelect in MULTI mode', async () => {
+    const [firstType, secondType] = pluginItemsMock[0].data
+    const multiTypeSpan = wrapper.vm.spanArray[2]
+    if (!multiTypeSpan) throw new Error('Expected span 2')
+
+    Object.assign(multiTypeSpan.plugins, {
+      'plugin-4': [firstType, secondType],
+    })
+    stepSettings.value.mode = SpanMode.MULTI
+    await nextTick()
+
+    const typeFilter = wrapper.get('span-filter')
+    expect(wrapper.vm.isMulti).toBe(true)
+    expect(typeFilter.findComponent(Select).exists()).toBe(false)
+
+    const multipleTypeSelect = typeFilter.getComponent(MultiSelect)
+
+    multipleTypeSelect.vm.$emit('update:modelValue', [secondType])
+    await nextTick()
+
+    expect(wrapper.vm.spanFilter).toEqual([secondType])
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2])
+
+    multipleTypeSelect.vm.$emit('update:modelValue', [firstType])
+    await nextTick()
+
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2, 3])
+
+    multipleTypeSelect.vm.$emit(
+      'update:modelValue',
+      [firstType, secondType],
+    )
+    await nextTick()
+
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2, 3])
+
+    multipleTypeSelect.vm.$emit('update:modelValue', [])
+    await nextTick()
+
+    expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
+      .toEqual([2, 3])
+   })
+  })
 })

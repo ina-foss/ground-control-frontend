@@ -1,5 +1,5 @@
 import _ from 'lodash'
-import { TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction, type SpanSettings } from '~/api/generate'
+import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction, SpanUi, type SpanSettings } from '~/api/generate'
 import { useOptions } from '~/stores/annotation-options'
 import { usePluginStore } from "~/stores/plugins";
 import { computeColorByLabel, useI18n } from '#imports'
@@ -49,13 +49,44 @@ function createSpanService() {
   const mainGroupPluginIndexVirtual = ref<number | undefined>(undefined)
   const selectedGroupVirtual = ref<any | undefined>(undefined)
   const labelSelected = ref([])
-  const deletedNum = ref<number>()
+  const deletedNum = ref<number | null>()
   const spanForm = ref()
   const segmentForm = ref()
   const spansChanged = ref(false)
-  const { getStepSettings } = storeToRefs(useRefreshStore())
-  const settings = computed<SpanSettings | undefined>(() => getStepSettings.value)
   const isSpanManagementMenuOpen = ref(false)
+  const {getStepSettings} = storeToRefs(useRefreshStore())
+
+  const annotationOrder: Record<SpanType, number> = {
+    title: 1,
+    segment: 2,
+    content: 3,
+  }
+
+  const spanOnlyArray = computed(() =>
+    spanArray.value
+      .filter((span: Span) => span && span.nodes)
+      .sort((a: Span, b: Span) => {
+        // 1. Primary: segment index
+        const aIndex = a.segmentIndex ?? Number.MAX_SAFE_INTEGER;
+        const bIndex = b.segmentIndex ?? Number.MAX_SAFE_INTEGER;
+
+        if (aIndex !== bIndex) {
+          return aIndex - bIndex;
+        }
+
+        // 2. Secondary: annotation type
+        const aOrder = a.type ? annotationOrder[a.type] : 999;
+        const bOrder = b.type ? annotationOrder[b.type] : 999;
+
+        if (aOrder !== bOrder) {
+          return aOrder - bOrder;
+        }
+
+        // 3. Tertiary: time
+        return unixToTimestamp(a.tcin) - unixToTimestamp(b.tcin);
+      })
+  )
+  const settings = computed<SpanSettings>(()=>getStepSettings.value as SpanSettings)
 
   // Tags appended to the DOM but not positioned yet, see `scheduleOverlapPass`
   const pendingTags = new Set<HTMLDivElement>()
@@ -296,7 +327,7 @@ function createSpanService() {
     entryInCountedData[1].count--
   }
 
-  function removeSpanFromDOM(span: Span) {
+  function eraseSpanFromDOM(span: Span) {
     decrementPluginCount(span)
 
     const tag = document.querySelector(`tag[spanid="${span.id}"]`)
@@ -307,7 +338,25 @@ function createSpanService() {
         node.querySelectorAll('border').forEach(border => border.remove())
         node.querySelectorAll(`bg${span.id}`).forEach(border => border.remove())
         node.querySelectorAll('pinWrapper').forEach(pin => pin.remove())
+        node.querySelectorAll(`sub${span.id}`).forEach(sub => sub.remove())
       })
+    }
+  }
+  /**
+   * Erase `span` from the DOM, then redraw every span it was enclosing
+   *
+   * @param span The span to erase
+   * @param deleted Whether it's a pure deletion, or if you just want to update the targetted span style
+   *
+   * @return void
+   */
+  function removeSpan(span: Span, deleted: boolean = false){
+    decrementPluginCount(span)
+    eraseSpanFromDOM(span)
+    if(deleted){
+      const redrawSpanIds = isSpanContainingSpans(span)
+      spanArray.value[span.id] = undefined
+      redrawSpanIds.forEach((id:number)=>applySpan(id))
     }
   }
 
@@ -346,8 +395,8 @@ function createSpanService() {
       return
     }
 
-    if (!span?.deletedItems) {
-      removeSpanFromDOM(span)
+    if(!span?.deletedItems){
+      removeSpan(span)
       if (nodesToRemove.length > 0) span.nodes = _.difference(span.nodes, nodesToRemove)
       else if (event.dataTransfer.getData('pin_position') == 'left') {
         span.nodes = nodesToAdd.concat(span.nodes)
@@ -370,15 +419,15 @@ function createSpanService() {
   }
 
   function deleteSpan(span: AnySpan) {
-    if (isSpan(span)) removeSpanFromDOM(span)
-    spanArray.value.filter(el => el && isSpanGroup(el)).forEach(spanArrayElement => {
+    spanArray.value.filter(el=>el &&  isSpanGroup(el) ).forEach(spanArrayElement => {
       // Retire les assignations de role du span que l'on supprime
       _.remove(spanArrayElement.spans, span => span.spanId == spanMenuSelected.value)
     })
 
-    spanArray.value[spanMenuSelected.value] = undefined
-
-
+    // `removeSpan` frees the `spanArray` slot itself, at the right moment for the spans `span`
+    // was enclosing to be redrawn without their enclosed style
+    if (isSpan(span)) removeSpan(span, true)
+    else spanArray.value[spanMenuSelected.value] = undefined
   }
 
   function createSpanColorPalette(pluginId: number | undefined, pluginValue: any, opacity: number = 0.25): string | undefined {
@@ -504,7 +553,14 @@ function createSpanService() {
     }
   }
 
-  function applySpan(spanOrId: number | Span, label?: string) {
+
+  function applySpan(
+    spanOrId: number | Span,
+    label?: string,
+    deleteSpan: boolean = true,
+    { preserveFormState = false }: { preserveFormState?: boolean } = {},
+  ) {
+
 
     let span: Span
     let spanId: number
@@ -519,10 +575,14 @@ function createSpanService() {
     }
 
     if (!span) return
-    removeSpanFromDOM(span)
-    span.deletedItems = deletedNum.value ? markRaw(deletedNum.value) : span.deletedItems
+
+    if (deleteSpan) removeSpan(span)
+    if (!preserveFormState) {
+    span.deletedItems = deletedNum.value ?? span.deletedItems
+      deletedNum.value = null
+    }
+
     if (label) span.label = label
-    deletedNum.value = null
 
     if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p => p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
@@ -534,8 +594,8 @@ function createSpanService() {
     } = getPrimarySpanColorInput(span)
 
     const primaryColorPluginValues = primaryColorPluginValue
-      ? [primaryColorPluginValue]
-      : []
+          ? [primaryColorPluginValue]
+          : []
 
     const [spanBorderColor, spanBackgroundColor] = [
       createSpanColorPalette(
@@ -549,198 +609,50 @@ function createSpanService() {
       )
     ]
 
-    span.nodes.forEach((element: HTMLDivElement, elementIndex: number) => {
-      styleNode(element, span, elementIndex, { spanBorderColor, spanBackgroundColor })
-    })
-    initPluginValues(pluginList.value)
-  }
-
-  function styleHeadNode(element: HTMLDivElement, bgElement: HTMLDivElement, color: string, borderColor: string, span: Span, plugins: PluginAutocompleteValueDTO[]) {
-    const spanId = span.id
-    bgElement.classList.add('border-l-2')
-    bgElement.style.borderRadius = "4px 0px 0px 4px"
-    const tag = document.createElement('tag')
-    const tag_label = plugins ? plugins[0]?.tag_label : "Span"
-    tag.innerText = tag_label || plugins?.map(spanPlugin => spanPlugin.label).join(', ') || ''
-    tag.classList.add('absolute', 'px-2', 'py-1', 'font-bold', 'top-[-20px]', 'text-[0.75rem]', 'cursor-pointer', 'leading-[0.8]', 'truncate', 'w-max', 'max-w-[80px]', 'border-2', 'rounded', 'text-text')
-    tag.style.left = '0px'
-    tag.draggable = true
-    tag.style.backgroundColor = color
-    tag.style.borderColor = borderColor
-    tag.setAttribute('spanId', spanId)
-    tag.style.zIndex = '50'
-
-    //  Pastille verte/jaune
     const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
     const isVerifiable = (() => {
       if (!mainPlugin) return false
       if (mainPlugin.available_plugins && Object.keys(mainPlugin.available_plugins).length !== 0) {
-        const pluginName = mainPlugin.available_plugins?.[plugins?.[0]?.ext_id]
+        const pluginName = mainPlugin.available_plugins?.[span.plugins[mainPluginIndex.value]?.[0]?.ext_id]
         const pluginConfig = pluginList.value.find(p => p.name == pluginName)
         return pluginConfig?.display_config?.is_verifiable ?? false
       }
       return mainPlugin?.display_config?.is_verifiable ?? false
     })()
 
-    if (isVerifiable) {
-      const dot = document.createElement('span')
-      const isVerified = span.verified
-      dot.style.display = 'inline-block'
-      dot.style.width = '8px'
-      dot.style.height = '8px'
-      dot.style.marginRight = '2px'
-      dot.style.borderRadius = '50%'
-      dot.style.flexShrink = '0'
-      dot.style.backgroundColor = '#FCDB00'
-      dot.style.border = '1px solid black'
-      if (!isVerified) {
-        tag.prepend(dot)
-      }
-    }
+    const enclosed = isSpanContained(span,spanOnlyArray).pop()
 
-    element.appendChild(tag)
-    tag.addEventListener('dragstart', event => {
-      event.dataTransfer.setData('span', spanId)
+    span.nodes.forEach((element: HTMLDivElement,elementIndex:number)=>{
+      // add custome style to span DOM node
+      styleNode(element,span, elementIndex,{spanBorderColor, spanBackgroundColor}, settings.value.ui, isVerifiable, span.plugins[mainPluginIndex.value],contextMenuCallback, enclosed )
     })
-    tag.addEventListener('contextmenu', (event: MouseEvent) => {
-      event.stopPropagation()
-      event.preventDefault()
-      spanMenu.value?.hide()
-      if (isVerifiable) {
-        tagContextMenuEvent.value = event
-        tagContextMenuSpan.value = span
-      }
-      else {
-        spanMenuSelected.value = spanId
-        spanMenu.value.show(event)
+    const redrawSpanIds = isSpanContainingSpans(span)
+    redrawSpanIds.forEach((id:number)=>{
+      // condition is not respected when the 2 span overlap instead of being strictly enlosed
+      // avoid infinite applySpan() loop
+      if (!isSpanContainingSpans(spanArray.value[id]).includes(span.id)) {
+        applySpan(id, undefined, true, { preserveFormState })
       }
     })
-    scheduleOverlapPass(tag)
+    if (!preserveFormState) initPluginValues(pluginList.value)
   }
 
-  /**
-    * Queue `tag` for the next overlap resolution pass
-    *
-    * @description Measuring a tag right after appending it forces a synchronous layout.
-    * Applying spans in a row (see {appendAllSpansToDOM}) therefore alternated a write and a
-    * read on every single span, and each read reflowed the whole transcription. Batching the
-    * measures in a microtask lets all the spans be inserted first and measured afterwards,
-    * still before the next paint.
-    *
-    * @param tag The freshly appended tag to position
-    *
-    * @return void
-    **/
-  function scheduleOverlapPass(tag: HTMLDivElement) {
-    pendingTags.add(tag)
-    if (overlapPassScheduled) return
-    overlapPassScheduled = true
-    queueMicrotask(runOverlapPass)
-  }
-
-  /**
-    * Position every tag queued by {scheduleOverlapPass} so that it does not overlap its neighbours
-    *
-    * @return void
-    **/
-  function runOverlapPass() {
-    overlapPassScheduled = false
-    const tags = [...pendingTags].filter(tag => tag.isConnected)
-    pendingTags.clear()
-
-    // Read phase: all the rects are measured before any write, so the whole batch costs a single layout
-    const measures = tags.map(tag => ({
-      tag,
-      coord: tag.getBoundingClientRect(),
-      offset: parseFloat(tag.style.left) || 0
-    }))
-
-    // Write phase
-    for (const measure of measures) {
-      const tag = measure.tag
-      // A previous iteration may have moved this tag, its cached rect is then outdated
-      const hasMoved = (parseFloat(tag.style.left) || 0) !== measure.offset
-      const tagCoord = hasMoved ? tag.getBoundingClientRect() : measure.coord
-
-      // Check for existing tag being overlap by the new tag on the LEFT side
-      let elements = document.elementsFromPoint(tagCoord.x, tagCoord.y)
-      const overlapingTags = elements.filter(element => element.tagName == "TAG" && element != tag)
-      avoidOverlap(tag, overlapingTags)
-
-      // Check for existing tag being overlap by the new tag on the RIGHT side
-      elements = document.elementsFromPoint(tagCoord.right + 50, tagCoord.y)
-      const overlapingEndTags = elements.filter(element => element.tagName == "TAG" && element != tag)
-      if (overlapingEndTags.length > 0) avoidOverlap(overlapingEndTags[0], [tag])
+  function contextMenuCallback(event: MouseEvent,isVerifiable: boolean, span: Span) {
+    const target = (event.target as HTMLElement).nodeName
+    event.stopPropagation()
+    event.preventDefault()
+    if(target == "TAG" ) spanMenu.value?.hide()
+    else tagOverlayPanel.value?.hide()
+    if(isVerifiable) {
+      tagContextMenuEvent.value = event
+      tagContextMenuSpan.value = span
     }
-  }
-
-  function styleNode(element: HTMLDivElement, span: Span, nodeIndex: number, { spanBorderColor, spanBackgroundColor }) {
-    if (span?.type == 'segment') return
-    const spanId = span.id
-    const color = spanBackgroundColor
-    const borderColor = spanBorderColor
-    const bgElement = document.createElement(`bg${spanId}`)
-    bgElement.classList.add('absolute', 'min-w-full', 'h-[16px]', 'left-0', 'top-[-2px]', 'py-2', 'pointer-events-none')
-
-    // add context menu listener to the word element
-    element.addEventListener('contextmenu', (event) => {
-      event.stopPropagation()
-      event.preventDefault()
-      tagOverlayPanel.value?.hide()
-      spanMenuSelected.value = spanId
+    else{
+      spanMenuSelected.value = span.id
       spanMenu.value.show(event)
-    })
-    bgElement.style.backgroundColor = color
-    bgElement.classList.add('border-y-2',)
-    bgElement.style.borderColor = borderColor
-    element.classList.add('relative', 'select-text', 'bg-[none]')
-    if (nodeIndex == span.nodes.length - 1) {
-      bgElement.classList.add('border-r-2', 'pr-4', 'rounded-r-sm')
-    }
-    if (nodeIndex == 0) {
-      styleHeadNode(element, bgElement, color, borderColor, span, span.plugins[mainPluginIndex.value])
-    }
-    // Apply radius on every corner for 1 word span
-    if (span.nodes.length == 1) bgElement.classList.add("rounded-sm")
-    const existingBg = [...element.querySelectorAll('bg')]
-    if (existingBg.length == 0) element.appendChild(bgElement)
-    else {
-      for (const [index, bg] of existingBg.entries()) {
-        if (bg.style.backgroundColor == color) {
-          break
-        }
-        if (index == existingBg.length - 1) {
-          element.appendChild(bgElement)
-        }
-      }
     }
   }
 
-  /**
-    * Move the given `tag` element to the right until there is no more overlaping with any of the element in `avoidingTags` Array
-    * @param movingTag The tag which will be moved horizontally
-    * @param avoidingTags Array of tags which will be avoided
-    *
-    * @return void
-    **/
-  function avoidOverlap(movingTag: HtmlDivElement, avoidingTags: HtmlDivElement[]) {
-    if (!movingTag || !avoidingTags) throw new Error('function avoidOverlap missing parameters')
-    let debugCounter = 0
-    while (avoidingTags.length > 0 && debugCounter < 10) {
-      const otherTag = avoidingTags[0]
-      const elementCoord = otherTag.getBoundingClientRect()
-      movingTag.classList.remove('left-0')
-      const tagParent = movingTag.parentElement?.getBoundingClientRect()
-      const otherTagRight = elementCoord.right
-      movingTag.style.left = `${(otherTagRight - tagParent.left)}px`
-
-      const { x, y } = movingTag.getBoundingClientRect()
-      avoidingTags = document.elementsFromPoint(x, y).filter(element => element.tagName == "TAG" && element != movingTag)
-      debugCounter++
-
-      if (debugCounter == 10) console.error('trop de call')
-    }
-  }
 
   function showDragPin({ originalEvent, item }: { originalEvent: Event, item: any }) {
     const nodes = spanArray.value[spanMenuSelected.value].nodes
@@ -1052,16 +964,22 @@ function createSpanService() {
   function appendAllSpansToDOM() {
     buildWordWrapperIndex()
     try {
-      spanArray.value.forEach((span) => {
-        if (!isSpan(span)) return
+      const spans = spanArray.value.filter((span): span is Span => isSpan(span))
+
+      // First pass: every span must own its nodes before any of them is drawn, because `applySpan`
+      // compares the span being applied against `spanOnlyArray`, which only holds spans having nodes
+      spans.forEach((span) =>{
         span.verified = span.verified ?? false
         assignPluginIds(span)
-        applySpan(addNodesToSpan(span))
+        addNodesToSpan(span)
       })
-    } finally {
-      // The index must not outlive the batch: it points at nodes that span edits replace
-      wordWrapperIndex = null
-    }
+
+      // Second pass: the whole `spanOnlyArray` is now available to every span being drawn
+      spans.forEach((span) => applySpan(span, undefined, false))
+        } finally {
+        // The index must not outlive the batch: it points at nodes that span edits replace
+        wordWrapperIndex = null
+      }
   }
 
   /**
@@ -1144,9 +1062,9 @@ function createSpanService() {
   }
 
   const onDeleteSpan = ({ index }: { index: number }) => {
-    removeSpanFromDOM(index)
-    spanArray.value[index] = null
-
+    const span = spanArray.value[index]
+    if (isSpan(span)) removeSpan(span, true)
+    else spanArray.value[index] = null
   }
 
   function openSpanMenu(event: MouseEvent, span: any) {
@@ -1184,7 +1102,11 @@ function createSpanService() {
     if (getStepSettings.value.actions.includes(SpanAction.ADD)) return handleSelectionV2(event)
   }
 
-  function applySpanNoColor(spanOrId: number | Span, label?: string) {
+  function applySpanNoColor(
+    spanOrId: number | Span,
+    label?: string,
+    { preserveFormState = false } = {}
+  ) {
     let span: Span
     let spanId: number
 
@@ -1198,70 +1120,73 @@ function createSpanService() {
 
     if (!span) return
 
-    removeSpanFromDOM(span)
+    removeSpan(span)
 
-    span.deletedItems = deletedNum.value ?? span.deletedItems
-
+    if (!preserveFormState) {
+      span.deletedItems = deletedNum.value ?? span.deletedItems
+      deletedNum.value = null
+    }
     if (label) span.label = label
-    deletedNum.value = null
+
+
     if (span?.plugins[mainPluginIndex.value] && (span?.plugins[mainPluginIndex.value]?.[0]) !== undefined && !createdPluginOptionsList.value.some(p => p.id === span?.plugins[mainPluginIndex.value]?.[0]?.id)) {
       createdPluginOptionsList.value.push((span?.plugins[mainPluginIndex.value])?.[0])
     }
-    initPluginValues(pluginList.value)
+    if (!preserveFormState) initPluginValues(pluginList.value)
   }
 
   return {
     getContextMenuAvailableOptions,
-    focusGroup, 
-    saveSpan, 
+    focusGroup,
+    saveSpan,
     extractTextFromSpanNodes,
     dragData,
     showDragPin,
     reccursiveSibling,
-    deleteSpan, 
-    loadSpan, 
-    newFocus, 
-    handleDrop, 
+    deleteSpan,
+    loadSpan,
+    newFocus,
+    handleDrop,
     recordSpanId,
     spanForm,
-    op, 
-    spanMenuSelected,   
+    op,
+    spanMenuSelected,
     applySpan,
-    spanMenu, 
-    spanArray, 
-    selectionCallback, 
-    onDeleteSpan, 
+    spanMenu,
+    spanArray,
+    selectionCallback,
+    onDeleteSpan,
     spanClicked,
-    linkMode, 
+    linkMode,
     labelSelected,
     isForResearch,
     deletedNum,
-    
+    spanOnlyArray,
     affectPluginValues,
     initPluginValues,
     pluginValues,
-    contextMenuOptions, 
-    mainPluginId, 
+    contextMenuOptions,
+    mainPluginId,
     createSpanColorPalette,
     readPluginValues,
     mainPluginIndex,
     mainPlugin,
     createdPluginOptionsList,
     contextControlPanelMenuOptions,
-    contextMenuOptionsSegment, 
-    spanControlPanelMenu, 
-    spanControlPanelMenuSegment, 
-    appendAllSpansToDOM, 
-    isSpan, 
-    isSpanGroup, 
+    contextMenuOptionsSegment,
+    spanControlPanelMenu,
+    spanControlPanelMenuSegment,
+    appendAllSpansToDOM,
+    isSpan,
+    isSpanGroup,
     isVirtualSpan,
     spanRole,
     selectedGroupVirtual,
     mainGroupPluginIndexVirtual,
     hideDragPin,
-    spansChanged, 
-    resetSpansChanged, 
-    applySpanNoColor, 
+    spansChanged,
+    resetSpansChanged,
+    applySpanNoColor,
     segmentForm,
     tagContextMenuEvent,
     tagContextMenuSpan,

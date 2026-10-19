@@ -249,7 +249,7 @@ export default class AmaliaPlayerService {
     // de la fenetre PiP : on l'y cherche en repli pour que la barre d'actions
     // (dernier TC, lecture/pause...) continue de piloter le lecteur.
     this.player = (document.getElementById('PLAYER')
-      ?? (window as any).documentPictureInPicture?.window?.document.getElementById('PLAYER')) as HTMLElement;
+      ?? (globalThis as any).documentPictureInPicture?.window?.document.getElementById('PLAYER')) as HTMLElement;
 
     if (!this.player) {
       // L'élément #PLAYER peut être absent du DOM de façon transitoire

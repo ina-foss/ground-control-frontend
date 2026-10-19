@@ -63,7 +63,6 @@ export default defineComponent({
     let $amalia : AmaliaPlayerService | undefined
     const {$application} = useService()
     const {addTimecodeHistory} = useTimecodeHistory()
-    const { unixToTimestamp } = $application
     const{setTcOffset}= useTcOffset()
     const refresh = useRefreshStore()
     const { getParameters } = storeToRefs(refresh)

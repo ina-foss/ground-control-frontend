@@ -1,10 +1,9 @@
 import {expect, describe, it, vi, beforeEach }  from 'vitest'
-import AtomTranscriptionSpan  from '@/components/atoms/AtomTranscriptionSpan.vue'
-import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
+import AtomTranscriptionSpan  from '~/components/atoms/transcriptionSpan/AtomTranscriptionSpan.vue'
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { mockedTransciptionsWithoutTopics } from '../../mock'
-import useSpanService  from '~/composables/useSpanService'
 import type { VueWrapper } from '@vue/test-utils';
-import {Tag, Button} from 'primevue'
+import {Tag} from 'primevue'
 import { ref, reactive } from 'vue';
 
 vi.mock('~/composables/useSpanService', () => ({

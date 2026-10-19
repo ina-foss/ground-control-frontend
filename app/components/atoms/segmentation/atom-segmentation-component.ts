@@ -3,7 +3,7 @@ import { defineExpose } from 'vue';
 import AtomPluginBlock from '~/components/atoms/plugin/pluginBlock/AtomPluginBlock.vue';
 import AtomComment from '~/components/atoms/AtomComment.vue';
 import AtomPluginAutocompleteList from "~/components/atoms/AtomPluginAutocompleteList.vue";
-import AtomTranscriptionSpan from "~/components/atoms/AtomTranscriptionSpan.vue";
+import AtomTranscriptionSpan from "~/components/atoms/transcriptionSpan/AtomTranscriptionSpan.vue";
 import type {PluginAutocompleteValueDTO} from "~/api/generate"
 import {DisplayZone, AnnotationType} from "~/api/generate"
 import {parseRgba} from '~/utils/color'
@@ -21,7 +21,7 @@ export default defineComponent({
   const { $application } = useService()
   const { userEmail } = useAuth()
   const { options } = storeToRefs(useOptions())
-  const { timestampToUnix , unixToTimestamp,extractRGB,  } = $application
+  const { extractRGB } = $application
   const jumpToTopic = inject('jumpToTopic',null)
   const segment = ref(null)
   const toast = useToast()

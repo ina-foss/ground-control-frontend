@@ -1,5 +1,8 @@
 import AuthService from "../services/auth-service"
 import ApplicationService from "../services/application-service"
+import { createPinia } from 'pinia'
+import { createApp } from 'vue'
+import App from '~/app.vue'
 import AmaliaPlayerService from "../services/amalia-player-service"
 
 // Singleton instances to prevent multiple event listener registrations

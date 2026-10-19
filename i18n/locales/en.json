@@ -103,6 +103,7 @@
     }
   },
   "span":{
+    "assignedTypes": "Assigned types",
     "highlight": {
       "errors": {
         "emptySpan" : "The span you atempted to create is empty."

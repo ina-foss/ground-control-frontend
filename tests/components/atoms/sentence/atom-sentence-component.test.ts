@@ -53,8 +53,6 @@ vi.mock('@/composables/useTopicList', () => ({
 describe('AtomSentence.vue', () => {
   let wrapper: any
   const jumpToTopic = vi.fn()
-  const timestampToUnix = (tcin: number) => `${tcin}s`
-
 
   beforeEach(() => {
     wrapper = mount(AtomSentence, {
@@ -66,18 +64,6 @@ describe('AtomSentence.vue', () => {
           spanService: { spanRefArray: mockSpanRefArray, onDeleteSpan },
           span: { locals: mockLocals },
           jumpToTopic,
-        },
-        mocks: {
-          $application: {
-            timestampToUnix: timestampToUnix,
-            unixToTimestamp: (ts: string | number) => {
-              if (typeof ts === 'string') {
-                const [min, sec] = ts.split(':').slice(-2)
-                return parseInt(min) * 60 + parseInt(sec)
-              }
-              return ts
-            },
-          }
         }
       }
     })
