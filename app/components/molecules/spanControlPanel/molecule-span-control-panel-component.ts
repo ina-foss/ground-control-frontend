@@ -1,6 +1,6 @@
 import _ from 'lodash'
 import AtomSpanTag from './AtomSpanTag.vue'
-import { DisplayZone, SpanMode, type PluginAutocompleteValueDto } from '~/api/generate'
+import { DisplayZone, SpanMode, type PluginAutocompleteValueDto, type PluginWithIdDto } from '~/api/generate'
 import draggable from 'vuedraggable';
 import AtomSpanForm from "~/components/atoms/spanForm/AtomSpanForm.vue";
 import {useService} from "~/composables/useService";
@@ -676,45 +676,59 @@ export default defineComponent({
       )
     })
 
-    function removeContextMenuType(typeExtId: string): void {
-      if (
-        !isMulti.value ||
-        !props.isAnnotationEditable ||
-        isSelectedSpanFormOpen.value
-      ) return
-
-      const spanId = spanMenuSelected.value
-      if (spanId === undefined) return
-
-      const span = spanArray.value[spanId]
-      if (!isSpan(span)) return
-
-      const zone = span.type === 'segment'
-        ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-        : DisplayZone.SPAN_MODAL_LEFT
-
-      const parent = span.type === 'segment'
+    function findSpanTypeParent(
+      span: Span,
+      zone: DisplayZone,
+    ): PluginWithIdDto | undefined {
+      return span.type === 'segment'
         ? pluginList.value.find(plugin =>
             plugin.display_zone === zone &&
             readPluginValues(plugin) === 'research_base_item'
           )
         : pluginList.value.find(plugin => plugin.id === mainPluginId.value)
+    }
 
-      if (!parent) return
+    function getActiveChildKeys(
+      owner: PluginWithIdDto,
+      values: Record<string, unknown>,
+    ): Set<string> {
+      const activeKeys = new Set<string>()
+      const mapping = owner.available_plugins as Record<string, string> | undefined
+      if (!mapping) return activeKeys
 
-      const values = _.cloneDeep(
-        span.plugins as unknown as Record<string, unknown>
-      )
-      const parentKey = readPluginValues(parent)
-      const assigned = values[parentKey]
+      const selected = values[readPluginValues(owner)]
+      const selections = (
+        Array.isArray(selected) ? selected : [selected]
+      ) as PluginAutocompleteValueDto[]
 
-      if (!Array.isArray(assigned) || assigned.length < 2) return
+      for (const selection of selections) {
+        const extId = selection?.ext_id
+        if (!extId) continue
 
-      const index = assigned.findIndex(type => type?.ext_id === typeExtId)
-      if (index < 0) return
+        const name = mapping[extId]
+        if (!name) continue
 
-      assigned.splice(index, 1)
+        const child = owner.children?.find(plugin => plugin.name === name)
+          ?? pluginList.value.find(plugin => plugin.name === name)
 
+        if (!child) continue
+
+        activeKeys.add(readPluginValues(child))
+
+        const targetName = child.display_config?.search_sync_target
+        const target = owner.children?.find(
+          plugin => plugin.name === targetName
+        )
+        if (target) activeKeys.add(readPluginValues(target))
+      }
+
+      return activeKeys
+    }
+
+    function cleanupInactiveChildValues(
+      values: Record<string, unknown>,
+      zone: DisplayZone,
+    ): void {
       const childIds = new Set(
         pluginList.value.flatMap(plugin =>
           plugin.children?.map(child => child.id) ?? []
@@ -737,38 +751,51 @@ export default defineComponent({
           if (child) mappedKeys.add(readPluginValues(child))
         }
 
-        const selected = values[readPluginValues(owner)]
-        const selections = (
-          Array.isArray(selected) ? selected : [selected]
-        ) as PluginAutocompleteValueDto[]
-
-
-
-        for (const selection of selections) {
-          const extId = selection?.ext_id
-          if (!extId) continue
-
-          const name = mapping[extId]
-          if (!name) continue
-
-          const child = owner.children?.find(plugin => plugin.name === name)
-            ?? pluginList.value.find(plugin => plugin.name === name)
-
-          if (!child) continue
-
-          activeKeys.add(readPluginValues(child))
-
-          const targetName = child.display_config?.search_sync_target
-          const target = owner.children?.find(
-            plugin => plugin.name === targetName
-          )
-          if (target) activeKeys.add(readPluginValues(target))
+        for (const key of getActiveChildKeys(owner, values)) {
+          activeKeys.add(key)
         }
       }
 
-        for (const key of mappedKeys) {
-          if (!activeKeys.has(key)) values[key] = []
-        }
+      for (const key of mappedKeys) {
+        if (!activeKeys.has(key)) values[key] = []
+      }
+    }
+
+    function removeContextMenuType(typeExtId: string): void {
+      if (
+        !isMulti.value ||
+        !props.isAnnotationEditable ||
+        isSelectedSpanFormOpen.value
+      ) return
+
+      const spanId = spanMenuSelected.value
+      if (spanId === undefined) return
+
+      const span = spanArray.value[spanId]
+      if (!isSpan(span)) return
+
+      const zone = span.type === 'segment'
+        ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+        : DisplayZone.SPAN_MODAL_LEFT
+
+      const parent = findSpanTypeParent(span, zone)
+
+      if (!parent) return
+
+      const values = _.cloneDeep(
+        span.plugins as unknown as Record<string, unknown>
+      )
+      const parentKey = readPluginValues(parent)
+      const assigned = values[parentKey]
+
+      if (!Array.isArray(assigned) || assigned.length < 2) return
+
+      const index = assigned.findIndex(type => type?.ext_id === typeExtId)
+      if (index < 0) return
+
+      assigned.splice(index, 1)
+
+      cleanupInactiveChildValues(values, zone)
 
         span.plugins = values as unknown as typeof span.plugins
         spanArray.value[spanId] = span
