@@ -24,6 +24,7 @@
 <script setup>
 import {useI18n} from '#imports'
 import {getApplicationConfiguration} from "~/services/dynamic-configuration-service.js";
+import {Management} from "~/api/generate/";
 
 const {locale, setLocale, t} = useI18n()
 const router = useRouter()
@@ -34,7 +35,7 @@ const colorMode = useColorMode()
 const menu = ref();
 const canManageAccessControl = computed(() => authService.$application.hasRole(Permission.GROUND_CONTROL_ACCESS_CONTROL_MANAGE))
 const config = getApplicationConfiguration()
-const {data} = useAsyncData('health',async()=>await getHealthManagementHealthGet())
+const {data} = useAsyncData('health', () => Management.getHealthManagementHealthGet({}))
 defineExpose({menu})
 const items = computed(() => {
   const isLight = colorMode.preference === 'light'
