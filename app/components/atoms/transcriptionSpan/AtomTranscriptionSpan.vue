@@ -44,49 +44,6 @@
         v-if="hasSegmentPlugin && local.type != 'global-summary'"
         class="flex items-center"
       >
-        <span
-          v-if="segmentSpan"
-          @mouseenter="spanTypesPopover?.show($event)"
-          @mouseleave="spanTypesPopover?.hide()"
-
-        >
-          <Tag
-            :value="segmentSpan.plugins?.research_base_item?.length ?? 0"
-            class="cursor-pointer !rounded-lg !bg-[var(--info-state)] !text-[var(--text-state)]"
-
-          />
-        </span>
-
-        <Popover ref="spanTypesPopover"
-          class="span-types-popover !rounded-md !border-0 !shadow-[0_8px_16px_0_rgba(0,0,0,0.15)] "
-          >
-          <div class="min-w-max">
-            <div class="mb-3 text-lg font-bold !text-grey-900">
-              Type du span
-            </div>
-
-            <div class="flex flex-col gap-3">
-              <div
-                v-for="item in sortedSegmentTypes"
-                :key="item.id ?? item.ext_id"
-                class="flex items-center gap-3 whitespace-nowrap"
-              >
-                <span
-                  class="inline-block h-4 w-4 shrink-0"
-                  :style="{ backgroundColor: getSegmentTypeColor(item) }"
-                />
-
-                <span>
-                  <span class="!text-grey-900 font-bold">
-                    {{ getSegmentTypeTagLabel(item) }}
-                  </span>
-                  - {{ item.label }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </Popover>
-
         <Button
           icon="pi pi-ellipsis-h"
           text
@@ -101,7 +58,7 @@
       </div>
     </div>
     <span-transcription-wrapper :class="{'bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2': true, ' gap-y-10 py-10': spanUi == SpanUi.NEW }">
-      <AtomSpanPopover v-if="spanUi == SpanUi.NEW" ref="atomSpanPopover"/>
+      <AtomSpanPopover v-if="spanUi == SpanUi.NEW && spanMode == SpanMode.MULTI  " ref="atomSpanPopover" :simple-display="false"/>
        <div
         v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
         :key="word.tcin"
@@ -169,6 +126,10 @@ const { local, playerTime, isEvaluatedSpan, segmentIndex, spanUi } = defineProps
   spanUi: {
     type: Object as PropType<SpanUi>,
     default: () => SpanUi.CLASSIC
+  },
+  spanMode: {
+    type: Object as PropType<SpanMode>,
+    default: () => SpanMode.MONO
   },
   isEvaluatedSpan: { type: Boolean, default: false },
   segmentIndex: { type: Number, required: true }

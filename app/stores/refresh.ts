@@ -72,7 +72,7 @@ export const useRefreshStore = defineStore('refresh', {
     /**
     * @brief Run in every /tasks/id/ url
     **/
-    async fetchTasks(projectid?: number, saveToData = true) {
+    async fetchTasks(projectid?: number, saveToData = true, task_id?: number) {
       const res = await Project.readProjectProjectProjectIdGet({path:{project_id : projectid ?? useRoute().query.project_id,}})
       const data =  res
       const tasks = (data.steps || [])
@@ -81,16 +81,17 @@ export const useRefreshStore = defineStore('refresh', {
       this.tasks = tasks
       if(saveToData) this.data = data;
 
-      const task_id = Number(useRoute().params?.id)
       if (!data?.steps) throw Error('tasks does not have step')
-      const step = data.steps.find(step=>step.tasks?.find(task=>task_id == task.id)) as StepDetailDto
-      if(step){
-        this.step_settings = (await Step.updateStepSettingsStepStepIdSettingsPut({
-                path: { step_id: step.id },
-                // The generated client types every body value as `object | Ref<object>`,
-                // which a settings dict holding booleans and numbers never matches
-                body: (step.settings ?? {}) as Record<string, object>
-              })).settings
+      if(task_id){
+        const step = data.steps.find(step=>step.tasks?.find(task=>task_id == task.id)) as StepDetailDto
+        if(step){
+          this.step_settings = (await Step.updateStepSettingsStepStepIdSettingsPut({
+                  path: { step_id: step.id },
+                  // The generated client types every body value as `object | Ref<object>`,
+                  // which a settings dict holding booleans and numbers never matches
+                  body: (step.settings ?? {}) as Record<string, object>
+                })).settings
+        }
       }
       return data
     },

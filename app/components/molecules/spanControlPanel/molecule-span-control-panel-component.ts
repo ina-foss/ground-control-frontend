@@ -6,6 +6,7 @@ import AtomSpanForm from "~/components/atoms/spanForm/AtomSpanForm.vue";
 import {useService} from "~/composables/useService";
 import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atomDialogFilterGroup.vue";
 import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/molecule-dialog-confirm-component";
+import AtomSpanPopover from '~/components/atoms/transcriptionSpan/AtomSpanPopover.vue';
 import {useI18n} from "#i18n"
 import type { Span, SpanType } from '~/types/span';
 import { isSpan, resolveSpanTypeTag } from '~/utils/span'
@@ -24,7 +25,7 @@ const findTypeOwnerOption = (options: TypeOption[], type: TypeOption) =>
 
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
-  components: {MoleculeDialogConfirm, AtomDialogFilterGroup, AtomSpanForm, AtomSpanTag,draggable},
+  components: {MoleculeDialogConfirm, AtomDialogFilterGroup, AtomSpanForm, AtomSpanTag,draggable,AtomSpanPopover},
   emits: ['update:spansChanged'],
   props: {
     isAnnotationEditable: {
@@ -502,11 +503,11 @@ export default defineComponent({
       }
 
       hoveredSpan.value = span
-      spanTypesPopover.value?.show(event)
+      spanTypesPopover.value?.showSpanPopover(new CustomEvent('showSpanPopover',{detail:{event,span}}))
     }
 
     function hideSpanTypesPopover(): void {
-      spanTypesPopover.value?.hide()
+      spanTypesPopover.value?.hideSpanPopover(new CustomEvent('showSpanPopover',{detail:{event}}))
     }
 
     function onSpanTypeContextMenu(): void {

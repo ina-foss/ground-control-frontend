@@ -346,6 +346,22 @@
                   </button>
                 </div>
                 </div>
+                <div v-if="selectedType.includes(AnnotationType.SPAN)" class="span-control-panel-section">
+
+                  <span class="span-mode-label">
+                    {{ t('moleculeFormProject.steps.spanType.new_ui.label') }}
+                  </span>
+
+                  <ToggleSwitch
+                      v-model="span_new_ui"
+                      :disabled="span_new_ui_preference != undefined"
+                  />
+
+                  <span v-if="span_new_ui_preference != undefined" class="span-mode-hint">
+                    {{ t('moleculeFormProject.steps.spanType.new_ui.hint') }}
+                  </span>
+
+                </div>
                 <div class="span-control-panel-section">
                   <span class="span-mode-label">
                     {{ t('moleculeFormProject.steps.spanType.controlPanel') }}
@@ -448,6 +464,20 @@ const span_mode = ref(SpanMode.MONO)
 const CONTROL_PANEL_TYPES = [AnnotationType.SPAN, AnnotationType.SEGMENTATION, AnnotationType.VIDEO_SEGMENTATION]
 const defaultControlPanel = () => Object.fromEntries(CONTROL_PANEL_TYPES.map(type => [type, true]))
 const control_panel = ref(defaultControlPanel())
+const span_new_ui = ref(false)
+const span_new_ui_preference = ref(undefined)
+
+watch(()=>span_mode.value,(value)=>{
+  if(value == SpanMode.MULTI){
+    span_new_ui_preference.value = span_new_ui.value
+    span_new_ui.value = true
+  }
+  else if(value == SpanMode.MONO){
+    span_new_ui.value = span_new_ui_preference.value
+    span_new_ui_preference.value = undefined
+  }
+})
+
 const formatTypeLabel = (type) => {
   const labels= {
     "auto-summary": 'Auto-summary',
@@ -472,7 +502,7 @@ const toggleType = (type) => {
 }
 const buildStepSettings = (type) => {
   if (type === AnnotationType.SPAN) {
-    return { mode: span_mode.value, control_panel: control_panel.value[type] }
+    return { mode: span_mode.value, control_panel: control_panel.value[type], ui: span_new_ui.value ? SpanUi.NEW : SpanUi.CLASSIC }
   }
   if (type === AnnotationType.SEGMENTATION || type === AnnotationType.VIDEO_SEGMENTATION) {
     return { control_panel: control_panel.value[type] }
@@ -1064,6 +1094,7 @@ const resetForm = () => {
 
 .span-control-panel-section {
   display: flex;
+  width: fit-content;
   align-items: center;
   margin-top: 16px;
   margin-left: 18px;
@@ -1073,6 +1104,13 @@ const resetForm = () => {
 .span-mode-label {
   color: var(--grey-900);
   font-size: 14px;
+  font-weight: 400;
+}
+
+.span-mode-hint {
+  color: var(--grey-40);
+  font-size: 12px;
+  font-style: italic;
   font-weight: 400;
 }
 

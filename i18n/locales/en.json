@@ -185,6 +185,10 @@
           "mono": "Mono",
           "multi": "Multi"
         },
+        "new_ui":{
+          "label": "Use the new span design",
+          "hint": "The new design is mandatory for multi span"
+        },
         "controlPanel": "Show control panel"
       },
       "segmentationType": {

@@ -199,12 +199,13 @@ mockNuxtImport('useSpanService', async()=>{
   }
 })
 
-
-describe('MoleculeSpanControlPanel', () => {
-  let wrapper: VueWrapper<InstanceType<typeof MoleculeSpanControlPanel>>
-  beforeEach(async () => {
-    stepSettings.value.mode = SpanMode.MONO
+describe('MoleculeSpanControlPanel', ()=>{
+  let wrapper : VueWrapper
+  beforeEach(async ()=>{
+    // fresh data for each test: the composable instance and its `spanArray`
+    // state are shared across mounts
     spanArrayMock = createSpanArrayMock()
+    stepSettings.value = { mode: SpanMode.MONO }
     wrapper = await mountSuspended(MoleculeSpanControlPanel,{
       attachTo: document.body,
       props:{

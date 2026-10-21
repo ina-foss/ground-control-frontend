@@ -178,17 +178,15 @@ function createSpanService() {
     return undefined
   })
 
-  const mainPluginValueOccurence = computed(() => {
-    const primaryOccurrences = spanArray.value
-      .map(span => {
-        if (isSpan(span) || isVirtualSpan(span)) {
-          return span?.plugins[mainPluginIndex.value]?.[0]
-        }
-      })
-      .reduce((acc: PluginAutocompleteValueDTO[], value: PluginAutocompleteValueDTO) => {
-        if (!acc.includes(value) && value) acc.push(value)
+  const mainPluginValueOccurence = computed(()=>{
+    const primaryOccurrences = spanArray.value.map(span =>{
+         if (isSpan(span) || isVirtualSpan(span)) return span?.plugins[mainPluginIndex.value]
+    })
+      .reduce((acc: PluginAutocompleteValueDTO[],value: PluginAutocompleteValueDTO[] )=>{
+        if(!_.intersection(acc,value).length && value) acc.push(...value)
         return acc
       }, []) as PluginAutocompleteValueDTO[]
+
 
     const secondaryOccurrences = spanArray.value
       .flatMap(span => {
@@ -198,7 +196,7 @@ function createSpanService() {
 
         return []
       })
-      .reduce((acc: PluginAutocompleteValueDTO[], value: PluginAutocompleteValueDTO) => {
+      ?.reduce((acc: PluginAutocompleteValueDTO[], value: PluginAutocompleteValueDTO) => {
         const alreadyExists = [...primaryOccurrences, ...acc].some(existingValue =>
           _.isEqual(existingValue, value)
         )
@@ -206,9 +204,9 @@ function createSpanService() {
         if (!alreadyExists) {
           acc.push(value)
         }
+      return acc
+      },[])
 
-        return acc
-      }, [])
 
     return [
       ...primaryOccurrences,
@@ -216,14 +214,15 @@ function createSpanService() {
     ]
   })
 
-  const mainGroupPluginValueOccurence = computed(() => {
-    return spanArray.value.map(span => {
-      if (isSpanGroup(span)) return span?.plugins[mainGroupPluginIndex.value]?.[0]
+  const mainGroupPluginValueOccurence = computed(()=>{
+    return spanArray.value.map(span=>{
+         if (isSpanGroup(span)) return span?.plugins[mainGroupPluginIndex.value]
     })
-      .reduce((acc: PluginAutocompleteValueDTO[], value: PluginAutocompleteValueDTO) => {
-        if (!acc.includes(value) && value) acc.push(value)
+      .reduce((acc: PluginAutocompleteValueDTO[],value: PluginAutocompleteValueDTO[] )=>{
+        if(!_.intersection(acc,value).length && value) acc.push(...value)
         return acc
-      }, []) as PluginAutocompleteValueDTO[]
+      }, [])
+
   })
 
   const spanCount = computed<number>(() => spanArray.value.length)
@@ -327,21 +326,6 @@ function createSpanService() {
     entryInCountedData[1].count--
   }
 
-  function eraseSpanFromDOM(span: Span) {
-    decrementPluginCount(span)
-
-    const tag = document.querySelector(`tag[spanid="${span.id}"]`)
-    if (tag) tag.remove()
-    if (span.nodes) {
-      span.nodes.forEach((node: HTMLDivElement) => {
-        node.style.backgroundColor = null
-        node.querySelectorAll('border').forEach(border => border.remove())
-        node.querySelectorAll(`bg${span.id}`).forEach(border => border.remove())
-        node.querySelectorAll('pinWrapper').forEach(pin => pin.remove())
-        node.querySelectorAll(`sub${span.id}`).forEach(sub => sub.remove())
-      })
-    }
-  }
   /**
    * Erase `span` from the DOM, then redraw every span it was enclosing
    *
@@ -553,7 +537,6 @@ function createSpanService() {
     }
   }
 
-
   function applySpan(
     spanOrId: number | Span,
     label?: string,
@@ -609,6 +592,10 @@ function createSpanService() {
       )
     ]
 
+
+    // one underline segment per plugin value, see `styleNode`
+    const underlineColors = (span?.plugins[mainPluginIndex.value] ?? []).map(value => createSpanColorPalette(mainPluginId.value, [value], 1))
+
     const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
     const isVerifiable = (() => {
       if (!mainPlugin) return false
@@ -621,10 +608,12 @@ function createSpanService() {
     })()
 
     const enclosed = isSpanContained(span,spanOnlyArray).pop()
+    const isMulti = settings.value.mode == SpanMode.MULTI
+
 
     span.nodes.forEach((element: HTMLDivElement,elementIndex:number)=>{
       // add custome style to span DOM node
-      styleNode(element,span, elementIndex,{spanBorderColor, spanBackgroundColor}, settings.value.ui, isVerifiable, span.plugins[mainPluginIndex.value],contextMenuCallback, enclosed )
+      styleNode(element,span,isMulti, elementIndex,{spanBorderColor, spanBackgroundColor, underlineColors}, settings.value.ui, isVerifiable, span.plugins[mainPluginIndex.value],contextMenuCallback, enclosed )
     })
     const redrawSpanIds = isSpanContainingSpans(span)
     redrawSpanIds.forEach((id:number)=>{

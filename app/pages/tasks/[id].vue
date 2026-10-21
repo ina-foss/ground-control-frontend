@@ -138,7 +138,7 @@ const [{ data: project }] = await Promise.all([
     `annotations_${route.params.id}`,
     async () => await fetchAnnotations(route.params.id),
   ),
-  fetchTasks(undefined, false),
+  fetchTasks(route.query.project_id, false,Number(route.params.id))
 ]);
 
 const {
@@ -379,7 +379,6 @@ onMounted(() => {
   timeAnnotationStart = new Date().getTime();
 });
 
-// runs after the annotation components are unmounted: unsaved changes of this task must not leak on the next page
 onUnmounted(() => {
   window.onbeforeunload = null;
 });

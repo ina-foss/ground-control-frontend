@@ -17,7 +17,7 @@
                 <Button :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'" severity="secondary" rounded text />
               </template>
               <template #header>
-                <panel-span-header 
+                <panel-span-header
                   class="@container/span-header flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2"
                   :pt="{
                     header: {
@@ -40,7 +40,7 @@
                           : t('spanControlPanel.showDetails')
                       }}
                     </button>
-                    <span-filter-wrapper 
+                    <span-filter-wrapper
                     class="ml-0 flex min-w-0 max-w-full basis-full shrink-0 flex-wrap
                           items-center gap-x-4 gap-y-2
                           @min-[380px]/span-header:basis-auto
@@ -437,36 +437,7 @@
 
                       </div>
                     </template>
-                      <Popover
-                        ref="spanTypesPopover"
-                        class="span-types-popover !rounded-md !border-0 !shadow-[0_8px_16px_0_rgba(0,0,0,0.15)]"
-                      >
-                        <div v-if="hoveredSpan" class="min-w-max">
-                          <div class="mb-3 text-lg font-bold">
-                            Type du span
-                          </div>
-
-                          <div class="flex flex-col gap-3">
-                            <div
-                              v-for="detail in getSpanTypeDetails(hoveredSpan)"
-                              :key="detail.type.id ?? detail.type.ext_id"
-                              class="flex items-center gap-3 whitespace-nowrap"
-                            >
-                              <span
-                                class="inline-block h-4 w-4 shrink-0"
-                                :style="{ backgroundColor: detail.color }"
-                              />
-
-                              <span>
-                                <span class="font-bold">
-                                  {{ detail.tagLabel }}
-                                </span>
-                                - {{ detail.typeLabel }}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </Popover>
+                        <AtomSpanPopover v-if="isMulti" ref="spanTypesPopover" />
                         <ContextMenu
                           ref="spanControlPanelMenu"
                           :model="spanContextMenuOptions"

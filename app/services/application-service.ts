@@ -118,7 +118,10 @@ export default class ApplicationService {
       const clone = node.cloneNode(true) as Element;
 
       if (clone && typeof (clone as Element).querySelectorAll === 'function') {
-        (clone as Element).querySelectorAll("tag, bg1").forEach(el => el.remove());
+        (clone as Element).querySelectorAll("bg, tag").forEach(el => el.remove());
+        (clone as Element).querySelectorAll("*").forEach(el => {
+          if (/^multitag\d+$/i.test(el.localName)) el.remove();
+        });
       }
       // TreeWalker : récupère uniquement les textes
       const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);

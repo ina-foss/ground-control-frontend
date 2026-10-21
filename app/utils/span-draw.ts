@@ -10,7 +10,7 @@ const SPAN_STYLE = {
     bg:   ['h-[16px]', 'top-[-2px]'],
     bgEnd:['pr-4'],
     bgEndWidth: null,
-    tag:  ['absolute','inline-block', 'flex', 'py-1', 'top-[-20px]','text-[0.75rem]', 'leading-[0.8]'],
+    tag:  ['absolute','inline-block', 'flex', 'py-1', 'top-[-18px]','text-[0.75rem]', 'leading-[0.8]','left-0'],
     word: ['z-0'],
     colors: null,          // null -> use the span palette
     underline: false,
@@ -19,7 +19,7 @@ const SPAN_STYLE = {
     bg:   ['h-[25px]', 'top-[-5px]', 'z-[-2]'],
     bgEnd:['mr-4'],
     bgEndWidth: 'calc(100% + 2px)',
-    tag:  ['absolute','inline-block', 'flex', 'py-1', 'top-[-23px]', 'h-[18px]','text-[10px]','leading-[0.8]'],
+    tag:  ['absolute', 'py-1', 'top-[-23px]', 'h-[18px]','text-[10px]',],
     word: ['z-0'],
     colors: { background: '#EDEDED', border: '#A6A6A6' },
     underline: true,
@@ -27,7 +27,7 @@ const SPAN_STYLE = {
   enclosed: {
     bg: ['h-[21px]','top-[-3px]', 'z-[-1]' ],
     bgEndWidth: 'calc(100%)',
-    tag: ['relative', 'inline-block', 'align-top','top-[1px]', 'h-[13px]', 'mx-1', 'text-[8px]','leading-[8px]',  'max-w-[50px]'],
+    tag: ['relative', 'inline-block', 'align-top','top-[4px]', 'h-[13px]', 'mx-1', 'text-[8px]','leading-[8px]',],
     colors: { background: '#FFFFFF', border: '#A6A6A6' },
   }
 } as const
@@ -35,6 +35,11 @@ const SPAN_STYLE = {
 // Tags appended to the DOM but not positioned yet, see `scheduleOverlapPass`
 const pendingTags = new Set<HTMLDivElement>()
 let overlapPassScheduled = false
+
+// Spans whose underline must be split between their plugin values, see `scheduleUnderlineSplit`
+const pendingUnderlines = new Map<Span, string[]>()
+// Horizontal room left between two underline segments
+const UNDERLINE_GAP = 8
 
 /**
   * @brief Tell whether `span` is strictly enclosed in one of the spans of `spanArray`
@@ -96,8 +101,9 @@ export function isSpanContainingSpans(span: Span,): number[] {
 export function styleNode(
   element: HTMLDivElement,
   span: Span,
+  isMulti: boolean,
   nodeIndex: number,
-  {spanBorderColor, spanBackgroundColor}: {spanBorderColor: string, spanBackgroundColor: string},
+  {spanBorderColor, spanBackgroundColor, underlineColors = []}: {spanBorderColor: string, spanBackgroundColor: string, underlineColors?: string[]},
   style_variant: SpanUi = SpanUi.CLASSIC,
   isVerifiable: boolean,
   plugin: PluginAutocompleteValueDto[] | null,
@@ -114,12 +120,16 @@ export function styleNode(
     const bgElement = document.createElement(`bg${spanId}`)
     bgElement.classList.add('absolute', 'min-w-full', 'left-0', 'py-2','pointer-events-none', ...style.bg )
 
-    let subElement : HTMLDivElement | null = null
+    let subWrapper : HTMLDivElement | null = null
 
     if(style.underline){
-      subElement = document.createElement(`sub${spanId}`)
-      subElement.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full', 'bg-clip-content')
-      subElement.style.backgroundColor = spanBorderColor
+      subWrapper = document.createElement(`sub${spanId}`)
+      subWrapper.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full', 'bg-clip-content')
+      if(underlineColors.length > 1) {
+        // save span to trigger underline draw later
+        if(nodeIndex == span.nodes.length-1) scheduleUnderlineSplit(span, underlineColors)
+      }
+      else subWrapper.style.backgroundColor = spanBorderColor
     }
 
     // add context menu listener to the word element
@@ -133,24 +143,24 @@ export function styleNode(
 
     // style for the last node
     if(nodeIndex == span.nodes.length-1) {
-      if(enclosed && style_variant == SpanUi.NEW) styleHeadNode(element,bgElement,color,borderColor,span, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
+      if(enclosed && style_variant == SpanUi.NEW) styleHeadNode(element,color,borderColor,span,isMulti, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
       bgElement.classList.add('border-r-1','mr-4','rounded-r-sm')
       // increaase a bit the size
       bgElement.style.width = style.bgEndWidth ?? 'calc(100% + 2px)'
       if(enclosed) element.style.zIndex = '1'
-      subElement?.classList.add('pr-[2px]')
+      subWrapper?.classList.add('pr-[2px]')
     }
 
     // style for the first node
     if(nodeIndex == 0) {
       bgElement.classList.add('border-l-1', 'rounded-l-sm')
-      if (!enclosed || style_variant == SpanUi.CLASSIC) styleHeadNode(element,bgElement,color,borderColor,span, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
-      subElement?.classList.add('pl-1')
+      if (!enclosed || style_variant == SpanUi.CLASSIC) styleHeadNode(element,color,borderColor,span,isMulti, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
+      subWrapper?.classList.add('pl-1')
     }
     // Apply radius on every corner for 1 word span
     if(span.nodes.length == 1) bgElement.classList.add("rounded-sm")
 
-    addBgToSpanNode(element,bgElement,subElement)
+    addBgToSpanNode(element,bgElement,subWrapper)
 }
 
 function addBgToSpanNode(element:HTMLElement,bgElement:HTMLElement, subElement?: HTMLElement | null){
@@ -163,22 +173,29 @@ function addBgToSpanNode(element:HTMLElement,bgElement:HTMLElement, subElement?:
   *
   * Function only called by `styleNode`, therefore don't need to be exported
   **/
-function styleHeadNode(element: HTMLDivElement, bgElement: HTMLDivElement, color:string, borderColor: string, span: Span, plugins: PluginAutocompleteValueDTO[], variant = "classic", isVerifiable: boolean,contextMenuCallback, enclosed: boolean) {
+function styleHeadNode(element: HTMLDivElement,  color:string, borderColor: string, span: Span, isMulti:boolean, plugins: PluginAutocompleteValueDTO[], variant = "classic", isVerifiable: boolean,contextMenuCallback:void, enclosed: boolean) {
 
   const style = SPAN_STYLE[enclosed && variant == SpanUi.NEW ? 'enclosed': variant]
 
   const spanId = span.id
   const tag = document.createElement('tag')
-  const tag_label = plugins? plugins[0]?.tag_label:"Span"
+  const tag_label = (isMulti ? resolveSpanTypeTag( plugins?.[0]?.label,plugins?.[0]?.tag_label) : plugins?.[0]?.label) ?? "Span"
   tag.innerText = tag_label || plugins?.map(spanPlugin=>spanPlugin.label).join(', ') || ''
   // position, display and vertical padding are variant specific, see `SPAN_STYLE`
-  tag.classList.add('px-2', 'font-bold', 'items-center',  'cursor-pointer',  'truncate' , 'w-max','max-w-[80px]','border-2', 'rounded', 'text-text', ...style.tag)
+  tag.classList.add( 'px-2','h-[18px]', 'font-bold', 'items-center',  'cursor-pointer',  'truncate' , 'w-max','max-w-[80px]','border-2', 'rounded', 'text-text')
   tag.style.left= '0px'
   tag.draggable = true
   tag.style.backgroundColor = color
   tag.style.borderColor = borderColor
   tag.setAttribute('spanId',spanId)
   tag.style.zIndex= '50'
+
+  let multiTag
+  if(plugins?.length > 1 && isMulti ){
+    multiTag = document.createElement(`multiTag${spanId}`)
+    multiTag.classList.add( enclosed ? 'h-[14px]':'h-[18px]' , enclosed ? 'text-[8px]/[8px]' :'text-[10px]','cursor-pointer', 'items-center','rounded-sm','text-grey-700','font-bold','border', 'border-2', 'border-grey-250', 'bg-grey-50', 'px-xs' )
+    multiTag.innerText = `+${plugins.length - 1}`
+  }
 
   //  Pastille verte/jaune
   if (isVerifiable) {
@@ -197,24 +214,37 @@ function styleHeadNode(element: HTMLDivElement, bgElement: HTMLDivElement, color
     }
   }
 
-  element.appendChild(tag)
-  tag.addEventListener('dragstart',event=> {
+  const spanHeaderWrapper = document.createElement(`tagwrapper${spanId}`)
+  spanHeaderWrapper.classList.add('flex','flex-row', 'items-center', ...style.tag)
+
+  spanHeaderWrapper.appendChild(tag)
+  if(multiTag) spanHeaderWrapper.appendChild(multiTag)
+
+  element.appendChild(spanHeaderWrapper)
+  spanHeaderWrapper.addEventListener('dragstart',event=> {
     event.dataTransfer.setData('span',spanId)
   })
-  tag.addEventListener('contextmenu', (event: MouseEvent) => {
+  spanHeaderWrapper.addEventListener('contextmenu', (event: MouseEvent) => {
     contextMenuCallback(event,isVerifiable,span)
       tag.dispatchEvent(new CustomEvent("hidePopover",  {detail: {event}} ))
   })
   if(variant == SpanUi.NEW){
-    tag.addEventListener('mouseenter', (event:MouseEvent)=>{
+    spanHeaderWrapper.addEventListener('mouseenter', (event:MouseEvent)=>{
       tag.dispatchEvent(new CustomEvent("showPopover", {detail: {event,span}} ))
     })
-    tag.addEventListener('mouseleave', (event:MouseEvent,)=>{
+    spanHeaderWrapper.addEventListener('mouseleave', (event:MouseEvent,)=>{
       tag.dispatchEvent(new CustomEvent("hidePopover",  {detail: {event}} ))
     })
   }
-  // an inline tag takes its own room in the flow, it cannot overlap another one
-  if(variant == SpanUi.CLASSIC) scheduleOverlapPass(tag)
+  // check for overlap of the current span which is being applied
+  if(variant == SpanUi.CLASSIC) scheduleOverlapPass(tag.parentElement)
+
+  // the tags of the spans starting on the same node, wherever they were pushed to
+  Array.from(element.children).filter(child => child.localName.startsWith('tagwrapper')).forEach(wrapper => pendingTags.add(wrapper as HTMLDivElement))
+  // add the overlaping tag of the neighbour nodes to the overlap check
+  const {left,top,height} = tag.getBoundingClientRect()
+  document.elementsFromPoint(left + 4, top + height / 2).filter((n:Element)=> n.localName == 'tag').forEach((tag )=>pendingTags.add(tag.parentElement as HTMLDivElement))
+
 }
 
   /**
@@ -247,69 +277,155 @@ function styleHeadNode(element: HTMLDivElement, bgElement: HTMLDivElement, color
     const tags = [...pendingTags].filter(tag => tag.isConnected)
     pendingTags.clear()
 
+
     // Read phase: all the rects are measured before any write, so the whole batch costs a single layout
+    // Oldest span first (span ids grow with creation), so that only the most recent tag moves when two of them collide
     const measures = tags.map(tag => ({
       tag,
       coord: tag.getBoundingClientRect(),
-      offset: parseFloat(tag.style.left) || 0
-    }))
+    })).sort((a, b) => tagSpanId(a.tag) - tagSpanId(b.tag))
 
-    // Write phase
-    for (const measure of measures) {
+    // Write phase: each tag only avoids the tags already placed before it
+    measures.forEach((measure, index) => {
       const tag = measure.tag
-      // A previous iteration may have moved this tag, its cached rect is then outdated
-      const hasMoved = (parseFloat(tag.style.left) || 0) !== measure.offset
-      const tagCoord = hasMoved ? tag.getBoundingClientRect() : measure.coord
+      const placed = measures.slice(0, index)
 
-       const overlapingTags = measures.filter(m=>m != measure).filter(m=>{
-        const left = m.coord.x
-        const right = m.coord.x + m.coord.width
-        const top = m.coord.y
-        const bottom = m.coord.y + m.coord.height
-        return tagCoord.x <= right && tagCoord.x >= left && tagCoord.y <= bottom && tagCoord.y >= top
-    }).map(m=>m.tag)
-      avoidOverlap(tag,overlapingTags)
+      if(placed.some(m => startsInside(measure.coord, m.coord))){
+        avoidOverlap(tag,placed.map(m=>m.tag))
+        measure.coord = tag.getBoundingClientRect()
+      }
 
-      const overlapingEndTags = measures.filter(m=>m != measure).filter(m=>{
+      const overlapingEndTags = placed.filter(m=>{
         const left = m.coord.left
         const right = m.coord.right
         const top = m.coord.top
         const bottom = m.coord.bottom
-        return tagCoord.right <= right && tagCoord.right >= left && tagCoord.top <= bottom && tagCoord.top >= top
-    }).map(m=>m.tag)
-      if(overlapingEndTags.length >0 ) avoidOverlap(overlapingEndTags[0],[tag])
-    }
+        return measure.coord.right <= right && measure.coord.right >= left && measure.coord.top <= bottom && measure.coord.top >= top
+    })
+      if(overlapingEndTags.length >0 ){
+        const endTag = overlapingEndTags[0]
+        avoidOverlap(endTag.tag,measures.slice(0, index + 1).filter(m => m != endTag).map(m=>m.tag))
+        endTag.coord = endTag.tag.getBoundingClientRect()
+      }
+    })
+  }
+
+  /**
+    * Tell whether the left edge of `coord` lies inside `other`, on the same line
+    *
+    * @param coord Rect of the tag being placed
+    * @param other Rect of a tag already placed
+    *
+    * @return true when the tag starts over `other`, a tag starting exactly at `other` right edge just touches it
+    **/
+  function startsInside(coord: DOMRect, other: DOMRect): boolean {
+    return coord.x >= other.left && coord.x < other.right && coord.y >= other.top && coord.y <= other.bottom
+  }
+
+  /**
+    * Id of the span owning the given tag wrapper (see {styleHeadNode})
+    *
+    * @param wrapper The `tagwrapper<spanId>` element
+    *
+    * @return The span id, read from the `spanId` attribute of the inner tag
+    **/
+  function tagSpanId(wrapper: HTMLElement): number {
+    return Number(wrapper.querySelector('tag')?.getAttribute('spanId'))
   }
 
   /**
     * Move the given `tag` element to the right until there is no more overlaping with any of the element in `avoidingTags` Array
+    *
+    * @description Collisions are computed from the tags rects, not hit tested with `elementsFromPoint`:
+    * a hit test finds nothing outside the viewport, so tags drawn below the fold on page load were left stacked
+    *
     * @param movingTag The tag which will be moved horizontally
     * @param avoidingTags Array of tags which will be avoided
     *
     * @return void
     **/
-  function avoidOverlap(movingTag: HtmlDivElement, avoidingTags: HtmlDivElement[]){
+  function avoidOverlap(movingTag: HTMLDivElement, avoidingTags: HTMLDivElement[]){
     if(!movingTag || !avoidingTags) throw new Error('function avoidOverlap missing parameters')
+    const findBlockingTag = () => {
+      const coord = movingTag.getBoundingClientRect()
+      return avoidingTags.find(other => startsInside(coord, other.getBoundingClientRect()))
+    }
     let debugCounter = 0
-    while(avoidingTags.length > 0 && debugCounter <10){
-        const otherTag = avoidingTags[0]
-        const elementCoord = otherTag.getBoundingClientRect()
+    let otherTag = findBlockingTag()
+    while(otherTag && debugCounter <10){
         movingTag.classList.remove('left-0')
-        const tagParent = movingTag.parentElement?.getBoundingClientRect()
-        const otherTagRight = elementCoord.right
-        movingTag.style.left = `${ (otherTagRight - tagParent.left ) }px`
-
-        const {x,y} = movingTag.getBoundingClientRect()
-        avoidingTags = document.elementsFromPoint(x,y).filter(element => element.tagName == "TAG" && element != movingTag )
+        const tagParent = movingTag.parentElement!.getBoundingClientRect()
+        movingTag.style.left = `${ (otherTag.getBoundingClientRect().right - tagParent.left ) }px`
+        otherTag = findBlockingTag()
         debugCounter++
 
       if(debugCounter == 10 ) console.error('trop de call')
     }
   }
 
+  /**
+    * Queue `span` for the next underline split pass
+    *
+    * @description Same logic a scheduleOverlapPass, but for the underline of a span
+    *
+    * @param span The span whose underline is split
+    * @param colors One color per segment
+    *
+    * @return void
+    **/
+  function scheduleUnderlineSplit(span: Span, colors: string[]){
+    if(pendingUnderlines.size == 0) queueMicrotask(runUnderlineSplitPass)
+    pendingUnderlines.set(span, colors)
+  }
+
+  /**
+    * Draw the underline for all multi-type span registered
+    *
+    * @description First compute the total length of the span,
+    * then create a single gradient that correspond to the whole underline.
+    * Then, each node get the part of the gradient regarding its position.
+    *
+    * @return void
+    **/
+  function runUnderlineSplitPass(){
+    const spans = [...pendingUnderlines]
+    pendingUnderlines.clear()
+
+    // measure total span width
+    const measures = spans.map(([span, colors]) => {
+      const subs = span.nodes
+        .map((node: HTMLElement) => node.querySelector<HTMLElement>(`sub${span.id}`))
+        .filter((sub): sub is HTMLElement => !!sub?.isConnected)
+      return { colors, subs, widths: subs.map(sub => sub.offsetWidth) }
+    })
+
+    // Building a linear gradient that alternate between plugin colors and transparent gaps, then applying it to each node with a horizontal offset
+    for (const { colors, subs, widths } of measures) {
+      const total = widths.reduce((sum, width) => sum + width, 0)
+      const segment = (total - UNDERLINE_GAP * (colors.length - 1)) / colors.length
+      const stops = colors.map((color, index) => {
+        const start = index * (segment + UNDERLINE_GAP)
+        return `${color} ${start}px ${start + segment}px, transparent ${start + segment}px ${start + segment + UNDERLINE_GAP}px`
+      })
+      const gradient = `linear-gradient(to right, ${stops.join(', ')})`
+
+      let offset = 0
+      subs.forEach((sub, index) => {
+        sub.style.backgroundImage = gradient
+        sub.style.backgroundSize = `${total}px 100%`
+        sub.style.backgroundPosition = `-${offset}px 0`
+        sub.style.backgroundRepeat = 'no-repeat'
+        offset += widths[index]
+      })
+    }
+  }
+
 export function eraseSpanFromDOM(span){
-    const tag = document.querySelector(`tag[spanid="${span.id}"]`)
+    // check for tag (first or last node) and delete it
+    let tag = span.nodes[0]?.querySelector(`tagwrapper${span.id}`)
+    if(!tag) tag = span.nodes[span.nodes.length-1]?.querySelector(`tagwrapper${span.id}`)
     if( tag ) tag.remove()
+
     if(span.nodes){
       span.nodes.forEach((node: HTMLDivElement)=>{
         node.style.backgroundColor = null
