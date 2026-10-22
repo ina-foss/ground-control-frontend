@@ -38,7 +38,7 @@ const config = getApplicationConfiguration()
 const {data} = useAsyncData('health', () => Management.getHealthManagementHealthGet({}))
 defineExpose({menu})
 const items = computed(() => {
-  const isLight = colorMode.preference === 'light'
+  const isLight = colorMode.value === 'light'
 
   return [
     {
@@ -107,8 +107,7 @@ const switchToLocal = async () => {
 
 
 const toggleDarkMode = () => {
-  if (colorMode.preference == 'dark') colorMode.preference = 'light'
-  else colorMode.preference = 'dark'
+  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
 }
 
 const handleLogout = () => authService.$auth.logout()

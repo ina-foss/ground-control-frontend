@@ -2,10 +2,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AtomAvatarHeader from '@/components/atoms/AtomAvatarHeader.vue'
 import { createI18n } from 'vue-i18n'
+import { reactive, ref } from 'vue'
+import { mockNuxtImport } from '@nuxt/test-utils/runtime'
+
+const { useColorModeMock } = vi.hoisted(() => ({
+  useColorModeMock: vi.fn()
+}))
+
+mockNuxtImport('useColorMode', () => useColorModeMock)
 
 // Mocks
 vi.mock('vue', async (original) => {
-  const actual = await original()
+  const actual = await original<typeof import('vue')>()
   return {
     ...actual,
     ref: (val?: any) => (val === undefined ? { value: { toggle: vi.fn() } } : actual.ref(val))
@@ -16,9 +24,6 @@ vi.mock('#imports', () => ({
   useAuth: () => ({
     $auth: { logout: vi.fn() },
     userEmail: 'test@email.com'
-  }),
-  useColorMode: () => ({
-    preference: 'light'
   }),
   useService: () => ({
     $auth: {
@@ -37,6 +42,10 @@ describe('AtomAvatarHeader', () => {
   let wrapper: ReturnType<typeof mount>
 
   beforeEach(() => {
+    useColorModeMock.mockReturnValue(reactive({
+      preference: 'light',
+      value: 'light'
+    }))
     wrapper = mount(AtomAvatarHeader, {
       global: {
         plugins: [i18n],
@@ -81,9 +90,9 @@ describe('AtomAvatarHeader', () => {
      expect(items).toHaveLength(1)
      expect(items[0].items).toEqual(
        expect.arrayContaining([
-         expect.objectContaining({ label: 'menu.switchToLight' }),
-         expect.objectContaining({ label: 'menu.refreshToken' }),
-         expect.objectContaining({ label: 'menu.logout' }),
+          expect.objectContaining({ label: 'menu.switchToDark' }),
+          expect.objectContaining({ label: 'menu.refreshToken' }),
+          expect.objectContaining({ label: 'menu.logout' }),
        ])
      )
    })
@@ -110,15 +119,33 @@ describe('AtomAvatarHeader', () => {
      expect(pushSpy).toBeDefined()
    })*/
 
+  it('affiche le bon libellé lorsque la préférence est system', () => {
+    const colorMode = (wrapper.vm as any).colorMode
+
+    colorMode.preference = 'system'
+    colorMode.value = 'light'
+
+    const items = (wrapper.vm as any).items
+    const toggleItem = items[0].items[0]
+
+    expect(toggleItem.label).toBe('menu.switchToDark')
+    toggleItem.command()
+    expect(colorMode.preference).toBe('dark')
+  })
+
   it('exécute le changement de mode', () => {
-    const toggleDarkMode = vi.fn()
-    const toggleItem = (wrapper.vm as any).items[0].items.find((i: any) =>
-      i.label.includes('menu.switchToLight')
-    )
+    const colorMode = (wrapper.vm as any).colorMode
 
-    expect(toggleItem).toBeDefined()
+    colorMode.preference = 'light'
+    colorMode.value = 'light'
 
-    expect(toggleDarkMode).toBeDefined()
+    const toggleItem = (wrapper.vm as any).items[0].items[0]
+
+    expect(toggleItem.label).toBe('menu.switchToDark')
+
+    toggleItem.command()
+
+    expect(colorMode.preference).toBe('dark')
   })
 })
 
