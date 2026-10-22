@@ -65,6 +65,7 @@
           </span>
     </div>
     <AtomSearch
+      v-if="annotation_type !== 'video-segmentation' || annotationComponent.transcription"
       class="right-10 absolute flex items-center top-[80px] z-[5]"
       :list="listRefs"
       @find-element="handleFocusElement"
