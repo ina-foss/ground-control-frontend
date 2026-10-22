@@ -1,7 +1,28 @@
 <template>
   <div class=" grid grid-cols-[100px_auto] gap-4 gap-y-2 items-center" >
 
-      <div class="col-span-2">
+      <!-- if no groups in config -->
+      <div v-if="!hasGroups" class="col-span-2 flex items-start gap-2">
+        <plugin-title v-if="$slots.default" class="basis-[100px] shrink-0 pt-1">
+          <slot />
+        </plugin-title>
+        <div class="checkbox-list">
+          <div
+              v-for="option in rawOptions"
+              :key="option.id"
+              class="flex items-center gap-2"
+          >
+            <Checkbox
+                v-model="selectedOptions"
+                :value="option"
+                :inputId="`${plugin.name ?? 'option'}-${option.id}`"
+            />
+            <label :for="`${plugin.name ?? 'option'}-${option.id}`">{{ option.label }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div v-else class="col-span-2">
 
         <TransitionGroup name="group" tag="div" class="flex flex-col gap-4">
 
@@ -105,6 +126,13 @@
   gap: 0.5rem;
   margin-top: 0.5rem;
   padding-left: 110px;
+}
+
+.checkbox-list {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.5rem;
+  padding-top: 0.25rem;
 }
 
 .btn-remove {

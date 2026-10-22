@@ -25,6 +25,7 @@ export default defineComponent({
 
         const rawOptions = ref<any[]>([])
         const rows = ref<any[]>([])
+        const selectedOptions = ref<any[]>([])
         let nextId = 1
         let isUpdating = false
         const parseDataSource = (source: any) => {
@@ -48,6 +49,8 @@ export default defineComponent({
             return [...new Set(all)]
         })
 
+
+        const hasGroups = computed(() => groups.value.length > 0)
 
         const optionsByGroup = computed(() => {
             return rawOptions.value.reduce((acc: Record<string, any[]>, opt) => {
@@ -110,6 +113,12 @@ export default defineComponent({
 
                 if (!pluginValue.value) return
                 if (!Array.isArray(pluginValue.value)) return
+                if (!hasGroups.value) {
+                    selectedOptions.value = rawOptions.value.filter(opt =>
+                        pluginValue.value.includes(opt.id)
+                    )
+                    return
+                }
                 rows.value = pluginValue.value.map(buildRowFromItem)
             },
             { immediate: true }
@@ -140,6 +149,10 @@ export default defineComponent({
 
         const updateValue = () => {
             isUpdating = true
+            if (!hasGroups.value) {
+                emit('update:pluginValue', mapToIds(selectedOptions.value))
+                return
+            }
             emit(
                 'update:pluginValue',
                 rows.value.map(row => {
@@ -166,7 +179,15 @@ export default defineComponent({
         watch(
             rows,
             () => {
-                updateValue()
+                if (hasGroups.value) updateValue()
+            },
+            { deep: true }
+        )
+
+        watch(
+            selectedOptions,
+            () => {
+                if (!hasGroups.value) updateValue()
             },
             { deep: true }
         )
@@ -174,6 +195,9 @@ export default defineComponent({
         return {
             rows,
             groups,
+            hasGroups,
+            rawOptions,
+            selectedOptions,
             optionsByGroup,
             toggleType,
             addRow,
