@@ -847,6 +847,7 @@ export default defineComponent({
         typeExtId: string,
         currentComment = ''
     ): void {
+      if (!props.isAnnotationEditable) return
       editingCommentKey.value = getCommentEditKey(spanId, typeExtId)
       commentDraft.value = currentComment
     }
@@ -857,6 +858,8 @@ export default defineComponent({
     }
 
     function saveInlineComment(span: Span, typeExtId: string): void {
+      if (!props.isAnnotationEditable) return
+
       const detail = getSpanTypeDetails(span).find(
           detail => detail.type.ext_id === typeExtId
       )
@@ -880,6 +883,7 @@ export default defineComponent({
     }
 
     function deleteInlineComment(span: Span, typeExtId: string): void {
+      if (!props.isAnnotationEditable) return
       commentDraft.value = ''
       saveInlineComment(span, typeExtId)
     }

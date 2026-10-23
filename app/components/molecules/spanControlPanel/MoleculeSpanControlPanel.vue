@@ -242,7 +242,8 @@
                             "
                             type="button"
                             class="block ml-auto max-w-full truncate pl-2 text-right"
-                            @click.stop="onAddCommentClick(span)"
+                            :class="{ 'cursor-not-allowed': !isAnnotationEditable }"
+                            @click.stop="isAnnotationEditable && onAddCommentClick(span)"
                             @contextmenu="!isAnnotationEditable ? openReadMenu($event, span) : openSpanMenu($event, span)"
                           >
                             {{ getMainRowCommentLabel(span) }}
@@ -280,6 +281,7 @@
                       </span-content-wrapper>
                       <div
                         v-if="
+                          isAnnotationEditable &&
                           getSpanTypeDetails(span).length === 1 &&
                           isCommentEditing(span.id, getSpanTypeDetails(span)[0].type.ext_id)
                         "
@@ -369,7 +371,8 @@
                             v-if="detail.comment && !isCommentEditing(span.id, detail.type.ext_id)"
                             type="button"
                             class="self-center text-sm text-grey-700 text-left"
-                            @click.stop="startCommentEditing(span.id, detail.type.ext_id, detail.comment)"
+                            :class="{ 'cursor-not-allowed': !isAnnotationEditable }"
+                            @click.stop="isAnnotationEditable && startCommentEditing(span.id, detail.type.ext_id, detail.comment)"
                           >
                             {{ detail.comment }}
                           </button>
@@ -378,12 +381,13 @@
                             v-else-if="!isCommentEditing(span.id, detail.type.ext_id)"
                             type="button"
                             class="self-center text-left text-sm italic text-grey-400"
-                            @click.stop="startCommentEditing(span.id, detail.type.ext_id, detail.comment)"
+                            :class="{ 'cursor-not-allowed': !isAnnotationEditable }"
+                            @click.stop="isAnnotationEditable && startCommentEditing(span.id, detail.type.ext_id, detail.comment)"
                           >
                             {{ t('comment.addComment') }}
                           </button>
                           <div
-                            v-if="isCommentEditing(span.id, detail.type.ext_id)"
+                            v-if="isAnnotationEditable && isCommentEditing(span.id, detail.type.ext_id)"
                             class="w-full"
                           >
                             <div class="flex items-start gap-2 w-full">

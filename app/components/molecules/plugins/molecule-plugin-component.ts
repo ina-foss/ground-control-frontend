@@ -350,7 +350,9 @@ export default defineComponent({
       const childName = getMappedChildName(parentPlugin, extId)
       if (!childName) return []
 
-      const child = findChildByName(parentPlugin.children ?? [], childName)
+      const child =
+        findChildByName(parentPlugin.children ?? [], childName)
+        ?? findChildByName(getPluginList.value ?? [], childName)
       const syncTargetName = child?.display_config?.search_sync_target
       return syncTargetName ? [childName, syncTargetName] : [childName]
     }
@@ -361,6 +363,7 @@ export default defineComponent({
     watch(
       extIdMap,
       (newMap, oldMap) => {
+        if (isMulti.value && props.currentSpan != null) return
         Object.entries(oldMap ?? {}).forEach(([dataProperty, oldExtIds]) => {
           const parentPlugin = pluginListRead.value?.find(
             plugin => readPluginValues(plugin) === dataProperty
@@ -397,15 +400,17 @@ export default defineComponent({
             readPluginValues(child)
           )
         )
-          const plugins = getPluginList.value ?? []
         const allMappedChildKeys = new Set(
-          Object.values(parentPlugin.available_plugins)
+          Object.keys(parentPlugin.available_plugins)
+            .flatMap(extId => getChildNamesForType(parentPlugin, extId))
             .map(childName =>
-                findChildByName(plugins, childName)
+              findChildByName(parentPlugin.children ?? [], childName)
+              ?? findChildByName(getPluginList.value ?? [], childName)
             )
             .filter(child => child != null)
             .map(child => readPluginValues(child))
         )
+
 
         allMappedChildKeys.forEach(childKey => {
           if (!activeChildKeys.has(childKey)) {

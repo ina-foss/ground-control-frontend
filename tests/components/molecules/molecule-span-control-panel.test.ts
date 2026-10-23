@@ -732,5 +732,44 @@ describe('Multi-type span management', () => {
     expect(wrapper.vm.visibleSpanOnlyArray.map(span => span.id))
       .toEqual([2, 3])
    })
+
+    it('should prevent comment editing in READ mode', async () => {
+
+    const [typeA, typeB] = pluginItemsMock[0].data
+    const selectedSpan = wrapper.vm.spanArray[2]
+
+    if (!selectedSpan) throw new Error('Expected span 2')
+
+    stepSettings.value.mode = SpanMode.MULTI
+
+    Object.assign(selectedSpan.plugins, {
+      'plugin-4': [typeA, typeB],
+      'plugin-10': 'Comment for type A',
+      'plugin-11': 'Comment for type B',
+    })
+
+      await nextTick()
+
+
+      await wrapper.setProps({ isAnnotationEditable: false })
+      await nextTick()
+
+      expect(wrapper.props('isAnnotationEditable')).toBe(false)
+
+      wrapper.vm.toggleSpanDetails(selectedSpan.id)
+      await nextTick()
+      expect(wrapper.text()).toContain('Comment for type A')
+      expect(wrapper.text()).toContain('Comment for type B')
+
+      wrapper.vm.startCommentEditing(
+        selectedSpan.id,
+        typeA.ext_id,
+        'Comment for type A'
+      )
+      await nextTick()
+
+      expect(wrapper.find('textarea').exists()).toBe(false)
+
+    })
   })
 })
