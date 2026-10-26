@@ -23,7 +23,7 @@ function createSpanService() {
   // ----- Plugin Store ------
   const { options } = useOptions()
   const pluginStore = usePluginStore()
-  const { pluginList } = storeToRefs(pluginStore)
+  const { pluginList, getAllPluginOptionList } = storeToRefs(pluginStore)
 
   // ----- Types ------
   type pluginValues = Record<string, PluginAutocompleteValueDTO[]>
@@ -252,6 +252,136 @@ function createSpanService() {
 
   function readPluginValues(plugin: PluginWithIdDto) {
     return plugin.data_property ? plugin.data_property : `plugin-${plugin.id}`
+  }
+
+  function getSpanTypeDetails(span: Span) {
+    const parentPlugin =
+        span.type === 'segment'
+            ? pluginList.value.find(
+                plugin =>
+                    plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT &&
+                    readPluginValues(plugin) === 'research_base_item'
+            )
+            : pluginList.value.find(
+                plugin => plugin.id === mainPluginId.value
+            )
+
+    if (!parentPlugin) {
+      return []
+    }
+
+    const parentKey = readPluginValues(parentPlugin)
+
+    const spanPlugins = span.plugins as unknown as
+        | Record<string, unknown>
+        | undefined
+
+    const rawTypes = spanPlugins?.[parentKey]
+    const optionOrder =
+        getAllPluginOptionList.value.find(
+            pluginOptions => pluginOptions.id === parentPlugin.id
+        )?.data ?? []
+
+    const selectedTypes = Array.isArray(rawTypes)
+        ? [...rawTypes].sort((typeA, typeB) => {
+          const indexA = optionOrder.findIndex(
+              option => option.ext_id === typeA.ext_id
+          )
+          const indexB = optionOrder.findIndex(
+              option => option.ext_id === typeB.ext_id
+          )
+
+          if (indexA === -1) return 1
+          if (indexB === -1) return -1
+
+          return indexA - indexB
+        })
+        : []
+
+    //for each type in the span
+    return selectedTypes.map(type => {
+
+      const ownerZone =
+          span.type === 'segment'
+              ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+              : DisplayZone.SPAN_MODAL_LEFT
+
+      let typeOwnerOption
+
+      // find the plugin that holds this value
+      const typeOwnerPlugin = pluginList.value.find(plugin => {
+        if (plugin.display_zone !== ownerZone) {
+          return false
+        }
+
+        const pluginKey = readPluginValues(plugin)
+
+        if (spanPlugins?.[pluginKey] === undefined) {
+          return false
+        }
+
+        const pluginOptions = findOptionDataById(getAllPluginOptionList.value, plugin.id)
+
+        typeOwnerOption = findTypeOwnerOption(pluginOptions, type)
+
+        return Boolean(typeOwnerOption)
+      })
+
+      const commentChildName =
+          typeOwnerPlugin?.available_plugins?.[type.ext_id]
+
+      const commentChildPlugin =
+          typeOwnerPlugin?.children?.find(
+              child => child.name === commentChildName
+          )
+          ?? pluginList.value.find(
+
+              plugin => plugin.name === commentChildName
+          )
+
+      const commentKey = commentChildPlugin
+          ? readPluginValues(commentChildPlugin)
+          : undefined
+
+      const rawComment = commentKey
+          ? spanPlugins?.[commentKey]
+          : undefined
+
+      const comment =
+          typeof rawComment === 'string'
+              ? rawComment.trim()
+              : ''
+
+      const colorPluginId =
+          typeOwnerPlugin?.id ?? parentPlugin.id
+
+      const colorPluginValue =
+          typeOwnerOption ?? type
+
+      const color = createSpanColorPalette(
+          colorPluginId,
+          [colorPluginValue],
+          1
+      )
+
+      const bgColor = createSpanColorPalette(
+          colorPluginId,
+          [colorPluginValue],
+      )
+
+
+      return {
+        type,
+        typeLabel: type.label || '',
+        tagLabel: resolveSpanTypeTag(type.label, type.tag_label),
+        color,
+        bgColor,
+        colorPluginId,
+        colorPluginValue,
+        comment,
+        commentKey
+      }
+    })
   }
 
 
@@ -580,22 +710,23 @@ function createSpanService() {
           ? [primaryColorPluginValue]
           : []
 
-    const [spanBorderColor, spanBackgroundColor] = [
-      createSpanColorPalette(
-        primaryColorPluginId,
-        primaryColorPluginValues,
-        1
-      ),
-      createSpanColorPalette(
-        primaryColorPluginId,
-        primaryColorPluginValues
-      )
-    ]
+    // const [spanBorderColor, spanBackgroundColor] = [
+    //   createSpanColorPalette(
+    //     primaryColorPluginId,
+    //     primaryColorPluginValues,
+    //     1
+    //   ),
+    //   createSpanColorPalette(
+    //     primaryColorPluginId,
+    //     primaryColorPluginValues
+    //   )
+    // ]
+
+    const {color : spanBorderColor, bgColor : spanBackgroundColor} = getSpanTypeDetails(span)[0]
 
 
     // one underline segment per plugin value, see `styleNode`
-    const underlineColors = (span?.plugins[mainPluginIndex.value] ?? []).map(value => createSpanColorPalette(mainPluginId.value, [value], 1))
-
+    const underlineColors = getSpanTypeDetails(span).map(detail=>detail.color)
     const mainPlugin = pluginList.value.find(p => p.id == mainPluginId.value)
     const isVerifiable = (() => {
       if (!mainPlugin) return false
@@ -1185,6 +1316,7 @@ function createSpanService() {
     contextMenuReadOptions,
     openReadMenu,
     isSpanManagementMenuOpen,
+    getSpanTypeDetails,
   }
 }
 

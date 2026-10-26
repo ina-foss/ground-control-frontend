@@ -9,10 +9,11 @@
           class="w-fit bg-surface-200 cursor-pointer"
           @click="$emit('handleWordClick',{tcin: local.tcin, tcout:local.tcout, event: $event})"
         />
+        <AtomSpanPopover v-if="spanUi == SpanUi.NEW && spanMode == SpanMode.MULTI  " ref="atomSegmentPopover" :simple-display="true"/>
         <div
           v-if="local?.label && isEvaluatedSpan"
         >
-        <span-transcription-wrapper class="bg-white rounded-md scroll-m-12 flex flex-wrap gap-y-12 w-full max-w-full min-w-0 border-l-inherit py-6 px-2">
+        <span-transcription-wrapper class="bg-white rounded-md scroll-m-12 flex flex-wrap gap-y-12 w-full max-w-full min-w-0 border-l-inherit py-7 px-2">
           <div
             v-for="word in normalizedLabel.sublocalisations.localisation"
             :key="word.tcin"
@@ -24,6 +25,8 @@
             @drop="handleDrop"
             @dragleave="removeSpanPreview"
             @dragover="addSpanPrewiev"
+            @showPopover.capture="atomSpanPopover?.showSpanPopover"
+            @hidePopover.capture="atomSpanPopover?.hideSpanPopover"
             @mouseup="$emit('selection', {
               event: $event,
               type: 'title' as SpanType,
@@ -44,6 +47,18 @@
         v-if="hasSegmentPlugin && local.type != 'global-summary'"
         class="flex items-center"
       >
+          <!-- Copy the content of a CustomEvent object -->
+        <span
+          v-if="segmentSpan"
+          @mouseenter="atomSegmentPopover?.showSpanPopover({detail:{event:$event,span:segmentSpan}})"
+          @mouseleave="atomSegmentPopover?.hideSpanPopover"
+        >
+          <Tag
+            :value="segmentSpan.plugins?.research_base_item?.length ?? 0"
+            class="cursor-pointer !rounded-lg !bg-[var(--info-state)] !text-[var(--text-state)]"
+
+          />
+          </span>
         <Button
           icon="pi pi-ellipsis-h"
           text
@@ -58,7 +73,7 @@
       </div>
     </div>
     <span-transcription-wrapper :class="{'bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2': true, ' gap-y-10 py-10': spanUi == SpanUi.NEW }">
-      <AtomSpanPopover v-if="spanUi == SpanUi.NEW && spanMode == SpanMode.MULTI  " ref="atomSpanPopover" :simple-display="false"/>
+        <AtomSpanPopover v-if="spanUi == SpanUi.NEW && spanMode == SpanMode.MULTI  " ref="atomSpanPopover" :simple-display="false"/>
        <div
         v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
         :key="word.tcin"
@@ -95,25 +110,6 @@ import type { SpanType } from '~/types/span';
 import { resolveSpanTypeTag } from '~/utils/span'
 import AtomSpanPopover from './AtomSpanPopover.vue';
 
-const spanTypesPopover = ref()
-
-
-function getSegmentTypeTagLabel(item: any): string {
-  return resolveSpanTypeTag(item.label, item.tag_label)
-}
-
-function getSegmentTypeColor(item: any): string {
-  const pluginId = researchBaseItemPlugin.value?.id
-
-  const color = createSpanColorPalette(
-    pluginId,
-    [item],
-    1
-  )
-
-  return color ?? '#cbd5e1'
-}
-
 const { local, playerTime, isEvaluatedSpan, segmentIndex, spanUi } = defineProps({
   local: {
     type: Object,
@@ -124,11 +120,11 @@ const { local, playerTime, isEvaluatedSpan, segmentIndex, spanUi } = defineProps
     default : () => 0
   },
   spanUi: {
-    type: Object as PropType<SpanUi>,
+    type: String as PropType<SpanUi>,
     default: () => SpanUi.CLASSIC
   },
   spanMode: {
-    type: Object as PropType<SpanMode>,
+    type: String as PropType<SpanMode>,
     default: () => SpanMode.MONO
   },
   isEvaluatedSpan: { type: Boolean, default: false },
@@ -138,7 +134,6 @@ const { local, playerTime, isEvaluatedSpan, segmentIndex, spanUi } = defineProps
 const {
   handleDrop,
   dragData,
-  createSpanColorPalette,
   readPluginValues
 } = useSpanService()
 const {options} = useOptions()
@@ -146,6 +141,7 @@ const route = useRoute();
 const { spanArray, segmentForm } = useSpanService()
 
 const atomSpanPopover = ref()
+const atomSegmentPopover = ref()
 
 defineEmits(['handleWordClick','selection'])
 
@@ -259,30 +255,6 @@ const segmentSpan = computed(() => {
       span.tcout === lastTcout.value
     )
   })
-})
-
-const sortedSegmentTypes = computed(() => {
-  const rawTypes = segmentSpan.value?.plugins?.research_base_item ?? []
-  const optionOrder =
-    getAllPluginOptionList.value.find(
-      pluginOptions => pluginOptions.id === researchBaseItemPlugin.value?.id
-    )?.data ?? []
-
-  return Array.isArray(rawTypes)
-    ? [...rawTypes].sort((typeA, typeB) => {
-        const indexA = optionOrder.findIndex(
-          option => option.ext_id === typeA.ext_id
-        )
-        const indexB = optionOrder.findIndex(
-          option => option.ext_id === typeB.ext_id
-        )
-
-        if (indexA === -1) return 1
-        if (indexB === -1) return -1
-
-        return indexA - indexB
-      })
-    : []
 })
 
 

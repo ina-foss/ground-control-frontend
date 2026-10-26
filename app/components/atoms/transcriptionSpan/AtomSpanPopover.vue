@@ -12,20 +12,20 @@
 
       <div class="flex flex-col pl-2 gap-3">
         <div
-          v-for="item in mainSpan?.plugins?.[mainPluginIndex] ?? []"
-          :key="item.id ?? item.ext_id"
+          v-for="item in getSpanTypeDetails(mainSpan) ?? []"
+          :key="item.type.id ?? item.type.ext_id"
           class="flex items-center gap-3 whitespace-nowrap"
         >
           <span
             class="inline-block h-4 w-4 shrink-0"
-            :style="{ backgroundColor: getSegmentTypeColor(item) }"
+            :style="{ backgroundColor: item.color }"
           />
 
           <span>
             <span class="!text-grey-900 font-bold">
-              {{ getSegmentTypeTagLabel(item) }}
+              {{ item.tagLabel }}
             </span>
-            - {{ item.label }}
+            - {{ item.typeLabel }}
           </span>
         </div>
 
@@ -37,20 +37,20 @@
               </span>
 
               <div
-                v-for="item in subItem?.plugins?.[mainPluginIndex] ?? []"
-                :key="item.id ?? item.ext_id"
+                v-for="item in getSpanTypeDetails(subItem) ?? []"
+                :key="item.type.id ?? item.type.ext_id"
                 class="flex pl-xs items-center gap-3 whitespace-nowrap"
               >
                 <span
                   class="inline-block h-4 w-4 shrink-0"
-                  :style="{ backgroundColor: getSegmentTypeColor(item) }"
+                  :style="{ backgroundColor: item.color }"
                 />
 
                 <span>
                   <span class="!text-grey-900 font-bold">
-                    {{ getSegmentTypeTagLabel(item) }}
+                    {{ item.tagLabel }}
                   </span>
-                  - {{ item.label }}
+                  - {{ item.typeLabel }}
                 </span>
               </div>
             </div>
@@ -73,7 +73,7 @@ const {simpleDisplay} = defineProps({
   }
 })
 
-const {createSpanColorPalette, mainPluginIndex, mainPluginId,spanArray, spanOnlyArray, extractTextFromSpanNodes} = useSpanService()
+const {createSpanColorPalette, mainPluginIndex, mainPluginId,spanArray, spanOnlyArray, extractTextFromSpanNodes, getSpanTypeDetails} = useSpanService()
 
 const spanTypesPopover = ref()
 
@@ -94,6 +94,7 @@ function showSpanPopover(customEvent: CustomEvent){
     mainSpan.value = span
     subSpans.value = isSpanContainingSpans(span).map(id=>spanArray.value[id])
   }
+
 }
 
 function hideSpanPopover(customEvent: CustomEvent){
@@ -106,17 +107,6 @@ function hideSpanPopover(customEvent: CustomEvent){
 
 function getSegmentTypeTagLabel(item){
   return resolveSpanTypeTag(item.label, item.tag_label)
-}
-
-function getSegmentTypeColor(item: any): string {
-
-  const color = createSpanColorPalette(
-    mainPluginId.value,
-    [item],
-    1
-  )
-
-  return color ?? '#cbd5e1'
 }
 
 defineExpose({showSpanPopover,hideSpanPopover})

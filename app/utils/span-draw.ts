@@ -92,6 +92,16 @@ export function isSpanContainingSpans(span: Span,): number[] {
   return enclosedSpanIds
 }
 
+function handleSpanUnderline(span:Span,colors: string[],subWrapper, nodeIndex){
+    subWrapper = document.createElement(`sub${span.id}`)
+    subWrapper.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full', 'bg-clip-content')
+    if(colors.length > 1) {
+      // save span to trigger underline draw later
+      if(nodeIndex == span.nodes.length-1) scheduleUnderlineSplit(span, colors)
+    }
+    else subWrapper.style.backgroundColor = colors[0]
+  return subWrapper
+  }
 
 /**
  * @brief Function that style a node of a span, adding background, border and tag elements.
@@ -114,6 +124,11 @@ export function styleNode(
     if (span?.type == 'segment') return
     const  style = SPAN_STYLE[enclosed && style_variant == SpanUi.NEW ? 'enclosed' : style_variant]
 
+    const isEnclosedAndNew =  enclosed && style_variant == SpanUi.NEW
+    const lastIndex = span.nodes.length-1
+    // node index in which the span tag should be added.
+    const tagIndex = isEnclosedAndNew ? lastIndex : 0
+
     const spanId = span.id
     const color = spanBackgroundColor
     const borderColor = spanBorderColor
@@ -122,15 +137,7 @@ export function styleNode(
 
     let subWrapper : HTMLDivElement | null = null
 
-    if(style.underline){
-      subWrapper = document.createElement(`sub${spanId}`)
-      subWrapper.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full', 'bg-clip-content')
-      if(underlineColors.length > 1) {
-        // save span to trigger underline draw later
-        if(nodeIndex == span.nodes.length-1) scheduleUnderlineSplit(span, underlineColors)
-      }
-      else subWrapper.style.backgroundColor = spanBorderColor
-    }
+    if(style.underline) subWrapper = handleSpanUnderline(span, underlineColors,subWrapper, nodeIndex)
 
     // add context menu listener to the word element
     element.addEventListener('contextmenu', (event)=>{
@@ -141,9 +148,10 @@ export function styleNode(
     bgElement.classList.add('border-y-1')
     element.classList.add('relative', 'z-0', 'select-text', 'bg-[none]')
 
+    if (nodeIndex == tagIndex) styleHeadNode(element,color,borderColor,span,isMulti, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
+
     // style for the last node
     if(nodeIndex == span.nodes.length-1) {
-      if(enclosed && style_variant == SpanUi.NEW) styleHeadNode(element,color,borderColor,span,isMulti, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
       bgElement.classList.add('border-r-1','mr-4','rounded-r-sm')
       // increaase a bit the size
       bgElement.style.width = style.bgEndWidth ?? 'calc(100% + 2px)'
@@ -154,7 +162,6 @@ export function styleNode(
     // style for the first node
     if(nodeIndex == 0) {
       bgElement.classList.add('border-l-1', 'rounded-l-sm')
-      if (!enclosed || style_variant == SpanUi.CLASSIC) styleHeadNode(element,color,borderColor,span,isMulti, plugin ,style_variant,isVerifiable,contextMenuCallback, enclosed)
       subWrapper?.classList.add('pl-1')
     }
     // Apply radius on every corner for 1 word span
@@ -179,7 +186,7 @@ function styleHeadNode(element: HTMLDivElement,  color:string, borderColor: stri
 
   const spanId = span.id
   const tag = document.createElement('tag')
-  const tag_label = (isMulti ? resolveSpanTypeTag( plugins?.[0]?.label,plugins?.[0]?.tag_label) : plugins?.[0]?.label) ?? "Span"
+  const tag_label = (isMulti ? resolveSpanTypeTag( plugins.sort((a,b)=>a.id-b.id)?.[0]?.label,plugins?.[0]?.tag_label) : plugins?.[0]?.label) ?? "Span"
   tag.innerText = tag_label || plugins?.map(spanPlugin=>spanPlugin.label).join(', ') || ''
   // position, display and vertical padding are variant specific, see `SPAN_STYLE`
   tag.classList.add( 'px-2','h-[18px]', 'font-bold', 'items-center',  'cursor-pointer',  'truncate' , 'w-max','max-w-[80px]','border-2', 'rounded', 'text-text')

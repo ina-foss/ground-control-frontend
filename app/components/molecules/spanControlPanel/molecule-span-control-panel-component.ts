@@ -11,18 +11,6 @@ import {useI18n} from "#i18n"
 import type { Span, SpanType } from '~/types/span';
 import { isSpan, resolveSpanTypeTag } from '~/utils/span'
 
-const findOptionDataById = (
-    entries: { data: PluginAutocompleteValueDto[]; id: number }[],
-    id: number
-) => entries.find(entry => entry.id === id)?.data ?? []
-
-type TypeOption = { label: string; ext_id: string }
-
-const findTypeOwnerOption = (options: TypeOption[], type: TypeOption) =>
-    options.find(
-        option => option.label === type.label && option.ext_id === type.ext_id
-    )
-
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
   components: {MoleculeDialogConfirm, AtomDialogFilterGroup, AtomSpanForm, AtomSpanTag,draggable,AtomSpanPopover},
@@ -42,7 +30,6 @@ export default defineComponent({
     const isMulti = computed(
         () => getStepSettings.value?.mode === SpanMode.MULTI
     )
-
 
     const { t } = useI18n()
 
@@ -74,6 +61,7 @@ export default defineComponent({
       openReadMenu,
       isSpanManagementMenuOpen,
       getContextMenuAvailableOptions,
+      getSpanTypeDetails
     } = useSpanService()
 
 
@@ -519,126 +507,6 @@ export default defineComponent({
       isSpanManagementMenuOpen.value = false
     }
 
-
-    function getSpanTypeDetails(span: Span) {
-      const parentPlugin =
-          span.type === 'segment'
-              ? pluginList.value.find(
-                  plugin =>
-                      plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT &&
-                      readPluginValues(plugin) === 'research_base_item'
-              )
-              : pluginList.value.find(
-                  plugin => plugin.id === mainPluginId.value
-              )
-
-      if (!parentPlugin) {
-        return []
-      }
-
-      const parentKey = readPluginValues(parentPlugin)
-
-      const spanPlugins = span.plugins as unknown as
-          | Record<string, unknown>
-          | undefined
-
-      const rawTypes = spanPlugins?.[parentKey]
-      const optionOrder =
-          getAllPluginOptionList.find(
-              pluginOptions => pluginOptions.id === parentPlugin.id
-          )?.data ?? []
-
-      const selectedTypes = Array.isArray(rawTypes)
-          ? [...rawTypes].sort((typeA, typeB) => {
-            const indexA = optionOrder.findIndex(
-                option => option.ext_id === typeA.ext_id
-            )
-            const indexB = optionOrder.findIndex(
-                option => option.ext_id === typeB.ext_id
-            )
-
-            if (indexA === -1) return 1
-            if (indexB === -1) return -1
-
-            return indexA - indexB
-          })
-          : []
-
-      return selectedTypes.map(type => {
-
-        const ownerZone =
-            span.type === 'segment'
-                ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-                : DisplayZone.SPAN_MODAL_LEFT
-
-        let typeOwnerOption
-
-        const typeOwnerPlugin = pluginList.value.find(plugin => {
-          if (plugin.display_zone !== ownerZone) {
-            return false
-          }
-
-          const pluginKey = readPluginValues(plugin)
-
-          if (spanPlugins?.[pluginKey] === undefined) {
-            return false
-          }
-
-          const pluginOptions = findOptionDataById(getAllPluginOptionList, plugin.id)
-
-          typeOwnerOption = findTypeOwnerOption(pluginOptions, type)
-
-          return Boolean(typeOwnerOption)
-        })
-
-        const commentChildName =
-            typeOwnerPlugin?.available_plugins?.[type.ext_id]
-
-        const commentChildPlugin =
-            typeOwnerPlugin?.children?.find(
-                child => child.name === commentChildName
-            )
-            ?? pluginList.value.find(
-                plugin => plugin.name === commentChildName
-            )
-
-        const commentKey = commentChildPlugin
-            ? readPluginValues(commentChildPlugin)
-            : undefined
-
-        const rawComment = commentKey
-            ? spanPlugins?.[commentKey]
-            : undefined
-
-        const comment =
-            typeof rawComment === 'string'
-                ? rawComment.trim()
-                : ''
-
-        const colorPluginId =
-            typeOwnerPlugin?.id ?? parentPlugin.id
-
-        const colorPluginValue =
-            typeOwnerOption ?? type
-
-        const color = createSpanColorPalette(
-            colorPluginId,
-            [colorPluginValue],
-            1
-        )
-
-        return {
-          type,
-          typeLabel: type.label || '',
-          tagLabel: resolveSpanTypeTag(type.label, type.tag_label),
-          color,
-          colorPluginId,
-          colorPluginValue,
-          comment,
-          commentKey
-        }
-      })
-    }
 
     const contextMenuAssignedTypes = computed(() => {
       if (!isMulti.value || spanMenuSelected.value === undefined) {

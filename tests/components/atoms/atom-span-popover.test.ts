@@ -1,9 +1,10 @@
 import {expect, describe, it, vi, beforeEach, afterEach }  from 'vitest'
 import AtomSpanPopover  from '~/components/atoms/transcriptionSpan/AtomSpanPopover.vue'
-import { mountSuspended } from "@nuxt/test-utils/runtime";
+import { mountSuspended, mockNuxtImport } from "@nuxt/test-utils/runtime";
 import type { VueWrapper } from '@vue/test-utils';
 import { Popover } from 'primevue'
 import { ref, computed, nextTick } from 'vue';
+import { resolveSpanTypeTag } from '~/utils/span'
 
 // Word nodes of the main span (id 1), the enclosed span (id 2) is drawn on the first one only
 // (see isSpanContainingSpans: a `bg<id>` present in some but not all nodes means enclosed)
@@ -43,8 +44,18 @@ const createSpanColorPalette = vi.fn(() => '#ff0000')
 // span sent by the anchor click
 let shownSpan = mockedSpan
 
-vi.mock('~/composables/useSpanService', () => ({
-  default: () => {
+// mock the getSpanTypeDetails function
+const getSpanTypeDetails = vi.fn((span) =>
+  (span?.plugins?.[mainPluginIndex.value] ?? []).map(type => ({
+    type,
+    typeLabel: type.label,
+    tagLabel: resolveSpanTypeTag(type.label, type.tag_label),
+    color: createSpanColorPalette()
+  }))
+)
+
+mockNuxtImport('useSpanService', () => {
+  return ()=>{
     // spanArray is indexed by span id
     const spanArray = ref([{ id: 0, label: 'None', plugins: [] }, mockedSpan, mockedEnclosedSpan])
     return {
@@ -53,10 +64,11 @@ vi.mock('~/composables/useSpanService', () => ({
       mainPluginId: ref(1),
       spanArray,
       spanOnlyArray: computed(() => spanArray.value.slice(1)),
-      extractTextFromSpanNodes: vi.fn(() => 'span text')
+      extractTextFromSpanNodes: vi.fn(() => 'span text'),
+      getSpanTypeDetails
     }
   }
-}))
+})
 
 async function mountPopover(props = {}) {
   const wrapper = await mountSuspended(AtomSpanPopover,{
@@ -144,14 +156,14 @@ describe('AtomSpanPopover in simpleDisplay',()=>{
     expect(document.body.querySelector('.span-types-popover')).toBeNull()
   })
 
-  it('should use the default color when the palette has none', async ()=>{
-    createSpanColorPalette.mockReturnValueOnce(undefined)
+  it('should display the color of each span type', async ()=>{
+    createSpanColorPalette.mockReturnValueOnce('#00ff00')
 
     anchor.dispatchEvent(new MouseEvent('click'))
     await nextTick()
 
     const colors = document.body.querySelectorAll<HTMLElement>('.span-types-popover .h-4.w-4')
-    expect(colors[0].style.backgroundColor).toBe('#cbd5e1')
+    expect(colors[0].style.backgroundColor).toBe('#00ff00')
     expect(colors[1].style.backgroundColor).toBe('#ff0000')
   })
 

@@ -6,8 +6,8 @@ import MoleculeSpanControlPanel  from '~/components/molecules/spanControlPanel/M
 import AtomSpanTag from '~/components/molecules/spanControlPanel/AtomSpanTag.vue'
 import { MultiSelect, Select } from 'primevue'
 import { createI18n } from 'vue-i18n'
-import { nextTick, ref, computed, defineComponent } from 'vue'
-import { DisplayZone, SpanMode } from '~/api/generate'
+import { nextTick, ref, computed, reactive, defineComponent } from 'vue'
+import { DisplayZone, SpanMode, TypePlugin } from '~/api/generate'
 import type useSpanServiceFactory from '~/composables/useSpanService'
 
 const mock =vi.fn()
@@ -18,17 +18,14 @@ const i18n = createI18n({
 
 vi.mock('~/stores/plugins', async () => {
   return {
-    usePluginStore: () => ({
+    // reactive like a real pinia store: refs are unwrapped on direct access and kept by storeToRefs
+    usePluginStore: () => reactive({
       // State properties (what storeToRefs extracts)
       pluginList: ref(configMock),
       pluginOptionsList: ref(pluginItemsMock),
 
       getPluginList: computed(() => configMock),
-      get getAllPluginOptionList() {
-        return pluginItemsMock
-
-        },
-
+      getAllPluginOptionList: computed(() => pluginItemsMock),
     })
   }
 })
@@ -63,13 +60,14 @@ const configMock = [
   {
     id: 4,
     name: 'plugin-4',
+    type: TypePlugin.LISTITEMS,
     display_zone: DisplayZone.SPAN_MODAL_LEFT,
     available_plugins: {
       a: 'comment-a',
       '2': 'comment-b',
     },
     children: [],
-    display_config: { is_verifiable: false },
+    display_config: { is_verifiable: false, main_plugin: true },
   },
   {
     id: 2,
@@ -508,7 +506,8 @@ describe('Span rendering form-state preservation', () => {
           id: 100,
           label: 'Existing span',
           nodes: [],
-          plugins: [],
+          // applySpan colors the span from its first type
+          plugins: { 'plugin-4': pendingTypes },
           deletedItems: 7,
           verified: false,
           tcin: 0,
