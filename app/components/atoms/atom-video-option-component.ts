@@ -24,7 +24,7 @@ export default defineComponent({
     );
 
     const previousOptions = videoOptionPM.get()?.items
-    if(previousOptions) options.value = previousOptions
+    if(previousOptions) Object.assign(options.value, previousOptions)
 
     return{
       options,

@@ -1,7 +1,7 @@
 /**
  * Utility functions for time formatting
  */
-import {floor,padStart,padEnd} from 'lodash'
+import {floor,padStart} from 'lodash'
 
 export function formatTime(ms: number, majorLabel = false) {
     const totalSeconds = Math.floor(ms / 1000);
@@ -56,16 +56,14 @@ export function timestampToUnix(timeArg: number | string, isMillisecond = false)
     else time = timeArg // if the time is a float
 
     time = time + getTcOffset()
-    const optionalTime: Array<number> = []
     const timeInSecond = isMillisecond ? time / 1000 : time
-    const hour: number = floor(timeInSecond / 3600)
-    const minute: number = floor((timeInSecond % 3600) / 60)
-    const second: number = floor(timeInSecond % 60)
-    optionalTime.push(hour)
-    optionalTime.push(minute)
-    optionalTime.push(second)
-    const milli: number = floor(timeInSecond % 1, 2)
-    return `${optionalTime.map((el) => padStart(el.toString(), 2, '0')).filter((el, index) => el != '00' || index != 0).join(':')}.${padEnd(milli.toString().split('.')[1], 3, '0')}`
+    const totalMs = Math.round(timeInSecond * 1000)
+    const hour: number = floor(totalMs / 3600000)
+    const minute: number = floor((totalMs % 3600000) / 60000)
+    const second: number = floor((totalMs % 60000) / 1000)
+    const milli: number = totalMs % 1000
+    // Always render hh:mm:ss.ms so the format never changes depending on the duration.
+    return `${[hour, minute, second].map((el) => padStart(el.toString(), 2, '0')).join(':')}.${padStart(milli.toString(), 3, '0')}`
 }
 
 /**
