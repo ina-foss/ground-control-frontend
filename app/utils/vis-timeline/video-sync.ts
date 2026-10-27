@@ -2,8 +2,8 @@
  * Video and timeline synchronization
  */
 
-import AmaliaPlayerService from '~/services/amalia-player-service.js';
-import { formatTimeDetailed, formatDate } from '../utils';
+import type AmaliaPlayerService from '~/services/amalia-player-service.js';
+import { formatTimeDetailed } from '../utils';
 import type {Timeline, TimelineEventPropertiesResult} from "vis-timeline/standalone"
 
 // player time updates are coarse: margin used to tell "reached the end" from "seeked away"
@@ -23,6 +23,12 @@ export class VideoSync {
   private playbackRange: PlaybackRange | null = null
   private readonly onTimeUpdateBound = () => this.onTimeUpdate()
   private readonly onTimelineClickBound = (props: TimelineEventPropertiesResult) => this.onTimelineClick(props)
+  private readonly onTimelineTimeChangedBound = (props: { id: string | number; time: Date }) => {
+  if (props.id !== this.playheadId) return
+
+  this.playbackRange = null
+  this.video.updateCurrentTc(props.time.getTime() / 1000)
+}
 
 
     constructor(_,timeline, elements : VideoElements,video: AmaliaPlayerService) {
@@ -44,12 +50,14 @@ export class VideoSync {
         // this.video.addEventListener('loadedmetadata', () => this.onMetadataLoaded());
 
         this.timeline.on('mouseDown', this.onTimelineClickBound);
+        this.timeline.on('timechanged', this.onTimelineTimeChangedBound);
 
     }
 
     destroy() {
         this.eventEmitter?.removeListener?.('ina.player.TIME_CHANGE', this.onTimeUpdateBound)
         this.timeline?.off('mouseDown', this.onTimelineClickBound)
+        this.timeline?.off('timechanged', this.onTimelineTimeChangedBound)
         try { this.timeline?.removeCustomTime(this.playheadId) } catch { /* already gone */ }
     }
 
@@ -101,7 +109,7 @@ export class VideoSync {
         if(!props.item){
           this.playbackRange = null
           this.timeline.setCustomTime(props.time, this.playheadId);
-          this.video.updateCurrentTc(formatDate(props.time))
+          this.video.updateCurrentTc(props.time.getTime() / 1000)
         }
     }
 

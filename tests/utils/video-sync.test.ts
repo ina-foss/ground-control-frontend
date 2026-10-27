@@ -21,7 +21,9 @@ describe('VideoSync.playRange', () => {
     addCustomTime: vi.fn(),
     setCustomTimeTitle: vi.fn(),
     setCustomTime: vi.fn(),
-    on: (_: string, cb: typeof onTimelineMouseDown) => { onTimelineMouseDown = cb },
+    on: (event: string, cb: typeof onTimelineMouseDown) => {
+      if (event === 'mouseDown') onTimelineMouseDown = cb
+    },
   }
   const at = (seconds: number) => { currentS = seconds; emitTimeChange() }
 
