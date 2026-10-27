@@ -127,21 +127,23 @@ const paginatorSize = ref(8)
 const rowsPerPageOptions = [8, 16, 32]
 const { t,locale } = useI18n()
 
-const {data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=> await fetchProjects(first.value, paginatorSize.value, searchQuery.value, {
+// On renomme error pour eviter un conflit avec @nuxt/test-utils/runtime
+const {data,refresh, status, error: projectError} = await useAsyncData('projects-summary',async ()=>
+await fetchProjects(first.value, paginatorSize.value, searchQuery.value, {
   sort_order: currentSort.value.sort_order,
 }),{server:false})
-
-// Reset to the first page when the sort changes, then refetch with the new order.
-watch(selectedSort, () => {
-  first.value = 0
-  refresh()
-})
 
 // Debounce the backend search so typing does not fire a request per keystroke.
 const runSearch = _.debounce(() => {
   first.value = 0
   refresh()
 }, 400)
+
+// Reset to the first page when the sort changes, then refetch with the new order.
+watch(selectedSort, () => {
+  first.value = 0
+  refresh()
+})
 
 const onSearchInput = () => runSearch()
 // Paginator navigation / rows-per-page change. PrimeVue resets `first` to 0 when

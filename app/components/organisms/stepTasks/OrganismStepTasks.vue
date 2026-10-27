@@ -13,7 +13,6 @@
     </Message>
 
     <DataTable
-      v-model:filters="filters"
       filter-display="row"
       :loading="loading"
       :global-filter-fields="['name']"
@@ -72,12 +71,11 @@
             </p>
           </div>
         </template>
-        <template #filter="{ filterModel, filterCallback }">
+        <template #filter>
           <InputText
-            v-model="filterModel.value"
+            v-model="nameSearch"
             type="text"
             placeholder="Rechercher par titre ..."
-            @input="filterCallback()"
           />
         </template>
       </Column>
@@ -93,13 +91,12 @@
         <template #body="slotProps">
           <p>{{ slotProps.data.id }}</p>
         </template>
-        <template #filter="{ filterModel, filterCallback }">
+        <template #filter>
           <InputText
-            v-model="filterModel.value"
+            v-model="idSearch"
             type="text"
             inputmode="numeric"
             placeholder="Rechercher par ID ..."
-            @input="filterCallback()"
           />
         </template>
       </Column>
@@ -130,9 +127,9 @@
             }}
           </Tag>
         </template>
-        <template #filter="{ filterModel, filterCallback }">
+        <template #filter>
           <Dropdown
-            v-model="filterModel.value"
+            v-model="statusSearch"
             :options="statusOptions"
             :empty-message="'Aucune option disponible'"
             option-label="label"
@@ -140,7 +137,6 @@
             placeholder="Toutes"
             show-clear
             class="w-full"
-            @change="filterCallback()"
           />
         </template>
       </Column>
@@ -224,9 +220,9 @@
             @update:model-value="(value) => onExpirationDateChange(value, data)"
           />
         </template>
-        <template #filter="{ filterModel, filterCallback }">
+        <template #filter>
           <Dropdown
-            v-model="filterModel.value"
+            v-model="expirationSearch"
             :options="[
               { label: 'Expirée', value: 'expired' },
               { label: 'Non expirée', value: 'active' },
@@ -236,7 +232,6 @@
             option-value="value"
             show-clear
             class="w-full"
-            @change="filterCallback()"
           />
         </template>
       </Column>
@@ -474,8 +469,6 @@
 </template>
 
 <script setup lang="ts">
-import { FilterMatchMode, FilterService } from "@primevue/core/api";
-import type { DataTableFilterMeta } from "primevue/datatable";
 import { useI18n } from "#imports";
 import {
   Task,
@@ -502,15 +495,6 @@ const toast = useToast();
 const { userEmail } = useAuth();
 const { $application } = useService();
 const { $handleApiError } = useNuxtApp();
-
-// Expiration filter used by the row filter of the "Fin" column
-FilterService.register("expirationFilter", (value, filter) => {
-  if (!filter) return true;
-  const today = new Date();
-  if (filter === "active") return !value || new Date(value) >= today;
-  if (filter === "expired") return value && new Date(value) < today;
-  return true;
-});
 
 // ─── Roles ──────────────────────────────────────────────────────────────
 const roleDeleteTask = computed(() =>
@@ -549,23 +533,17 @@ const error = ref<unknown>(null);
 const hoveredTaskId = ref<number | null>(null);
 
 // ─── Row filters (single source of truth, drive the server query) ─────────
-// They are still bound to the PrimeVue filter row so the UI is unchanged; the
-// DataTable's client-side filtering stays a harmless no-op because the server
-// already returns the same rows (name uses ILIKE == CONTAINS, status/expiration
-// use the same semantics).
-const filters = ref<DataTableFilterMeta>({
-  global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  name: { value: null, matchMode: FilterMatchMode.CONTAINS },
-  id: { value: null, matchMode: FilterMatchMode.EQUALS },
-  expiration_date: { value: null, matchMode: "expirationFilter" },
-  status: { value: null, matchMode: FilterMatchMode.EQUALS },
-});
+// Every filter input is sent to the server query and does not filter the page locally.
+const nameSearch = ref<string | null>(null);
+const idSearch = ref<string | null>(null);
+const statusSearch = ref<Status | null>(null);
+const expirationSearch = ref<ExpirationFilter | null>(null);
 
 function buildQuery(skip: number, limit: number) {
-  const search = (filters.value.name?.value ?? "").toString().trim();
-  const status = filters.value.status?.value ?? undefined;
-  const expiration = filters.value.expiration_date?.value ?? undefined;
-  const id = (filters.value.id?.value ?? "").toString().trim();
+  const search = (nameSearch.value ?? "").toString().trim();
+  const status = statusSearch.value ?? undefined;
+  const expiration = expirationSearch.value ?? undefined;
+  const id = (idSearch.value ?? "").toString().trim();
   const taskId = id && !Number.isNaN(Number(id)) ? Number(id) : undefined;
   return {
     skip,
@@ -573,7 +551,7 @@ function buildQuery(skip: number, limit: number) {
     ...(search
       ? {
           search,
-          search_mode: SearchMode.FUZZY,
+          search_mode: SearchMode.EXACT,
           search_fields: [TaskSearchField.NAME],
         }
       : {}),
@@ -662,32 +640,32 @@ function onPage(event: { first: number; rows: number }) {
 
 // Clear every task filter and refetch the first page.
 function clearFilters() {
-  if (filters.value.name) filters.value.name.value = null;
-  if (filters.value.id) filters.value.id.value = null;
-  if (filters.value.status) filters.value.status.value = null;
-  if (filters.value.expiration_date) filters.value.expiration_date.value = null;
+  nameSearch.value = null;
+  idSearch.value = null;
+  statusSearch.value = null;
+  expirationSearch.value = null;
   applyFilters();
 }
 
 // True when at least one task filter is active (drives the reset button color).
 const hasActiveFilters = computed(() =>
   Boolean(
-    filters.value.name?.value ||
-      filters.value.id?.value ||
-      filters.value.status?.value ||
-      filters.value.expiration_date?.value,
+    nameSearch.value ||
+      idSearch.value ||
+      statusSearch.value ||
+      expirationSearch.value,
   ),
 );
 
 // Status & expiration change -> refetch immediately.
 watch(
-  () => [filters.value.status?.value, filters.value.expiration_date?.value],
+  () => [statusSearch.value, expirationSearch.value],
   applyFilters,
 );
 
 // Name & ID search -> debounce so we don't fire a request on every keystroke.
 watch(
-  () => [filters.value.name?.value, filters.value.id?.value],
+  () => [nameSearch.value, idSearch.value],
   () => {
     if (searchTimer) clearTimeout(searchTimer);
     searchTimer = setTimeout(applyFilters, 350);
@@ -794,7 +772,7 @@ const activateAllTasks = async (activate = true) => {
     query: buildQuery(0, total.value || 100000),
   })) as TaskListPerStep[];
 
-  const selectedTaskStatus = filters.value?.status?.value ?? null;
+  const selectedTaskStatus = statusSearch.value;
   const tasksToUpdate = selectedTaskStatus
     ? all.filter((task) => task.status === selectedTaskStatus)
     : activate

@@ -4,7 +4,7 @@ import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
 import { DataTable, Tag, Select, Button} from 'primevue';
 import MoleculeFormTask from '~/components/molecules/MoleculeFormTask.vue';
-import { Task } from '~/api/generate';
+import { Task, TaskSearchField } from '~/api/generate';
 
 
 const mockedProjectView = ref({
@@ -408,7 +408,7 @@ describe('Project detail view',()=>{
     expect(wrapper.findAllComponents(MoleculeFormTask).length).toBe(1)
   })
 
-  it('should filter the expanded table on title', async ()=>{
+  it('should search the expanded table by title through the query', async ()=>{
     //Expand the 1st step DataTable
     await wrapper.find('[class="p-datatable-row-toggle-button"]').trigger('click')
     await flushPromises() // wait for the per-step tasks fetch to resolve
@@ -417,10 +417,22 @@ describe('Project detail view',()=>{
     // Filter task by title 'test'
     await wrapper.find('input[placeholder="Rechercher par titre ..."]').setValue('test')
 
-    // chekc if the filter works
+    // The input searches through the server query. The mock returns the same
+    // rows for every query, so the client should keep displaying all of them.
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    await flushPromises()
+
     expect(wrapper.findAllComponents(DataTable)[1].text()).toContain('test')
     expect(wrapper.findAllComponents(DataTable)[1].text()).toContain('test audio')
-    expect(wrapper.findAllComponents(DataTable)[1].text()).not.toContain('tache video')
+    expect(wrapper.findAllComponents(DataTable)[1].text()).toContain('tache video')
+    expect(Task.readStepTasksStepStepIdTasksGet).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({
+          search: 'test',
+          search_fields: [TaskSearchField.NAME],
+        }),
+      }),
+    )
 
   })
 
