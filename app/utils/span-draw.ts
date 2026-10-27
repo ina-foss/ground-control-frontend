@@ -92,8 +92,8 @@ export function isSpanContainingSpans(span: Span,): number[] {
   return enclosedSpanIds
 }
 
-function handleSpanUnderline(span:Span,colors: string[],subWrapper, nodeIndex){
-    subWrapper = document.createElement(`sub${span.id}`)
+function handleSpanUnderline(span:Span,colors: string[], nodeIndex){
+    const subWrapper = document.createElement(`sub${span.id}`)
     subWrapper.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full', 'bg-clip-content')
     if(colors.length > 1) {
       // save span to trigger underline draw later
@@ -137,7 +137,7 @@ export function styleNode(
 
     let subWrapper : HTMLDivElement | null = null
 
-    if(style.underline) subWrapper = handleSpanUnderline(span, underlineColors,subWrapper, nodeIndex)
+    if(style.underline) subWrapper = handleSpanUnderline(span, underlineColors, nodeIndex)
 
     // add context menu listener to the word element
     element.addEventListener('contextmenu', (event)=>{
