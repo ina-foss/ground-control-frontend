@@ -93,6 +93,11 @@
     },
     "refresh":{
       "invalidProjectNumber": "newNumber should be a valid number"
+    },
+    "toast":{
+      "title": "An error occurred!",
+      "copy": "Copy error",
+      "copied": "Copied!"
     }
   },
   "segmentation": {
@@ -111,6 +116,7 @@
     },
     "editBorders":{
       "errors":{
+        "errorTitle": "Can't proceed action",
         "removeAllNodesError": "To delete a span, right click on it and hit 'delete'.",
         "wrongDirectionError": "To extend a span in one direction, drag the nearest border and not the opposite one."
       }
@@ -211,7 +217,8 @@
     "no": "No",
     "yes": "Yes",
     "success": "Success",
-    "error": "Error"
+    "error": "Error",
+    "close": "Close"
   },
   "actions": {
     "abandon": "Abandon and quit",

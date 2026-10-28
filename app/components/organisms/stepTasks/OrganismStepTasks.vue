@@ -373,7 +373,7 @@
             class="flex justify-center w-full"
           >
             <InputSwitch
-              :key="data.id"
+              :key="`${data.id}-${switchResetKey}`"
               :model-value="
                 data.status !== Status.DRAFT &&
                 data.status !== Status.SKIPPED
@@ -531,6 +531,9 @@ const tasks = ref<TaskListPerStep[]>([]);
 const loading = ref(false);
 const error = ref<unknown>(null);
 const hoveredTaskId = ref<number | null>(null);
+// Bumped when a status toggle fails: InputSwitch flips its internal state on click
+// and only resyncs when model-value changes, so we remount it to restore the real status.
+const switchResetKey = ref(0);
 
 // ─── Row filters (single source of truth, drive the server query) ─────────
 // Every filter input is sent to the server query and does not filter the page locally.
@@ -760,6 +763,7 @@ const activateTasks = async (task: TaskListPerStep) => {
     loadStatusOptions();
   } catch (err) {
     console.error("Error activating task:", err);
+    switchResetKey.value++;
     $handleApiError(err);
   }
 };
