@@ -186,7 +186,8 @@ function styleHeadNode(element: HTMLDivElement,  color:string, borderColor: stri
 
   const spanId = span.id
   const tag = document.createElement('tag')
-  const tag_label = (isMulti ? resolveSpanTypeTag( plugins.sort((a,b)=>a.id-b.id)?.[0]?.label,plugins?.[0]?.tag_label) : plugins?.[0]?.label) ?? "Span"
+  // Dans le cas du multi on force l'utilisation du tag (config ou généré), sinon on priorise un tag_label de la config, puis en fallback le label entier.
+  const tag_label = (isMulti ? resolveSpanTypeTag( plugins.sort((a,b)=>a.id-b.id)?.[0]?.label,plugins?.[0]?.tag_label) : ( plugins?.[0]?.tag_label ? plugins?.[0]?.tag_label : plugins?.[0]?.label ) ) ?? "Span"
   tag.innerText = tag_label || plugins?.map(spanPlugin=>spanPlugin.label).join(', ') || ''
   // position, display and vertical padding are variant specific, see `SPAN_STYLE`
   tag.classList.add( 'px-2','h-[18px]', 'font-bold', 'items-center',  'cursor-pointer',  'truncate' , 'w-max','max-w-[80px]','border-2', 'rounded', 'text-text')
