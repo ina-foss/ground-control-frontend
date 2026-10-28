@@ -175,4 +175,43 @@ describe('role-administration.vue', () => {
       expect.objectContaining({ severity: 'error' }),
     )
   })
+
+  // IAGC-993: `role.description` is an i18n translation key resolved by the
+  // front-end, never raw display text.
+  it('falls back to the role name when the description has no matching translation', () => {
+    // The shared `i18n` instance has no messages loaded, so 'Administrator'
+    // never resolves — the raw value must not leak to the user.
+    expect(wrapper.text()).toContain('admin-role')
+    expect(wrapper.text()).not.toContain('Administrator')
+  })
+
+  it('renders the translated text when the description key exists in the catalog', async () => {
+    const i18nWithCatalog = createI18n({
+      legacy: false,
+      locale: 'fr',
+      messages: {
+        fr: {
+          roles: {
+            project: { admin: { description: 'Permet administrer les projets' } },
+          },
+        },
+      },
+    })
+    mockRoles.value = [
+      {
+        id: 1,
+        name: 'admin-role',
+        description: 'roles.project.admin.description',
+        created_at: null,
+        updated_at: null,
+      },
+    ]
+
+    const translatedWrapper = await mountSuspended(RoleAdministration, {
+      global: { plugins: [i18nWithCatalog], stubs: { teleport: true } },
+    })
+
+    expect(translatedWrapper.text()).toContain('Permet administrer les projets')
+    expect(translatedWrapper.text()).not.toContain('roles.project.admin.description')
+  })
 })

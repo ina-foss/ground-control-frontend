@@ -1573,10 +1573,15 @@ export class Management {
      * The `/management/metrics` endpoint exposes telemetry metrics that can be consumed
      * by Prometheus or other monitoring systems for observability purposes.
      *
+     * When the `Accept` header asks for `application/openmetrics-text` (Prometheus
+     * scrapes do), the OpenMetrics format is served: it is the only one carrying
+     * the exemplars (TraceID) that link the latency metrics to Tempo.
+     * Otherwise the Prometheus plain text format is served.
+     *
      * Logs errors in case of unexpected issues while generating metrics.
      *
      * Returns:
-     * PlainTextResponse: The Prometheus-compliant telemetry metrics in plain text format.
+     * Response: The telemetry metrics.
      */
     public static getHealthMetricsManagementMetricsGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetHealthMetricsManagementMetricsGetData, unknown, DefaultT>) {
         return (options.client ?? client).get<TComposable, unknown | DefaultT, GetHealthMetricsManagementMetricsGetError, DefaultT>({

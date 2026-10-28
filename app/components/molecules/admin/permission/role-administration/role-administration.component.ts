@@ -15,7 +15,7 @@ export default defineComponent({
   components: {
   },
   setup() {
-    const { t } = useI18n();
+    const { t, te } = useI18n();
     const toast = useToast();
     const roleDialogVisible = ref(false);
     const deleteRoleDialogVisible = ref(false);
@@ -78,6 +78,19 @@ export default defineComponent({
       }
       return map;
     });
+
+    // `role.description` is an i18n translation key resolved by the
+    // front-end (the back-end never serves display text, see IAGC-993).
+    // A key missing from the catalog falls back to the role's name instead
+    // of leaking the raw technical key to the user.
+    const describeRole = (role: RoleResponse): string | null => {
+      if (!role.description) return null;
+      if (te(role.description)) return t(role.description);
+      console.warn(
+        `[roles] Missing i18n translation for key "${role.description}"`,
+      );
+      return role.name;
+    };
 
     const openCreateRoleDialog = () => {
       isEditMode.value = false;
@@ -197,6 +210,7 @@ export default defineComponent({
       roleToDelete,
       roleForm,
       pageSize,
+      describeRole,
       openCreateRoleDialog,
       openEditRoleDialog,
       openDeleteRoleDialog,

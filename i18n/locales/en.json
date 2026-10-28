@@ -587,6 +587,7 @@
       "namePlaceholder": "Enter role name",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Enter a description for this role",
+      "descriptionHint": "Optional: provide a translation key (e.g. roles.project.admin.description) so the description is translated in the UI.",
       "addNewUser": "Add user",
       "noTaskId": "No ID",
       "columns": {
@@ -608,5 +609,185 @@
         "id": "ID"
       }
       }
+  },
+  "roles": {
+    "project": {
+      "admin": {
+        "description": "Allows full administration of projects (all permissions)."
+      },
+      "create": {
+        "description": "Allows creating a project."
+      },
+      "read_all": {
+        "description": "Allows listing all projects."
+      },
+      "read": {
+        "description": "Allows viewing a project's details."
+      },
+      "delete": {
+        "description": "Allows deleting a project."
+      },
+      "update": {
+        "description": "Allows updating a project."
+      },
+      "finish": {
+        "description": "Allows marking a project as finished."
+      },
+      "archive": {
+        "description": "Allows archiving a project."
+      },
+      "unarchive": {
+        "description": "Allows unarchiving a project."
+      }
+    },
+    "annotation": {
+      "create": {
+        "description": "Allows creating an annotation."
+      },
+      "get_annotations_by_id": {
+        "description": "Allows retrieving annotations by their ID."
+      },
+      "update_annotation_result": {
+        "description": "Allows updating an annotation's result."
+      },
+      "finish_annotation": {
+        "description": "Allows marking an annotation as finished."
+      },
+      "review": {
+        "description": "Allows reviewing another user's annotations."
+      }
+    },
+    "media": {
+      "read": {
+        "description": "Allows viewing a media item."
+      },
+      "create": {
+        "description": "Allows creating a media item."
+      },
+      "update": {
+        "description": "Allows updating a media item's data."
+      },
+      "delete": {
+        "description": "Allows deleting a media item."
+      },
+      "read_all": {
+        "description": "Allows listing all media items."
+      }
+    },
+    "plugin": {
+      "search_plugins": {
+        "description": "Allows searching for plugins."
+      },
+      "read_all": {
+        "description": "Allows listing all plugins."
+      },
+      "create": {
+        "description": "Allows creating a plugin."
+      },
+      "delete": {
+        "description": "Allows deleting a plugin."
+      },
+      "update": {
+        "description": "Allows updating a plugin."
+      },
+      "read": {
+        "description": "Allows viewing a plugin's details."
+      }
+    },
+    "resource": {
+      "get_transcription": {
+        "description": "Allows retrieving a transcription."
+      }
+    },
+    "step": {
+      "read": {
+        "description": "Allows viewing a step."
+      },
+      "create": {
+        "description": "Allows creating a step."
+      },
+      "update": {
+        "description": "Allows updating a step's data."
+      },
+      "delete": {
+        "description": "Allows deleting a step."
+      },
+      "read_all": {
+        "description": "Allows listing all steps."
+      }
+    },
+    "tag": {
+      "read": {
+        "description": "Allows viewing a tag."
+      },
+      "update": {
+        "description": "Allows updating a tag."
+      },
+      "delete": {
+        "description": "Allows deleting a tag."
+      },
+      "read_all": {
+        "description": "Allows listing all tags."
+      }
+    },
+    "taskComment": {
+      "read_task_comment": {
+        "description": "Allows viewing a task comment."
+      },
+      "read_task_comments_by_task_id": {
+        "description": "Allows listing a given task's comments."
+      },
+      "create_task_comment": {
+        "description": "Allows creating a task comment."
+      },
+      "update_task_comment": {
+        "description": "Allows updating a task comment."
+      },
+      "delete_task_comment": {
+        "description": "Allows deleting a task comment."
+      },
+      "read_task_comments": {
+        "description": "Allows listing all task comments."
+      }
+    },
+    "task": {
+      "read": {
+        "description": "Allows viewing a task."
+      },
+      "create": {
+        "description": "Allows creating a task."
+      },
+      "task_inject": {
+        "description": "Allows injecting tasks into a project."
+      },
+      "update": {
+        "description": "Allows updating a task's data."
+      },
+      "delete": {
+        "description": "Allows deleting a task."
+      },
+      "activate": {
+        "description": "Allows activating a task."
+      },
+      "update_expiration_date": {
+        "description": "Allows updating a task's expiration date."
+      }
+    },
+    "user": {
+      "read_all": {
+        "description": "Allows listing all users."
+      },
+      "create": {
+        "description": "Allows creating a user."
+      },
+      "get_user_by_email": {
+        "description": "Allows looking up a user by email address."
+      }
+    },
+    "access-control": {
+      "manage": {
+        "description": "Allows managing the application's roles and access rights."
+      }
+    }
   }
 }

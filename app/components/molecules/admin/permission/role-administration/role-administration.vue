@@ -56,8 +56,8 @@
           :header="$t('admin.roles.columns.description')"
         >
           <template #body="slotProps">
-            <span v-if="slotProps.data.description">
-              {{ slotProps.data.description }}
+            <span v-if="describeRole(slotProps.data)">
+              {{ describeRole(slotProps.data) }}
             </span>
             <span
               v-else
@@ -158,9 +158,12 @@
           id="role-description"
           v-model="roleForm.description"
           :placeholder="$t('admin.roles.descriptionPlaceholder')"
-          rows="4"
+          rows="2"
           data-testid="input-role-description"
         />
+        <p class="text-sm text-gray-400">
+          {{ $t("admin.roles.descriptionHint") }}
+        </p>
       </div>
     </div>
 

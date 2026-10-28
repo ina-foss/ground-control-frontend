@@ -587,6 +587,7 @@
       "namePlaceholder": "Entrez le nom du rôle",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Entrez une description pour ce rôle",
+      "descriptionHint": "Optionnel : indiquez une clé de traduction (ex. roles.project.admin.description) pour que la description soit traduite dans l'interface.",
       "addNewUser": "Ajouter un utilisateur",
       "noTaskId": "Aucun ID",
       "columns": {
@@ -606,6 +607,186 @@
         "taskId": "ID tâche",
         "published": "Validé",
         "id": "ID"
+      }
+    }
+  },
+  "roles": {
+    "project": {
+      "admin": {
+        "description": "Permet d'administrer entièrement les projets (tous les droits)."
+      },
+      "create": {
+        "description": "Permet de créer un projet."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste de tous les projets."
+      },
+      "read": {
+        "description": "Permet de consulter le détail d'un projet."
+      },
+      "delete": {
+        "description": "Permet de supprimer un projet."
+      },
+      "update": {
+        "description": "Permet de modifier un projet."
+      },
+      "finish": {
+        "description": "Permet de marquer un projet comme terminé."
+      },
+      "archive": {
+        "description": "Permet d'archiver un projet."
+      },
+      "unarchive": {
+        "description": "Permet de désarchiver un projet."
+      }
+    },
+    "annotation": {
+      "create": {
+        "description": "Permet de créer une annotation."
+      },
+      "get_annotations_by_id": {
+        "description": "Permet de consulter des annotations à partir de leur identifiant."
+      },
+      "update_annotation_result": {
+        "description": "Permet de modifier le résultat d'une annotation."
+      },
+      "finish_annotation": {
+        "description": "Permet de marquer une annotation comme terminée."
+      },
+      "review": {
+        "description": "Permet de consulter et revoir les annotations d'un autre utilisateur."
+      }
+    },
+    "media": {
+      "read": {
+        "description": "Permet de consulter un média."
+      },
+      "create": {
+        "description": "Permet d'ajouter un média."
+      },
+      "update": {
+        "description": "Permet de modifier les données d'un média."
+      },
+      "delete": {
+        "description": "Permet de supprimer un média."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des médias."
+      }
+    },
+    "plugin": {
+      "search_plugins": {
+        "description": "Permet de rechercher des plugins."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des plugins."
+      },
+      "create": {
+        "description": "Permet de créer un plugin."
+      },
+      "delete": {
+        "description": "Permet de supprimer un plugin."
+      },
+      "update": {
+        "description": "Permet de modifier un plugin."
+      },
+      "read": {
+        "description": "Permet de consulter le détail d'un plugin."
+      }
+    },
+    "resource": {
+      "get_transcription": {
+        "description": "Permet de récupérer une transcription."
+      }
+    },
+    "step": {
+      "read": {
+        "description": "Permet de consulter une étape."
+      },
+      "create": {
+        "description": "Permet de créer une étape."
+      },
+      "update": {
+        "description": "Permet de modifier les données d'une étape."
+      },
+      "delete": {
+        "description": "Permet de supprimer une étape."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des étapes."
+      }
+    },
+    "tag": {
+      "read": {
+        "description": "Permet de consulter un tag."
+      },
+      "update": {
+        "description": "Permet de modifier un tag."
+      },
+      "delete": {
+        "description": "Permet de supprimer un tag."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des tags."
+      }
+    },
+    "taskComment": {
+      "read_task_comment": {
+        "description": "Permet de consulter un commentaire de tâche."
+      },
+      "read_task_comments_by_task_id": {
+        "description": "Permet de consulter les commentaires d'une tâche donnée."
+      },
+      "create_task_comment": {
+        "description": "Permet de créer un commentaire sur une tâche."
+      },
+      "update_task_comment": {
+        "description": "Permet de modifier un commentaire de tâche."
+      },
+      "delete_task_comment": {
+        "description": "Permet de supprimer un commentaire de tâche."
+      },
+      "read_task_comments": {
+        "description": "Permet de consulter tous les commentaires de tâches."
+      }
+    },
+    "task": {
+      "read": {
+        "description": "Permet de consulter une tâche."
+      },
+      "create": {
+        "description": "Permet de créer une tâche."
+      },
+      "task_inject": {
+        "description": "Permet d'injecter des tâches dans un projet."
+      },
+      "update": {
+        "description": "Permet de modifier les données d'une tâche."
+      },
+      "delete": {
+        "description": "Permet de supprimer une tâche."
+      },
+      "activate": {
+        "description": "Permet d'activer une tâche."
+      },
+      "update_expiration_date": {
+        "description": "Permet de modifier la date d'expiration d'une tâche."
+      }
+    },
+    "user": {
+      "read_all": {
+        "description": "Permet de consulter la liste des utilisateurs."
+      },
+      "create": {
+        "description": "Permet de créer un utilisateur."
+      },
+      "get_user_by_email": {
+        "description": "Permet de retrouver un utilisateur à partir de son adresse e-mail."
+      }
+    },
+    "access-control": {
+      "manage": {
+        "description": "Permet de gérer les rôles et les droits d'accès de l'application."
       }
     }
   }
