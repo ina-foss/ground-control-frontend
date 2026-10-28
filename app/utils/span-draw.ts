@@ -18,7 +18,7 @@ const SPAN_STYLE = {
   new: {
     bg:   ['h-[25px]', 'top-[-5px]', 'z-[-2]'],
     bgEnd:['mr-4'],
-    bgEndWidth: 'calc(100% + 2px)',
+    bgEndWidth: 'calc(100% + 1px)',
     tag:  ['absolute', 'py-1', 'top-[-23px]', 'h-[18px]','text-[10px]',],
     word: ['z-0'],
     colors: { background: '#EDEDED', border: '#A6A6A6' },
@@ -40,6 +40,7 @@ let overlapPassScheduled = false
 const pendingUnderlines = new Map<Span, string[]>()
 // Horizontal room left between two underline segments
 const UNDERLINE_GAP = 8
+const UNDERLINE_PADDING = 5
 
 /**
   * @brief Tell whether `span` is strictly enclosed in one of the spans of `spanArray`
@@ -94,12 +95,8 @@ export function isSpanContainingSpans(span: Span,): number[] {
 
 function handleSpanUnderline(span:Span,colors: string[], nodeIndex){
     const subWrapper = document.createElement(`sub${span.id}`)
-    subWrapper.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full', 'bg-clip-content')
-    if(colors.length > 1) {
-      // save span to trigger underline draw later
-      if(nodeIndex == span.nodes.length-1) scheduleUnderlineSplit(span, colors)
-    }
-    else subWrapper.style.backgroundColor = colors[0]
+    subWrapper.classList.add('absolute','h-[3px]','top-[22px]','left-0', 'w-full', 'max-w-full','bg-clip-border', 'px-2', 'inline-block' )
+    if(nodeIndex == span.nodes.length-1) scheduleUnderlineSplit(span, colors)
   return subWrapper
   }
 
@@ -413,10 +410,18 @@ function styleHeadNode(element: HTMLDivElement,  color:string, borderColor: stri
     // Building a linear gradient that alternate between plugin colors and transparent gaps, then applying it to each node with a horizontal offset
     for (const { colors, subs, widths } of measures) {
       const total = widths.reduce((sum, width) => sum + width, 0)
-      const segment = (total - UNDERLINE_GAP * (colors.length - 1)) / colors.length
+
+      // for smaller underlines, use smallers values for gap and padding => better visibility of multi-typing
+      const maximum_padding = total / (colors.length - 1) < 50 ? 2 : UNDERLINE_PADDING
+      const maximum_gap = total / (colors.length - 1) < 50 ? 4 : UNDERLINE_GAP
+
+      const segment = ( (total - maximum_gap  * (colors.length - 1) - (2 * maximum_padding)) / colors.length )
       const stops = colors.map((color, index) => {
-        const start = index * (segment + UNDERLINE_GAP)
-        return `${color} ${start}px ${start + segment}px, transparent ${start + segment}px ${start + segment + UNDERLINE_GAP}px`
+        const start = index * (segment + maximum_gap)
+        let resultString = ''
+        if (index == 0 ) resultString = `transparent ${start}px ${start + maximum_padding}px, `
+        resultString = resultString + `${color} ${start + maximum_padding }px ${start + segment + maximum_padding}px, transparent ${start + segment + maximum_padding }px ${start + segment + maximum_gap + maximum_padding}px`
+        return  resultString
       })
       const gradient = `linear-gradient(to right, ${stops.join(', ')})`
 
