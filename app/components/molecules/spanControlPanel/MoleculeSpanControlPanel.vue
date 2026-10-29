@@ -47,13 +47,13 @@
                           @min-[380px]/span-header:ml-auto"
                       >
                       <span-link-filter v-if="isForResearch" class="flex items-center gap-2" @click.stop>
-                        <span>Assignation</span>
+                        <span>{{ t('spanControlPanel.linkFilter.title') }}</span>
                         <Select
                           v-model="spanLinkFilter"
-                          placeholder="Tous"
+                          :placeholder="t('spanControlPanel.linkFilter.none')"
                           :show-clear="true"
                           option-label="label"
-                          :options="[{label:'Aucun',value:'unlinked'},{label:'Groupe',value:'linked'}]"
+                          :options="spanLinkFilterOptions"
                         />
                       </span-link-filter>
                       <span-filter v-if="mainPluginId && hasVerifiablePlugin" class="flex items-center gap-2 pr-3" @click.stop>
@@ -71,7 +71,7 @@
                        <MultiSelect
                           v-if="isMulti"
                           v-model="spanFilter"
-                          placeholder="Tous"
+                          :placeholder="t('spanControlPanel.all')"
                           :options="visiblePluginTypes"
                           option-label="label"
                           data-key="id"
@@ -126,7 +126,7 @@
                         <Select
                           v-else
                           v-model="spanFilter"
-                          placeholder="Tous"
+                          :placeholder="t('spanControlPanel.all')"
                           :show-clear="true"
                           :options="visiblePluginTypes"
                           option-label="label"
@@ -617,12 +617,12 @@
                     <b class="text-xl">Liste des groupes</b>
                     <group-filtergroup-filter-wrapper class="flex items-center gap-xl ml-auto pr-3">
                       <group-filled-filter class="flex items-center gap-sm" @click.stop>
-                        <span>Rôle</span>
+                        <span>{{ t('spanControlPanel.roleFilter.title') }}</span>
                         <Select
                             v-model="groupFilledFilter"
-                            placeholder="Tous"
+                            :placeholder="t('spanControlPanel.all')"
                             :show-clear="true"
-                            :options="[{label:'Complet',value:'filled'},{label:'Incomplet',value:'unfilled'}]"
+                            :options="groupFilledFilterOptions"
                             option-label="label"
                         />
                       </group-filled-filter>
@@ -630,9 +630,9 @@
                         {{ capitalize(mainGroupPluginName) }}
                         <Select
                             v-model="groupFilter"
-                            placeholder="Tous"
+                            :placeholder="t('spanControlPanel.all')"
                             :show-clear="true"
-                            :options="pluginOptionsList?.find(p=>p.id==mainGroupPluginId)?.data"
+                            :options="groupFilterOptions"
                             option-label="label"
                         />
                       </group-filter>

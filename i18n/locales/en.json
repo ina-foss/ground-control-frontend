@@ -212,7 +212,18 @@
     "untitledGroupErrorMessage": "This group contains an error, which doesn't impact annotation.",
     "emptyGroupMessage": "An error as occured, this group cannot be used.",
     "showDetails": "Show details",
-    "hideDetails": "Hide details"
+    "hideDetails": "Hide details",
+    "all": "All",
+    "linkFilter": {
+      "title": "Assignment",
+      "none": "None",
+      "group": "Group"
+    },
+    "roleFilter": {
+      "title": "Role",
+      "complet": "Complete",
+      "incomplet": "Incomplete"
+    }
   },
   "common":{
     "no": "No",

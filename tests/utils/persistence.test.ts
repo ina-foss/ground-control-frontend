@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, vi, it, beforeEach, expect, afterEach } from 'vitest'
 import {PersistenceManager} from '../../app/utils/persistence'
 import { escapeRegExp, rest } from 'lodash'

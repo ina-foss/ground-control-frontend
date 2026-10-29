@@ -212,7 +212,18 @@
     "untitledGroupErrorMessage": "Ce groupe contient une erreur, mais reste sans impact pour annoter.",
     "emptyGroupMessage": "Une erreur a été détectée, ce groupe n’est plus utilisable.",
     "showDetails": "Voir les détails",
-    "hideDetails": "Masquer les détails"
+    "hideDetails": "Masquer les détails",
+    "all": "Tous",
+    "linkFilter": {
+      "title": "Assignation",
+      "none": "Aucun",
+      "group": "Groupe"
+    },
+    "roleFilter": {
+      "title": "Rôle",
+      "complet": "Complet",
+      "incomplet": "Incomplet"
+    }
   },
   "common":{
     "no": "Non",

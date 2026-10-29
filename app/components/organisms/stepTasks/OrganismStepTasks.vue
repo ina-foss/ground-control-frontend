@@ -487,7 +487,7 @@ defineEmits<{
   (e: "instruction", event: Event, task: TaskListPerStep): void;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const status_map = useStatusMap();
 const route = useRoute();
 const localePath = useLocalePath();
@@ -692,7 +692,8 @@ async function loadStatusOptions() {
       query: { skip: 0, limit: 100000 },
     })) as TaskListPerStep[];
     const presentStatuses = new Set((all ?? []).map((task) => task.status));
-    statusOptions.value = status_map.filter((s) => presentStatuses.has(s.value));
+    statusOptions.value = status_map.filter((s) => presentStatuses.has(s.value))
+      .sort((a, b) => a.label.localeCompare(b.label, locale.value, { sensitivity: "base" }));
   } catch (err) {
     console.error("❌ Error loading status options:", err);
   }

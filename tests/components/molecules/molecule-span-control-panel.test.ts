@@ -268,11 +268,13 @@ describe('MoleculeSpanControlPanel', ()=>{
   it('should filter the spans if they are in a span group or not', async ()=>{
     await  wrapper.findAllComponents(Select)[0].trigger('click')
     const options = wrapper.findAll('.p-select-list-container li')
+    const optionIndex = (value: string) =>
+      wrapper.vm.spanLinkFilterOptions.findIndex((o: { value: string }) => o.value === value)
 
     expect(wrapper.vm.visibleSpanOnlyArray.length).toBe(2)
 
     // ---- TEST THE UNLINKED VALUE ----
-    await options[0].trigger('mousedown')
+    await options[optionIndex('unlinked')].trigger('mousedown')
 
     // check whether spanLinkFilter or spanLinkFilter.value depending on the vitest unwrapping
     expect(wrapper.vm.spanLinkFilter.value.value ?? wrapper.vm.spanLinkFilter.value).toEqual('unlinked')
@@ -297,7 +299,7 @@ describe('MoleculeSpanControlPanel', ()=>{
 
     // ---- TEST THE LINKED VALUE ----
     await  wrapper.findAllComponents(Select)[0].trigger('click')
-    await options[1].trigger('mousedown')
+    await options[optionIndex('linked')].trigger('mousedown')
 
     expect(wrapper.vm.spanLinkFilter.value).toEqual('linked')
 

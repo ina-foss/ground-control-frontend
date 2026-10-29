@@ -31,7 +31,7 @@ export default defineComponent({
         () => getStepSettings.value?.mode === SpanMode.MULTI
     )
 
-    const { t } = useI18n()
+    const { t, locale } = useI18n()
 
 
     const {
@@ -67,7 +67,7 @@ export default defineComponent({
 
     const availableContexteMenuOptions = computed(() => getContextMenuAvailableOptions(isAnnotationEditable, true))
 
-    const { pluginList } = storeToRefs(usePluginStore())
+    const { pluginList, getAllPluginOptionList: allPluginOptionList } = storeToRefs(usePluginStore())
     const { getPluginList, getAllPluginOptionList } = usePluginStore()
     const handleSegmentClick  = inject('handleSegmentClick')
 
@@ -84,6 +84,11 @@ export default defineComponent({
     >(null)
     const groupFilter = ref()
     const spanLinkFilter = ref()
+    const spanLinkFilterOptions = computed(() =>
+        [{label:'none',value:'unlinked'},{label:'group',value:'linked'}]
+        .map((x) => ({ label: t(`spanControlPanel.linkFilter.${x.label}`), value:x.value }))
+        .sort((a, b) => a.label.localeCompare(b.label, locale.value, { sensitivity: 'base' }))
+    )
     const spanFormRef = ref<InstanceType<typeof AtomSpanForm> | null>(null)
     const spanTypesPopover = ref()
     const hoveredSpan = ref<Span | null>(null)
@@ -113,6 +118,11 @@ export default defineComponent({
     })
 
     const groupFilledFilter = ref()
+    const groupFilledFilterOptions = computed(() =>
+        [{label:'complet',value:'filled'},{label:'incomplet',value:'unfilled'}]
+        .map((x) => ({ label: t(`spanControlPanel.roleFilter.${x.label}`), value:x.value }))
+        .sort((a, b) => a.label.localeCompare(b.label, locale.value, { sensitivity: 'base' }))
+    )
 
     const layout = ref('grid')
 
@@ -153,6 +163,10 @@ export default defineComponent({
           )
     })
 
+    const groupFilterOptions = computed(() =>
+        [...(allPluginOptionList.value?.find(p => p.id == mainGroupPluginId.value)?.data ?? [])]
+        .sort((a, b) => (a.label ?? '').localeCompare(b.label ?? '', locale.value, { sensitivity: 'base' }))
+    )
     const mainGroupPluginIndex = computed(()=> readPluginValues(pluginList.value.find(p=>p.id == mainGroupPluginId.value)))
     const groupIsSelected = computed(()=> newFocus?.value != null && !spanArray?.value[newFocus?.value]?.tcin)
 
@@ -253,7 +267,8 @@ export default defineComponent({
             .filter(matchesVerificationFilter)
     );
     const visiblePluginTypes = computed(() => {
-      const options = _.uniqWith(spanOnlyArray.value.flatMap(span => span.plugins?.[mainPluginIndex.value] ?? []),_.isEqual);
+      const options = _.uniqWith(spanOnlyArray.value.flatMap(span => span.plugins?.[mainPluginIndex.value] ?? []),_.isEqual)
+          .sort((a, b) => a.label.localeCompare(b.label, locale.value, { sensitivity: 'base' }));
       return options;
     })
 
@@ -902,6 +917,7 @@ export default defineComponent({
       mainPluginName,
       groupFilter,
       mainGroupPluginId,
+      groupFilterOptions,
       mainGroupPluginName,
       mainGroupPluginIndex,
       unlinkSpan,
@@ -909,12 +925,14 @@ export default defineComponent({
       layout,
       spanNone,
       spanLinkFilter,
+      spanLinkFilterOptions,
       switchGroupLayout,
       groupLayoutSytle,
       createdPluginOptionsList,
       unauthorizedSpanDropped,
       authorizedGroupList,
       groupFilledFilter,
+      groupFilledFilterOptions,
       blocks,
       contextControlPanelMenuOptions,
       spanControlPanelMenu,
