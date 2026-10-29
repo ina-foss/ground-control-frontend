@@ -52,7 +52,8 @@
     "switchToDark": "Passer en mode sombre",
     "refreshToken": "Rafraîchir le token",
     "logout": "Déconnexion",
-    "version": "Version"
+    "version": "Version",
+    "devVersion": "Version dev"
   },
   "project": {
     "title": "Projets",

@@ -10,6 +10,13 @@
         <NuxtLink class="self-center text-title text-3xl font-black p-6 pr-2" :to="localePath('/dashboard')">Ground Control</NuxtLink>
       </div>
       <AtomIcon class="self-center" />
+      <span
+        v-if="config?.version === 'develop'"
+        class="self-center ml-4 flex items-center gap-2 px-3 py-1 rounded-lg bg-[#B3DDF4] text-[#1E1E1E] text-sm font-medium"
+      >
+        <span class="pi pi-code text-xs" />
+        {{ t('menu.devVersion') }}
+      </span>
     </div>
     <div class="flex justify-end items-center">
       <div class="mr-4">
@@ -37,12 +44,14 @@ import AtomIcon from '../atoms/AtomIcon.vue';
 import AtomAvatarHeader from '../atoms/AtomAvatarHeader.vue';
 import MoleculeFormProject from './MoleculeFormProject.vue';
 import {useI18n} from "#imports";
+import {getApplicationConfiguration} from "~/services/dynamic-configuration-service.js";
 const dialogVisible = ref(false);
 const { $application } = useService();
 const { t } = useI18n()
 const localePath = useLocalePath()
 const roleCreateProject = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_CREATE));
 const route = useRoute()
+const config = getApplicationConfiguration()
 
 const isDashboard = computed(() =>
   typeof route.name === 'string' &&
