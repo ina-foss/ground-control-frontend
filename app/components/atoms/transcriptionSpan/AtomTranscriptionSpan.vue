@@ -1,6 +1,12 @@
 <template>
   <transcription-container class="flex flex-col gap-2 w-full min-w-0">
-    <div data-ignore-selection class="flex justify-between">
+    <div data-ignore-selection class="flex justify-between"
+      @mouseup="$emit('selection', {
+        event: $event,
+        type: 'title' as SpanType,
+        segmentIndex
+      })"
+    >
       <div class="flex gap-3">
         <Tag
           v-if="options.timecode_bloc && local.type != 'global-summary'"
@@ -27,11 +33,6 @@
             @dragover="addSpanPrewiev"
             @showPopover.capture="atomSpanPopover?.showSpanPopover"
             @hidePopover.capture="atomSpanPopover?.hideSpanPopover"
-            @mouseup="$emit('selection', {
-              event: $event,
-              type: 'title' as SpanType,
-              segmentIndex
-            })"
             @click="$emit('handleWordClick', {
               tcin: word.tcin,
               event: $event,
@@ -72,7 +73,13 @@
         />
       </div>
     </div>
-    <span-transcription-wrapper :class="{'bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2': true, ' gap-y-10 py-10': spanUi == SpanUi.NEW }">
+    <span-transcription-wrapper :class="{'bg-white dark:bg-surface-900 rounded-md scroll-m-12 flex flex-wrap gap-y-6 w-full max-w-full min-w-0 border-l-inherit py-6 px-2': true, ' gap-y-10 py-10': spanUi == SpanUi.NEW }"
+        @mouseup="$emit('selection', {
+              event: $event,
+              type: 'content' as SpanType,
+              segmentIndex
+            })"
+    >
         <AtomSpanPopover v-if="spanUi == SpanUi.NEW && spanMode == SpanMode.MULTI  " ref="atomSpanPopover" :simple-display="false"/>
        <div
         v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
@@ -87,11 +94,6 @@
         @dragover="addSpanPrewiev"
         @showPopover.capture="atomSpanPopover?.showSpanPopover"
         @hidePopover.capture="atomSpanPopover?.hideSpanPopover"
-        @mouseup="$emit('selection', {
-              event: $event,
-              type: 'content' as SpanType,
-              segmentIndex
-            })"
         @click="$emit('handleWordClick',{tcin: word.tcin, event: $event, tcout:word.tcout})">
         {{ word.data.text[0] }}
       </div>
