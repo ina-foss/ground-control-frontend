@@ -28,16 +28,17 @@ export default defineComponent({
     const pluginComponent = ref()
     const {pluginValues,affectPluginValues, initPluginValues} = useSpanService()
 
-    let cancelCallback : undefined | (() => void)
+    let closeCallback : undefined | (() => void)
 
-    function open(segment : Segment, {cancel} : {cancel?: () => void} ){
+    function open(segment : Segment, {closeFunction} : {closeFunction?: () => void} ){
       isOpen.value = true
-      cancelCallback = cancel
+      closeCallback = closeFunction
       currentSegment.value = segment
       affectPluginValues(segment.plugins)
     }
 
     function handleConfirmationButton(){
+      if(closeCallback) closeCallback = undefined
       showErrorMessage.value = pluginComponent.value.checkPluginValues()
       if(!showErrorMessage.value || Object.values(showErrorMessage.value).every(v=>v) ){
         isOpen.value =false
@@ -58,16 +59,11 @@ export default defineComponent({
     })
 
     function onCancel()  {
-      if(cancelCallback) cancelCallback()
-      isOpen.value = false
-    }
-
-    function onCancel()  {
-      if(cancelCallback) cancelCallback()
       isOpen.value = false
     }
 
     function onClose(){
+      if(closeCallback) closeCallback()
       showErrorMessage.value = false
       initPluginValues(pluginList.value)
     }

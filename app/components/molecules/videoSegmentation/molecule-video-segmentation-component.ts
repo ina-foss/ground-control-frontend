@@ -168,10 +168,10 @@ export default defineComponent({
 
     }
 
-    function openSegmentForm(segment: Segment, cancel?: () => void) {
+    function openSegmentForm(segment: Segment, closeFunction?: () => void) {
       const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
       currentGroupPlugins.value = pluginsToShow?.length ? pluginsToShow : undefined
-      segmentForm.value.open(toMs(segment),{cancel})
+      segmentForm.value.open(toMs(segment),{closeFunction})
     }
 
     function hasOnlyOneEdgeHasBeenMoved(item: Segment){
