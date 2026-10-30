@@ -1,5 +1,6 @@
 import _ from 'lodash'
 import { TypePlugin, DisplayZone, PluginConfigType } from '~/api/generate'
+import { useAvailableZonesMap } from '~/helpers/availableZonesPlugin'
 
 export default defineComponent({
   name: 'MoleculePluginJsonEditor',
@@ -12,6 +13,10 @@ export default defineComponent({
     depth: {
       type: Number,
       default: 0
+    },
+    annotationType: {
+      type: String,
+      default: ''
     }
   },
 
@@ -29,7 +34,7 @@ export default defineComponent({
         type: TypePlugin.LISTITEMS,
         data_categories: '',
         data_property: '',
-        display_zone: DisplayZone.SPAN_MODAL_LEFT,
+        display_zone: DisplayZone.SPAN_WORD,
         enable_search: false,
         available_plugins: null,
         config_data: {
@@ -78,12 +83,13 @@ export default defineComponent({
       { label: 'Timeline', value: TypePlugin.TIMELINEROW}
     ]
 
-    const displayZoneOptions = [
-      { label: 'Modal span gauche', value: DisplayZone.SPAN_MODAL_LEFT },
-      { label: 'Modal span droite', value: DisplayZone.SPAN_MODAL_RIGHT },
-      { label: 'Modal groupe', value: DisplayZone.GROUP_MODAL },
-      { label: 'Bloc', value: DisplayZone.BLOC }
-    ]
+    const displayZoneOptions = computed(() => {
+      const zoneMap = useAvailableZonesMap()
+      const zones = props.annotationType
+        ? (zoneMap[props.annotationType] ?? [])
+        : []
+      return zones.map((zone) => ({ label: zone , value: zone }))
+    })
 
     const configTypeOptions = [
       { label: 'Données statiques', value: PluginConfigType.PLUGIN_STATIC_DATA },

@@ -52,12 +52,12 @@
           v-model:error-message="showErrorMessage"
           v-model:label="defaultLabel"
            :pendingVerifiedStatus="pendingVerifiedStatus"
-            :zone="
+            :zones="
             isGroup
-              ? DisplayZone.GROUP_MODAL
+              ? [DisplayZone.GROUP_MODAL, DisplayZone.SPAN_GROUP]
               : segmentModal
-                ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-                : DisplayZone.SPAN_MODAL_LEFT
+                ? [DisplayZone.SPAN_MODAL_LEFT_SEGMENT, DisplayZone.SEGMENT]
+                : [DisplayZone.SPAN_MODAL_LEFT, DisplayZone.SPAN_WORD]
           "
           :textSpan="textSpan" :currentSpan="currentSpan"  :isAnnotationEditable="isAnnotationEditable" />
 

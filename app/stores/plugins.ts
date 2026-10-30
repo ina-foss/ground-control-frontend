@@ -1,5 +1,5 @@
 import type { PluginWithIdDto, PluginAutocompleteValueDto } from "~/api/generate"
-import { Plugin, DisplayZone  } from "~/api/generate"
+import { Plugin, DisplayZone } from "~/api/generate"
 import AtomPluginAutocomplete from '~/components/atoms/plugin/pluginAutocomplete/AtomPluginAutocomplete.vue'
 import AtomPluginLabel from '~/components/atoms/plugin/pluginLabel/AtomPluginLabel.vue'
 import AtomPluginItemslist from "~/components/atoms/plugin/pluginItemsList/AtomPluginItemslist.vue"
@@ -9,6 +9,7 @@ import AtomPluginInputLabel from "~/components/atoms/plugin/pluginInputLabel/Ato
 import AtomPluginSuggestionList
   from "~/components/atoms/plugin/pluginSuggestionList/AtomPluginSuggestionList.vue";
 import {AtomPluginEntityListInput, AtomPluginMultiSelectOptions} from "#components";
+import { useAvailableZonesMap } from "~/helpers/availableZonesPlugin"
 
 export const usePluginStore = defineStore('plugin',{
   state: () =>{
@@ -33,23 +34,8 @@ export const usePluginStore = defineStore('plugin',{
     * fetch all the plugins associated to the step id and the type of annotation screen
     **/
     async updatePluginList(step_id: number,annotation_type: string){
-
-      let availableZones: DisplayZone[]
-
-      switch(annotation_type){
-        case  'segmentation' :
-        case  'auto-summary' :
-          availableZones = [DisplayZone.BLOC]
-          break;
-        case 'span':
-          availableZones = [DisplayZone.SPAN_MODAL_LEFT,DisplayZone.SPAN_MODAL_RIGHT,DisplayZone.GROUP_MODAL,DisplayZone.SPAN_MODAL_LEFT_SEGMENT]
-        break;
-        case  'video-segmentation' :
-          availableZones = [DisplayZone.SPAN_MODAL_LEFT,DisplayZone.BLOC,DisplayZone.SPAN_MODAL_RIGHT]
-          break;
-        default:
-          availableZones = []
-      }
+      const annotationZoneMap = useAvailableZonesMap();  
+      const availableZones = annotationZoneMap[annotation_type] ?? [];
 
       if(!availableZones.length) return
       const response = Plugin.readAllPluginsPluginsStepStepIdDisplayGet({path:{step_id} ,query: {zone: availableZones}})

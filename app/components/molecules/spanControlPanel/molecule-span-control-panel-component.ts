@@ -9,7 +9,7 @@ import MoleculeDialogConfirm from "~/components/molecules/moleculeDialogConfirm/
 import AtomSpanPopover from '~/components/atoms/transcriptionSpan/AtomSpanPopover.vue';
 import {useI18n} from "#i18n"
 import type { Span, SpanType } from '~/types/span';
-import { isSpan, resolveSpanTypeTag } from '~/utils/span'
+import { GROUP_DISPLAY_ZONES, isSpan, resolveSpanTypeTag, SEGMENT_DISPLAY_ZONES } from '~/utils/span'
 
 export default defineComponent({
   name:"MoleculeSpanControlPanel",
@@ -138,7 +138,7 @@ export default defineComponent({
       spanControlPanelMenu.value.show(event)
     }
     const mainGroupPluginId = computed(()=>{
-      return pluginList.value.find(plugin=>plugin.display_zone==DisplayZone.GROUP_MODAL)?.id
+      return pluginList.value.find(plugin=>GROUP_DISPLAY_ZONES.includes(plugin.display_zone))?.id
     })
 
     const hasPanelsBelow = computed(() => {
@@ -562,11 +562,11 @@ export default defineComponent({
 
     function findSpanTypeParent(
       span: Span,
-      zone: DisplayZone,
+      zones: DisplayZone[],
     ): PluginWithIdDto | undefined {
       return span.type === 'segment'
         ? pluginList.value.find(plugin =>
-            plugin.display_zone === zone &&
+            zones.includes(plugin.display_zone) &&
             readPluginValues(plugin) === 'research_base_item'
           )
         : pluginList.value.find(plugin => plugin.id === mainPluginId.value)
@@ -611,7 +611,7 @@ export default defineComponent({
 
     function cleanupInactiveChildValues(
       values: Record<string, unknown>,
-      zone: DisplayZone,
+      zones: DisplayZone[],
     ): void {
       const childIds = new Set(
         pluginList.value.flatMap(plugin =>
@@ -620,7 +620,7 @@ export default defineComponent({
       )
 
       const parents = pluginList.value.filter(plugin =>
-        plugin.display_zone === zone && !childIds.has(plugin.id)
+        zones.includes(plugin.display_zone) && !childIds.has(plugin.id)
       )
 
       const mappedKeys = new Set<string>()
@@ -658,11 +658,11 @@ export default defineComponent({
       const span = spanArray.value[spanId]
       if (!isSpan(span)) return
 
-      const zone = span.type === 'segment'
-        ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-        : DisplayZone.SPAN_MODAL_LEFT
+      const zones = span.type === 'segment'
+        ? SEGMENT_DISPLAY_ZONES
+        : [DisplayZone.SPAN_MODAL_LEFT]
 
-      const parent = findSpanTypeParent(span, zone)
+      const parent = findSpanTypeParent(span, zones)
 
       if (!parent) return
 
@@ -679,7 +679,7 @@ export default defineComponent({
 
       assigned.splice(index, 1)
 
-      cleanupInactiveChildValues(values, zone)
+      cleanupInactiveChildValues(values, zones)
 
         span.plugins = values as unknown as typeof span.plugins
         spanArray.value[spanId] = span

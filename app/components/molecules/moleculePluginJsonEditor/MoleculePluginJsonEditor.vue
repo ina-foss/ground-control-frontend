@@ -224,6 +224,7 @@
                       <MoleculePluginJsonEditor
                         v-model="form.children[idx]"
                         :depth="depth + 1"
+                        :annotation-type="annotationType"
                       />
                       <div class="flex justify-end mt-3">
                         <Button

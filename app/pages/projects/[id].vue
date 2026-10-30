@@ -280,6 +280,7 @@ style="color: #0B7698 !important;
       v-if="selectedStepId && showDialogConfig"
       v-model:visible="showDialogConfig"
       :step-id="selectedStepId"
+      :annotation-type="data?.steps?.find((step) => step.id === selectedStepId)?.annotation_type ?? ''"
       :plugin-id="editingPluginId"
       :initial-json="editingPluginInitialJson"
       :title="editingPluginId ? t('plugin.edit.title') : t('task.addconfig')"

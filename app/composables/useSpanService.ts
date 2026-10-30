@@ -1,9 +1,10 @@
 import _ from 'lodash'
-import {TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction, SpanUi, type SpanSettings } from '~/api/generate'
+import {DisplayZone, TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto, SpanAction, SpanUi, type SpanSettings } from '~/api/generate'
 import { useOptions } from '~/stores/annotation-options'
 import { usePluginStore } from "~/stores/plugins";
 import { computeColorByLabel, useI18n } from '#imports'
 import { getColorWithOpacity } from "~/utils/color";
+import { GROUP_DISPLAY_ZONES, SEGMENT_DISPLAY_ZONES } from "~/utils/span";
 import type { Span, SpanGroup } from '~/types/span'
 
 export type PluginAutocompleteValueWithMetadata = PluginAutocompleteValueDTO & {
@@ -159,7 +160,7 @@ function createSpanService() {
   })
 
   const mainGroupPluginId = computed(() => {
-    return pluginList.value?.find(plugin => plugin.display_zone == 'group_modal')?.id || undefined
+    return pluginList.value?.find(plugin => GROUP_DISPLAY_ZONES.includes(plugin.display_zone))?.id || undefined
   })
 
   const mainPluginIndex = computed(() => {
@@ -233,7 +234,7 @@ function createSpanService() {
   })
 
   const isForResearch = computed(() => {
-    return !!(pluginList?.value?.find(plugin => plugin.display_zone === "group_modal")?.id)
+    return !!(pluginList?.value?.find(plugin => GROUP_DISPLAY_ZONES.includes(plugin.display_zone))?.id)
   })
 
   // ----- Functions -----
@@ -259,7 +260,7 @@ function createSpanService() {
         span.type === 'segment'
             ? pluginList.value.find(
                 plugin =>
-                    plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT &&
+                    SEGMENT_DISPLAY_ZONES.includes(plugin.display_zone) &&
                     readPluginValues(plugin) === 'research_base_item'
             )
             : pluginList.value.find(
@@ -301,16 +302,16 @@ function createSpanService() {
     //for each type in the span
     return selectedTypes.map(type => {
 
-      const ownerZone =
+      const ownerZones =
           span.type === 'segment'
-              ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-              : DisplayZone.SPAN_MODAL_LEFT
+              ? SEGMENT_DISPLAY_ZONES
+              : [DisplayZone.SPAN_MODAL_LEFT]
 
       let typeOwnerOption
 
       // find the plugin that holds this value
       const typeOwnerPlugin = pluginList.value.find(plugin => {
-        if (plugin.display_zone !== ownerZone) {
+        if (!ownerZones.includes(plugin.display_zone)) {
           return false
         }
 

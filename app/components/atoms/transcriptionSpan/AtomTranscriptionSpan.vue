@@ -109,7 +109,7 @@ import { Plugin, useService } from '#imports';
 import AtomSpanForm from '~/components/atoms/spanForm/AtomSpanForm.vue'
 import { SpanUi } from '~/api/generate';
 import type { SpanType } from '~/types/span';
-import { resolveSpanTypeTag } from '~/utils/span'
+import { resolveSpanTypeTag, SEGMENT_DISPLAY_ZONES } from '~/utils/span'
 import AtomSpanPopover from './AtomSpanPopover.vue';
 
 const { local, playerTime, isEvaluatedSpan, segmentIndex, spanUi } = defineProps({
@@ -154,10 +154,10 @@ const researchBaseItemPlugin = computed(() =>
   getPluginList.value.find(
     plugin =>
       readPluginValues(plugin) === 'research_base_item'
-      && plugin.display_zone === DisplayZone.SPAN_MODAL_LEFT_SEGMENT
+      && SEGMENT_DISPLAY_ZONES.includes(plugin.display_zone)
   )
 )
-const hasSegmentPlugin = getPluginList.value.filter(plugin=>plugin.display_zone==DisplayZone.SPAN_MODAL_LEFT_SEGMENT).length > 0
+const hasSegmentPlugin = getPluginList.value.filter(plugin=>SEGMENT_DISPLAY_ZONES.includes(plugin.display_zone)).length > 0
 
 /**
   * Reccurssive function to find all the nodes between the new wished position of a span border `startNode` and the old position of the same border

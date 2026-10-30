@@ -17,6 +17,10 @@ export default defineComponent({
       type: Number,
       required: true
     },
+    annotationType: {
+      type: String,
+      default: ''
+    },
     title: {
       type: String,
       default: ''

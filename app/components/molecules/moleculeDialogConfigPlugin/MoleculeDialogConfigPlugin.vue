@@ -173,7 +173,7 @@
               <div class="flex-1 min-h-0 border border-gray-200 dark:border-surface-700 rounded-md overflow-hidden bg-white dark:bg-surface-900">
                 <ScrollPanel style="height: 100%; width: 100%">
                   <div class="p-3">
-                    <MoleculePluginJsonEditor v-model="editorJson" />
+                    <MoleculePluginJsonEditor v-model="editorJson" :annotation-type="annotationType" />
                   </div>
                 </ScrollPanel>
               </div>

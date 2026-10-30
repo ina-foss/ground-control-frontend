@@ -24,14 +24,15 @@ export default defineComponent({
   components: {AtomVerifyToggle},
   emits: ['update:errorMessage', 'update:label'],
   props:{
-    zone:{
-      type: String as PropType<DisplayZone>,
-      required: false
-    },
     plugins: {
       type: Object as PropType<Array<PluginWithIdDto>>,
       default : [] ,
       required: false
+    },
+    zones:{
+      type: Array as PropType<DisplayZone[]>,
+      required: true,
+      default: () => [],
     },
     label: {
       type: String,
@@ -59,7 +60,7 @@ export default defineComponent({
     const {getPluginList} = storeToRefs(usePluginStore())
     const labelTitle = ref()
     const {textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
-    const {zone,plugins} = toRefs(props)
+    const {plugins} = toRefs(props)
 
     const { getStepSettings } = storeToRefs(useRefreshStore())
 
@@ -84,7 +85,7 @@ export default defineComponent({
      * otherwise, the `zone` props will be used to filter among all the plugins of the current step
       **/
     const pluginListRead = computed(()=>{
-      const visibleList : Array<PluginWithIdDto>  =  plugins.value?.length ? plugins.value : tidiedPluginList.value[zone.value]
+      const visibleList : Array<PluginWithIdDto>  =  plugins.value?.length ? plugins.value : zonePlugins.value
       return visibleList?.sort((a,b)=> {
         if( a?.display_config?.order == null && b?.display_config?.order == null ) return 0
         if(a?.display_config?.order == null) return 1
@@ -115,6 +116,12 @@ export default defineComponent({
        filteredPlugins = listPlugin.filter(plugin => !childIds.has(plugin.id));
       return Object.groupBy( filteredPlugins,({display_zone})=>display_zone)
     })
+
+    // Plugins des zones demandées (une display_zone par plugin => pas de doublon
+    // entre zones). Concatène dans l'ordre des zones fournies.
+    const zonePlugins = computed(() =>
+      (props.zones ?? []).flatMap((z) => tidiedPluginList.value[z] ?? [])
+    )
 
 
     const extIdMap = computed(() => {
@@ -168,7 +175,7 @@ export default defineComponent({
 
 
     function checkPluginValues(checkPluginOption?){
-      const result = tidiedPluginList.value[zone.value]?.reduce((acc, plugin) => {
+      const result = zonePlugins.value.reduce((acc, plugin) => {
         const hasValue = Boolean(
           pluginValues[readPluginValues(plugin)]?.some(value => value != null)
         )
@@ -390,7 +397,7 @@ export default defineComponent({
     )
 
     function cleanupInactiveChildPluginValues() {
-      tidiedPluginList.value[zone.value]?.forEach(parentPlugin => {
+      zonePlugins.value.forEach(parentPlugin => {
         if (!parentPlugin.available_plugins) return
 
         const parentKey = readPluginValues(parentPlugin)
@@ -454,7 +461,7 @@ export default defineComponent({
         pluginValues,
         (newValues) => {
           //parent
-          tidiedPluginList.value[zone.value]?.forEach((plugin) => {
+          zonePlugins.value.forEach((plugin) => {
             const key = readPluginValues(plugin)
             if (plugin.display_config?.is_verifiable) {
               verifyStatus.value[key] = newValues[key]?.length && newValues[key][0] != null
@@ -543,6 +550,7 @@ export default defineComponent({
 
     return{
       pluginListRead,
+      zonePlugins,
       pluginChangeValue,
       tidiedPluginList,
       childPluginMap,

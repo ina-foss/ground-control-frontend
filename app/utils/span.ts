@@ -1,4 +1,12 @@
-import type { PluginWithIdDto } from '~/api/generate'
+import { DisplayZone, type PluginWithIdDto } from '~/api/generate'
+
+/**
+ * Plugins may still be configured with the legacy display zone instead of its
+ * newer replacement (see `useAvailableZonesMap`), so both must be accepted
+ * wherever a segment or group plugin is looked up.
+ */
+export const SEGMENT_DISPLAY_ZONES: DisplayZone[] = [DisplayZone.SPAN_MODAL_LEFT_SEGMENT, DisplayZone.SEGMENT]
+export const GROUP_DISPLAY_ZONES: DisplayZone[] = [DisplayZone.GROUP_MODAL, DisplayZone.SPAN_GROUP]
 
 /**
   * Type predicate for Span in text
