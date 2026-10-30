@@ -77,6 +77,7 @@ export default defineComponent({
       if (savedSpansSignature === null) return
       if (signature !== savedSpansSignature) {
         hasAnnotationBeenEdited.value = true
+        markAsModified()
       }
     })
     const tabsRef = ref()
