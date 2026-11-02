@@ -40,7 +40,7 @@ export default class ResizeTooltip {
     public prevRaw: any
 
     public thumbnailBaseUrl: string
-    public thumbnailUrl: string | undefined
+    public thumbnailUrl: string = PREVIEW_IMAGE
 
     store = storeToRefs(useRefreshStore())
 
@@ -75,6 +75,7 @@ export default class ResizeTooltip {
         this.prevRaw = null;  // raw mouse-based edges from the previous frame
 
         this.getAndStoreThumbnailUrl()
+        this.updateThumbnailUrl(this.popup,null,PREVIEW_IMAGE)
 
         this.init()
         this.redrawTimeout = setTimeout(()=>{
@@ -154,13 +155,17 @@ export default class ResizeTooltip {
         this.guide?.remove();
     }
 
-    updateThumbnailUrl(popupElement: HTMLDivElement, tc: number, thumbnailUrl?: string){
+    updateThumbnailUrl(popupElement: HTMLDivElement, tc: number | null, thumbnailUrl?: string){
 
       if(!popupElement || !thumbnailUrl ) return
 
+
       const roundedTc = Number.parseFloat((tc/1000).toFixed(2))
 
-      const newThumbnailUrl = `${thumbnailUrl}/?width=320&start=${roundedTc}`
+
+      let newThumbnailUrl
+      if(tc != null) newThumbnailUrl = `${thumbnailUrl}/?width=320&start=${roundedTc}`
+      else newThumbnailUrl = thumbnailUrl
 
       fetch(newThumbnailUrl, { method: 'GET'})
         .then((res) => res.blob())
@@ -355,8 +360,10 @@ export default class ResizeTooltip {
     }
 
     position() {
+        // Position the tooltip above the moving segment when the mouse is too close to the bottom edge of the screen view
+        if(window.innerHeight - this.lastMouse.y < 200 ) this.popup.style.top = `${this.lastMouse.y - 230}px`;
+        else this.popup.style.top = `${this.lastMouse.y + 16}px`;
         this.popup.style.left = `${this.lastMouse.x + 16}px`;
-        this.popup.style.top = `${this.lastMouse.y + 16}px`;
     }
 
     end() {
