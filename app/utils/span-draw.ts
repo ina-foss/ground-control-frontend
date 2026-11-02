@@ -7,7 +7,7 @@ import type { Span } from "~/types/span"
  **/
 const SPAN_STYLE = {
  classic: {
-    bg:   ['h-[16px]', 'top-[-2px]'],
+    bg:   ['h-[18px]', 'top-[-2px]'],
     bgEnd:['pr-4'],
     bgEndWidth: null,
     tag:  ['absolute','inline-block', 'flex', 'py-1', 'top-[-18px]','text-[0.75rem]', 'leading-[0.8]','left-0'],
