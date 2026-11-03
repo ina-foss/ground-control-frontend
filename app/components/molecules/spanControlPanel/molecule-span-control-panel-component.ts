@@ -272,6 +272,16 @@ export default defineComponent({
       return options;
     })
 
+    watch(
+      [isMulti, visiblePluginTypes],
+      ([multi, options]) => {
+        if (multi && spanFilter.value === null && options.length > 0) {
+          spanFilter.value = [...options]
+        }
+      },
+      { immediate: true }
+    )
+
     const hasVerifiablePlugin = computed(() => {
       const mainPlugin = pluginList.value.find(x => x.id == mainPluginId.value)
       if (!mainPlugin) return false
@@ -713,7 +723,6 @@ export default defineComponent({
     }
 
     const expandedSpanIds = ref<Set<number>>(new Set())
-    const areAllSpanDetailsExpanded = ref(false)
     const editingCommentKey = ref<string | null>(null)
     const commentDraft = ref('')
 
@@ -797,6 +806,11 @@ export default defineComponent({
             .map(span => span.id)
     )
 
+    const areAllSpanDetailsExpanded = computed(() =>
+      expandableVisibleSpanIds.value.length > 0 &&
+      expandableVisibleSpanIds.value.every(id => expandedSpanIds.value.has(id))
+    )
+
     const hasExpandableSpans = computed(
         () => expandableVisibleSpanIds.value.length > 0
     )
@@ -820,11 +834,9 @@ export default defineComponent({
     }
 
     function toggleAllSpanDetails(): void {
-      areAllSpanDetailsExpanded.value = !areAllSpanDetailsExpanded.value
-
       expandedSpanIds.value = areAllSpanDetailsExpanded.value
-          ? new Set(expandableVisibleSpanIds.value)
-          : new Set()
+        ? new Set<number>()
+        : new Set(expandableVisibleSpanIds.value)
     }
 
     function getSpanCommentCount(span: Span): number {

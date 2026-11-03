@@ -12,20 +12,24 @@
         <!-- Bloc "span" -->
         <div v-if="element.key === 'span'" class="draggable-section">
           <div class="flex flex-col gap-2">
-            <Panel v-model:collapsed="panelCollapseController.spanList" toggleable class="@container/span-header [&_.p-panel-header]:!bg-transparent [&_.p-panel-content]:!p-0">
+            <Panel v-model:collapsed="panelCollapseController.spanList" toggleable class="@container/span-header [&_.p-panel-header]:!bg-transparent [&_.p-panel-content]:!p-0"
+              :pt="{
+                header: {
+                  class: '!items-start'
+                },
+                headerActions: {
+                  class: 'shrink-0 relative top-2 -translate-y-1/2'
+                }
+              }"
+            >
               <template #toggleicon={collapsed}>
                 <Button :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'" severity="secondary" rounded text />
               </template>
               <template #header>
                 <panel-span-header
-                  class="@container/span-header flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2"
-                  :pt="{
-                    header: {
-                      class: '@max-[380px]/span-header:!items-start'
-                    }
-                  }"
+                  class="@container/span-header flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-2"
                   >
-                  <div class="drag-handle pr-3 hover:text-hover">:::</div>
+                  <div class="drag-handle relative top-[-2px] pr-3 leading-none hover:text-hover">:::</div>
                     <b class="text-xl">Spans</b>
                     <button
                       v-if="hasExpandableSpans"
@@ -66,7 +70,7 @@
                           @click.stop="showUnverifiedOnly = !showUnverifiedOnly"
                         />
                       </span-filter>
-                      <span-filter v-if="mainPluginId" class="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 pr-3" @click.stop>
+                      <span-filter v-if="mainPluginId" class="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 pr-3 max-w-full @min-[380px]/span-header:w-auto" @click.stop>
                         {{ capitalize(mainPluginName) }}
                        <MultiSelect
                           v-if="isMulti"
@@ -77,7 +81,7 @@
                           data-key="id"
                           :max-selected-labels="2"
                           selected-items-label="{0} types sélectionnés"
-                          class="w-full max-w-48 min-w-0 shrink-0 @min-[380px]/span-header:w-40"
+                          class="w-full max-w-48 min-w-0 shrink-0 @min-[380px]/span-header:w-40 !border-grey-150"
                           :pt="{
                             header: {
                               class: `gap-2 [&_.p-checkbox]:!me-0 after:content-['Tout_sélectionner'] after:text-sm text-blue-800 font-semibold after:whitespace-nowrap`
@@ -90,7 +94,14 @@
                           }"
                         >
                           <template #value="{ value, placeholder }">
-                            <span v-if="!value?.length">
+                            <span
+                              v-if="
+                                !value?.length ||
+                                visiblePluginTypes.every(option =>
+                                  value.some(selected => selected.id === option.id)
+                                )
+                              "
+                            >
                               {{ placeholder }}
                             </span>
 
@@ -126,6 +137,7 @@
                         <Select
                           v-else
                           v-model="spanFilter"
+                          class="w-40 max-w-full min-w-0"
                           :placeholder="t('spanControlPanel.all')"
                           :show-clear="true"
                           :options="visiblePluginTypes"
@@ -139,7 +151,8 @@
                 <span-wrapper>
                   <AtomScrollArea
                     :style="{
-                      height: isMulti ? 'max(333px, calc(100vh - 265px))' : '333px'
+                      height: isMulti ? 'max(333px, calc(100vh - 265px))' : '333px',
+                      '--p-scrollpanel-bar-background': 'var(--grey-300)'
                     }"
                     class="overflow-auto"
                 >
@@ -207,7 +220,7 @@
                             />
                           </button>
                         </div>
-                        <span class="text-subtitle truncate grow max-w-[40%] overflow-hidden ml-sm pr-2">
+                        <span class="text-subtitle truncate flex-1 min-w-0 overflow-hidden ml-xs pr-2">
                           <span
                             v-if="span?.label"
                               v-tooltip.left="{
@@ -218,7 +231,7 @@
                               {{extractTextFromSpanNodes(span?.nodes)}}
                           </span>
                         </span>
-                        <span class="self-center flex-1 overflow-hidden text-xs truncate">
+                        <span class="self-center w-1/3 shrink-0 min-w-0 overflow-hidden text-xs">
                           <span
                             v-if="shouldDisplayEditableLabel(span)"
                             class="block ml-auto max-w-full truncate pl-2 text-right"
@@ -241,7 +254,7 @@
                               )
                             "
                             type="button"
-                            class="block ml-auto max-w-full truncate pl-2 text-right"
+                            class="block max-w-full truncate pl-2 text-left"
                             :class="{ 'cursor-not-allowed': !isAnnotationEditable }"
                             @click.stop="isAnnotationEditable && onAddCommentClick(span)"
                             @contextmenu="!isAnnotationEditable ? openReadMenu($event, span) : openSpanMenu($event, span)"
@@ -263,7 +276,7 @@
                               )
                             "
                             type="button"
-                            class="block ml-auto max-w-full truncate pl-2 text-right"
+                            class="block max-w-full truncate pl-2 text-left"
                             @click.stop="
                               getSpanTypeDetails(span).length > 1
                                 ? toggleSpanDetails(span.id)
@@ -607,15 +620,25 @@
         <!-- Bloc "groupsList" -->
         <div v-if="element.key === 'groupsList' && isForResearch && mainGroupPluginId" class="draggable-section">
           <div class="flex flex-col">
-              <Panel v-model:collapsed="panelCollapseController.groupList" toggleable class="[&_.p-panel-header]:!bg-transparent">
+              <Panel v-model:collapsed="panelCollapseController.groupList" toggleable class="[&_.p-panel-header]:!bg-transparent"
+                :pt="{
+                  header: {
+                    class: '!items-start'
+                  },
+                  headerActions: {
+                    class: 'shrink-0 relative top-2 -translate-y-1/2'
+                  }
+                }"
+
+              >
               <template #toggleicon={collapsed}>
                 <Button :icon="collapsed ? 'pi pi-chevron-down' : 'pi pi-chevron-up'" severity="secondary" rounded text />
               </template>
                 <template #header>
-                  <category-header class="flex flex-row items-center w-full">
+                  <category-header class="flex flex-1 min-w-0 flex-wrap items-center gap-y-2">
                     <div class="drag-handle pr-3 hover:text-hover">:::</div>
                     <b class="text-xl">Liste des groupes</b>
-                    <group-filtergroup-filter-wrapper class="flex items-center gap-xl ml-auto pr-3">
+                    <group-filtergroup-filter-wrapper class="flex min-w-0 max-w-full flex-wrap items-center gap-x-xl gap-y-2 pr-3">
                       <group-filled-filter class="flex items-center gap-sm" @click.stop>
                         <span>{{ t('spanControlPanel.roleFilter.title') }}</span>
                         <Select
@@ -751,7 +774,6 @@ virtual-span-preview:hover{
 .drag-handle {
   cursor: grab;
   font-size: 18px;
-  margin-bottom: 8px;
   user-select: none;
 }
 .drag-handle:active {

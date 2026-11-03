@@ -657,6 +657,35 @@ describe('Multi-type span management', () => {
     })
   })
 
+  it('should keep the global details button synchronized with individual accordions', async () => {
+    const ids = [2, 3]
+    stepSettings.value.mode = SpanMode.MULTI
+    for (const id of ids) {
+      wrapper.vm.spanArray[id].plugins['plugin-4'] = [...pluginItemsMock[0].data]
+    }
+    await nextTick()
+
+    const button = wrapper.get('panel-span-header > button')
+    const openStates = () => ids.map(id => wrapper.vm.isSpanDetailsOpen(id))
+
+    for (const id of ids) wrapper.vm.toggleSpanDetails(id)
+    await nextTick()
+    expect(button.text()).toBe(i18n.global.t('spanControlPanel.hideDetails'))
+
+    wrapper.vm.toggleSpanDetails(ids[0])
+    await nextTick()
+    expect(button.text()).toBe(i18n.global.t('spanControlPanel.showDetails'))
+
+    await button.trigger('click')
+    expect(openStates()).toEqual([true, true])
+    expect(button.text()).toBe(i18n.global.t('spanControlPanel.hideDetails'))
+
+    await button.trigger('click')
+    expect(openStates()).toEqual([false, false])
+    expect(button.text()).toBe(i18n.global.t('spanControlPanel.showDetails'))
+  })
+
+
   it('should filter spans using Select in MONO mode', async () => {
     const [firstType, secondType] = pluginItemsMock[0].data
     const typeFilter = wrapper.get('span-filter')
