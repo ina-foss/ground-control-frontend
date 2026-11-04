@@ -3,7 +3,7 @@
  */
 
 import {DataSet} from 'vis-data'
-import { Timeline, type TimelineOptions } from "vis-timeline/standalone"
+import { Timeline, type TimelineEventPropertiesResult, type TimelineOptions } from "vis-timeline/standalone"
 import {createTimelineOptions, INITIAL_GROUPS, patchHourlyMajors} from './timeline-config';
 import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
 // import {BusinessError, ErrorCode} from './errors.js';
@@ -30,8 +30,7 @@ export type TimelineParameters =  {
 type TimelineEvent = {
   "ready" : [],
   "select" : [event: {items: number[], event: Event}],
-  "doubleClick" : [event: any],
-  "transcription-split": [event:{tc: string | number}],
+  "click" : [event: TimelineEventPropertiesResult ],
   "transcription-fusion": [event:{tc: string | number}],
   "update:timeline" : [event: string]
 
@@ -166,6 +165,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
             // only bubble vis-timeline event which all have a 'time' property
             if (event.time) this.emit('doubleClick', event);
         })
+        this.timeline.on('click', event=>this.emit('click',event))
     }
 
     initDatasets(duration: number,itemsFromAnnotation?: Segment[]) {

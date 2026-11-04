@@ -49,8 +49,9 @@ export default defineComponent({
       { key: 'zoomIn', icon: 'pi pi-plus', action: () => timelineManager.zoomIn() },
     ]
 
-    function playSegment(segment: SegmentDetails) {
-      timelineManager.videoSync.playRange(segment.startMs, segment.endMs)
+    function playSegment(segment: SegmentDetails | Segment) {
+      if ("startMs" in segment && "endMs" in segment) timelineManager.videoSync.playRange(segment.startMs, segment.endMs)
+      else if ("start" in segment && "end" in segment) timelineManager.videoSync.playRange(segment.start, segment.end)
     }
 
     function editSegment(segment: SegmentDetails) {
@@ -172,6 +173,13 @@ export default defineComponent({
       const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
       currentGroupPlugins.value = pluginsToShow?.length ? pluginsToShow : undefined
       segmentForm.value.open(toMs(segment),{closeFunction})
+    }
+
+    function launchClickedSegment(event: TimelineEventPropertiesResult){
+      const targetArray = timelineManager.segmentManager.getSegmentsByTime(event.time.getTime(), event.group)
+      if(targetArray.length != 1  && !targetArray[0] ) return
+      const target = targetArray[0]!
+      playSegment(target)
     }
 
     function hasOnlyOneEdgeHasBeenMoved(item: Segment){
@@ -332,6 +340,9 @@ export default defineComponent({
             })
             timelineManager.on('doubleClick', (event) => {
               doubleClickCallback(event)
+            })
+            timelineManager.on('click', (event : TimelineEventPropertiesResult)=>{
+              if(event.event.ctrlKey) launchClickedSegment(event)
             })
             annotationRegister(
               'timeline',

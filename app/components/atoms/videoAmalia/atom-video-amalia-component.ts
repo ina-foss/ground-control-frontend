@@ -364,6 +364,7 @@ export default defineComponent({
     const seek = async (fromHistory?: boolean) => {
       if (myplayer.value) {
         const currentTime = $amalia.callSeek() // retreive the current time of the video
+        if (!locals.value) return
         let startIndex = 0
         let endIndex = locals.value.length - 1
         while (Math.abs(startIndex - endIndex) > 1) { // binary search of the 2 segments surruonding the videotime
