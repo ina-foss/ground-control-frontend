@@ -43,13 +43,14 @@ describe('dynamicConfigurationService', () => {
 
 
     it('should handle fetch error and use runtime config only', async () => {
-        fetch.mockRejectedValue(new Error('Fetch error'))
+        fetch.mockRejectedValueOnce(new Error('Fetch error'))
+        useRuntimeConfig.mockReturnValue({ public: { runtimeKey: 'runtimeValue' } })
 
         const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
         await initApplicationConfiguration()
 
-        //expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error))
-        //expect(consoleErrorSpy).toHaveBeenCalledWith(expect.objectContaining({ message: 'Fetch error' }))
+        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.any(Error))
+        expect(consoleErrorSpy).toHaveBeenCalledWith(expect.objectContaining({ message: 'Fetch error' }))
         consoleErrorSpy.mockRestore()
     })
   it('handles fetch error and loads runtimeConfig', async () => {

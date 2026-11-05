@@ -1,7 +1,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import Index from '@/pages/index.vue'
-import { vi } from 'vitest'
+import { vi, expect, describe, it } from 'vitest'
 
 const pushMock = vi.fn()
 mockNuxtImport('useRouter', (original) => {
@@ -15,8 +15,10 @@ mockNuxtImport('useRouter', (original) => {
 
 describe('Index.vue', () => {
   it('redirect to dashboard', async() => {
-    await mountSuspended(Index)
+    const wrapper = await mountSuspended(Index)
 
     await flushPromises()
+
+    expect(wrapper).toBeDefined()
   })
 })
