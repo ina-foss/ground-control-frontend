@@ -50,14 +50,14 @@ export class VideoSync {
         // this.video.addEventListener('loadedmetadata', () => this.onMetadataLoaded());
 
         this.timeline.on('mouseDown', this.onTimelineClickBound);
-        this.timeline.on('timechange', this.onTimelineTimeChangedBound);
+        this.timeline.on('timechanged', this.onTimelineTimeChangedBound);
 
     }
 
     destroy() {
         this.eventEmitter?.removeListener?.('ina.player.TIME_CHANGE', this.onTimeUpdateBound)
         this.timeline?.off('mouseDown', this.onTimelineClickBound)
-        this.timeline?.off('timechange', this.onTimelineTimeChangedBound)
+        this.timeline?.off('timechanged', this.onTimelineTimeChangedBound)
         try { this.timeline?.removeCustomTime(this.playheadId) } catch { /* already gone */ }
     }
 
