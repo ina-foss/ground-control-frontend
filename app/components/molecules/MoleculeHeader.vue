@@ -1,13 +1,15 @@
 <template>
   <div
-    class="h-[70px] w-full flex items-center gap-2 px-3 border-b border-[#EDEDED] justify-between bg-white dark:bg-surface-800 z-[1]"
+    :class="isTaskPage ? 'h-[56px] px-4 py-2' : 'h-[70px] px-3'"
+    class="w-full flex items-center gap-2 border-b border-[#EDEDED] justify-between bg-white dark:bg-surface-800 z-[1]"
   >
     <div class="flex items-center">
       <NuxtLink class="self-center" :to="localePath('/dashboard')">
-        <AtomLogo size="md" />
+        <AtomLogo :size="isTaskPage ? 'sm' : 'md'" />
       </NuxtLink>
       <div>
-        <NuxtLink class="self-center text-title text-3xl font-black p-6 pr-2" :to="localePath('/dashboard')">Ground Control</NuxtLink>
+        <NuxtLink class="self-center text-title font-black pr-2"
+          :class="isTaskPage ? 'text-2xl p-4' : 'text-3xl p-6'" :to="localePath('/dashboard')">Ground Control</NuxtLink>
       </div>
       <AtomIcon class="self-center" />
       <span
@@ -27,7 +29,7 @@
         class="hover:!bg-primary"
         @click="dialogVisible = true"
       />
-      <AtomAnnotationModeBadge v-if="$route.path.includes('tasks')" />
+      <AtomAnnotationModeBadge v-if="isTaskPage" />
       <MoleculeFormProject :dialog-visible="dialogVisible" @toggle-dialog="dialogVisible = false" />
     </div>
     <div class="flex items-center" >
@@ -52,6 +54,8 @@ const localePath = useLocalePath()
 const roleCreateProject = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_CREATE));
 const route = useRoute()
 const config = getApplicationConfiguration()
+
+const isTaskPage = computed(() => route.path.includes('tasks'))
 
 const isDashboard = computed(() =>
   typeof route.name === 'string' &&

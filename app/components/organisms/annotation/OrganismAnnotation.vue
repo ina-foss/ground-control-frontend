@@ -2,7 +2,7 @@
   <!-- Action Buttons -->
   <div
     v-if="isAnnotationEditable"
-    class="right-12 mr-4 absolute flex items-center top-[0px] h-[70px] z-[5]"
+    class="right-12 mr-4 absolute flex items-center top-[0px] h-[56px] z-[5]"
   >
     <Button
       v-if="allow_skip"
