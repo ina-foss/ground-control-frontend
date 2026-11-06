@@ -47,7 +47,7 @@ describe('BreadcrumbComponent.vue', () => {
 
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.text()).toContain('project.title  /')
+    expect(wrapper.find('.pi-home').exists()).toBe(true)
 
 
   })

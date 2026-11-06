@@ -1,24 +1,26 @@
 <template>
-  <Breadcrumb :home="home" class="breadcrumb-container border-0  " style="font-size: 12px;line-height:14px;">
+  <h1 v-if="isDashboard" class="h-[49px] flex items-center px-4 text-base font-bold text-gray-800 dark:text-surface-100 bg-secondary">
+    {{ t('breadcrumb.home') }}
+  </h1>
+  <Breadcrumb v-else :home="home" class="breadcrumb-container border-0  " style="font-size: 12px;line-height:14px;">
     <template #item="{ props }">
-      <template v-for="(breadcrumbItem, index) in newBreadCrumbs" :key="index" >
-
-        <span
-            v-if="index === newBreadCrumbs.length - 1"
-            class="breadcrumb-item breadcrumb-current text-gray-800 dark:text-surface-100">
-          <span :class="breadcrumbItem.icon" />
-          {{ breadcrumbItem.label }}
-        </span>
-        <router-link v-else v-slot="{ navigate }" :to="breadcrumbItem.route" custom  >
-          <a v-bind="props.action" class="breadcrumb-item last:hl-bd text-gray-500 dark:text-surface-300 cursor-pointer"  @click.prevent="navigate()" >
-          <span :class="breadcrumbItem.icon" />
-          <span class="font-semibold">
+      <div class="flex items-center gap-[5px]">
+        <template v-for="(breadcrumbItem, index) in newBreadCrumbs" :key="index">
+          <span v-if="index > 0" class="breadcrumb-separator text-gray-500 dark:text-surface-300">/</span>
+          <span
+              v-if="index === newBreadCrumbs.length - 1"
+              class="breadcrumb-item breadcrumb-current text-gray-800 dark:text-surface-100">
+            <span v-if="breadcrumbItem.icon" :class="breadcrumbItem.icon" :aria-label="breadcrumbItem.ariaLabel" />
             {{ breadcrumbItem.label }}
-              <span class="breadcrumb-separator"> / </span>
-            </span>
-          </a>
-        </router-link>
-      </template>
+          </span>
+          <router-link v-else v-slot="{ navigate }" :to="breadcrumbItem.route" custom>
+            <a v-bind="props.action" class="breadcrumb-item text-gray-500 dark:text-surface-300 cursor-pointer" @click.prevent="navigate()">
+              <span v-if="breadcrumbItem.icon" :class="breadcrumbItem.icon" class="text-[12px] leading-[14px]" :aria-label="breadcrumbItem.ariaLabel" />
+              <span v-if="breadcrumbItem.label" class="font-semibold">{{ breadcrumbItem.label }}</span>
+            </a>
+          </router-link>
+        </template>
+      </div>
     </template>
   </Breadcrumb>
 </template>
@@ -30,13 +32,15 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const { $application } = useService();
 const home = computed(() => ({
-  label: t('project.title'),
+  icon: 'pi pi-home',
+  ariaLabel: t('breadcrumb.home'),
   route: localePath('/dashboard')
 }))
 const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
 const refresh = useRefreshStore()
 const { getData } = storeToRefs(refresh)
 const route = useRoute()
+const isDashboard = computed(() => typeof route.name === 'string' && route.name.startsWith('dashboard'))
 const newBreadCrumbs = computed(()=>{
   if (route.path.startsWith('/admin/users')) {
     return [
@@ -63,7 +67,7 @@ const newBreadCrumbs = computed(()=>{
         : localePath('/dashboard')
     })
     bd.push({
-      label:("( "+getData.value?.step_id+" ) "+getData.value?.name ),
+      label: getData.value?.name,
       route: isAdmin.value
        ?localePath(`/tasks/${getData.value?.id}`)
        : localePath('/dashboard')
@@ -103,8 +107,8 @@ const newBreadCrumbs = computed(()=>{
 }
 
 .breadcrumb-separator {
-  display: inline;
-  margin: 0 5px;
+  display: inline-flex;
+  align-items: center;
 }
 .breadcrumb-item {
   display: inline-flex;
