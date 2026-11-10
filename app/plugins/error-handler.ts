@@ -13,11 +13,31 @@ const buildCopyPayload = (error: any) => {
   };
 };
 
+// Structured error body returned by the backend exception handler
+// (`{ code, uuid, message, raw_message, trace_id, span_id }`).
+const getServerError = (error: any) => {
+  const body = error?.body ?? error?.data;
+  return body && typeof body === "object" && body.code ? body : undefined;
+};
+
 export default defineNuxtPlugin((nuxtApp) => {
   const toast = useToast();
   nuxtApp.provide("handleApiError", (error: any) => {
     const isApiError = error instanceof Error
     if (isApiError) console.error("🚨 API Error Caught:", error)
+    const serverError = getServerError(error)
+    if (serverError) {
+      toast.add({
+        severity: "error",
+        summary: serverError.code,
+        detail: {
+          text: serverError.raw_message ?? serverError.message,
+          copy: JSON.stringify(buildCopyPayload(error), null, 2)
+        },
+        life: 9000,
+      });
+      return
+    }
     toast.add({
       severity: "error",
       // Validation errors (plain `{message, title}` objects, or `new Error(title, {cause})`

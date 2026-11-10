@@ -1,14 +1,18 @@
 import { useI18n } from "#imports";
-import InfoCircleIcon from "@primevue/icons/infocircle";
-import CheckIcon from "@primevue/icons/check";
-import ExclamationTriangleIcon from "@primevue/icons/exclamationtriangle";
-import TimesCircleIcon from "@primevue/icons/timescircle";
 
-const SEVERITY_ICONS: Record<string, unknown> = {
-  info: InfoCircleIcon,
-  success: CheckIcon,
-  warn: ExclamationTriangleIcon,
-  error: TimesCircleIcon,
+// Glyph drawn in white inside the coloured round badge.
+const SEVERITY_ICONS: Record<string, string> = {
+  info: "pi-info",
+  success: "pi-check",
+  warn: "pi-exclamation",
+  error: "pi-times",
+};
+
+const SEVERITY_COLORS: Record<string, string> = {
+  info: "var(--info-state)",
+  success: "var(--success-state)",
+  warn: "var(--warning-state)",
+  error: "var(--error-state)",
 };
 
 export default defineComponent({
@@ -19,8 +23,8 @@ export default defineComponent({
     const copiedId = ref<string | null>(null);
     let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
-    // Same icon PrimeVue's own default (non-custom-template) message would have used.
-    const severityIcon = (severity?: string) => SEVERITY_ICONS[severity ?? "info"] ?? InfoCircleIcon;
+    const severityIcon = (severity?: string) => SEVERITY_ICONS[severity ?? "info"] ?? SEVERITY_ICONS.info;
+    const severityColor = (severity?: string) => SEVERITY_COLORS[severity ?? "info"] ?? SEVERITY_COLORS.info;
 
     // `detail` is a plain string for regular toasts, but an object (`{ text, copy }`) for the
     // ones routed through error-handler.ts, which also carries the copy-to-clipboard payload.
@@ -42,6 +46,7 @@ export default defineComponent({
       copiedId,
       copy,
       severityIcon,
+      severityColor,
       detailText,
     };
   },
