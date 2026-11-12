@@ -320,7 +320,6 @@ export default defineNuxtComponent({
       t,
       pendingVerifiedStatus,
       currentSpan,
-      segmentModal,
       isAnnotationEditable
     }
   },

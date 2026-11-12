@@ -22,7 +22,8 @@
       </div>
       <Select
           v-if="dropdownOptions.length"
-          :model-value="isMulti ? null : pluginValue"
+          :model-value="isMulti ? null : pluginValueModel"
+          :aria-label="`Choisir un autre ${plugin.name}`"
           @update:model-value="handleDropdownSelection"
           :options="dropdownOptions"
           :placeholder="`Choisir un autre ${plugin.name} `"

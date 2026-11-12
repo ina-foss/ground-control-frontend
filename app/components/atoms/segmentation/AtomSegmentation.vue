@@ -130,7 +130,7 @@ style="height:16px;width:16px;" src="/icons/icons-svg/icons-svg/trash-icon.svg"
   </div>
 
   <Popover ref="comment">
-    <AtomComment :phrase="phrase" :overlay="comment" />
+    <AtomComment v-model:comments="phrase.data.comments" :overlay="comment" />
   </Popover>
 </template>
 

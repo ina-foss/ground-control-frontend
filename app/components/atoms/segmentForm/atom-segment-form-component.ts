@@ -18,7 +18,6 @@ export default defineComponent({
   components:{MoleculePlugins},
   setup(props, {emit,expose} ) {
 
-    const {zone,plugins} = toRefs(props)
     const {t} = useI18n()
     const {pluginList} = storeToRefs(usePluginStore())
     const isOpen = ref(false)
@@ -72,8 +71,6 @@ export default defineComponent({
 
     return {
       isOpen,
-      zone,
-      plugins,
       handleConfirmationButton,
       showErrorMessage,
       pluginComponent,

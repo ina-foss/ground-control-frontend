@@ -13,7 +13,7 @@ export default defineComponent({
 
     setup(props, {emit}) {
 
-        const { pluginValue,pendingVerifiedStatus,isAnnotationEditable } = toRefs(props)
+        const { pluginValue, pendingVerifiedStatus } = toRefs(props)
         const { t } = useI18n()
 
         const status = ref<Status.PENDING | Status.VERIFIED>(pendingVerifiedStatus.value)
@@ -32,11 +32,9 @@ export default defineComponent({
             { label: t('plugin.status.verified'),    value: Status.VERIFIED, icon: 'pi pi-check-circle'    },
         ])
         return {
-            pluginValue,
             status,
             options,
             t,
-            isAnnotationEditable
         }
     },
 })

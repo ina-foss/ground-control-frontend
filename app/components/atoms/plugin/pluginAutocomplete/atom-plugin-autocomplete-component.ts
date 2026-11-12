@@ -27,7 +27,7 @@ export default defineComponent({
     const value = ref([]);
     const { pluginItemsConfig, plugin, index, source, textSpan, showChips} = toRefs(props)
     const multipleValues = plugin.value.display_config?.multiple_values ?? false
-    const pluginValue = computed({
+    const pluginValueModel = computed({
       get: () => props.pluginValue ?? [],
       set: newValue =>{
         emit('update:pluginValue', newValue)
@@ -39,15 +39,15 @@ export default defineComponent({
     const emptyInput = ref([])
 
     // Depending if we show chips or not,
-    // the plugin either use pluginValue directly or emptyInput that will be reset to not show chips
-    const selectedValue = showChips.value ? pluginValue : emptyInput
+    // the plugin either use pluginValueModel directly or emptyInput that will be reset to not show chips
+    const selectedValue = showChips.value ? pluginValueModel : emptyInput
 
 
     // When the emptyInput is updated, emit the change to pluginValue and reset the value
     watch(()=>emptyInput.value,(value)=>{
       if(value.length != 0){
         // check for duplicate
-        const emittedValue =  pluginValue.value.every(item => !_.isEqual(item,value[0])) ?  [...pluginValue.value,...value] : pluginValue.value
+        const emittedValue =  pluginValueModel.value.every(item => !_.isEqual(item,value[0])) ?  [...pluginValueModel.value,...value] : pluginValueModel.value
         emit('update:pluginValue', emittedValue )
         emptyInput.value = []
       }
@@ -110,7 +110,7 @@ export default defineComponent({
       return autoCompleteRef.value?.$el?.querySelector('input') ?? null
     }
 
-    watch(pluginValue, (newValues, oldValues) => {
+    watch(pluginValueModel, (newValues, oldValues) => {
       if(newValues?.length == 0){
         const inputEl = getOwnInputEl()
         if (inputEl) inputEl.value = cleanText(textSpan.value)
@@ -182,7 +182,7 @@ export default defineComponent({
     }
 
 
-    watch(()=>pluginValue.value,(value: Array<any>)=>{
+    watch(()=>pluginValueModel.value,(value: Array<any>)=>{
       changeInputStyle(value)
     },{deep:true})
 
@@ -202,7 +202,7 @@ export default defineComponent({
       const inputEl = getOwnInputEl()
       if(inputEl && textSpan.value){
         inputEl.addEventListener('keydown', keydownHandler, { capture: true })
-        if(pluginValue.value?.length == 0) inputEl.value = cleanText(textSpan.value)
+        if(pluginValueModel.value?.length == 0) inputEl.value = cleanText(textSpan.value)
       }
       changeInputStyle(selectedValue.value)
       if (source.value) {
@@ -232,7 +232,7 @@ export default defineComponent({
 
 
 
-        pluginValue.value = [matched]
+        pluginValueModel.value = [matched]
       }
     }
 
@@ -240,23 +240,20 @@ export default defineComponent({
     return {
       value,
       options,
-      pluginValue,
+      pluginValueModel,
       pluginName,
       showSkeleton,
       indexPlugin,
       handleFilter,
-      source,
       isAnnotationEditable,
       keepDropdownOpen,
       sortedOptionsByFilter,
       autoCompleteRef,
       onDropdownOpen,
-      textSpan,
       showValue,
       multipleValues,
       maximumScrollHeight,
       iconClass,
-      showChips,
       selectedValue,
       testOptions: filteredOptions,
       t,

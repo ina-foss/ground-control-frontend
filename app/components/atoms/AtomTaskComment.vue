@@ -72,7 +72,7 @@ v-if="item.created_by === userEmail" style="height: 22px; padding:0 0 0 0;margin
                 </div>
                 <div class="flex flex-col gap-[10px]">
                   <div class="h-20">
-                    <Textarea v-model="comment" class="h-full text-xs" fluid placeholder="Entrer votre message"/>
+                    <Textarea v-model="comment" class="h-full text-xs" fluid placeholder="Entrer votre message" aria-label="Nouveau commentaire"/>
                   </div>
                   <div class="flex justify-center gap-3 ">
                     <Button

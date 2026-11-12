@@ -20,7 +20,7 @@ export default defineComponent({
 
     const { selectComponent } = usePluginStore()
 
-    const pluginValues = computed({
+    const pluginValuesModel = computed({
         get: ()  => props.pluginValues,
         set : newValue  => emit('update:pluginValues',newValue)
     })
@@ -30,7 +30,7 @@ export default defineComponent({
     return {
       config,
       selectComponent,
-      pluginValues
+      pluginValuesModel
     }
   }
 })

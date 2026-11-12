@@ -67,7 +67,6 @@ return
         )
 
         return {
-            plugin,
             selectedCategory,
             options,
             isSingleOption,

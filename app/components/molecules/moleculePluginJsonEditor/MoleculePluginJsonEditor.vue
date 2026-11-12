@@ -19,12 +19,12 @@
                   <InputText v-model="form.name" class="w-full" size="small" />
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium">{{ t('plugin.fields.type') }}</label>
-                  <Select v-model="form.type" :options="typePluginOptions" option-label="label" option-value="value" class="w-full" size="small" />
+                  <label id="plugin-type-label" class="text-sm font-medium">{{ t('plugin.fields.type') }}</label>
+                  <Select v-model="form.type" aria-labelledby="plugin-type-label" :options="typePluginOptions" option-label="label" option-value="value" class="w-full" size="small" />
                 </div>
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium">{{ t('plugin.fields.displayZone') }}</label>
-                  <Select v-model="form.display_zone" :options="displayZoneOptions" option-label="label" option-value="value" class="w-full" size="small" />
+                  <label id="plugin-display-zone-label" class="text-sm font-medium">{{ t('plugin.fields.displayZone') }}</label>
+                  <Select v-model="form.display_zone" aria-labelledby="plugin-display-zone-label" :options="displayZoneOptions" option-label="label" option-value="value" class="w-full" size="small" />
                 </div>
                 <div class="flex flex-col gap-1">
                   <label class="text-sm font-medium">{{ t('plugin.fields.dataProperty') }}</label>
@@ -48,8 +48,8 @@
               <h3 class="text-xs font-semibold text-gray-500 dark:text-surface-400 uppercase tracking-wider">{{ t('plugin.editor.configData') }}</h3>
               <div class="flex flex-col gap-3">
                 <div class="flex flex-col gap-1">
-                  <label class="text-sm font-medium">{{ t('plugin.fields.configType') }}</label>
-                  <Select v-model="form.config_data.type" :options="configTypeOptions" option-label="label" option-value="value" class="w-full" size="small" />
+                  <label id="plugin-config-type-label" class="text-sm font-medium">{{ t('plugin.fields.configType') }}</label>
+                  <Select v-model="form.config_data.type" aria-labelledby="plugin-config-type-label" :options="configTypeOptions" option-label="label" option-value="value" class="w-full" size="small" />
                 </div>
 
                 <!-- Source de données statiques -->
@@ -111,8 +111,8 @@
                 <!-- Requête de recherche (types request) -->
                 <template v-if="isRequestType">
                   <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium">{{ t('plugin.fields.searchQuery') }}</label>
-                    <Textarea v-model="searchQueryText" rows="5" class="w-full font-mono text-xs" @blur="applySearchQuery" />
+                    <label for="plugin-search-query" class="text-sm font-medium">{{ t('plugin.fields.searchQuery') }}</label>
+                    <Textarea id="plugin-search-query" v-model="searchQueryText" rows="5" class="w-full font-mono text-xs" @blur="applySearchQuery" />
                     <small v-if="searchQueryError" class="text-red-500">{{ searchQueryError }}</small>
                   </div>
                 </template>
@@ -247,7 +247,8 @@
         <!-- ─── Vue JSON brut ──────────────────────────────────────── -->
         <TabPanel value="json">
           <div class="flex flex-col gap-2">
-            <Textarea v-model="rawJsonText" rows="30" class="w-full font-mono text-xs" />
+            <label for="plugin-raw-json" class="sr-only">{{ t('plugin.editor.tabJson') }}</label>
+            <Textarea id="plugin-raw-json" v-model="rawJsonText" rows="30" class="w-full font-mono text-xs" />
             <small v-if="jsonParseError" class="text-red-500">{{ jsonParseError }}</small>
             <div class="flex justify-end">
               <Button :label="t('plugin.editor.applyJson')" size="small" @click="syncFromRawJson" />

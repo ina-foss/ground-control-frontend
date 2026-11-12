@@ -13,9 +13,11 @@
       />
     </div>
     <div>
+      <span id="project-sort-label" class="sr-only">{{ t('project.sortBy') }}</span>
       <Select
         :key="`sort-${$i18n.locale}`"
         v-model="selectedSort"
+        aria-labelledby="project-sort-label"
         append-to="body"
         :options="sortOptions"
         option-label="label"
@@ -37,10 +39,11 @@
     </div>
     <div
       :class="['  w-fit h-[70px] grow ml-auto items-center fixed mr-12 flex gap-2 top-[0px] z-[1]', roleCreateProject ? 'right-[145px]' : 'right-[5px]']">
-      <label class="font-semibold p-2">{{ t('project.title') }}</label>
+      <label id="project-status-label" class="font-semibold p-2">{{ t('project.title') }}</label>
       <Select
         :key="$i18n.locale"
         v-model="selectedStatus"
+        aria-labelledby="project-status-label"
         append-to="body"
         :options="status_map"
         option-label="label"

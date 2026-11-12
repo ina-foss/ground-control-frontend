@@ -1,7 +1,7 @@
 <template>
   <plugin-wrapper class="flex flex-col gap-0  ">
     <main-plugins-wrapper class="flex flex-col gap-0" v-if="pluginListRead && Object.keys(pluginListRead).length !== 0">
-      <plugin-iterator v-for="(plugin, index) in pluginListRead" class="flex flex-col gap-3 ">
+      <plugin-iterator v-for="(plugin, index) in pluginListRead" :key="readPluginValues(plugin)" class="flex flex-col gap-3 ">
         <div class="">
           <component :is="selectComponent(plugin).component" v-bind="selectComponent(plugin).props"
             v-model:plugin-value="pluginValues[readPluginValues(plugin)]" :ref="el => setComponentRef(plugin.name, el)"
@@ -62,7 +62,7 @@
             :disabled="!isAnnotationEditable" />
 
         </div>
-        <template v-for="(child) in childPluginMap[readPluginValues(plugin)]">
+        <template v-for="(child) in childPluginMap[readPluginValues(plugin)]" :key="readPluginValues(child)">
           <atomVerifyToggle v-if="child?.display_config?.is_verifiable"
             v-model:plugin-value="verifyStatus[readPluginValues(child)]" :pendingVerifiedStatus="pendingVerifiedStatus"
             :is-annotation-editable="isAnnotationEditable" />

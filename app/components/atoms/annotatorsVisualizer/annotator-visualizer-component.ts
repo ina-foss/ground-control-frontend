@@ -10,7 +10,7 @@ export default defineComponent({
 
   setup(props,{emit}) {
     const { userEmail } = storeToRefs(useAuth());
-    const { userHasAnnotationReview, annotationList } = toRefs(props);
+    const { annotationList } = toRefs(props);
 
     function getColorForAnnotation(
       annotation_status: Status,
@@ -42,9 +42,7 @@ export default defineComponent({
     return {
       emit,
       getColorForAnnotation,
-      userHasAnnotationReview,
       userAnnotationForCurrentTask,
-      annotationList,
       annotationListWihtoutLoggedUser,
     };
   },

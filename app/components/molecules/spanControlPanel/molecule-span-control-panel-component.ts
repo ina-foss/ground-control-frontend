@@ -970,7 +970,6 @@ export default defineComponent({
       showUnverifiedOnly,
       contextMenuModel,
       hasVerifiablePlugin,
-      isEvaluatedSpan,
       spanTypesPopover,
       hoveredSpan,
       showSpanTypesPopover,

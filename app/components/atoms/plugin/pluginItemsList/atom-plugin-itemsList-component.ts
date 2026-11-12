@@ -32,7 +32,7 @@ export default defineComponent({
 
     const { t } = useI18n()
     const isAnnotationEditable = inject('isAnnotationEditable')
-    const {error,groupDisplay,plugin,pluginItemsConfig : pluginItemsConfig} = toRefs(props)
+    const { plugin, pluginItemsConfig : pluginItemsConfig } = toRefs(props)
 
     const { data } = useAsyncData(`${plugin.value.name}`, async () => await Plugin.searchPluginsPluginsPluginIdSearchGet({ path: { plugin_id: plugin.value?.id }, query: { query: '' } }), { immediate: false })
 
@@ -70,7 +70,7 @@ export default defineComponent({
 
     const groupByOptions =  computed(()=>_.groupBy(allOptions.value,"group"))
 
-    const pluginValue = computed({
+    const pluginValueModel = computed({
         get: () => {
            if (isMulti.value) {
             return  Array.isArray(props.pluginValue) 
@@ -94,23 +94,23 @@ export default defineComponent({
 
   function isOptionSelected(option: any) {
     if (isMulti.value) {
-      return Array.isArray(pluginValue.value)
-        && pluginValue.value.some(value => _.isEqual(value, option))
+      return Array.isArray(pluginValueModel.value)
+        && pluginValueModel.value.some(value => _.isEqual(value, option))
     }
 
-    return _.isEqual(pluginValue.value, option)
+    return _.isEqual(pluginValueModel.value, option)
   }
 
   function toggleOption(option: any) {
   if (!isAnnotationEditable) return
 
   if (!isMulti.value) {
-    pluginValue.value = isOptionSelected(option) ? null : option
+    pluginValueModel.value = isOptionSelected(option) ? null : option
     return
   }
 
-  const currentValues = Array.isArray(pluginValue.value)
-    ? [...pluginValue.value]
+  const currentValues = Array.isArray(pluginValueModel.value)
+    ? [...pluginValueModel.value]
     : []
 
   const optionIndex = currentValues.findIndex(value => _.isEqual(value, option))
@@ -121,13 +121,13 @@ export default defineComponent({
     currentValues.push(option)
   }
 
-  pluginValue.value = currentValues
+  pluginValueModel.value = currentValues
 }
 
 function handleDropdownSelection(option: any) {
   if (!option) {
     if (!isMulti.value) {
-      pluginValue.value = null
+      pluginValueModel.value = null
     }
     return
   }
@@ -139,7 +139,7 @@ function handleDropdownSelection(option: any) {
     return
   }
 
-  pluginValue.value = option
+  pluginValueModel.value = option
 }
 
 
@@ -173,8 +173,7 @@ function handleDropdownSelection(option: any) {
 
     return {
       isEqual: _.isEqual,
-      pluginValue,
-      groupDisplay,
+      pluginValueModel,
       allOptions,
       visibleOptions,
       dropdownOptions,
@@ -182,7 +181,6 @@ function handleDropdownSelection(option: any) {
       groupButtonLayout,
       groupByOptions,
       customizedLabel,
-      error,
       t,
       isAnnotationEditable,
       isCountVisibile,

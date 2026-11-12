@@ -132,8 +132,9 @@
                       />
                     </div>
                     <div class="flex">
-                      <label class="self-center w-24 pr-6">{{ t('taskForm.fields.instruction') }}</label>
+                      <label for="task-instruction" class="self-center w-24 pr-6">{{ t('taskForm.fields.instruction') }}</label>
                       <TextArea
+                        id="task-instruction"
                         v-model="instruction"
                         :placeholder="t('taskForm.placeholders.instruction')"
                         autocomplete="off"

@@ -46,11 +46,10 @@ export default defineComponent({
     const blockArray = ref<HTMLDivElement|null>(null)
     const listSegment = computed(() => blockArray.value?.children)
     const {locals} = inject('span')
-    const isAnnotationEditable = inject('isAnnotationEditable')
 
     const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, selectionCallback, onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged ,contextMenuReadOptions,getContextMenuAvailableOptions} = useSpanService()
 
-    const availableContexteMenuOptions = computed(()=>getContextMenuAvailableOptions(isAnnotationEditable.value))
+    const availableContexteMenuOptions = computed(()=>getContextMenuAvailableOptions(props.isAnnotationEditable))
 
     onMounted(async()=>{
       $amalia = await usePlayer()
@@ -144,7 +143,6 @@ export default defineComponent({
       spanArray,
       selectionCallback,
       blockArray,
-      isAnnotationEditable,
       AtomTranscriptionSpan,
       AtomSearch,
       filteredLocal,
@@ -166,7 +164,6 @@ export default defineComponent({
       focusGroup,
       handleWordClick,
       playerTime,
-      isEvaluatedSpan,
       settings
     }
 

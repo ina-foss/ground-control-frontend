@@ -33,9 +33,9 @@ export default defineComponent({
     const dragging = reactive<{start: number|null, end: number|null}>({start: null, end:null})
     const segmentationRefs = ref<Array<HTMLDivElement>>([])
     const { options } = storeToRefs(useOptions())
-    const { topics, locals ,tcOffset } = props
+    const { topics, locals } = props
     const { $handleApiError } = useNuxtApp()
-    const {block,transcriptions} = toRefs(props)
+    const { block } = toRefs(props)
     const isAnnotationEditable = inject('isAnnotationEditable')
     const {t} = useI18n()
 
@@ -278,8 +278,6 @@ export default defineComponent({
     expose( {listRefs: segmentationRefs, handleSegmentation })
 
     return {
-      locals,
-      topics,
       options,
       topicList,
       dragging,
@@ -291,8 +289,6 @@ export default defineComponent({
       deactivateTopic,
       activateTopic,
       jumpToTopic,
-      tcOffset,
-      transcriptions,
       spanForm,
       selectionCallback,
       contextMenuOptions,

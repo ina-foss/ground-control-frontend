@@ -44,7 +44,7 @@ export default defineComponent({
     const settingIcon = '/icons/icons-svg/icons-svg/setting-icon.svg'
 
     let $amalia : AmaliaPlayerService
-    const { media_params,media_type,locals,videoSrc, withTC} = toRefs(props)
+    const { media_params, media_type, locals, videoSrc } = toRefs(props)
     const { t } = useI18n();
     const myplayer = ref()
     let lastIndex = 0
@@ -385,7 +385,6 @@ export default defineComponent({
     return {
       showRollback,
       handleRewindTimecode,
-      withTC,
       seek,
       myplayer,
       dynamicSrc,

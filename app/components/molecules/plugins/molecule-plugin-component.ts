@@ -59,7 +59,7 @@ export default defineComponent({
     const { readPluginValues, pluginValues,isForResearch, mainPluginIndex, createSpanColorPalette } = useSpanService()
     const {getPluginList} = storeToRefs(usePluginStore())
     const labelTitle = ref()
-    const {textSpan,pendingVerifiedStatus,currentSpan,isAnnotationEditable} = props
+    const { textSpan, currentSpan } = props
     const {plugins} = toRefs(props)
 
     const { getStepSettings } = storeToRefs(useRefreshStore())
@@ -561,15 +561,12 @@ export default defineComponent({
       readPluginValues,
       createSpanColorPalette,
       pluginValues,
-      textSpan,
       defaultLabel,
       t,
       verifyStatus,
-      pendingVerifiedStatus,
       isForResearch,
       showLabelInput,
       labelTitle,
-      isAnnotationEditable,
       setComponentRef,
       setTypeGroupRef,
       isMulti,

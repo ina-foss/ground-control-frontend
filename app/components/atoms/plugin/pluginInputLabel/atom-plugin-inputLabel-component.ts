@@ -10,7 +10,6 @@ export default defineComponent({
     emits: ['update:pluginValue'],
     setup(props, {emit}) {
 
-        const { plugin } = toRefs(props)
         const isAnnotationEditable = inject('isAnnotationEditable')
 
         const defaultLabel = computed({
@@ -23,7 +22,6 @@ export default defineComponent({
 
         return {
             defaultLabel,
-            plugin,
             hasError,
             isAnnotationEditable
         }

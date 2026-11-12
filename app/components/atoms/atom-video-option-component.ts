@@ -9,11 +9,10 @@ export default defineComponent({
       default: false,
     },
   },
-  setup(props){
+  setup(){
     const store = useOptions()
     const {options} =storeToRefs(store)
     const videoOptionPM = usePersistence<typeof options.value>('span-video-option',options.value)
-    const { isEvaluatedSpan } = props
 
     watch(
       () => options.value,
@@ -28,7 +27,6 @@ export default defineComponent({
 
     return{
       options,
-      isEvaluatedSpan,
     }
 
   }

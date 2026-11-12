@@ -6,9 +6,10 @@
     <div
       class="p-3 w-fit h-[70px] ml-auto fixed z-40 right-[-5px] mr-12 flex items-center top-[0px]"
     >
-      <label class="text-primary font-semibold p-2">{{t('steps.title')}}</label>
+      <label id="step-status-label" class="text-primary font-semibold p-2">{{t('steps.title')}}</label>
       <Select
         v-model="selectedStatus"
+        aria-labelledby="step-status-label"
         :options="status_map"
         option-label="label"
         class="w-fit items-center h-[33px]"

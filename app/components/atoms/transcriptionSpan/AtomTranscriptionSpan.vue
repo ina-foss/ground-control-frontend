@@ -82,7 +82,7 @@
     >
         <AtomSpanPopover v-if="spanUi == SpanUi.NEW && spanMode == SpanMode.MULTI  " ref="atomSpanPopover" :simple-display="false"/>
        <div
-        v-for="word in local.sublocalisations?.localisation.sort((wordA,wordB)=>unixToTimestamp(wordA?.tcin)-unixToTimestamp(wordB?.tcin))"
+        v-for="word in sortedWords"
         :key="word.tcin"
         :data-tc="word.tcin"
         :tcin="unixToTimestamp(word.tcin)"

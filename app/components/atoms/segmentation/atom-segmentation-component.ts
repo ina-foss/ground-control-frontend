@@ -17,7 +17,7 @@ export default defineComponent({
   components: {AtomPluginBlock,AtomPluginAutocompleteList,AtomTranscriptionSpan,AtomComment},
   setup(props, {emit,expose}){
 
-  const { phrase, topics, index, topicList, segmentationRefs,tcOffset, transcriptions} = props
+  const { topics, index, topicList, segmentationRefs, tcOffset, transcriptions } = props
   const { $application } = useService()
   const { userEmail } = useAuth()
   const { options } = storeToRefs(useOptions())
@@ -353,13 +353,11 @@ export default defineComponent({
       isAnnotationEditable,
       autoSummaries,
       commentWrapper,
-      phrase,
       toggleComment,
       options,
       topicIndex,
       comment,
       emit,
-      topics,
       commentIcon,
       chipList,
       timestampToUnix,

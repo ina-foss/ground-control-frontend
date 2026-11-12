@@ -51,7 +51,7 @@ icon="pi pi-check" :outlined="true" rounded  style="scale: 0.8;color: black;back
 v-if="editTranscriptionTag != ' '"
                style="border: 1px solid #0057FF; color: #0057FF;background-color: white;font-weight: bold" severity="info" :value="editTranscriptionTag"/>
         </div>
-        <Textarea v-model="editedTranscription.text" :auto-resize="true" style="width: 95%;color: black"/>
+        <Textarea v-model="editedTranscription.text" aria-label="Résultat de la transcription" :auto-resize="true" style="width: 95%;color: black"/>
         <div class="flex justify-center" style="color: black"/>
       </div>
       <!-- Footer with Buttons -->

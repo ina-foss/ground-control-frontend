@@ -33,7 +33,7 @@ export default defineComponent({
     })
 
     return {
-       transcriptions,topicList,computeColor,textColorPicker,computeColorByLabel,timestampToUnix,unixToTimestamp,spanArrayByTopic,onDeleteSpan,jumpToTopic,getTopicFromSpan,extractTextFromSpanNodes
+       topicList,computeColor,textColorPicker,computeColorByLabel,timestampToUnix,unixToTimestamp,spanArrayByTopic,onDeleteSpan,jumpToTopic,getTopicFromSpan,extractTextFromSpanNodes
     }
   }
 })

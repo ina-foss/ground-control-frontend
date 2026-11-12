@@ -186,7 +186,6 @@ export default defineComponent({
       invertInterface,
       downIndex,
       upIndex,
-      list,
       clear,
       highlightResults
     }

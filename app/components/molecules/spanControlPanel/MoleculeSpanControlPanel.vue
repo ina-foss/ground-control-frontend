@@ -51,9 +51,10 @@
                           @min-[380px]/span-header:ml-auto"
                       >
                       <span-link-filter v-if="isForResearch" class="flex items-center gap-2" @click.stop>
-                        <span>{{ t('spanControlPanel.linkFilter.title') }}</span>
+                        <span id="span-link-filter-label">{{ t('spanControlPanel.linkFilter.title') }}</span>
                         <Select
                           v-model="spanLinkFilter"
+                          aria-labelledby="span-link-filter-label"
                           :placeholder="t('spanControlPanel.linkFilter.none')"
                           :show-clear="true"
                           option-label="label"
@@ -71,10 +72,11 @@
                         />
                       </span-filter>
                       <span-filter v-if="mainPluginId" class="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 pr-3 max-w-full @min-[380px]/span-header:w-auto" @click.stop>
-                        {{ capitalize(mainPluginName) }}
+                        <span id="span-filter-label">{{ capitalize(mainPluginName) }}</span>
                        <MultiSelect
                           v-if="isMulti"
                           v-model="spanFilter"
+                          aria-labelledby="span-filter-label"
                           :placeholder="t('spanControlPanel.all')"
                           :options="visiblePluginTypes"
                           option-label="label"
@@ -137,6 +139,7 @@
                         <Select
                           v-else
                           v-model="spanFilter"
+                          aria-labelledby="span-filter-label"
                           class="w-40 max-w-full min-w-0"
                           :placeholder="t('spanControlPanel.all')"
                           :show-clear="true"
@@ -306,6 +309,7 @@
                             rows="2"
                             class="w-full rounded-sm border border-grey-250 bg-surface-color p-2 text-sm focus:!border-blue-800 focus:!outline-none focus:!ring-0"
                             placeholder="Ajouter un commentaire..."
+                            aria-label="Ajouter un commentaire"
                           />
 
                           <button
@@ -409,6 +413,7 @@
                                 rows="2"
                                 class="w-full rounded-sm border border-grey-250 bg-surface-color p-2 text-sm focus:!border-blue-800 focus:!outline-none focus:!ring-0"
                                 placeholder="Ajouter un commentaire..."
+                            aria-label="Ajouter un commentaire"
                               />
 
                               <button
@@ -640,9 +645,10 @@
                     <b class="text-xl">Liste des groupes</b>
                     <group-filtergroup-filter-wrapper class="flex min-w-0 max-w-full flex-wrap items-center gap-x-xl gap-y-2 pr-3">
                       <group-filled-filter class="flex items-center gap-sm" @click.stop>
-                        <span>{{ t('spanControlPanel.roleFilter.title') }}</span>
+                        <span id="group-filled-filter-label">{{ t('spanControlPanel.roleFilter.title') }}</span>
                         <Select
                             v-model="groupFilledFilter"
+                            aria-labelledby="group-filled-filter-label"
                             :placeholder="t('spanControlPanel.all')"
                             :show-clear="true"
                             :options="groupFilledFilterOptions"
@@ -650,9 +656,10 @@
                         />
                       </group-filled-filter>
                       <group-filter v-if="mainGroupPluginId" class="flex items-center gap-2" @click.stop>
-                        {{ capitalize(mainGroupPluginName) }}
+                        <span id="group-filter-label">{{ capitalize(mainGroupPluginName) }}</span>
                         <Select
                             v-model="groupFilter"
+                            aria-labelledby="group-filter-label"
                             :placeholder="t('spanControlPanel.all')"
                             :show-clear="true"
                             :options="groupFilterOptions"
