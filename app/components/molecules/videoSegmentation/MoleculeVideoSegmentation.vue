@@ -151,13 +151,14 @@
 
 /* ---- segments ---- */
 .gc-timeline :deep(.vis-item) {
-  border: 0;
-  border-radius: var(--radius-sm);
-  background-color: var(--primary-color);
-  color: #ffffff;
+  border: 1.5px solid var(--segment-border);
+  border-radius: 4px;
+  background-color: var(--segment-bg);
+  color: var(--segment-text);
   font-size: 12px;
   font-weight: 700;
   transition: background-color 0.15s ease;
+  cursor: pointer;
 }
 
 .gc-timeline :deep(.vis-item.vis-range) {
@@ -165,21 +166,25 @@
 }
 
 .gc-timeline :deep(.vis-item .vis-item-content) {
+  display: flex;
+  align-items: center;
+  height: 100%;
   padding: 0 var(--space-xs);
-  line-height: var(--gc-timeline-item-height);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.gc-timeline :deep(.vis-item:hover) {
-  background-color: var(--hover);
+.gc-timeline :deep(.vis-item:hover:not(.vis-selected)) {
+  box-shadow: inset 0 0 0 1px var(--segment-border);
 }
 
 .gc-timeline :deep(.vis-item.vis-selected) {
   z-index: 2;
-  background-color: var(--blue-900);
-  box-shadow: 0 0 0 2px var(--surface-color), 0 0 0 4px var(--accent-color);
+  background-color: var(--segment-selected-bg);
+  color: var(--segment-selected-text);
+  border: none;
+  box-shadow: none;
 }
 
 /* ---- playhead (custom time added by VideoSync) ---- */

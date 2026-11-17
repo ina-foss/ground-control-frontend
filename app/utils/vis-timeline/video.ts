@@ -8,7 +8,7 @@ export function convertDatasetToAmalia(visSegments: Segment[], plugins: Timeline
     tcin: toS(toMs(segment)?.start) ,
     tcout: toS(toMs(segment)?.end),
     data: {
-      ..._.omit(segment,['start','end']),
+      ..._.omit(segment, ['start', 'end', 'style']),
     }
   }))
 }

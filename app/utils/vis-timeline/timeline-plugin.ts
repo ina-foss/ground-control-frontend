@@ -238,10 +238,11 @@ export default class TimelinePlugin {
   applyPluginRulesToItems = (items:  DataSet<Partial<Segment>,"id">) : DataSet<Segment,"id"> => {
      return new DataSet( items.map((item: Partial<Segment>,id ) => {
       const plugin = this.getPlugin(item.group)
+      const { style, ...itemWithoutStyle } = item;
       const newItem = {
+        ...itemWithoutStyle,
         style: plugin?.itemStyle as string,
-        ...item,
-        subgroup: plugin?.subgroupStack? id : undefined,
+        subgroup: plugin?.subgroupStack ? id : undefined,
         editable: {
           updateTime: this.isThisGroupTimeEditable(item.group),
           remove: this.isThisGroupRemovable(item.group),

@@ -83,6 +83,13 @@
   --success-state: #9adc82;
   --text-state: #000000;
 
+  /* Timeline segments */
+  --segment-bg: rgb(137 128 195 / 25%);
+  --segment-border: #665F8F;
+  --segment-text: #000000;
+  --segment-selected-bg: #665F8F;
+  --segment-selected-text: #ffffff;
+
   /*Extras*/
   --extra-1: #86d4ff;
   --extra-2: #130086;
