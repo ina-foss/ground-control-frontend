@@ -67,7 +67,7 @@
       @edit="editSegment"
     />
 
-    <AtomSegmentForm ref="segmentForm" :plugins="currentGroupPlugins" @create:segment="createSegment" />
+    <AtomSegmentForm ref="segmentForm" :zone="DisplayZone.TIMELINE_SEGMENT" :plugins="currentGroupPlugins" @create:segment="createSegment" />
   </div>
 </template>
 

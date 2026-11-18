@@ -102,6 +102,13 @@
       "title": "Une erreur est survenue !",
       "copy": "Copier l'erreur",
       "copied": "Copié !"
+    },
+    "videoSegmentation":{
+      "pluginTimelineError":{
+        "title": "Aucun plugin détecté pour cet écran",
+        "detail": "Consulter la console pour plus d'information",
+        "console": "Aucun plugin présent dans la timeline n'a été détecté, vérifier la bonne configuration des plugins.\nListe des zones disponibles :\n"
+      }
     }
   },
   "segmentation": {

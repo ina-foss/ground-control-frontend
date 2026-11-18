@@ -33,13 +33,17 @@ declare interface Segment {
   style: string,
   editable:SegmentEditElements,
   plugins?: Record<string,PluginAutocompleteValueDto[]>
+  /** the segment chosen for its verifiable group */
+  is_verified?: boolean
 }
 
 
 declare interface GroupSegment {
   id: string,
   order: number?,
-  content?: string,
+  content?: string | HTMLElement,
+  /** raw group name, `content` may be a rendered element */
+  label?: string,
   default_value?: string,
   style?: string,
   /** CSS applied to the group's segments (plugin `display_config.style`) */

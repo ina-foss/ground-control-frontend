@@ -153,7 +153,8 @@ export default defineComponent({
               start: event.time.getTime(),
               end: Math.min(event.time.getTime() + timelineManager.video.getDuration(true)/30, timelineManager.video.getDuration(true)),
               group : event.group,
-              plugins: []
+              plugins: [],
+              editable: {updateTime:true,remove:true,annotate: timelineManager.plugins.isThisGroupAnnotable(event.group)}
             })[0]
             if(!id) return
             timelineManager.items.update({id,subgroup:`${id}`})
@@ -167,12 +168,23 @@ export default defineComponent({
 
         if(segment && (!settings.value?.quick_create || !segmentHasBeenCreated ) && timelineManager.plugins.isThisGroupAnnotable(segment.group)) openSegmentForm(segment, deleteCreatedSegment)
 
+        if(segment && timelineManager.plugins.isThisGroupVerifiable(segment.group) ) {
+            verifySegment(segment)
+        }
     }
 
     function openSegmentForm(segment: Segment, closeFunction?: () => void) {
       const pluginsToShow = timelineManager.plugins.getPluginsFromGroupId(segment.group)
       currentGroupPlugins.value = pluginsToShow?.length ? pluginsToShow : undefined
       segmentForm.value.open(toMs(segment),{closeFunction})
+    }
+
+    function verifySegment(segment){
+      const sameGroupSegment  = timelineManager.segmentManager.getAllSegmentByGroup(segment.group)
+      sameGroupSegment?.forEach(s=> s.is_verified = undefined)
+      segment.is_verified = true
+      timelineManager.refreshGroupLabel(segment.group)
+      overview.refresh()
     }
 
     function launchClickedSegment(event: TimelineEventPropertiesResult){
@@ -283,6 +295,7 @@ export default defineComponent({
             const plugins = new TimelinePlugin();
             timelineManager = useTimeline({
               items: extractVideoSegments(block, plugins),
+              plugins,
               shortcuts:{
                 "s": splitOverride
               },

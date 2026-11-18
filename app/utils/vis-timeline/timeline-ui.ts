@@ -19,7 +19,7 @@ export type SegmentDetails = {
   id: string,
   title: string,
   /** Row (vis-timeline group) the segment belongs to */
-  row: string,
+  row: string | HTMLDivElement,
   /** Plugin the row comes from, shown as a badge */
   category: string,
   summary: string | null,
@@ -27,6 +27,7 @@ export type SegmentDetails = {
   startMs: number,
   endMs: number,
   durationMs: number,
+  is_verified: boolean
 }
 
 /**
@@ -76,6 +77,7 @@ export function buildSegmentDetails(
     category,
     summary: segment.summary,
     color: pluginColor(plugin),
+    is_verified: segment.is_verified,
     startMs: ms.start,
     endMs: ms.end,
     durationMs: ms.end - ms.start,

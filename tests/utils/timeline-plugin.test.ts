@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { DataSet } from 'vis-data'
 import TimelinePlugin from '../../app/utils/vis-timeline/timeline-plugin'
-import { TypePlugin } from '../../app/api/generate'
+import { DisplayZone, TypePlugin } from '../../app/api/generate'
 
 const plugins = [
-  { name: 'topics', type: TypePlugin.TIMELINEROW, data_property: 'topics', display_config: { label: 'Topics', order: 1, style: 'background-color: red' } },
-  { name: 'notices', type: TypePlugin.TIMELINEROW, data_property: 'notices', display_config: { label: 'Notices', autobind: true, style: 'background-color: blue' } },
+  { name: 'topics', type: TypePlugin.TIMELINEROW, data_property: 'topics', display_config: { label: 'Topics', order: 1, style: 'background-color: red' }, display_zone: DisplayZone.TIMELINE_GROUP },
+  { name: 'notices', type: TypePlugin.TIMELINEROW, data_property: 'notices', display_config: { label: 'Notices', autobind: true, style: 'background-color: blue' }, display_zone: DisplayZone.TIMELINE_GROUP  },
 ]
 
 mockNuxtImport('usePluginStore', () => () => ({ getPluginList: plugins }))

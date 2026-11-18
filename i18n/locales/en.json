@@ -102,6 +102,13 @@
       "title": "An error occurred!",
       "copy": "Copy error",
       "copied": "Copied!"
+    },
+    "videoSegmentation":{
+      "pluginTimelineError":{
+        "title": "No plugin detected for this screen",
+        "detail": "Check the browser console for more informations",
+        "console": "No plugin have been detected for the timeline, check if the configuration is right.\nList of available zones :\n"
+      }
     }
   },
   "segmentation": {

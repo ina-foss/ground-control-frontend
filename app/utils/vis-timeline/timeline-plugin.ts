@@ -1,16 +1,39 @@
 import { DataSet } from 'vis-data';
+import { h, render, type AppContext } from 'vue';
+import AtomTimelineGroupContent from '~/components/atoms/timeline/AtomTimelineGroupContent.vue';
+
+/**
+ * @brief Display zones included in the timeline plugin.
+ *
+ *  WARNING: `DisplayZone.SPAN_WORD` is temporary and will be removed from this list in future versions.
+ *  Use `DisplayZone.TIMELINE` instead.
+ **/
+const INCLUDED_DISPLAY_ZONES: DisplayZone[] = [DisplayZone.TIMELINE_GROUP, DisplayZone.TIMELINE_SEGMENT, DisplayZone.SPAN_WORD,]
+
 
 export default class TimelinePlugin {
   public store: ReturnType<typeof usePluginStore>;
   public plugins: PluginWithIdDto[];
   public groupArray : GroupSegment[] = []
+  /** app context of the Nuxt app, so the group labels rendered outside the component tree can resolve plugins (i18n, pinia, global components...) */
+  private appContext: AppContext
 
   public constructor() {
     this.store = usePluginStore();
+    // captured here: `useNuxtApp()` is only available during setup, not in the later timeline event callbacks
+    this.appContext = useNuxtApp().vueApp._context
+
+    const {t} = useNuxtApp().$i18n
 
     this.plugins = this.store.getPluginList.filter(
-      (plugin) => plugin.type == TypePlugin.TIMELINEROW,
+      (plugin) => plugin.type == TypePlugin.TIMELINEROW && INCLUDED_DISPLAY_ZONES.includes(plugin.display_zone)
     );
+
+    if(this.plugins.length == 0){
+      useNuxtApp().$handleApiError({title:t('error.videoSegmentation.pluginTimelineError.title'),message:t('error.videoSegmentation.pluginTimelineError.detail') })
+      console.warn(t('error.videoSegmentation.pluginTimelineError.console'),Object.values(INCLUDED_DISPLAY_ZONES).join(', '))
+    }
+
   }
 
   getPlugin = (id?: string) => {
@@ -43,6 +66,11 @@ export default class TimelinePlugin {
   isThisGroupAnnotable = (id?: string) => {
     return this.groupArray.find((g) => g.id == id)?.editable
       ?.annotate;
+  }
+
+  isThisGroupVerifiable = (id?: string): boolean => {
+    if (id) return this.getPluginFromGroupId(id)?.display_config?.is_verifiable ?? false
+    return false
   }
 
   isThisGroupSplittable = (id: string) => {
@@ -162,9 +190,15 @@ export default class TimelinePlugin {
   createDynamicPluginGroup = (
     segment: Segment,
     dynamicPlugin: PluginWithIdDto
-  ) => ({
+  ) => {
+    const label = segment.label ?? String(segment.group)
+    const isVerifiable = !!dynamicPlugin.display_config?.is_verifiable
+    return {
     id: segment.group,
-    content: segment.label,
+    label,
+    is_verifiable: isVerifiable,
+    // verified state is unknown here (segments aren't loaded yet), refreshed by `TimelineManager.refreshGroupLabel`
+    content: this.renderGroupLabel(segment.group, label, isVerifiable, false),
     editable: this.segmentActionFactory(dynamicPlugin.display_config?.editable as Partial<SegmentEditElements>),
     autobind: undefined,
     itemStyle: (dynamicPlugin.display_config?.style ?? ""),
@@ -174,7 +208,25 @@ export default class TimelinePlugin {
       (dynamicPlugin.display_config?.stack ?
         "start"
         : undefined),
-    })
+    }
+  }
+
+  /**
+  * @brief Render a group label (name + verification status) into a DOM element.
+  * vis-timeline appends an HTMLElement `content` as-is into the group label (Group.setData).
+  * TEMPORARY: hyperscript, to be replaced by a dedicated component.
+  **/
+  renderGroupLabel = (groupId: string, label: string, isVerifiable: boolean, isVerified: boolean, oldEl?: HTMLDivElement) => {
+    const labelEl = oldEl ?? document.createElement('div')
+    const vnode = h(AtomTimelineGroupContent, { label, isVerifiable, isVerified })
+    vnode.appContext = this.appContext
+
+    render(
+      vnode,
+      labelEl,
+    )
+    return labelEl
+  }
 
   segmentActionFactory(values?: Partial<SegmentEditElements>): SegmentEditElements {
     return {
@@ -244,8 +296,9 @@ export default class TimelinePlugin {
         style: plugin?.itemStyle as string,
         subgroup: plugin?.subgroupStack ? id : undefined,
         editable: {
-          updateTime: this.isThisGroupTimeEditable(item.group),
-          remove: this.isThisGroupRemovable(item.group),
+          updateTime: item.editable?.updateTime ?? this.isThisGroupTimeEditable(item.group),
+          remove: item.editable?.remove ?? this.isThisGroupRemovable(item.group),
+          annotate: item.editable?.annotate ?? this.isThisGroupAnnotable(item.group)
         }
       } as Segment
       if (newItem.start == undefined || newItem.end == undefined) throw Error(`Tried to fill the timeline with wrong formatted data.\n start : ${newItem.start}\n end : ${newItem.end} `)

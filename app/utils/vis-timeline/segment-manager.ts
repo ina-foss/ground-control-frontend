@@ -37,6 +37,16 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         this.selectedGroup = parseInt(groupId);
     }
 
+    getAllSegmentByGroup(group){
+      if(group){
+        return this.items.get({
+          filter :(el) => {
+            return el.group == group
+        }
+      })
+      }
+    }
+
     checkOverlap(newItem) {
         const allItems = this.items.get();
         for (const item of allItems) {

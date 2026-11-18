@@ -80,5 +80,5 @@ export function useTimelineOverview() {
     ready.value = true
   }
 
-  return { ready, stats, legend, rows, visibleRowIds, selectedSegment, bind }
+  return { ready, stats, legend, rows, visibleRowIds, selectedSegment, bind, refresh }
 }

@@ -36,7 +36,9 @@ export const useAvailableZonesMap = (): Record<string, DisplayZone[]> => {
       DisplayZone.SPAN_MODAL_LEFT, // legacy, replaced by SPAN_WORD
       DisplayZone.BLOC, // legacy, replaced by SEGMENTATION_TOPIC
       DisplayZone.SPAN_WORD,
-      DisplayZone.SEGMENTATION_TOPIC
+      DisplayZone.SEGMENTATION_TOPIC,
+      DisplayZone.TIMELINE_GROUP,
+      DisplayZone.TIMELINE_SEGMENT,
     ],
   };
 };

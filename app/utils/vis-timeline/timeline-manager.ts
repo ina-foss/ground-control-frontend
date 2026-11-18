@@ -3,6 +3,7 @@
  */
 
 import {DataSet} from 'vis-data'
+import {render} from "vue"
 import { Timeline, type TimelineEventPropertiesResult, type TimelineOptions } from "vis-timeline/standalone"
 import {createTimelineOptions, INITIAL_GROUPS, patchHourlyMajors} from './timeline-config';
 import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
@@ -23,6 +24,7 @@ import _ from 'lodash'
 
 export type TimelineParameters =  {
   items?: Segment[],
+  plugins: TimelinePlugin,
   shortcuts : Record<string,()=>void> | undefined
   options: Partial<TimelineOptions>
 }
@@ -102,6 +104,8 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         // before clearing the datasets, otherwise clearing them is reported as a timeline modification
         this.removeAllListeners()
         this.items?.clear()
+        // removing manually added nodes
+        this.groups.forEach(g=> {if(g?.content) render(null,g.content)})
         this.groups?.clear()
         try { this.timeline?.destroy() } catch (e) { console.warn('vis-timeline destroy failed', e) }
   }
@@ -109,7 +113,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
 
     initTimeline( parameters?: TimelineParameters,){
         const mediaDurationMs = this.video.getDuration()
-        this.plugins = new TimelinePlugin()
+        this.plugins = parameters.plugins
         this.initDatasets(mediaDurationMs,parameters?.items);
         this.timeline = this.createTimelineElement(mediaDurationMs,parameters?.options);
         // l'axe n'est construit qu'au premier rendu : on patche ensuite, puis on redessine
@@ -121,6 +125,8 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.timeline.on('changed', patchAxis)
         this.videoSync = new VideoSync(this.elements.video,this.timeline,this.elements,this.video);
         this.segmentManager = new SegmentManager(this.items,this.timeline,this.videoSync)
+        // groups are built before the segment manager exists: compute their verified state now
+        this.groups.getIds().forEach(id => this.refreshGroupLabel(id as string))
         this.initShortcuts(parameters?.shortcuts)
 
         this.forwardAllEvents(this.segmentManager,this)
@@ -155,8 +161,9 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
     }
 
     setupEventListeners(){
-        this.items.on('*', (event) => {
+        this.items.on('*', (event, properties) => {
           this.emit('update:timeline',event)
+          this.refreshGroupLabelsOf(properties)
         })
         this.timeline.on('select',(event) =>{
           this.emit('select',event)
@@ -228,6 +235,34 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.segmentManager.setSelectedGroup(id);
         this.elements.groupSelect.value = id;
         this.highlightSelectedGroup(id);
+    }
+
+    /**
+    * @brief Refresh the labels of every group touched by an items DataSet event (add / update / remove).
+    * Covers both the previous group (`oldData`, e.g. removed or moved segment) and the current one (`items`).
+    **/
+    refreshGroupLabelsOf(properties?: { items?: (string | number)[], oldData?: Partial<Segment>[] } | null) {
+        // `items.clear()` in destroy() also fires a remove event
+        if (this.destroyed || !properties?.items) return
+        const groupIds = new Set<string>()
+        properties.oldData?.forEach(s => s?.group && groupIds.add(s.group as string))
+        this.items.get(properties.items).forEach(s => s?.group && groupIds.add(s.group as string))
+        // update all the groups affected by timeline events
+        groupIds.forEach(id => this.refreshGroupLabel(id))
+    }
+
+    /**
+    * @brief Re-render a verifiable group's label.
+    * Must be trigger after an update of the group's item
+    **/
+    refreshGroupLabel(groupId: string) {
+        const group = this.groups?.get(groupId) as GroupSegment | null
+        if (!group?.is_verifiable) return
+        const isVerified = this.segmentManager.getAllSegmentByGroup(groupId)?.some(s => s.is_verified) ?? false
+        this.groups.update({
+            id: groupId,
+            content: this.plugins.renderGroupLabel(groupId, group.label ?? groupId, true, isVerified),
+        })
     }
 
     highlightSelectedGroup(groupId) {

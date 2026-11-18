@@ -12,10 +12,15 @@
         </Tag>
       </div>
 
+      <div v-if="segment.is_verified" class="flex gap-2 items-center ">
+        <span class="pi pi-check text-white bg-success rounded-full p-1" />
+        Vérifié
+      </div>
+
       <div class="text-2xl font-bold leading-6 text-title [text-wrap:pretty]">
         {{ segment.title || t('timeline.details.untitled') }}
       </div>
-      <div v-if="segment.row !== segment.category" class="text-[13px] text-subtitle">{{ segment.row }}</div>
+      <div v-if="segment.row !== segment.category" class="text-[13px] text-subtitle">{{ groupLabel }}</div>
 
       <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-md gap-y-1 text-[13px] leading-5">
         <template v-for="line in timecodes" :key="line.key">
@@ -69,6 +74,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const groupLabel = computed(()=>{
+  if(typeof props.segment?.row == 'string') return props.segment.row
+  return props.segment?.row.querySelector('group-label')?.textContent
+})
 
 const timecodes = computed(() => props.segment
   ? [
