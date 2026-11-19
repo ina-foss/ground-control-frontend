@@ -52,25 +52,27 @@
     </div>
   </div>
   <div v-else class="h-full">
-    <div v-if="annotationsOut[annotationInfo?.index]?.updated_at" class="right-45 absolute flex items-center top-[90px] z-[5]">
-          <span class="text-[#0C0052] text-sm">
-            {{ t('annotation.lastUpdated')}}
-          </span>
+    <div class="absolute right-10 top-[56px] h-[49px] z-[5] flex items-center gap-6">
+      <div v-if="annotationsOut[annotationInfo?.index]?.updated_at" class="flex items-center text-[#0C0052] text-sm leading-none whitespace-nowrap">
+        <span>
+          {{ t('annotation.lastUpdated')}}
+        </span>
 
-          <span class="text-[#0C0052] text-sm ml-2">
-            {{ (() => {
-              const d = new Date(annotationsOut[annotationInfo?.index]?.updated_at + "Z");
-              return `${d.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })} - ${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
-            })() }}
-          </span>
+        <span class="ml-2">
+          {{ (() => {
+            const d = new Date(annotationsOut[annotationInfo?.index]?.updated_at + "Z");
+            return `${d.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })} - ${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
+          })() }}
+        </span>
+      </div>
+      <AtomSearch
+        v-if="annotation_type !== 'video-segmentation' || annotationComponent.transcription"
+        class="flex items-center"
+        :list="listRefs"
+        @find-element="handleFocusElement"
+        @unselect="handleSelection"
+      />
     </div>
-    <AtomSearch
-      v-if="annotation_type !== 'video-segmentation' || annotationComponent.transcription"
-      class="right-10 absolute flex items-center top-[80px] z-[5]"
-      :list="listRefs"
-      @find-element="handleFocusElement"
-      @unselect="handleSelection"
-    />
       <div
           v-if="hasSpansToVerify && !isEvaluatedSpan && annotation_type === 'span'"
           class="absolute left-1/2 -translate-x-1/2 z-[5] flex items-center gap-2 text-sm font-medium"

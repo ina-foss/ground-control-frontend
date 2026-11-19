@@ -1,9 +1,9 @@
 <template>
   <div class="overflow-y-auto h-0 min-h-full flex flex-col   ">
     <!-- Placed on the breadcrumb line (header is 70px tall) via fixed positioning -->
-    <div class="flex fixed right-2 top-25 gap-3">
-      <div>
-      <span class="pi pi-search absolute left-2 top-3 -translate-y-1/2 text-xs text-gray-400 dark:text-surface-500" />
+    <div class="flex fixed right-2 top-[70px] h-[49px] items-center gap-3">
+      <div class="relative flex items-center">
+      <span class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-surface-500" />
       <InputText
         v-model="searchQuery"
         type="text"

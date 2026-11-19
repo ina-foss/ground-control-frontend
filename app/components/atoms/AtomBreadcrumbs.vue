@@ -2,7 +2,7 @@
   <h1 v-if="isDashboard" class="h-[49px] flex items-center px-4 text-base font-bold text-gray-800 dark:text-surface-100 bg-secondary">
     {{ t('breadcrumb.home') }}
   </h1>
-  <Breadcrumb v-else :home="home" class="breadcrumb-container border-0  " style="font-size: 12px;line-height:14px;">
+  <Breadcrumb v-else :home="home" class="breadcrumb-container h-[49px] !py-0 border-0" style="font-size: 12px;line-height:14px;">
     <template #item="{ props }">
       <div class="flex items-center gap-[5px]">
         <template v-for="(breadcrumbItem, index) in newBreadCrumbs" :key="index">
