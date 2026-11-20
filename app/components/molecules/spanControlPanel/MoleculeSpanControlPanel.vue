@@ -18,7 +18,7 @@
                   class: '!items-start'
                 },
                 headerActions: {
-                  class: 'shrink-0 relative top-2 -translate-y-1/2'
+                  class: 'shrink-0 self-start'
                 }
               }"
             >
@@ -631,7 +631,7 @@
                     class: '!items-start'
                   },
                   headerActions: {
-                    class: 'shrink-0 relative top-2 -translate-y-1/2'
+                    class: 'shrink-0 self-start'
                   }
                 }"
 
