@@ -28,6 +28,7 @@
             {{ $t("admin.users.profile") }}
           </label>
           <Select
+            id="select-profile"
             v-model="selectedProfileKey"
             :options="profileOptions"
             option-label="label"
