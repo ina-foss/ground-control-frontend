@@ -30,6 +30,8 @@ export class Users {
      * sort_by: Field to sort by (``email``, ``firstname``, etc.).
      * sort_order: ``"asc"`` or ``"desc"``.
      * search: Optional search string filtered against email/name fields.
+     * roles: Optional list of role names (``?roles=a&roles=b``). Returns users
+     * holding at least one of them.
      * _auth: Admin permission check (injected).
      * db: Database session (injected).
      *

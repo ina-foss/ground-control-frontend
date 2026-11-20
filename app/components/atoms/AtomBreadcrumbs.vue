@@ -27,6 +27,7 @@
 
 <script setup>
 import { useI18n } from '#imports'
+import { isContinuousAnnotatorProfile } from '~/helpers/userProfiles'
 
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -36,7 +37,9 @@ const home = computed(() => ({
   ariaLabel: t('breadcrumb.home'),
   route: localePath('/dashboard')
 }))
-const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+// "Annotateur en contrôle continu" is the only profile that works task by
+// task instead of browsing the full project — see isContinuousAnnotatorProfile.
+const isContinuousAnnotator = computed(() => isContinuousAnnotatorProfile((role) => $application.hasRole(role)));
 const refresh = useRefreshStore()
 const { getData } = storeToRefs(refresh)
 const route = useRoute()
@@ -62,13 +65,13 @@ const newBreadCrumbs = computed(()=>{
   if (getData.value?.step){
     bd.push({
       label: getData.value.step.project.title,
-      route: isAdmin.value
+      route: !isContinuousAnnotator.value
         ? localePath(`/projects/${getData.value.step.project.id}`)
         : localePath('/dashboard')
     })
     bd.push({
-      label: getData.value?.name,
-      route: isAdmin.value
+      label:("( "+getData.value?.step_id+" ) "+getData.value?.name ),
+      route: !isContinuousAnnotator.value
        ?localePath(`/tasks/${getData.value?.id}`)
        : localePath('/dashboard')
        })
@@ -76,7 +79,7 @@ const newBreadCrumbs = computed(()=>{
   else{
     bd.push({
       label:getData.value?.title,
-      route: isAdmin.value
+      route: !isContinuousAnnotator.value
         ? localePath(`/projects/${getData.value?.id}`)
         : localePath('/dashboard')
       })

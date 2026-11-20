@@ -220,6 +220,7 @@
               @click="createConfig(slotProps.data.id)"
             />
             <Button
+              v-if="roleCreateTask"
               class="text-sm font-bold mr-1"
               :disabled="slotProps.data.status == Status.ARCHIVED"
               :label="t('task.createTask')"
@@ -544,13 +545,14 @@ const toggleStrategy = () => {
   showStrategy.value = !showStrategy.value
 }
 
-const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
-
 const roleCreatePlugin = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PLUGIN_CREATE),
 )
 const roleReadPlugins = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PLUGIN_READ_ALL),
+)
+const roleCreateTask = computed(() =>
+  $application.hasRole(Permission.GROUND_CONTROL_TASK_CREATE),
 )
 const getFirstLine = (markdownText) => {
   if (!markdownText) return "";

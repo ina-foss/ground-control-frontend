@@ -1,11 +1,12 @@
 import { defineComponent, ref, computed, watch, type PropType } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "primevue/usetoast";
+import { type RoleResponse, type UserWithRolesResponse, Users } from "@/api/generate";
 import {
-  type RoleResponse,
-  type UserWithRolesResponse,
-  Users,
-} from "@/api/generate";
+  USER_PROFILES,
+  getUserProfileLabelKey,
+  matchUserProfile,
+} from "~/helpers/userProfiles";
 
 export default defineComponent({
   name: "UserRoleManagement",
@@ -30,20 +31,44 @@ export default defineComponent({
     const isSaving = ref(false);
     const errorMessage = ref<string | null>(null);
     const successMessage = ref<string | null>(null);
-    const isAdmin = ref<boolean>(false);
 
-    // "Admin" means the user holds every available role. The checkbox is a
-    // shortcut to grant/revoke them all at once.
-    const hasAllRoles = (roles: RoleResponse[]) =>
-      props.availableRoles.length > 0 &&
-      props.availableRoles.every((available) =>
-        roles.some((role) => role.name === available.name),
-      );
+    // "Personnalisé" is intentionally not in this list: it must never be a
+    // pickable dropdown row, only a displayed state (see profileLabel below).
+    // A PrimeVue option with `disabled: true` can't be picked either, but it
+    // also can't ever be resolved as the *selected* option, so the Select
+    // would fall back to the placeholder instead of showing "Personnalisé".
+    const profileOptions = computed(() =>
+      USER_PROFILES.map((profile) => ({ key: profile.key, label: t(profile.labelKey) })),
+    );
+
+    // Renders the Select's current value ourselves (via the #value slot)
+    // instead of relying on PrimeVue's built-in label resolution, since the
+    // "custom" state has no corresponding entry in `profileOptions`.
+    const profileLabel = (value: string | null, placeholder: string): string =>
+      value ? t(getUserProfileLabelKey(value)) : placeholder;
+
+    const selectedProfileKey = computed<string>({
+      // Don't default a 0-role result to "continuousAnnotator" here: that
+      // default is meant for a brand-new persisted user, not for "the
+      // profile I just clicked has no achievable permissions in the
+      // catalog" (see matchUserProfile's doc comment).
+      get: () =>
+        matchUserProfile(selectedRoles.value, props.availableRoles, {
+          applyDefaultForEmptyRoles: false,
+        }),
+      set: (key: string) => {
+        const profile = USER_PROFILES.find((p) => p.key === key);
+        if (!profile) return;
+        const names = new Set(profile.permissions(props.availableRoles));
+        selectedRoles.value = props.availableRoles.filter((role) =>
+          names.has(role.name),
+        );
+      },
+    });
 
     const initializeRoles = () => {
       currentUserRoles.value = props.user.roles ? [...props.user.roles] : [];
       selectedRoles.value = props.user.roles ? [...props.user.roles] : [];
-      isAdmin.value = hasAllRoles(currentUserRoles.value);
     };
 
     initializeRoles();
@@ -59,8 +84,6 @@ export default defineComponent({
 
     watch(selectedRoles, (newSelectedRoles) => {
       currentUserRoles.value = newSelectedRoles;
-      // Keep the toggle in sync when roles are edited via the MultiSelect.
-      isAdmin.value = hasAllRoles(newSelectedRoles);
     });
 
     const hasChanges = computed(() => {
@@ -110,26 +133,17 @@ export default defineComponent({
       }
     };
 
-    const handleAdmin = () => {
-      if (isAdmin.value) {
-        // Grant every available role.
-        selectedRoles.value = [...props.availableRoles];
-      } else {
-        // Revoke all roles.
-        selectedRoles.value = [];
-      }
-    };
-
     return {
       selectedRoles,
       currentUserRoles,
       isSaving,
       errorMessage,
       successMessage,
-      isAdmin,
+      profileOptions,
+      profileLabel,
+      selectedProfileKey,
       hasChanges,
       saveRoles,
-      handleAdmin,
     };
   },
 });

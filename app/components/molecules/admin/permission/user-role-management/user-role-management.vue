@@ -23,15 +23,23 @@
             />
           </div>
         </div>
-        <div class="flex flex-col items-center gap-1">
+        <div class="flex flex-col gap-1">
           <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">
-            {{ $t("admin.roles.admin") }}
+            {{ $t("admin.users.profile") }}
           </label>
-          <Checkbox
-            v-model="isAdmin"
-            @change="handleAdmin"
-            binary
-          />
+          <Select
+            v-model="selectedProfileKey"
+            :options="profileOptions"
+            option-label="label"
+            option-value="key"
+            :placeholder="$t('admin.users.profilePlaceholder')"
+            class="w-56 profile-select"
+            data-testid="select-profile"
+          >
+            <template #value="{ value, placeholder }">
+              <span>{{ profileLabel(value, placeholder) }}</span>
+            </template>
+          </Select>
         </div>
       </div>
     </div>
@@ -39,14 +47,17 @@
       <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">
         {{ $t("admin.users.columns.roles") }}
       </label>
-      <MultiSelect
+      <Listbox
         v-model="selectedRoles"
         :options="availableRoles"
         option-label="name"
-        data-key="id"
+        data-key="name"
+        multiple
+        checkmark
+        :meta-key-selection="false"
         filter
-        display="chip"
-        :placeholder="$t('admin.users.manageRoles')"
+        :filter-placeholder="$t('admin.users.selectRolesPlaceholder')"
+        scroll-height="24rem"
         class="w-full"
         data-testid="select-roles"
       />
@@ -87,3 +98,14 @@
   </div>
 </template>
 <script lang="ts" src="./user-role-management.component.ts"></script>
+<style scoped>
+.profile-select {
+  border-color: var(--link);
+}
+.profile-select:not(.p-disabled):hover {
+  border-color: var(--hover);
+}
+.profile-select:not(.p-disabled).p-focus {
+  border-color: var(--active);
+}
+</style>

@@ -1,15 +1,13 @@
 import { acceptHMRUpdate, defineStore } from "pinia";
 import type { User } from "oidc-client-ts";
 import { computed } from "vue";
-import { Permission, type RoleResponse } from "~/api/generate";
+import type { RoleResponse } from "~/api/generate";
 
 export const useAuth = defineStore("auth", () => {
   const authUser = ref<User | null>(null);
   // Rôles applicatifs (base de données) renvoyés par /userinfo — chargés dans le
   // profil OIDC via loadUserInfo puis stockés ici via setDbRoles().
   const dbRoles = ref<RoleResponse[]>([]);
-  // Permission considérée comme "admin" pour l'application.
-  const adminPermission = ref<string>(Permission.GROUND_CONTROL_PROJECT_ADMIN);
   // Horodatage du dernier chargement des rôles (utile pour un éventuel cache).
   const rolesLoadedAt = ref<number>(0);
 
@@ -32,8 +30,6 @@ export const useAuth = defineStore("auth", () => {
 
   // Source unique des rôles/permissions de l'utilisateur (noms).
   const userRoles = computed<string[]>(() => dbRoles.value.map((r) => r.name))
-
-  const isAdmin = computed(() => userRoles.value.includes(adminPermission.value))
 
   const setUpUserCredentials = (user: User) => {
     authUser.value = user;
@@ -64,8 +60,6 @@ export const useAuth = defineStore("auth", () => {
     dbRoles,
     userRoles,
     rolesLoadedAt,
-    adminPermission,
-    isAdmin,
     setUpUserCredentials,
     setDbRoles,
     hasRole,

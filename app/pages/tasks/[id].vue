@@ -46,6 +46,7 @@ import OrganismAnnotation from "~/components/organisms/annotation/OrganismAnnota
 import { Annotation } from "~/api/generate/"
 import {getHandler, patchDataBeforeSaving} from "~/composables/useAnnotationTypeRegistry"
 import annotationFlow from "~/middleware/annotationFlow";
+import { isAdminOrSuperAdminProfile } from "~/helpers/userProfiles";
 
 const refresh = useRefreshStore();
 const route = useRoute();
@@ -66,8 +67,8 @@ const showLeaveDialog = ref(false);
 const bypassLeaveGuard = ref(false);
 const pendingNavigation = ref<RouteLocationRaw | null>(null);
 
-const isAdmin = computed(()=>{
-  return useService().$application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN)
+const isAdminOrSuperAdmin = computed(()=>{
+  return isAdminOrSuperAdminProfile((role) => useService().$application.hasRole(role))
 })
 
 
@@ -327,7 +328,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
         if (action === "end") {
           await refreshRelevantTask();
           const nextTaskId = relevantTask.value?.task_ids?.[0];
-          if (!isAdmin.value && !nextTaskId) {
+          if (!isAdminOrSuperAdmin.value && !nextTaskId) {
             toast.add({
               severity: "info",
               summary: "Merci pour votre travail !",
@@ -337,7 +338,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
             });
           }
 
-          if (isAdmin.value) {
+          if (isAdminOrSuperAdmin.value) {
             navigateTo({ path: `/projects/${route.query.project_id}` })
           } else if (!nextTaskId) {
             navigateTo({
@@ -406,7 +407,7 @@ const handleSubmit = async (event, action) => {
           life: 4000,
         });
       }
-      isAdmin.value ? navigateTo({
+      isAdminOrSuperAdmin.value ? navigateTo({
         path: `/projects/${route.query.project_id}`,
       }) : navigateTo({
         path: "/dashboard",

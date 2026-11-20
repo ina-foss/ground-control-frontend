@@ -36,7 +36,7 @@
           <h2 class="text-lg font-semibold">
             {{ $t("admin.users.filters") }}
           </h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="flex flex-col gap-2">
               <label
                 for="filter-email"
@@ -84,6 +84,26 @@
                 data-testid="filter-lastname"
               />
             </div>
+
+            <div class="flex flex-col gap-2">
+              <label
+                for="filter-profile"
+                class="text-sm font-medium"
+              >
+                {{ $t("admin.users.filterByProfile") }}
+              </label>
+              <Select
+                id="filter-profile"
+                v-model="filters.profile"
+                :options="profileFilterOptions"
+                option-label="label"
+                option-value="key"
+                show-clear
+                :placeholder="$t('admin.users.profilePlaceholder')"
+                class="w-full profile-select"
+                data-testid="filter-profile"
+              />
+            </div>
           </div>
 
           <div class="flex gap-2 justify-end">
@@ -104,7 +124,7 @@
         </div>
       </div>
       <DataTable
-        :value="users"
+        :value="filteredUsers"
         :loading="listUsersStatus === 'pending'"
         :rows="pageSize"
         :total-records="totalUsers"
@@ -220,6 +240,22 @@
           </template>
         </Column>
 
+        <!-- Dérivé des rôles côté client (voir matchUserProfile), colonne non triable. -->
+        <Column
+          field="profile"
+          :header="$t('admin.users.columns.profile')"
+        >
+          <template #body="slotProps">
+            <Tag
+              :value="$t(getUserProfileLabelKey(userProfileKey(slotProps.data)))"
+              :style="getUserProfileColorStyle(userProfileKey(slotProps.data))"
+              class="cursor-pointer"
+              @click="openProfileDialog(slotProps.data)"
+              data-testid="tag-profile"
+            />
+          </template>
+        </Column>
+
         <!-- Le tri par "roles" n'est pas supporté par l'API (sort_by), colonne non triable. -->
         <Column
           field="roles"
@@ -235,19 +271,12 @@
               >
                 {{ $t("admin.users.noRoles") }}
               </span>
-              <template v-else>
-                <span class="font-medium">
-                  {{ slotProps.data.roles.length }}
-                </span>
-                <Button
-                  icon="pi pi-eye"
-                  variant="text"
-                  size="small"
-                  :aria-label="$t('admin.users.viewRoles')"
-                  @click="openRolesListDialog(slotProps.data)"
-                  data-testid="button-view-roles"
-                />
-              </template>
+              <span
+                v-else
+                class="font-medium"
+              >
+                {{ slotProps.data.roles.length }}
+              </span>
             </div>
           </template>
         </Column>
@@ -288,31 +317,47 @@
     </div>
   </div>
   <Dialog
-    v-model:visible="rolesListDialogVisible"
+    v-model:visible="profileDialogVisible"
     modal
     class="w-full! md:max-w-2xl"
     :style="{ width: '30rem' }"
   >
     <template #header>
       <div class="font-semibold text-3xl">
-        {{ $t("admin.users.rolesListTitle") }}
-        <span class="first-and-last-name-field">{{ selectedUser?.firstname }} {{ selectedUser?.lastname }}</span>
+        {{ $t("admin.users.profileDialogTitle", { name: `${selectedUser?.firstname} ${selectedUser?.lastname}` }) }}
       </div>
     </template>
     <div
       v-if="selectedUser"
       class="flex flex-col gap-3"
     >
-      <div class="flex flex-wrap gap-2">
+      <p
+        v-if="selectedUser.roles && selectedUser.roles.length > 0"
+        class="font-semibold flex items-center gap-2 flex-wrap"
+      >
+        <span>{{ $t("admin.users.capabilitiesTitlePrefix") }}</span>
         <Tag
+          :value="$t(getUserProfileLabelKey(userProfileKey(selectedUser)))"
+          :style="getUserProfileColorStyle(userProfileKey(selectedUser))"
+        />
+        <span>{{ $t("admin.users.capabilitiesTitleSuffix") }}</span>
+      </p>
+      <ul class="list-disc list-inside flex flex-col gap-1">
+        <li
           v-for="role in selectedUser.roles"
           :key="role.id"
-          :value="role.name"
-          severity="info"
-        />
+        >
+          {{ describeRole(role) }}
+        </li>
+      </ul>
+      <div
+        v-if="(!selectedUser.roles || selectedUser.roles.length === 0) && userProfileKey(selectedUser) === 'continuousAnnotator'"
+        class="text-gray-400 text-center py-4"
+      >
+        {{ $t("admin.users.continuousAnnotatorOnlyAnnotates") }}
       </div>
       <div
-        v-if="!selectedUser.roles || selectedUser.roles.length === 0"
+        v-else-if="!selectedUser.roles || selectedUser.roles.length === 0"
         class="text-gray-400 text-center py-4"
       >
         {{ $t("admin.users.noRolesAssigned") }}
@@ -395,6 +440,25 @@
           data-testid="input-lastname"
         />
       </div>
+
+      <div class="flex flex-col gap-2">
+        <label
+          for="new-user-profile"
+          class="font-semibold"
+        >
+          {{ $t("admin.users.profile") }}
+          <span class="text-red-500">*</span>
+        </label>
+        <Select
+          id="new-user-profile"
+          v-model="newUserProfileKey"
+          :options="newUserProfileOptions"
+          option-label="label"
+          option-value="key"
+          class="w-full profile-select"
+          data-testid="select-new-user-profile"
+        />
+      </div>
     </div>
 
     <template #footer>
@@ -410,7 +474,7 @@
           :label="$t('actions.save')"
           @click="createUser"
           :loading="createUserLoading"
-          :disabled="!newUser.email.trim()"
+          :disabled="!newUser.email.trim() || !newUserProfileKey"
           data-testid="button-submit-create"
         />
       </div>
@@ -467,3 +531,14 @@
   </Dialog>
 </template>
 <script lang="ts" src="./user-administration.component.ts"></script>
+<style scoped>
+.profile-select {
+  border-color: var(--link);
+}
+.profile-select:not(.p-disabled):hover {
+  border-color: var(--hover);
+}
+.profile-select:not(.p-disabled).p-focus {
+  border-color: var(--active);
+}
+</style>

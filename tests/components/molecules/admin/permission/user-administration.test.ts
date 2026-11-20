@@ -4,9 +4,43 @@ import { flushPromises } from '@vue/test-utils'
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { createI18n } from 'vue-i18n'
 import { DataTable, Message } from 'primevue'
+import { USER_PROFILES } from '~/helpers/userProfiles'
 import UserAdministration from '~/components/molecules/admin/permission/user-administration/user-administration.vue'
 
-const i18n = createI18n({ legacy: false, locale: 'fr' })
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr',
+  messages: {
+    fr: {
+      admin: {
+        users: {
+          profiles: {
+            projectAdmin: 'Admin projet',
+            continuousAnnotator: 'Annotateur en contrôle continu',
+            custom: 'Personnalisé',
+          },
+        },
+      },
+    },
+  },
+})
+
+// Derived from the real profile definitions (app/helpers/userProfiles.ts) so
+// these fixtures can't drift from the actual permission lists.
+const PROJECT_ADMIN_PERMISSION_NAMES = USER_PROFILES.find((p) => p.key === 'projectAdmin')!.permissions([])
+const SUPER_ADMIN_PERMISSION_NAMES = USER_PROFILES.find((p) => p.key === 'superAdmin')!.permissions([])
+
+// Exact permission set of the "projectAdmin" preset.
+const PROJECT_ADMIN_ROLES = PROJECT_ADMIN_PERMISSION_NAMES.map((name, index) => ({
+  id: index + 1,
+  name,
+}))
+// Strictly larger than the project-admin set (includes access-control and
+// others), so the two profiles stay distinguishable.
+const AVAILABLE_ROLES = SUPER_ADMIN_PERMISSION_NAMES.map((name, index) => ({
+  id: index + 1,
+  name,
+}))
 
 // Reactive fixtures driving the mocked `useAsyncData` return value.
 const mockUsers = ref<any[]>([])
@@ -58,6 +92,7 @@ describe('user-administration.vue', () => {
   beforeEach(async () => {
     mockError.value = undefined
     mockStatus.value = 'success'
+    apiMocks.listRolesRolesGet.mockResolvedValue(AVAILABLE_ROLES)
     mockUsers.value = [
       {
         email: 'john@ina.fr',
@@ -115,6 +150,26 @@ describe('user-administration.vue', () => {
     expect(wrapper.findComponent(Message).exists()).toBe(true)
   })
 
+  it('defaults the new-user profile to "onboardingAnnotator" when opening the create dialog', async () => {
+    wrapper.vm.openCreateUserDialog()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.vm.newUserProfileKey).toBe('onboardingAnnotator')
+  })
+
+  it('pre-fills role_ids with the picked profile\'s achievable permissions', async () => {
+    wrapper.vm.openCreateUserDialog()
+    await wrapper.vm.$nextTick()
+
+    wrapper.vm.newUserProfileKey = 'projectAdmin'
+    await wrapper.vm.$nextTick()
+
+    const expectedIds = AVAILABLE_ROLES
+      .filter((role) => PROJECT_ADMIN_PERMISSION_NAMES.includes(role.name))
+      .map((role) => role.id)
+    expect(wrapper.vm.newUser.role_ids.slice().sort()).toEqual(expectedIds.slice().sort())
+  })
+
   it('creates a user via Users.createUserUsersPost', async () => {
     wrapper.vm.openCreateUserDialog()
     await wrapper.vm.$nextTick()
@@ -125,7 +180,7 @@ describe('user-administration.vue', () => {
     await flushPromises()
 
     expect(apiMocks.createUserUsersPost).toHaveBeenCalledWith({
-      body: { email: 'new@ina.fr', firstname: 'New', lastname: '', role_ids: [] },
+      body: { email: 'new@ina.fr', firstname: 'New', lastname: '', role_ids: [1] },
     })
     expect(execute).toHaveBeenCalled() // liste rechargée
     expect(wrapper.vm.createUserDialogVisible).toBe(false)
@@ -147,6 +202,30 @@ describe('user-administration.vue', () => {
     expect(wrapper.vm.deleteUserDialogVisible).toBe(false)
   })
 
+  it('shows the detected profile as a tag in the users table', async () => {
+    mockUsers.value = [
+      { ...mockUsers.value[0], roles: PROJECT_ADMIN_ROLES },
+      { ...mockUsers.value[1], roles: [] },
+    ]
+    wrapper = await mountComponent()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Admin projet')
+    // A user with zero roles defaults to the baseline annotator profile,
+    // not "Personnalisé".
+    expect(wrapper.text()).toContain('Annotateur en contrôle continu')
+  })
+
+  it('falls back to the custom profile for roles that match nothing', async () => {
+    mockUsers.value = [
+      { ...mockUsers.value[1], roles: [{ id: 99, name: 'some-unmatched-role' }] },
+    ]
+    wrapper = await mountComponent()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Personnalisé')
+  })
+
   it('opens the role management dialog for the selected user', async () => {
     const user = mockUsers.value[0]
     wrapper.vm.openRoleDialog(user)
@@ -166,6 +245,43 @@ describe('user-administration.vue', () => {
     wrapper.vm.filters.email = 'john'
     wrapper.vm.filters.firstname = 'J'
     await wrapper.vm.clearFilters()
-    expect(wrapper.vm.filters).toEqual({ email: '', firstname: '', lastname: '' })
+    expect(wrapper.vm.filters).toEqual({ email: '', firstname: '', lastname: '', profile: '' })
+  })
+
+  it('does not apply the profile filter until "Rechercher" is clicked', async () => {
+    wrapper.vm.filters.profile = 'projectAdmin'
+    await wrapper.vm.$nextTick()
+
+    // Picking a profile in the Select alone must not re-filter the table
+    // nor build a roles query yet.
+    expect(wrapper.vm.appliedProfileFilter).toBe('')
+    expect(wrapper.vm.buildRolesFilter()).toBeUndefined()
+  })
+
+  it('builds the roles filter from the achievable permissions of the selected profile once applied', async () => {
+    wrapper.vm.filters.profile = 'projectAdmin'
+    await wrapper.vm.applyFilters()
+
+    expect(wrapper.vm.buildRolesFilter().slice().sort())
+      .toEqual(PROJECT_ADMIN_PERMISSION_NAMES.slice().sort())
+  })
+
+  it('has no roles filter to send for profiles with no achievable permission (continuousAnnotator, custom)', async () => {
+    wrapper.vm.filters.profile = 'continuousAnnotator'
+    await wrapper.vm.applyFilters()
+    expect(wrapper.vm.buildRolesFilter()).toBeUndefined()
+
+    wrapper.vm.filters.profile = 'custom'
+    await wrapper.vm.applyFilters()
+    expect(wrapper.vm.buildRolesFilter()).toBeUndefined()
+  })
+
+  it('resets the applied profile filter when clearing filters', async () => {
+    wrapper.vm.filters.profile = 'projectAdmin'
+    await wrapper.vm.applyFilters()
+    expect(wrapper.vm.appliedProfileFilter).toBe('projectAdmin')
+
+    await wrapper.vm.clearFilters()
+    expect(wrapper.vm.appliedProfileFilter).toBe('')
   })
 })

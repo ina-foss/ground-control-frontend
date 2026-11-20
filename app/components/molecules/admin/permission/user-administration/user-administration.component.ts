@@ -1,4 +1,4 @@
-import { defineComponent, ref, computed, onMounted } from "vue";
+import { defineComponent, ref, computed, watch, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { useToast } from "primevue/usetoast";
 import UserRoleManagement from "../user-role-management/user-role-management.vue";
@@ -11,6 +11,15 @@ import {
 } from "@/api/generate";
 import type { PageState } from "primevue";
 import type { DataTableSortEvent } from "primevue/datatable";
+import {
+  USER_PROFILES,
+  CUSTOM_USER_PROFILE_KEY,
+  getUserProfileColorStyle,
+  getUserProfileLabelKey,
+  matchUserProfile,
+} from "~/helpers/userProfiles";
+
+const DEFAULT_NEW_USER_PROFILE_KEY = "onboardingAnnotator";
 
 type UsersSortedBy =
   | "created_at"
@@ -26,12 +35,12 @@ export default defineComponent({
     UserRoleManagement,
   },
   setup() {
-    const { t } = useI18n();
+    const { t, te } = useI18n();
     const toast = useToast();
     const availableRoles = ref<RoleResponse[]>([]);
     const selectedUser = ref<UserWithRolesResponse | null>(null);
     const roleDialogVisible = ref(false);
-    const rolesListDialogVisible = ref(false);
+    const profileDialogVisible = ref(false);
     const createUserDialogVisible = ref(false);
     const deleteUserDialogVisible = ref(false);
     const createUserLoading = ref(false);
@@ -46,7 +55,19 @@ export default defineComponent({
       email: "",
       firstname: "",
       lastname: "",
+      profile: "",
     });
+
+    // Snapshot of `filters.profile` taken only when "Rechercher" is clicked
+    // (`applyFilters`/`clearFilters`), not reactively on every Select change —
+    // otherwise `buildRolesFilter`/`filteredUsers` would re-filter as soon as
+    // a profile is picked, before the user asks for it.
+    const appliedProfileFilter = ref("");
+
+    const profileFilterOptions = computed(() => [
+      ...USER_PROFILES.map((profile) => ({ key: profile.key, label: t(profile.labelKey) })),
+      { key: CUSTOM_USER_PROFILE_KEY, label: t(getUserProfileLabelKey(CUSTOM_USER_PROFILE_KEY)) },
+    ]);
 
     const buildSearch = (): string | undefined => {
       const search = [
@@ -60,12 +81,45 @@ export default defineComponent({
       return search || undefined;
     };
 
+    const buildRolesFilter = (): string[] | undefined => {
+      const profile = USER_PROFILES.find((p) => p.key === appliedProfileFilter.value);
+      if (!profile) return undefined;
+      const availableNames = new Set(availableRoles.value.map((role) => role.name));
+      const names = profile
+        .permissions(availableRoles.value)
+        .filter((name) => availableNames.has(name));
+      return names.length > 0 ? names : undefined;
+    };
+
     const newUser = ref<CreateUserRequest>({
       email: "",
       firstname: "",
       lastname: "",
       role_ids: [],
     });
+
+    // Profile picker for the "create user" dialog, defaulting to the
+    // baseline annotator profile. Picking a profile pre-fills `role_ids`
+    // with whatever of its permissions actually exist as roles.
+    const newUserProfileKey = ref<string>(DEFAULT_NEW_USER_PROFILE_KEY);
+
+    const newUserProfileOptions = computed(() =>
+      USER_PROFILES.map((profile) => ({ key: profile.key, label: t(profile.labelKey) })),
+    );
+
+    const applyProfileToNewUser = (key: string) => {
+      const profile = USER_PROFILES.find((p) => p.key === key);
+      if (!profile) return;
+      const names = new Set(profile.permissions(availableRoles.value));
+      newUser.value.role_ids = availableRoles.value
+        .filter((role) => names.has(role.name))
+        .map((role) => role.id);
+    };
+
+    // Re-applies on `availableRoles` too: if the dialog is opened before the
+    // roles catalog finishes loading, the selected profile's role_ids still
+    // get filled in once it arrives.
+    watch([newUserProfileKey, availableRoles], () => applyProfileToNewUser(newUserProfileKey.value));
 
     const pageTitle = computed(
       () => `${t("admin.users.title")} - Toolbox | INA`,
@@ -88,12 +142,40 @@ export default defineComponent({
           search: buildSearch(),
           sort_by: sort_by.value,
           sort_order: sort_order.value,
+          roles: buildRolesFilter(),
         },
       });
       totalUsers.value = response.total;
       currentPage.value = response.page;
       return response.items;
     });
+
+    const userProfileKey = (user: UserWithRolesResponse): string =>
+      matchUserProfile(user.roles ?? [], availableRoles.value);
+
+    // `roles` (via `buildRolesFilter`) narrows the server-side query to users
+    // holding at least one role of the selected profile, but that's an OR
+    // match: a superAdmin also holds every projectAdmin role, so it comes
+    // back when filtering for either. This exact match on the resolved
+    // profile (see `userProfileKey`) rules those false positives back out
+    // on the current page. It's also the only filter left for profiles with
+    // no role to send to the server (continuousAnnotator, custom).
+    const filteredUsers = computed(() => {
+      if (!appliedProfileFilter.value) return users.value ?? [];
+      return (users.value ?? []).filter(
+        (user) => userProfileKey(user) === appliedProfileFilter.value,
+      );
+    });
+
+    // `role.description` is an i18n translation key resolved by the
+    // front-end (the back-end never serves display text, see IAGC-993).
+    // A key missing from the catalog falls back to the role's name instead
+    // of leaking the raw technical key to the user.
+    const describeRole = (role: RoleResponse): string => {
+      if (!role.description) return role.name;
+      if (te(role.description)) return t(role.description);
+      return role.name;
+    };
 
     const loadAvailableRoles = async () => {
       try {
@@ -108,9 +190,9 @@ export default defineComponent({
       roleDialogVisible.value = true;
     };
 
-    const openRolesListDialog = (user: UserWithRolesResponse) => {
+    const openProfileDialog = (user: UserWithRolesResponse) => {
       selectedUser.value = user;
-      rolesListDialogVisible.value = true;
+      profileDialogVisible.value = true;
     };
 
     const onPageChange = (event: any) => {
@@ -139,6 +221,8 @@ export default defineComponent({
         lastname: "",
         role_ids: [],
       };
+      newUserProfileKey.value = DEFAULT_NEW_USER_PROFILE_KEY;
+      applyProfileToNewUser(DEFAULT_NEW_USER_PROFILE_KEY);
       createUserDialogVisible.value = true;
     };
 
@@ -168,7 +252,8 @@ export default defineComponent({
     };
 
     const applyFilters = async () => {
-      currentPage.value = 0; 
+      appliedProfileFilter.value = filters.value.profile;
+      currentPage.value = 0;
       await loadUsers();
     };
 
@@ -177,7 +262,9 @@ export default defineComponent({
         email: "",
         firstname: "",
         lastname: "",
+        profile: "",
       };
+      appliedProfileFilter.value = "";
       currentPage.value = 0;
       await loadUsers();
     };
@@ -229,10 +316,11 @@ export default defineComponent({
 
     return {
       users,
+      filteredUsers,
+      profileFilterOptions,
       availableRoles,
       selectedUser,
       roleDialogVisible,
-      rolesListDialogVisible,
       createUserDialogVisible,
       deleteUserDialogVisible,
       listUsersStatus,
@@ -240,6 +328,8 @@ export default defineComponent({
       createUserLoading,
       deleteUserLoading,
       newUser,
+      newUserProfileKey,
+      newUserProfileOptions,
       userToDelete,
       currentPage,
       pageSize,
@@ -247,8 +337,15 @@ export default defineComponent({
       sort_by,
       sort_order,
       filters,
+      appliedProfileFilter,
+      buildRolesFilter,
+      userProfileKey,
+      describeRole,
+      getUserProfileLabelKey,
+      getUserProfileColorStyle,
+      profileDialogVisible,
       openRoleDialog,
-      openRolesListDialog,
+      openProfileDialog,
       openCreateUserDialog,
       openDeleteUserDialog,
       createUser,

@@ -109,7 +109,7 @@
         >
           {{ capitalize(project.description) }}
         </div>
-        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white dark:bg-surface-900">
+        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && isContinuousAnnotator" class="no-task-message pl-2 bg-white dark:bg-surface-900">
           <span class="status-circle"/>
           <div>
             <p class="font-bold">{{ t('project.noPendingTasks') }}</p>
@@ -190,6 +190,7 @@ import MoleculeFormProject from "./MoleculeFormProject.vue";
 import { useService ,useI18n} from "#imports";
 import type { PropType } from "vue";
 import {useStatusMap} from "~/helpers/statusMap";
+import {isContinuousAnnotatorProfile} from "~/helpers/userProfiles";
 
 const status_map = useStatusMap();
 const { t } = useI18n()
@@ -226,12 +227,15 @@ const roleUnarchiveProject = computed(() =>
 const roleUpdateProject = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PROJECT_UPDATE),
 );
-const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+// "Annotateur en contrôle continu" is the only profile that works task by
+// task instead of browsing the full project — see isContinuousAnnotatorProfile.
+const isContinuousAnnotator = computed(() => isContinuousAnnotatorProfile((role) => $application.hasRole(role)));
 
 const linkTarget = computed(() => {
-  if (isAdmin.value) {
+  if (!isContinuousAnnotator.value) {
     return { name: 'projects-id', params: { id: project.id } }
-  } else if (project.tasks_id_to_annotate && !isAdmin.value) {
+  }
+  if (project.tasks_id_to_annotate) {
     return { name: 'tasks-id', params: { id: project?.tasks_id_to_annotate[0] } }
   }
   return null
@@ -243,7 +247,7 @@ const handleCardClick = () => {
   const route = localeRoute({
     name: linkTarget.value.name,
     params: linkTarget.value.params,
-    query: !isAdmin.value
+    query: isContinuousAnnotator.value
       ? { email: userEmail.value, project_id: project.id, mode: 'edit' }
       : undefined
   })

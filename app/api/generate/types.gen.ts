@@ -727,7 +727,6 @@ export type PaginatedUsersResponse = {
  * :type GET_USER_BY_EMAIL: str
  */
 export const Permission = {
-    GROUND_CONTROL_PROJECT_ADMIN: 'ground-control:project:admin',
     GROUND_CONTROL_PROJECT_CREATE: 'ground-control:project:create',
     GROUND_CONTROL_PROJECT_READ_ALL: 'ground-control:project:read_all',
     GROUND_CONTROL_PROJECT_READ: 'ground-control:project:read',
@@ -2820,6 +2819,10 @@ export type ListUsersUsersGetData = {
          * Search
          */
         search?: string | null;
+        /**
+         * Roles
+         */
+        roles?: Array<string> | null;
     };
     url: '/users';
 };

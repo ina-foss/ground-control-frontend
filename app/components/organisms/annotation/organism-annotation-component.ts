@@ -19,6 +19,7 @@ import { nextTick } from 'vue'
 import {SegmentNotFoundError} from '~/utils/errors/errors'
 import {scrollSegmentIntoView} from '~/utils/scroll'
 import {markUnsavedChanges} from '~/utils/unsaved-changes'
+import {isAdminOrSuperAdminProfile} from '~/helpers/userProfiles'
 
 export default defineComponent({
   name: "OrganismAnnotation",
@@ -100,9 +101,8 @@ export default defineComponent({
         return _.uniq(moleculeAnnotationRef.value?.listRefs)
     });
 
-    const isAdmin = computed(() => {
-      const admin =  $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN)
-      return admin
+    const isAdminOrSuperAdmin = computed(() => {
+      return isAdminOrSuperAdminProfile((role) => $application.hasRole(role))
     });
     const colors = ref(['#BEBEBE'])
     const topics = ref([])
@@ -757,7 +757,7 @@ export default defineComponent({
 
   return {
     annotationInfo,
-    isAdmin,
+    isAdminOrSuperAdmin,
     options,
     annotation_type,
     annotationStatus,
