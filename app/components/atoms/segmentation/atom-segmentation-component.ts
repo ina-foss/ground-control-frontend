@@ -1,11 +1,10 @@
 import _, { remove } from 'lodash'
-import { defineExpose } from 'vue';
 import AtomPluginBlock from '~/components/atoms/plugin/pluginBlock/AtomPluginBlock.vue';
 import AtomComment from '~/components/atoms/AtomComment.vue';
 import AtomPluginAutocompleteList from "~/components/atoms/AtomPluginAutocompleteList.vue";
 import AtomTranscriptionSpan from "~/components/atoms/transcriptionSpan/AtomTranscriptionSpan.vue";
-import type {PluginAutocompleteValueDTO} from "~/api/generate"
-import {DisplayZone, AnnotationType} from "~/api/generate"
+import type {PluginAutocompleteValueDto} from "~/api/generate"
+import { AnnotationType} from "~/api/generate"
 import {parseRgba} from '~/utils/color'
 
 const commentIcon = '/icons/icons-svg/icons-svg/comment-icon.svg';
@@ -42,9 +41,19 @@ export default defineComponent({
     }
     else return null
   })
+  const topicCount = computed(()=>{
+    return topics.filter((topic) => topic === topicIndex.value).length
+  })
+
+  const topicHeader = ref<HTMLDivElement>()
+  const commentWrapper = ref<HTMLDivElement>()
+  const firstSegmentPadding = ref<HTMLDivElement>()
+
+  // Vue aplatie en lecture seule de pluginValues — sert uniquement a l'affichage des chips.
+  const chipList = computed(() => Object.values(pluginValues).flat())
 
   const pluginKey = (label: { plugin_id?: number | string }) => `plugin-${label.plugin_id}`
-  type pluginValues= Record<string,PluginAutocompleteValueDTO[]>
+  type pluginValues= Record<string,PluginAutocompleteValueDto[]>
 
   /**
   * Object contenant les variables utilisees pour recueuillir les inputs des plugins
@@ -79,6 +88,16 @@ export default defineComponent({
     else return false
   })
 
+
+  // ----- TOPIC HEADER WATCHERS -----
+
+  /**
+   * @brief Update the titleContainer height to exactly fit the topic length
+   *
+   * Iterates through all the DOM element of the topic and aggregates their height to set the `titleContainer` height accordingly.
+   * Must be ran after a topic update.
+   *
+   **/
   const computeTopicHeight = async () => {
     if (isTopicFirstSegment.value, titleContainer.value) {
       await nextTick()
@@ -92,6 +111,76 @@ export default defineComponent({
     }
   }
 
+  /**
+   * @brief Update padding value of the topic header, in order to keep the text dialogVisible
+   * Should run on every visual update (chiplist update, window resize)
+   **/
+  async function updateHeaderPadding()  {
+        if(isTopicFirstSegment.value && firstSegmentPadding.value){
+          await nextTick()
+          firstSegmentPadding.value.style.paddingBottom = topicHeader.value?.getBoundingClientRect().height-20  +'px'
+           if(commentWrapper.value) commentWrapper.value.style.top = topicHeader.value?.getBoundingClientRect().height + 'px'
+      }
+    }
+
+  let frame = 0
+  /**
+   * Call both visual update function inside an animation frame,
+   * to avoid multiple calls in a single render cycle.
+   **/
+  function updateTopicLayout(){
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(async () => {
+      if (!isTopicFirstSegment.value) return
+      await updateHeaderPadding()
+      await computeTopicHeight()
+    })
+  }
+
+  /**
+    * ResizeObserver that trigger the updateTopicLayout function,
+    * ensuring the topic header is on top of segment when scrolling,
+    * and that chipList don't hide transcription
+    **/
+  const resizeObserver = new ResizeObserver(updateTopicLayout)
+
+  /**
+    * @brief Setup the observer on the topic header and all of its segment
+    *
+    * Will re-run after an update of the topic length.
+    **/
+  function observeTopicElements() {
+    resizeObserver.disconnect()
+    if(!isTopicFirstSegment.value) return
+    if(topicHeader.value) resizeObserver.observe(topicHeader.value)
+    for (let id = index; id === index || topics[id] === topics[id-1] ; id++) {
+      const el = segmentationRefs[id]
+      if (el) resizeObserver.observe(el)
+    }
+  }
+
+
+  // Watch for event that imply a topic length change,
+  // and re-run the observer setup
+  watch(()=> [
+    isTopicFirstSegment.value, topicCount.value,
+  ],
+    observeTopicElements,
+    {flush:'post'}
+  )
+
+  onMounted(()=>{
+    // First pass after mount
+    observeTopicElements()
+  })
+
+  onBeforeUnmount(()=>{
+    resizeObserver.disconnect()
+    cancelAnimationFrame(frame)
+  })
+
+
+  // ---- PLUGIN VALUES WATCHERS ----
 
   /**
    * Annotation detenue par ce topic.
@@ -127,63 +216,23 @@ export default defineComponent({
   }, { deep: true })
 
 
-  onMounted(()=>{
-    watch(()=> isTopicFirstSegment.value,()=>{
-      setTimeout(()=>{
-          computeTopicHeight()
-        },200)
-    },{deep:true})
-
-    // Run on chiplist update
-    watch(()=>chipList.value,async ()=>{
-        await nextTick()
-            setTimeout(()=>updateHeaderPadding(),50)
-            setTimeout(()=>computeTopicHeight(),50)
-    },{deep:true})
-
-    watch(()=>options.number_segment,()=>{
-            setTimeout(()=>computeTopicHeight(),200)
-    })
-
-    watch(()=>options.timecode_segment,()=>{
-            setTimeout(()=>computeTopicHeight(),200)
-    })
+  watch(()=>editTitle.value,(newValue, oldValue)=>{
+    if(isTopicFirstSegment.value && newValue == false ){
+      topicList[topicIndex.value].title = editedTitle.value
+    }
   })
-
-
-  onMounted( ()=>{
-    watchEffect(()=>{
-    })
-    watch(()=>editTitle.value,(newValue, oldValue)=>{
-      if(isTopicFirstSegment.value && newValue == false ){
-        topicList[topicIndex.value].title = editedTitle.value
-      }
-    })
-    watch(()=>isTopicFirstSegment.value,(newValue)=>{
-      if(newValue == true){
-        editedTitle.value =  topicList[topicIndex.value]?.title
-      }
-    })
-    watch(()=>isTopicFirstSegment.value,()=>{
-        setTimeout(()=>computeTopicHeight(),200)
-    })
-    watch(()=>topicList[topicIndex.value]?.title,(newTitle)=>{
-      if(isTopicFirstSegment.value ){
-        editedTitle.value = newTitle
-      }
-    },{immediate: true})
-
-
-    window.addEventListener('resize', computeTopicHeight,{})
-
+  watch(()=>isTopicFirstSegment.value,(newValue)=>{
+    if(newValue == true){
+      editedTitle.value =  topicList[topicIndex.value]?.title
+    }
   })
+  watch(()=>topicList[topicIndex.value]?.title,(newTitle)=>{
+    if(isTopicFirstSegment.value ){
+      editedTitle.value = newTitle
+    }
+  },{immediate: true})
 
-  const topicHeader = ref<HTMLDivElement>()
-  const commentWrapper = ref<HTMLDivElement>()
-  const firstSegmentPadding = ref<HTMLDivElement>()
 
-  // Vue aplatie en lecture seule de pluginValues — sert uniquement a l'affichage des chips.
-  const chipList = computed(() => Object.values(pluginValues).flat())
 
   function handleRemove(index){
     const target = chipList.value[index]
@@ -197,17 +246,6 @@ export default defineComponent({
     target.style.opacity = '0.4'
   }
 
-  /**
-    * @brief Update padding value of the topic header, in order to keep the text dialogVisible
-    * Should run on every visual update (chiplist update, window resize)
-    **/
-  async function updateHeaderPadding()  {
-        if(isTopicFirstSegment.value && firstSegmentPadding.value){
-          await nextTick()
-          firstSegmentPadding.value.style.paddingBottom = topicHeader.value?.getBoundingClientRect().height-20  +'px'
-           if(commentWrapper.value) commentWrapper.value.style.top = topicHeader.value?.getBoundingClientRect().height + 'px'
-      }
-    }
 
   function getLiList(element,count) {
     if (element.children.item(1)?.tagName== 'OL') return {list: element.children, deep: count}
