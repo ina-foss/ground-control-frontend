@@ -24,7 +24,7 @@
           </div>
         </div>
         <div class="flex flex-col gap-1">
-          <label class="text-sm font-semibold text-gray-600 dark:text-gray-300">
+          <label for="select-profile" class="text-sm font-semibold text-gray-600 dark:text-gray-300">
             {{ $t("admin.users.profile") }}
           </label>
           <Select
@@ -32,6 +32,7 @@
             :options="profileOptions"
             option-label="label"
             option-value="key"
+            input-id="select-profile"
             :placeholder="$t('admin.users.profilePlaceholder')"
             class="w-56 profile-select"
             data-testid="select-profile"
