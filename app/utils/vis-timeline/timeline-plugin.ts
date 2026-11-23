@@ -196,9 +196,17 @@ export default class TimelinePlugin {
     return {
     id: segment.group,
     label,
+    titre_collection_analyse: segment.titre_collection_analyse,
     is_verifiable: isVerifiable,
     // verified state is unknown here (segments aren't loaded yet), refreshed by `TimelineManager.refreshGroupLabel`
-    content: this.renderGroupLabel(segment.group, label, isVerifiable, false),
+    content: this.renderGroupLabel(
+      segment.group,
+      label,
+      isVerifiable,
+      false,
+      null,
+      segment.titre_collection_analyse
+    ),
     editable: this.segmentActionFactory(dynamicPlugin.display_config?.editable as Partial<SegmentEditElements>),
     autobind: undefined,
     itemStyle: (dynamicPlugin.display_config?.style ?? ""),
@@ -216,9 +224,23 @@ export default class TimelinePlugin {
   * vis-timeline appends an HTMLElement `content` as-is into the group label (Group.setData).
   * TEMPORARY: hyperscript, to be replaced by a dedicated component.
   **/
-  renderGroupLabel = (groupId: string, label: string, isVerifiable: boolean, isVerified: boolean, oldEl?: HTMLDivElement) => {
+  renderGroupLabel = (
+    groupId: string,
+    label: string,
+    isVerifiable: boolean,
+    isVerified: boolean,
+    selectedSegmentNumber: number | null = null,
+    titre_collection_analyse?: string,
+    oldEl?: HTMLDivElement
+  ) => {
     const labelEl = oldEl ?? document.createElement('div')
-    const vnode = h(AtomTimelineGroupContent, { label, isVerifiable, isVerified })
+    const vnode = h(AtomTimelineGroupContent, {
+      label,
+      isVerifiable,
+      isVerified,
+      selectedSegmentNumber,
+      titre_collection_analyse
+    })
     vnode.appContext = this.appContext
 
     render(
@@ -230,13 +252,13 @@ export default class TimelinePlugin {
 
   segmentActionFactory(values?: Partial<SegmentEditElements>): SegmentEditElements {
     return {
-            add: true,
-            annotate: true,
-            updateTime: true,
-            split: true,
-            remove: false,
-            ...values
-          }
+      add: true,
+      annotate: true,
+      updateTime: true,
+      split: true,
+      remove: false,
+      ...values
+    }
   }
 
 
@@ -293,7 +315,8 @@ export default class TimelinePlugin {
       const { style, ...itemWithoutStyle } = item;
       const newItem = {
         ...itemWithoutStyle,
-        style: plugin?.itemStyle as string,
+        title: item.title || item.content || '',
+        style: style || plugin?.itemStyle || '',
         subgroup: plugin?.subgroupStack ? id : undefined,
         editable: {
           updateTime: item.editable?.updateTime ?? this.isThisGroupTimeEditable(item.group),

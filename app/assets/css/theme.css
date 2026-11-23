@@ -57,6 +57,8 @@
   --cobalt-700: #0057ff;
   --cobalt-900: #003db2;
   --cobalt-950: #002366;
+/* Purple */
+--purple-900: #453F6B;
 
   /*Main colors*/
   --primary-color: var(--blue-800);
@@ -89,6 +91,7 @@
   --segment-text: #000000;
   --segment-selected-bg: #665F8F;
   --segment-selected-text: #ffffff;
+  --segment-verified-bg: #16A34A;
 
   /*Extras*/
   --extra-1: #86d4ff;

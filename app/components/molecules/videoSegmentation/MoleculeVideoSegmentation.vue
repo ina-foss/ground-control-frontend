@@ -82,8 +82,8 @@
 -->
 <style scoped>
 .gc-timeline {
-  --gc-timeline-label-width: 140px;
-  --gc-timeline-item-height: 26px;
+  --gc-timeline-label-width: 164px;
+  --gc-timeline-item-height: 32px;
   --gc-timeline-border: 1px solid var(--secondary-color);
   /* translucent so the time grid stays visible through the striped rows */
   --gc-timeline-row-alt-background: color-mix(in srgb, var(--secondary-color) 50%, transparent);
@@ -129,6 +129,21 @@
   background-color: var(--gc-timeline-row-alt-background);
 }
 
+.gc-timeline :deep(.vis-labelset .vis-label.selected-group),
+.gc-timeline :deep(.vis-foreground .vis-group.selected-group),
+.gc-timeline :deep(.vis-labelset .vis-label.hovered-group),
+.gc-timeline :deep(.vis-foreground .vis-group.hovered-group) {
+  background-color: color-mix(
+    in srgb,
+    var(--blue-900) 6%,
+    var(--surface-color)
+  );
+}
+
+.gc-timeline :deep(.vis-labelset .vis-label.selected-group) {
+  box-shadow: inset 3px 0 var(--blue-900);
+}
+
 /* ---- time axis ---- */
 .gc-timeline :deep(.vis-time-axis .vis-text) {
   padding-left: 4px;
@@ -165,6 +180,10 @@
   height: var(--gc-timeline-item-height);
 }
 
+.gc-timeline :deep(.vis-item.vis-range:has(.gc-segment-timecodes)) {
+  container-type: inline-size;
+}
+
 .gc-timeline :deep(.vis-item .vis-item-content) {
   display: flex;
   align-items: center;
@@ -175,16 +194,174 @@
   white-space: nowrap;
 }
 
+.gc-timeline :deep(.vis-item:has(.gc-segment-timecodes) .vis-item-content) {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gc-timeline :deep(.vis-item:has(.gc-segment-timecodes) .vis-item-content > div) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.gc-timeline :deep(.gc-segment-number) {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 10px;
+  line-height: 1;
+  z-index: 1;
+}
+
+.gc-timeline :deep(.gc-segment-content) {
+  display: block;
+  min-width: 0;
+  padding-left: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gc-timeline :deep(.gc-segment-timecodes > div:first-child > span) {
+  transform: translateX(8px);
+}
+
+.gc-timeline :deep(.vis-item:has(.gc-segment-timecodes) .vis-item-overflow) {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.gc-timeline :deep(.vis-item:has(.gc-segment-timecodes) .p-button) {
+  pointer-events: auto;
+}
+
 .gc-timeline :deep(.vis-item:hover:not(.vis-selected)) {
   box-shadow: inset 0 0 0 1px var(--segment-border);
 }
 
-.gc-timeline :deep(.vis-item.vis-selected) {
+.gc-timeline :deep(.gc-segment-timecodes) {
+  visibility: hidden;
+  position: absolute;
+  inset: 0;
+}
+
+.gc-timeline :deep(.vis-item.vis-selected .gc-segment-timecodes),
+.gc-timeline :deep(.gc-segment-timecodes.gc-timecodes-visible) {
+  visibility: visible;
+}
+
+.gc-timeline :deep(.vis-item.vis-selected),
+.gc-timeline :deep(.vis-item:hover),
+.gc-timeline :deep(.vis-group:hover .vis-item:has(.gc-validate-compact--verified)) {
   z-index: 2;
   background-color: var(--segment-selected-bg);
   color: var(--segment-selected-text);
   border: none;
   box-shadow: none;
+}
+
+@container (max-width: 320px) {
+  .gc-timeline :deep(.gc-segment-timecodes .p-button-label) {
+    display: none;
+  }
+}
+
+@container (max-width: 300px) {
+  .gc-timeline :deep(.gc-timecodes-text) {
+    display: none;
+  }
+}
+
+.gc-timeline :deep(.gc-validate-full.p-button) {
+  background-color: color-mix(in srgb, var(--segment-selected-bg) 12%, white);
+  color: var(--segment-selected-bg);
+  border: 2px solid white;
+  border-radius: 9999px;
+}
+
+.gc-timeline :deep(.gc-validate-full.p-button .p-button-label),
+.gc-timeline :deep(.gc-validate-full.p-button .p-button-icon) {
+  color: var(--purple-900);
+}
+
+.gc-timeline :deep(.gc-validate-full) {
+  display: none;
+}
+
+@container (min-width: 520px) {
+  .gc-timeline :deep(.vis-item.vis-selected:hover .gc-validate-full) {
+    display: inline-flex;
+  }
+}
+
+.gc-timeline :deep(.vis-item.vis-selected .gc-validate-compact) {
+  display: inline-flex;
+}
+
+.gc-timeline :deep(.vis-item:not(.vis-selected) .gc-validate-compact--verified) {
+  display: inline-flex;
+  visibility: visible;
+  pointer-events: none;
+}
+
+.gc-timeline :deep(.gc-validate-compact.p-button) {
+  background-color: color-mix(in srgb, var(--segment-selected-bg) 12%, white);
+  border: 1px solid white;
+  border-radius: 50%;
+  color: var(--purple-900);
+}
+
+.gc-timeline :deep(.gc-validate-compact.p-button .p-button-icon) {
+  color: var(--purple-900);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.gc-timeline :deep(.gc-validate-compact--verified.p-button) {
+  background-color:   var(--segment-verified-bg);
+  border: 1px solid white;
+}
+
+.gc-timeline :deep(.gc-validate-compact--verified.p-button .p-button-icon) {
+  color: white;
+}
+
+@container (max-width: 80px) {
+  .gc-timeline :deep(.vis-item.vis-selected .vis-item-content),
+  .gc-timeline :deep(.vis-item.vis-selected .vis-item-overflow),
+  .gc-timeline :deep(.vis-item.vis-selected .gc-segment-timecodes),
+  .gc-timeline :deep(.vis-item:has(.gc-validate-compact--verified) .vis-item-content),
+  .gc-timeline :deep(.vis-item:has(.gc-validate-compact--verified) .vis-item-overflow),
+  .gc-timeline :deep(.vis-item:has(.gc-validate-compact--verified) .gc-segment-timecodes) {
+    overflow: visible;
+  }
+
+  .gc-timeline :deep(.vis-item.vis-selected .vis-item-content),
+  .gc-timeline :deep(.vis-item.vis-selected .gc-segment-timecodes) {
+    position: static;
+  }
+
+  .gc-timeline :deep(.vis-item.vis-selected .gc-segment-timecodes > div:first-child) {
+    display: none;
+  }
+
+  .gc-timeline :deep(.vis-item.vis-selected .gc-validate-compact),
+  .gc-timeline :deep(.vis-item .gc-validate-compact--verified) {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    border: 1px solid var(--purple-900);
+  }
+
+  .gc-timeline :deep(.vis-item.vis-selected .vis-delete) {
+    right: -44px;
+  }
 }
 
 /* ---- playhead (custom time added by VideoSync) ---- */
@@ -208,4 +385,40 @@
   background: var(--p-scrollpanel-bar-background);
   border-radius: var(--radius-sm);
 }
+
+:global(.vis-tooltip) {
+  pointer-events: none;
+}
+
+:global(body:has(.resize-tooltip[style*="display: block"]) .vis-tooltip) {
+  opacity: 0;
+}
+
+:global(body:has(.gc-timeline .vis-item.vis-selected.gc-timecodes-visible:hover) .vis-tooltip) {
+  opacity: 0;
+}
+
+:global(body:has(.gc-timeline .gc-validate-compact:hover, .gc-timeline .gc-validate-full:hover) .vis-tooltip) {
+  opacity: 0;
+}
+</style>
+
+<style>
+/* Tooltip vis-timeline */
+.vis-tooltip {
+  background: var(--grey-500) !important;
+  color: white !important;
+  border: none !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 6px 10px !important;
+  max-width: 360px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  font-size: 12px !important;
+  font-weight: normal;
+  line-height: 1.3;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
 </style>

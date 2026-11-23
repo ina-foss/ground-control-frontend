@@ -14,6 +14,7 @@ import {SegmentNotFoundError} from '~/utils/errors/errors'
 import type {TimelineEventPropertiesResult} from "vis-timeline/standalone"
 import { createTimelineHelper, type TimelineHelper } from '~/helpers/timelineHelper';
 import type { VideoSegmentationSettings } from '~/api/generate';
+import { formatTimeDetailed } from '~/utils/utils'
 
 export default defineComponent({
   name: 'MoleculeVideoSegmentation',
@@ -149,15 +150,23 @@ export default defineComponent({
 
         if(!segment &&  (timelineManager.plugins.isThisGroupBlank(event.group) && timelineManager.plugins.isThisGroupAdd(event.group) ) ) {
           try{
-            const id = timelineManager.items.add({
-              start: event.time.getTime(),
-              end: Math.min(event.time.getTime() + timelineManager.video.getDuration(true)/30, timelineManager.video.getDuration(true)),
-              group : event.group,
-              plugins: [],
-              editable: {updateTime:true,remove:true,annotate: timelineManager.plugins.isThisGroupAnnotable(event.group)}
-            })[0]
+            const start = event.time.getTime()
+              const end = Math.min(
+                start + timelineManager.video.getDuration(true) / 30,
+                timelineManager.video.getDuration(true)
+              )
+
+              const id = timelineManager.items.add({
+                start,
+                end,
+                title: `IN ${formatTimeDetailed(start)} — OUT ${formatTimeDetailed(end)}`,
+                group: String(event.group),
+                plugins: {},
+                editable: {updateTime:true,remove:true,annotate: timelineManager.plugins.isThisGroupAnnotable(event.group)}
+              })[0]
             if(!id) return
             timelineManager.items.update({id,subgroup:`${id}`})
+            timelineManager.timeline.setSelection([id])
             segmentHasBeenCreated = true
             deleteCreatedSegment = () => {timelineManager.items.remove(segment.id)}
             segment = timelineManager.items.get(id)
@@ -168,9 +177,6 @@ export default defineComponent({
 
         if(segment && (!settings.value?.quick_create || !segmentHasBeenCreated ) && timelineManager.plugins.isThisGroupAnnotable(segment.group)) openSegmentForm(segment, deleteCreatedSegment)
 
-        if(segment && timelineManager.plugins.isThisGroupVerifiable(segment.group) ) {
-            verifySegment(segment)
-        }
     }
 
     function openSegmentForm(segment: Segment, closeFunction?: () => void) {
@@ -179,10 +185,19 @@ export default defineComponent({
       segmentForm.value.open(toMs(segment),{closeFunction})
     }
 
-    function verifySegment(segment){
-      const sameGroupSegment  = timelineManager.segmentManager.getAllSegmentByGroup(segment.group)
-      sameGroupSegment?.forEach(s=> s.is_verified = undefined)
-      segment.is_verified = true
+    function verifySegment(segment: Segment) {
+      const isVerified = timelineManager.items.get(segment.id)?.is_verified === true
+
+      const sameGroupSegments =
+        timelineManager.segmentManager.getAllSegmentByGroup(segment.group) ?? []
+
+      timelineManager.items.update(
+        sameGroupSegments.map(({ id }) => ({
+          id,
+          is_verified: !isVerified && id === segment.id
+        }))
+      )
+
       timelineManager.refreshGroupLabel(segment.group)
       overview.refresh()
     }
@@ -311,7 +326,33 @@ export default defineComponent({
                     return callback(item)
                 },
                 onMove: (item, callback) => {
-                  moveCallback(item,callback)
+                  moveCallback(item, updatedItem => {
+                    callback(updatedItem)
+
+                    if (!updatedItem?.title?.startsWith('IN ')) return
+
+                    requestAnimationFrame(() => {
+                      const element = document.querySelector(
+                        '.gc-timeline .vis-item.vis-selected'
+                      )
+
+                      const [tcIn, tcOut] =
+                        element?.querySelectorAll('.gc-segment-timecodes > div > span') ?? []
+
+                      const viewport = element?.closest('.vis-panel.vis-center')
+
+                      if (!element || !viewport || !tcIn || !tcOut) return
+
+                      const bounds = element.getBoundingClientRect()
+                      const view = viewport.getBoundingClientRect()
+
+                      element.classList.toggle(
+                        'gc-timecodes-visible',
+                        tcIn.getBoundingClientRect().left >= Math.max(bounds.left, view.left) &&
+                        tcOut.getBoundingClientRect().right <= Math.min(bounds.right, view.right)
+                      )
+                    })
+                  })
                 },
                 onRemove : (item,callback) =>  {
                   if( timelineManager.plugins.isThisGroupBlank(item.group)){
@@ -334,6 +375,7 @@ export default defineComponent({
             timelineManager.once('ready', () => overview.bind(timelineManager))
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
+            timelineManager.on('validate-segment', (segment: Segment) => verifySegment(segment))
             // TODO rename event to `transcription-segmentation`
             timelineManager.on('transcription-split', ({tc}) => {
               const timecodeMs = unixToTimestamp(tc) * 1000

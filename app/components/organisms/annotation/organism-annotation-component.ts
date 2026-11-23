@@ -135,6 +135,31 @@ export default defineComponent({
       return result.data.find(block => block.type == type) ?? null
     }
 
+    function restoreTimelineStyles(block: any, original: any) {
+      if (!block || !original || block === original) return block
+
+      const styles = new Map<string, string>()
+
+      for (const segment of original.localisation?.[0]?.sublocalisations?.localisation ?? []) {
+        const data = segment.data
+        if (data?.style && data.inlineOrder != null) {
+          styles.set(`${data.group}:${data.inlineOrder}`, data.style)
+        }
+      }
+
+      const restored = _.cloneDeep(block)
+
+      for (const segment of restored.localisation?.[0]?.sublocalisations?.localisation ?? []) {
+        const data = segment.data
+        if (data && !data.style) {
+          const style = styles.get(`${data.group}:${data.inlineOrder}`)
+          if (style) data.style = style
+        }
+      }
+
+      return restored
+    }
+
     const allow_skip = computed(() => getParameters.value.allow_skip && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
     const isAnnotationEditable = computed(()=> route.query.mode == 'edit' && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
 
@@ -224,14 +249,13 @@ export default defineComponent({
     })
     
     const result = computed(() => {
-      if(allFetched.value){
+      if(allFetched.value) {
       return (annotationInfo.value == null)
         ? annotationsIn.value[0]?.result
         : annotationsOut.value[annotationInfo.value.index]?.result
       }
       return {}
     })
-
 
   const pureTranscriptions = computed(()=>{
       const block = getMetadataBlock(result.value, typeBlock.value)
@@ -460,7 +484,12 @@ export default defineComponent({
             video : {
               component: MoleculeVideoSegmentation,
               props: {
-                block: getMetadataBlock(result.value,'timeline'),
+                block: restoreTimelineStyles(
+                  getMetadataBlock(result.value, 'timeline'),
+                  annotationsIn.value?.[0]?.result
+                    ? getMetadataBlock(annotationsIn.value[0].result, 'timeline')
+                    : null
+                ),
               },
               events:{
                 "update:timeline" : (event) => {

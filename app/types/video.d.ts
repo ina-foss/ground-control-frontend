@@ -28,6 +28,8 @@ declare interface Segment {
   end: number | Date,
   id: string,
   content? : string
+  titre_collection_analyse?: string
+  title?: string
   group: string,
   subgroup: string,
   style: string,
@@ -44,6 +46,7 @@ declare interface GroupSegment {
   content?: string | HTMLElement,
   /** raw group name, `content` may be a rendered element */
   label?: string,
+  titre_collection_analyse?: string
   default_value?: string,
   style?: string,
   /** CSS applied to the group's segments (plugin `display_config.style`) */
@@ -64,6 +67,7 @@ declare interface AmaliaSegment {
     id: number,
     group: number,
     content? : string,
+    label?: string
     plugins?: Record<string,PluginAutocompleteValueDto[]>
   }
 }

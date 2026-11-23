@@ -33,13 +33,13 @@ export function useTimelineOverview() {
       visible: group.visible !== false,
     }))
     // counters describe what is displayed
-    const visibleIds = new Set(rows.value.filter(row => row.visible).map(row => row.id))
+    const visibleIds = new Set(rows.value.filter(row => row.visible).map(row => String(row.id)))
     stats.rows = visibleIds.size
     stats.segments = manager.items.get({ filter: item => visibleIds.has(item.group) }).length
 
     let segment = selectedId != undefined ? manager.items.get(selectedId) : null
     // a segment on a hidden row can't stay selected: nothing would show it on the timeline
-    if (segment && !visibleIds.has(segment.group)) {
+    if (segment && !visibleIds.has(String(segment.group))) {
       clearSelection()
       segment = null
     }

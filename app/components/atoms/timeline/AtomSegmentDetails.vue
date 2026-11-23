@@ -1,3 +1,7 @@
+<!--
+  Displays detailed information about the selected segment
+  in the timeline's side panel.
+-->
 <template>
   <aside class="flex flex-col gap-md overflow-y-auto rounded-lg border border-secondary bg-surface p-lg">
     <div class="text-[11px] font-bold uppercase tracking-[.06em] text-subtitle">
@@ -68,6 +72,7 @@ import { formatTimeDetailed } from '~/utils/utils';
 import type { SegmentDetails } from '~/utils/vis-timeline/timeline-ui';
 
 const props = defineProps<{ segment: SegmentDetails | null }>()
+
 const emit = defineEmits<{
   play: [segment: SegmentDetails]
   edit: [segment: SegmentDetails]

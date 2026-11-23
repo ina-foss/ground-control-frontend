@@ -361,7 +361,9 @@ export default class ResizeTooltip {
 
     position() {
         // Position the tooltip above the moving segment when the mouse is too close to the bottom edge of the screen view
-        if(window.innerHeight - this.lastMouse.y < 200 ) this.popup.style.top = `${this.lastMouse.y - 230}px`;
+        if (window.innerHeight - this.lastMouse.y < this.popup.offsetHeight + 16) {
+            this.popup.style.top = `${this.lastMouse.y - this.popup.offsetHeight - 24}px`
+        }
         else this.popup.style.top = `${this.lastMouse.y + 16}px`;
         this.popup.style.left = `${this.lastMouse.x + 16}px`;
     }

@@ -1,5 +1,6 @@
 import type TimelinePlugin from '~/utils/vis-timeline/timeline-plugin';
 import _ from 'lodash'
+import { formatTimeDetailed } from '~/utils/utils'
 
 
 export function convertDatasetToAmalia(visSegments: Segment[], plugins: TimelinePlugin): AmaliaSegment[] {
@@ -8,7 +9,7 @@ export function convertDatasetToAmalia(visSegments: Segment[], plugins: Timeline
     tcin: toS(toMs(segment)?.start) ,
     tcout: toS(toMs(segment)?.end),
     data: {
-      ..._.omit(segment, ['start', 'end', 'style']),
+      ..._.omit(segment, ['start', 'end']),
     }
   }))
 }
@@ -20,7 +21,9 @@ export function convertAmaliaToDataset(amaliaSegments: AmaliaSegment[], plugins:
     start: amaliaSegment.tcin * 1000,
     end: amaliaSegment.tcout * 1000,
     ...amaliaSegment.data,
-    title : amaliaSegment.data.content,
+    title: amaliaSegment.data.label ||
+      amaliaSegment.data.content ||
+      `IN ${formatTimeDetailed(Math.round(amaliaSegment.tcin * 1000))} — OUT ${formatTimeDetailed(Math.round(amaliaSegment.tcout * 1000))}`,
     group: amaliaSegment.data.group,
     }
   })

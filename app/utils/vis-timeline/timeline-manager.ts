@@ -3,7 +3,8 @@
  */
 
 import {DataSet} from 'vis-data'
-import {render} from "vue"
+import { h, render } from 'vue'
+import AtomTimelineSegment from '~/components/atoms/timeline/AtomTimelineSegment.vue'
 import { Timeline, type TimelineEventPropertiesResult, type TimelineOptions } from "vis-timeline/standalone"
 import {createTimelineOptions, INITIAL_GROUPS, patchHourlyMajors} from './timeline-config';
 import {SegmentManager, type SegmentManagerEvent} from './segment-manager';
@@ -21,6 +22,7 @@ import { usePlayer } from "~/composables/usePlayer";
 import {TypePlugin} from "~/api/generate";
 import TimelinePlugin from './timeline-plugin';
 import _ from 'lodash'
+import { toMs } from '~/utils/vis-timeline/video'
 
 export type TimelineParameters =  {
   items?: Segment[],
@@ -30,11 +32,12 @@ export type TimelineParameters =  {
 }
 
 type TimelineEvent = {
-  "ready" : [],
-  "select" : [event: {items: number[], event: Event}],
-  "click" : [event: TimelineEventPropertiesResult ],
-  "transcription-fusion": [event:{tc: string | number}],
-  "update:timeline" : [event: string]
+    "ready" : [],
+    "select" : [event: {items: number[], event: Event}],
+    "click" : [event: TimelineEventPropertiesResult ],
+    "transcription-fusion": [event:{tc: string | number}],
+    "update:timeline": [event: string],
+    "validate-segment": [segment: Segment]
 
 }
 
@@ -55,6 +58,9 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   private segmentManagerOriginalEmit?: (...args: any[]) => any
   private destroyed = false
   public plugins: TimelinePlugin
+
+private segmentContainers = new Map<string, HTMLDivElement>()
+private appContext = useNuxtApp().vueApp._context
 
 
     constructor( parameters? : TimelineParameters ) {
@@ -103,6 +109,8 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         }
         // before clearing the datasets, otherwise clearing them is reported as a timeline modification
         this.removeAllListeners()
+        this.segmentContainers.forEach(container => render(null, container))
+        this.segmentContainers.clear()
         this.items?.clear()
         // removing manually added nodes
         this.groups.forEach(g=> {if(g?.content) render(null,g.content)})
@@ -163,10 +171,62 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
     setupEventListeners(){
         this.items.on('*', (event, properties) => {
           this.emit('update:timeline',event)
+          if (event === 'remove') {
+            properties.items.forEach(itemId => {
+                const id = String(itemId)
+                const container = this.segmentContainers.get(id)
+
+                if (container) {
+                render(null, container)
+                this.segmentContainers.delete(id)
+                }
+            })
+        }
           this.refreshGroupLabelsOf(properties)
+          if (event === 'add' || event === 'remove' || event === 'update') {
+             requestAnimationFrame(() => this.timeline.redraw())
+            }
         })
-        this.timeline.on('select',(event) =>{
-          this.emit('select',event)
+        this.timeline.on('changed', () => {
+            const groups = this.elements.container?.querySelectorAll(
+                '.vis-foreground .vis-group'
+            )
+
+            groups?.forEach(group => {
+                const segments = [...group.querySelectorAll('.vis-item:has(.gc-segment-number)')]
+                .sort((a, b) =>
+                    a.getBoundingClientRect().top - b.getBoundingClientRect().top
+                )
+
+                segments.forEach((segment, index) => {
+                const number = segment.querySelector('.gc-segment-number')
+                if (number) number.textContent = `#${index + 1}`
+                })
+            })
+            })
+        this.timeline.on('select', (event) => {
+            requestAnimationFrame(() => {
+            const container = this.elements.container
+            if (!container) return
+
+            const labels = [...container.querySelectorAll('.vis-labelset .vis-label')]
+            const rows = [...container.querySelectorAll('.vis-foreground .vis-group')]
+
+            const selectedRow = container
+                .querySelector('.vis-item.vis-selected')
+                ?.closest('.vis-group')
+
+            container
+                .querySelectorAll('.vis-label.selected-group, .vis-group.selected-group')
+                .forEach(el => el.classList.remove('selected-group'))
+
+            if (!selectedRow) return
+
+            selectedRow.classList.add('selected-group')
+            labels[rows.indexOf(selectedRow)]?.classList.add('selected-group')
+            })
+
+            this.emit('select', event)
         })
         this.timeline.on('doubleClick', (event) => {
             // only bubble vis-timeline event which all have a 'time' property
@@ -192,6 +252,10 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
     createTimelineElement(duration: number,options: Partial<TimelineOptions>) {
         // const checkOverlap = (item) => this.segmentManager?.checkOverlap(item) ?? false;
         const timelineOptions = createTimelineOptions(false,duration,options)
+        timelineOptions.template = (segment: Segment) =>
+        this.plugins.isThisGroupVerifiable(segment.group)
+            ? this.renderSegment(segment)
+            : (segment.content ?? '')
         if(!this.elements.container) throw new Error('vis-timeline could not be loaded, missing timeline container')
         return  new Timeline(
             this.elements.container,
@@ -199,6 +263,32 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
             this.groups,
             timelineOptions
         );
+    }
+
+    private renderSegment = (segment: Segment): HTMLElement => {
+        const containerKey = String(segment.id)
+        let container = this.segmentContainers.get(containerKey)
+
+        if (!container) {
+        container = document.createElement('div')
+        this.segmentContainers.set(containerKey, container)
+        }
+
+        const vnode = h(AtomTimelineSegment, {
+            segment,
+            number: this.items.get({
+            filter: item => item.group === segment.group,
+            order: (a, b) => (toMs(b)?.start ?? 0) - (toMs(a)?.start ?? 0)
+            }).findIndex(item => item.id === segment.id) + 1,
+            onValidate: (segment: Segment) => {
+                this.emit('validate-segment', segment)
+            }
+        })
+        vnode.appContext = this.appContext
+
+        render(vnode, container)
+
+        return container
     }
 
     initShortcuts(shortcuts?: Record<string,()=>void>){
@@ -259,9 +349,28 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         const group = this.groups?.get(groupId) as GroupSegment | null
         if (!group?.is_verifiable) return
         const isVerified = this.segmentManager.getAllSegmentByGroup(groupId)?.some(s => s.is_verified) ?? false
+        const verifiedSegment = this.segmentManager
+        .getAllSegmentByGroup(groupId)
+        ?.find(segment => segment.is_verified)
+
+        const numberElement = verifiedSegment
+        ? [...(this.elements.container?.querySelectorAll<HTMLElement>('[data-segment-id]') ?? [])]
+            .find(el => el.dataset.segmentId === String(verifiedSegment.id))
+        : undefined
+
+        const selectedSegmentNumber = numberElement
+        ? Number(numberElement.textContent?.replace('#', '')) || null
+        : null
         this.groups.update({
             id: groupId,
-            content: this.plugins.renderGroupLabel(groupId, group.label ?? groupId, true, isVerified),
+            content: this.plugins.renderGroupLabel(
+                groupId,
+                group.label ?? groupId,
+                true,
+                isVerified,
+                selectedSegmentNumber,
+                group.titre_collection_analyse
+            ),
         })
     }
 
