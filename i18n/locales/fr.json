@@ -271,6 +271,11 @@
     "zoomOut": "Zoom arrière",
     "fit": "Afficher tout le média",
     "rows": {
+      "verifyFilter":{
+        "all":"Toutes",
+        "verified": "Validées",
+        "unverified": "À traiter"
+      },
       "label": "Lignes affichées",
       "selected": "Lignes ({count}/{total})",
       "none": "Aucune ligne affichée",

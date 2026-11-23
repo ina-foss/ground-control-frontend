@@ -8,8 +8,28 @@
             {{ t('timeline.summary', { rows: stats.rows, segments: stats.segments }) }}
           </span>
         </div>
-        <div class="flex flex-wrap items-center gap-sm">
+        <div class="flex flex-wrap items-center ">
           <!-- <AtomTimelineLegend :entries="legend" /> -->
+          <SelectButton
+            v-if="verifiableMode"
+            v-model="timelineVerifyFilterValue"
+            :options="timelineVerifyFilterOptions"
+            :allow-empty="false"
+            option-label="label"
+            option-value="value"
+            size="small"
+          >
+            <template #option="slotProps">
+              <div class="flex gap-xs items-center">
+                <span v-if="slotProps.option.icon" :class="`pi ${slotProps.option.icon}`" />
+                <b>{{ slotProps.option.label }}</b>
+                <span :class="{'rounded-full font-bold bg-secondary px-[5px]' : true, '!bg-blue-500':timelineVerifyFilterValue == slotProps.option.value}"> {{ slotProps.option.count }}</span>
+              </div>
+            </template>
+          </SelectButton>
+
+          <Divider layout="vertical"/>
+
           <Button
             v-if="visibleRowIds.length < rows.length"
             size="small"

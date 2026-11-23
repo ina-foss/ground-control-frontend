@@ -271,6 +271,11 @@
     "zoomOut": "Zoom out",
     "fit": "Show the whole media",
     "rows": {
+      "verifyFilter":{
+        "all":"All",
+        "verified": "Verified",
+        "unverified": "To do"
+      },
       "label": "Displayed rows",
       "selected": "Rows ({count}/{total})",
       "none": "No row displayed",

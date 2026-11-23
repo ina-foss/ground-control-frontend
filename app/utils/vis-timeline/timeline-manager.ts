@@ -32,12 +32,12 @@ export type TimelineParameters =  {
 }
 
 type TimelineEvent = {
-    "ready" : [],
-    "select" : [event: {items: number[], event: Event}],
-    "click" : [event: TimelineEventPropertiesResult ],
-    "transcription-fusion": [event:{tc: string | number}],
-    "update:timeline": [event: string],
-    "validate-segment": [segment: Segment]
+  "ready" : [],
+  "select" : [event: {items: number[], event: Event}],
+  "click" : [event: TimelineEventPropertiesResult ],
+  "transcription-fusion": [event:{tc: string | number}],
+  "update:timeline" : [event: TimelineEventPropertiesResult]
+  "validate-segment": [segment: Segment]
 
 }
 
@@ -59,14 +59,16 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   private destroyed = false
   public plugins: TimelinePlugin
 
-private segmentContainers = new Map<string, HTMLDivElement>()
-private appContext = useNuxtApp().vueApp._context
+  private segmentContainers = new Map<string, HTMLDivElement>()
+  private appContext = useNuxtApp().vueApp._context
+
+  public verifiableMode : boolean = false
 
 
-    constructor( parameters? : TimelineParameters ) {
-        super()
-        this.elements = this.getElements();
-        this.init(parameters)
+  constructor( parameters? : TimelineParameters ) {
+    super()
+    this.elements = this.getElements();
+    this.init(parameters)
   }
 
   private init( parameters? : TimelineParameters ) {
@@ -170,7 +172,7 @@ private appContext = useNuxtApp().vueApp._context
 
     setupEventListeners(){
         this.items.on('*', (event, properties) => {
-          this.emit('update:timeline',event)
+          this.emit('update:timeline',properties)
           if (event === 'remove') {
             properties.items.forEach(itemId => {
                 const id = String(itemId)
@@ -237,6 +239,7 @@ private appContext = useNuxtApp().vueApp._context
 
     initDatasets(duration: number,itemsFromAnnotation?: Segment[]) {
         this.groups = new DataSet(this.plugins.configureTimelineGroupFromPlugin(itemsFromAnnotation))
+        if(this.plugins.plugins.filter(p=>p.display_config?.is_verifiable).length) this.verifiableMode = true
         let itemsArray: Partial<Segment>[] = itemsFromAnnotation
         // Look if there are plugins which have 0 segments linked to them
         const dataPropList = this.plugins.plugins.map(p=>p.data_property)
@@ -298,6 +301,20 @@ private appContext = useNuxtApp().vueApp._context
         );
     }
   }
+
+    /**
+     * @brief Filter timeline based on verify filter value
+     * @description Update the `visible` property of all the groups according to the value of parameter `filterValue`.
+     **/
+    filterTimelineByVerified(filterValue: 'all'|'verified'|'unverified', groupSummary: Record<string, boolean>){
+      if (!this.groups) return
+      const isVisible = (id: string | number) => {
+        if (filterValue === 'verified') return !!groupSummary[id]
+        if (filterValue === 'unverified') return !groupSummary[id]
+        return true
+      }
+      this.groups.update(this.groups.getIds().map(id => ({ id: id as string, visible: isVisible(id) })))
+    }
 
     bindEvents() {
         this.elements.groupSelect.addEventListener('change', (e) => {

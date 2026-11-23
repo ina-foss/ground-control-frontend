@@ -117,6 +117,17 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         return newItem;
     }
 
+    /**
+     * @brief Verfiy a segment
+     * @description Update the `is_verified` property of the segment to `true` after having reset all the segment of the same group.
+     **/
+    verify(segment: Segment){
+      const sameGroupSegment  = this.getAllSegmentByGroup(segment.group)
+      sameGroupSegment?.forEach(s=> this.items.updateOnly({id:s.id, is_verified : undefined }))
+      this.items.updateOnly({id:segment.id,is_verified:true})
+    }
+
+
     addWithRange(startTime, endTime) {
         if (endTime <= startTime) {
             // throw new BusinessError(ErrorCode.SEGMENT_TC_OUT_BEFORE_TC_IN);

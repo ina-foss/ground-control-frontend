@@ -27,7 +27,7 @@ export default defineComponent({
 
     const {block} = props
 
-    let timelineManager: TimelineManager;
+    let timelineManager: TimelineManager | undefined = undefined;
 
     let helper : TimelineHelper
 
@@ -39,6 +39,43 @@ export default defineComponent({
     // missing on steps created before the setting existed, so shown by default
     const showControlPanel = computed(() => settings.value?.control_panel !== false)
     const { t } = useI18n()
+
+    const verifiableMode = ref()
+
+    const timelineVerifyFilterValue = ref<'all' | 'verified' | 'unverified'>('all')
+
+    /**
+     * Hold the verified status of each group
+     * @example
+     * {
+     *  "group_id_1": true, // this group is verified
+     *  "group_id_2": false, // this group is not verified
+     * }
+     **/
+    const groupSummary = ref<Record<string, boolean>>({})
+
+    const timelineVerifyFilterOptions = computed(() => {
+      const states = Object.values(groupSummary.value)
+      const verified = states.filter(Boolean).length
+      return [
+        { label: t('timeline.rows.verifyFilter.all'), value: 'all', count: states.length },
+        { label: t('timeline.rows.verifyFilter.verified'), value: 'verified', count: verified, icon: 'pi-check' },
+        { label: t('timeline.rows.verifyFilter.unverified'), value: 'unverified', count: states.length - verified, icon:'pi-stopwatch' },
+      ]
+    })
+
+    const refreshGroupSummary = (manager: TimelineManager) => {
+      const result: Record<string, boolean> = {}
+      manager.items?.forEach((item: any) => {
+        if (item?.group == null) return
+        result[item.group] = result[item.group] || !!item.is_verified
+      })
+      groupSummary.value = result
+    }
+
+    watch([timelineVerifyFilterValue,groupSummary], ([filter,group]) => {
+      timelineManager?.filterTimelineByVerified(filter, group)
+    },{deep:true})
 
     // ---- TOOLBAR & SELECTED SEGMENT PANEL ---- //
 
@@ -186,17 +223,7 @@ export default defineComponent({
     }
 
     function verifySegment(segment: Segment) {
-      const isVerified = timelineManager.items.get(segment.id)?.is_verified === true
-
-      const sameGroupSegments =
-        timelineManager.segmentManager.getAllSegmentByGroup(segment.group) ?? []
-
-      timelineManager.items.update(
-        sameGroupSegments.map(({ id }) => ({
-          id,
-          is_verified: !isVerified && id === segment.id
-        }))
-      )
+      timelineManager.segmentManager.verify(segment)
 
       timelineManager.refreshGroupLabel(segment.group)
       overview.refresh()
@@ -369,10 +396,16 @@ export default defineComponent({
               }
             });
             helper = createTimelineHelper(timelineManager)
-            timelineManager.on('update:timeline', (event:string) => {
+            timelineManager.on('update:timeline', (event:TimelineEventPropertiesResult) => {
+              // keep counts in sync when segments are added/removed/(un)verified
+              refreshGroupSummary(timelineManager)
               emit('update:timeline',event)
             })
-            timelineManager.once('ready', () => overview.bind(timelineManager))
+            timelineManager.once('ready', () =>{
+              verifiableMode.value = timelineManager.verifiableMode
+              overview.bind(timelineManager)
+              refreshGroupSummary(timelineManager)
+            })
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
             timelineManager.on('validate-segment', (segment: Segment) => verifySegment(segment))
@@ -455,6 +488,7 @@ export default defineComponent({
       legend: overview.legend,
       rows: overview.rows,
       visibleRowIds: overview.visibleRowIds,
+      verifiableMode,
       rowsFilter,
       resetVisibleRows,
       selectedSegment: overview.selectedSegment,
@@ -465,6 +499,8 @@ export default defineComponent({
       segmentForm,
       createSegment,
       currentGroupPlugins,
+      timelineVerifyFilterValue,
+      timelineVerifyFilterOptions
     };
   },
 });
