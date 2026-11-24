@@ -80,7 +80,6 @@
                           :placeholder="t('spanControlPanel.all')"
                           :options="visiblePluginTypes"
                           option-label="label"
-                          data-key="id"
                           :max-selected-labels="2"
                           selected-items-label="{0} types sélectionnés"
                           class="w-full max-w-48 min-w-0 shrink-0 @min-[380px]/span-header:w-40 !border-grey-150"
