@@ -59,8 +59,8 @@ export default defineComponent({
       const verified = states.filter(Boolean).length
       return [
         { label: t('timeline.rows.verifyFilter.all'), value: 'all', count: states.length },
-        { label: t('timeline.rows.verifyFilter.verified'), value: 'verified', count: verified, icon: 'pi-check' },
-        { label: t('timeline.rows.verifyFilter.unverified'), value: 'unverified', count: states.length - verified, icon:'pi-stopwatch' },
+        { label: t('timeline.rows.verifyFilter.verified'), value: 'verified', count: verified, icon: 'pi-check-circle' },
+        { label: t('timeline.rows.verifyFilter.unverified'), value: 'unverified', count: states.length - verified },
       ]
     })
 
@@ -355,30 +355,6 @@ export default defineComponent({
                 onMove: (item, callback) => {
                   moveCallback(item, updatedItem => {
                     callback(updatedItem)
-
-                    if (!updatedItem?.title?.startsWith('IN ')) return
-
-                    requestAnimationFrame(() => {
-                      const element = document.querySelector(
-                        '.gc-timeline .vis-item.vis-selected'
-                      )
-
-                      const [tcIn, tcOut] =
-                        element?.querySelectorAll('.gc-segment-timecodes > div > span') ?? []
-
-                      const viewport = element?.closest('.vis-panel.vis-center')
-
-                      if (!element || !viewport || !tcIn || !tcOut) return
-
-                      const bounds = element.getBoundingClientRect()
-                      const view = viewport.getBoundingClientRect()
-
-                      element.classList.toggle(
-                        'gc-timecodes-visible',
-                        tcIn.getBoundingClientRect().left >= Math.max(bounds.left, view.left) &&
-                        tcOut.getBoundingClientRect().right <= Math.min(bounds.right, view.right)
-                      )
-                    })
                   })
                 },
                 onRemove : (item,callback) =>  {

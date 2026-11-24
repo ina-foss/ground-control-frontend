@@ -11,12 +11,10 @@
   >
     #{{ number }}
   </span>
-  <span
-    v-if="props.segment.content"
-    class="gc-segment-content"
-  >
-    {{ props.segment.content }}
+  <span v-if="timecodes" class="gc-segment-content">
+    IN {{ timecodes.start }} – OUT {{ timecodes.end }}
   </span>
+
   <!-- Full button -->
   <Button :label="props.segment.is_verified ? 'Annuler' : 'Valider'"
     :icon="props.segment.is_verified ? 'pi pi-undo' : 'pi pi-check'" aria-label="Valider" size="small"
@@ -24,12 +22,8 @@
     @click.stop="emit('validate', props.segment)" 
   />
   <div v-if="timecodes" ref="segmentRoot"
-    class="gc-segment-timecodes flex w-full min-w-0 items-center justify-between gap-sm overflow-hidden text-xs  font-normal tabular-nums">
-    <div class="flex shrink-0 items-center gap-sm">
-      <span class="gc-timecodes-text hidden shrink-0 whitespace-nowrap">
-        TC {{ timecodes.start }} – {{ timecodes.end }}
-      </span>    
-    </div>
+    class="gc-segment-timecodes flex w-full min-w-0 items-center justify-end gap-sm overflow-hidden text-xs  font-normal tabular-nums">
+    
     <!-- Compact icon button -->
     <Button :icon="props.segment.is_verified || isCompactHovered ? 'pi pi-check' : 'pi pi-minus'" aria-label="Valider"
       size="small" class="gc-validate-compact hidden !size-5 !min-w-5 !p-0 shrink-0 !cursor-pointer"
@@ -79,26 +73,6 @@ onMounted(() => {
       const contentLeft = content.getBoundingClientRect().left
 
       content.style.width = `${Math.max(0, visibleRight - contentLeft - 8)}px`
-
-      const tc = segmentRoot.value?.querySelector('.gc-timecodes-text')
-      if (!tc) return
-
-      const left = Math.max(
-        item.getBoundingClientRect().left,
-        viewport.getBoundingClientRect().left
-      )
-
-      const right = Math.min(
-        item.getBoundingClientRect().right,
-        viewport.getBoundingClientRect().right
-      )
-
-      segmentRoot.value?.classList.toggle(
-        'gc-timecodes-visible',
-        tc.getBoundingClientRect().width > 0 &&
-        tc.getBoundingClientRect().left >= left &&
-        tc.getBoundingClientRect().right <= right
-      )
     })
   })
 

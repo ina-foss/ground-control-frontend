@@ -21,7 +21,17 @@
           >
             <template #option="slotProps">
               <div class="flex gap-xs items-center">
-                <span v-if="slotProps.option.icon" :class="`pi ${slotProps.option.icon}`" />
+                <span
+                  v-if="slotProps.option.value === 'verified'"
+                    class="flex size-4 shrink-0 items-center justify-center rounded-full bg-[var(--segment-verified-bg)]"
+                  >
+                  <i class="pi pi-check !text-[8px] text-white" />
+                </span>
+
+                <span
+                  v-else-if="slotProps.option.icon"
+                  :class="`pi ${slotProps.option.icon}`"
+                />
                 <b>{{ slotProps.option.label }}</b>
                 <span :class="{'rounded-full font-bold bg-secondary px-[5px]' : true, '!bg-blue-500':timelineVerifyFilterValue == slotProps.option.value}"> {{ slotProps.option.count }}</span>
               </div>
@@ -246,10 +256,6 @@
   white-space: nowrap;
 }
 
-.gc-timeline :deep(.gc-segment-timecodes > div:first-child > span) {
-  transform: translateX(8px);
-}
-
 .gc-timeline :deep(.vis-item:has(.gc-segment-timecodes) .vis-item-overflow) {
   z-index: 1;
   pointer-events: none;
@@ -270,7 +276,7 @@
 }
 
 .gc-timeline :deep(.vis-item.vis-selected .gc-segment-timecodes),
-.gc-timeline :deep(.gc-segment-timecodes.gc-timecodes-visible) {
+.gc-timeline :deep(.vis-item:has(.gc-validate-compact--verified) .gc-segment-timecodes) {
   visibility: visible;
 }
 
@@ -284,14 +290,14 @@
   box-shadow: none;
 }
 
-@container (max-width: 320px) {
-  .gc-timeline :deep(.gc-segment-timecodes .p-button-label) {
-    display: none;
-  }
+.gc-timeline :deep(.vis-item[style*="--gc-segment-active-bg"]:hover),
+.gc-timeline :deep(.vis-item[style*="--gc-segment-active-bg"].vis-selected),
+.gc-timeline :deep(.vis-group:hover .vis-item[style*="--gc-segment-active-bg"]:has(.gc-validate-compact--verified)) {
+  --gc-segment-hover-bg: var(--gc-segment-active-bg);
 }
 
-@container (max-width: 300px) {
-  .gc-timeline :deep(.gc-timecodes-text) {
+@container (max-width: 320px) {
+  .gc-timeline :deep(.gc-segment-timecodes .p-button-label) {
     display: none;
   }
 }
@@ -411,10 +417,6 @@
 }
 
 :global(body:has(.resize-tooltip[style*="display: block"]) .vis-tooltip) {
-  opacity: 0;
-}
-
-:global(body:has(.gc-timeline .vis-item.vis-selected.gc-timecodes-visible:hover) .vis-tooltip) {
   opacity: 0;
 }
 
