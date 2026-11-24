@@ -14,10 +14,11 @@ export function formatTitle(value?: string | null): string {
     const cleaned = value.includes('-') ? value.replace(/-/g, ' ') : value;
     return capitalize(cleaned);
 }
+
 /**
- * Returns the first letter of a string in uppercase
+ * Returns the first `count` letters of a string in uppercase
  */
-export function getInitial(value?: string | null, fallback = '?'): string {
+export function getInitials(value?: string | null, count = 2, fallback = '?'): string {
     if (!value) return fallback;
-    return value.charAt(0).toUpperCase();
+    return value.slice(0, count).toUpperCase();
 }

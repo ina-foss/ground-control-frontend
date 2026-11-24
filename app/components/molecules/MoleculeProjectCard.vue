@@ -129,7 +129,7 @@
         </p>
         <Avatar
           v-tooltip.left="project.created_by"
-          :label="getInitial(project.created_by)"
+          :label="getInitials(project.created_by)"
           shape="circle"
           style="
             background-color: #0057ff;

@@ -3,7 +3,7 @@
     <Avatar
       v-for="(annotation, index) in annotationList" :key="index" v-tooltip.top="annotation.user_email"
       class="avatarClass"
-      :label="getInitial(annotation.user_email)" shape="circle"
+      :label="getInitials(annotation.user_email)" shape="circle"
        :style="{
         backgroundColor: getColorForAnnotation(
           annotation.annotation_status,
@@ -16,7 +16,7 @@
     <div v-if="userAnnotationForCurrentTask" class="flex gap-2 items-center">
       <Avatar
         v-tooltip.top="userAnnotationForCurrentTask.user_email"
-        :label="getInitial(userAnnotationForCurrentTask.user_email)"
+        :label="getInitials(userAnnotationForCurrentTask.user_email)"
         shape="circle"
         class="avatarClass"
         :style="{

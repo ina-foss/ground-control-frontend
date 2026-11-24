@@ -28,7 +28,7 @@
                           <div class="flex justify-between w-full">
                           <Avatar
                               v-tooltip.top="item.created_by"
-                              :label="getInitial(item.created_by)"
+                              :label="getInitials(item.created_by)"
                               shape="circle"
                               class="!bg-[#0057FF] !text-white font-medium h-4 w-4 rounded-full flex items-center justify-center"/>
                             <Button
