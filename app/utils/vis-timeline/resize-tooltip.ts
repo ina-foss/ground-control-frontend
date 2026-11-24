@@ -57,7 +57,7 @@ export default class ResizeTooltip {
     private redrawTimeout?: ReturnType<typeof setTimeout>;
 
 
-   constructor(timeline:Timeline , items : DataSet<Segment,"id">, segmentManager: SegmentManager) {
+   constructor(timeline:Timeline , items : DataSet<Segment,"id">, segmentManager: SegmentManager, thumbnailUrlFromAmalia?: string) {
         this.timeline = timeline;
         this.items = items;
         this.segmentManager = segmentManager;
@@ -74,7 +74,9 @@ export default class ResizeTooltip {
         this.acc = null;      // accumulated (intended) edge positions
         this.prevRaw = null;  // raw mouse-based edges from the previous frame
 
-        this.getAndStoreThumbnailUrl()
+        if(!thumbnailUrlFromAmalia )this.getAndStoreThumbnailUrl()
+        if(thumbnailUrlFromAmalia) this.thumbnailUrl = thumbnailUrlFromAmalia
+
         this.updateThumbnailUrl(this.popup,null,PREVIEW_IMAGE)
 
         this.init()

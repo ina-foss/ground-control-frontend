@@ -142,7 +142,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
         this.forwardAllEvents(this.segmentManager,this)
         this.setupEventListeners()
 
-        this.resizeToolTip = new ResizeTooltip(this.timeline, this.items,this.segmentManager)
+        this.resizeToolTip = new ResizeTooltip(this.timeline, this.items,this.segmentManager, this.video.dynamicTumbnails )
         this.resizeToolTip.init()
         this.redrawTimeout = setTimeout(()=>{
           this.timeline.redraw() // redraw the timeline after initialization has been completed
