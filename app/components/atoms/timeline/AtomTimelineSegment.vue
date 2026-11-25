@@ -16,7 +16,7 @@
   </span>
 
   <!-- Full button -->
-  <Button :label="props.segment.is_verified ? 'Annuler' : 'Valider'"
+  <Button v-if="props.isAnnotationEditable" :label="props.segment.is_verified ? 'Annuler' : 'Valider'"
     :icon="props.segment.is_verified ? 'pi pi-undo' : 'pi pi-check'" aria-label="Valider" size="small"
     class="gc-validate-full !h-7 shrink-0 !cursor-pointer" @pointerdown.stop @mousedown.stop @touchstart.stop
     @click.stop="emit('validate', props.segment)" 
@@ -25,12 +25,18 @@
     class="gc-segment-timecodes flex w-full min-w-0 items-center justify-end gap-sm overflow-hidden text-xs  font-normal tabular-nums">
     
     <!-- Compact icon button -->
-    <Button :icon="props.segment.is_verified || isCompactHovered ? 'pi pi-check' : 'pi pi-minus'" aria-label="Valider"
+    <Button v-if="props.isAnnotationEditable" :icon="props.segment.is_verified || isCompactHovered ? 'pi pi-check' : 'pi pi-minus'" aria-label="Valider"
       size="small" class="gc-validate-compact hidden !size-5 !min-w-5 !p-0 shrink-0 !cursor-pointer"
       :class="{ 'gc-validate-compact--verified': props.segment.is_verified }" @mouseenter="isCompactHovered = true"
       @mouseleave="isCompactHovered = false" @pointerdown.stop @mousedown.stop @touchstart.stop
       @click.stop="emit('validate', props.segment)" 
     />
+    <span
+      v-else-if="props.segment.is_verified"
+      class="gc-validate-compact gc-validate-compact--verified hidden size-5 shrink-0 items-center justify-center rounded-full border border-white bg-[var(--segment-verified-bg)] text-white pointer-events-none"
+    >
+      <i class="pi pi-check text-white" style="font-size: 10px" />
+    </span>
   </div>
 </template>
 
@@ -41,6 +47,7 @@ import { toMs } from '~/utils/vis-timeline/video'
 const props = defineProps<{
   segment: Segment
   number?: number
+  isAnnotationEditable: boolean
 }>()
 
 const emit = defineEmits<{

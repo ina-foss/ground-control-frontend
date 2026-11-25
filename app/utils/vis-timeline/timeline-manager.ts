@@ -24,10 +24,11 @@ import TimelinePlugin from './timeline-plugin';
 import _ from 'lodash'
 import { toMs } from '~/utils/vis-timeline/video'
 
-export type TimelineParameters =  {
+export type TimelineParameters = {
   items?: Segment[],
   plugins: TimelinePlugin,
-  shortcuts : Record<string,()=>void> | undefined
+  isAnnotationEditable: boolean,
+  shortcuts: Record<string, () => void> | undefined
   options: Partial<TimelineOptions>
 }
 
@@ -63,6 +64,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
   private appContext = useNuxtApp().vueApp._context
 
   public verifiableMode : boolean = false
+  private isAnnotationEditable = false
 
 
   constructor( parameters? : TimelineParameters ) {
@@ -124,6 +126,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
     initTimeline( parameters?: TimelineParameters,){
         const mediaDurationMs = this.video.getDuration()
         this.plugins = parameters.plugins
+        this.isAnnotationEditable = parameters?.isAnnotationEditable ?? false
         this.initDatasets(mediaDurationMs,parameters?.items);
         this.timeline = this.createTimelineElement(mediaDurationMs,parameters?.options);
         // l'axe n'est construit qu'au premier rendu : on patche ensuite, puis on redessine
@@ -279,6 +282,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
 
         const vnode = h(AtomTimelineSegment, {
             segment,
+            isAnnotationEditable: this.isAnnotationEditable,
             number: this.items.get({
             filter: item => item.group === segment.group,
             order: (a, b) => (toMs(b)?.start ?? 0) - (toMs(a)?.start ?? 0)

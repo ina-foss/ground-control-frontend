@@ -26,6 +26,7 @@ export default defineComponent({
   setup(props, {emit}) {
 
     const {block} = props
+    const isAnnotationEditable = inject<Ref<boolean>>('isAnnotationEditable')
 
     let timelineManager: TimelineManager | undefined = undefined;
 
@@ -175,6 +176,7 @@ export default defineComponent({
     }
 
     function doubleClickCallback(event : TimelineEventPropertiesResult) {
+      if (!isAnnotationEditable?.value) return
         // segment that ewill be open in the modal
         let segment: Segment | undefined = helper.getFocusedItem()
 
@@ -222,12 +224,14 @@ export default defineComponent({
       segmentForm.value.open(toMs(segment),{closeFunction})
     }
 
-    function verifySegment(segment: Segment) {
-      timelineManager.segmentManager.verify(segment)
+  function verifySegment(segment: Segment) {
+    if (!isAnnotationEditable?.value) return
 
-      timelineManager.refreshGroupLabel(segment.group)
-      overview.refresh()
-    }
+    timelineManager.segmentManager.verify(segment)
+
+    timelineManager.refreshGroupLabel(segment.group)
+    overview.refresh()
+  }
 
     function launchClickedSegment(event: TimelineEventPropertiesResult){
       const targetArray = timelineManager.segmentManager.getSegmentsByTime(event.time.getTime(), event.group)
@@ -338,13 +342,18 @@ export default defineComponent({
             timelineManager = useTimeline({
               items: extractVideoSegments(block, plugins),
               plugins,
-              shortcuts:{
-                "s": splitOverride
-              },
+              isAnnotationEditable: isAnnotationEditable?.value ?? false,
+              shortcuts: isAnnotationEditable?.value
+                ? { "s": splitOverride }
+                : undefined,
               options:{
                 multiselect: false,
                 itemsAlwaysDraggable: false,
-                editable: { remove: true, updateTime:true, overrideItems: false },
+                editable: {
+                  remove: isAnnotationEditable?.value ?? false,
+                  updateTime: isAnnotationEditable?.value ?? false,
+                  overrideItems: !isAnnotationEditable?.value
+                },
                 onMoving: (item, callback)=>{
                     const focus = toMs(helper.getFocusedItem())
                     if( focus &&  ( focus.start !=  (item.start as Date).getTime() && focus.end != (item.end as Date).getTime() ) || focus.id != item.id ){
