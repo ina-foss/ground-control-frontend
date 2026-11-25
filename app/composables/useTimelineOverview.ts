@@ -29,7 +29,7 @@ export function useTimelineOverview() {
     if (!manager) return
     rows.value = manager.groups.get().map(group => ({
       id: group.id,
-      label: group.content ?? String(group.id),
+      label: getGrouplabel(group.content) ?? String(group.id),
       visible: group.visible !== false,
     }))
     // counters describe what is displayed
@@ -57,6 +57,11 @@ export function useTimelineOverview() {
   function clearSelection() {
     selectedId = undefined
     manager?.timeline?.setSelection([])
+  }
+
+  function getGrouplabel(groupContent?: string | HTMLDivElement){
+    if(typeof groupContent == 'string') return groupContent
+    return groupContent?.querySelector('group-label')?.textContent
   }
 
   const visibleRowIds = computed<string[]>({
