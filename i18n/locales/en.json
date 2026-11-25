@@ -58,6 +58,9 @@
   "breadcrumb": {
     "home": "Home"
   },
+  "home": {
+    "auth": "Authenticating..."
+  },
   "project": {
     "title": "Projects",
     "statusPlaceholder": "Status",
@@ -326,6 +329,11 @@
      "notFound": "No task found.",
      "loadError": "Unable to load tasks",
      "pageReport": "Page {current} of {totalPages} — {total} tasks"
+    },
+    "delete": {
+      "tooltip": "Delete the step",
+      "title": "Delete the step",
+      "confirm": "Are you sure you want to delete the step « {name} »?"
     }
   },
   "strategy": {

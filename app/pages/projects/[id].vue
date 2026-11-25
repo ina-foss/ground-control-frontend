@@ -248,6 +248,31 @@ style="color: #0B7698 !important;
         style="width: 5%; min-width: 5rem"
         body-class="text-sm"
       />
+      <Column v-if="roleDeleteStep" body-class="!p-0" style="width: 3rem" class="txt">
+        <template #body="slotProps">
+          <Button
+            severity="danger"
+            outlined
+            style="height: 32px; width:32px; border-radius: 9999px; padding: 0; margin: auto;"
+            text
+            rounded
+            :title="t('steps.delete.tooltip')"
+            @click.stop="confirmDeleteStep(slotProps.data)"
+          >
+            <img
+              src="/icons/icons-svg/icons-svg/trash-icon.svg"
+              alt="Trash Icon"
+              style="
+                height: 18px;
+                width: 18px;
+                filter: brightness(0) saturate(100%) invert(48%)
+                sepia(72%) saturate(4640%) hue-rotate(337deg)
+                brightness(98%) contrast(91%);
+                "
+            />
+          </Button>
+        </template>
+      </Column>
       <Column
         id="test"
         expander
@@ -296,6 +321,14 @@ style="color: #0B7698 !important;
       :cancel-button="{ label: t('actions.cancel'), severity: 'secondary', variant: 'text' }"
       :confirm-button="{ label: t('actions.delete'), icon: 'pi pi-trash', severity: 'danger' }"
       @confirm="deletePlugin"
+    />
+    <MoleculeDialogConfirm
+      v-model:visible="showDeleteStepConfirm"
+      :title="t('steps.delete.title')"
+      :message="t('steps.delete.confirm', { name: stepToDelete?.title || stepToDelete?.name || '' })"
+      :cancel-button="{ label: t('actions.cancel'), severity: 'secondary', variant: 'text' }"
+      :confirm-button="{ label: t('actions.delete'), icon: 'pi pi-trash', severity: 'danger' }"
+      @confirm="deleteStep"
     />
     <Popover ref="pluginsPopover">
       <div class="max-w-200">
@@ -459,7 +492,7 @@ import MoleculeDialogConfigPlugin from "~/components/molecules/moleculeDialogCon
 import OrganismStepTasks from "~/components/organisms/stepTasks/OrganismStepTasks.vue";
 import AtomMarkdown from "~/components/atoms/AtomMarkdown.vue";
 import { useI18n } from '#imports';
-import { Project, Permission, type PluginWithIdDto } from "~/api/generate";
+import { Project, Permission, Step, type PluginWithIdDto } from "~/api/generate";
 import {Status, Task, type TaskWithIdDto, Plugin } from "~/api/generate/index.js";
 import {useStatusMap} from "~/helpers/statusMap"
 
@@ -489,6 +522,8 @@ const editingPluginId = ref<number | null>(null)
 const editingPluginInitialJson = ref<Record<string, any> | null>(null)
 const showDeletePluginConfirm = ref(false)
 const pluginToDelete = ref<any>(null)
+const showDeleteStepConfirm = ref(false)
+const stepToDelete = ref<any>(null)
 const pluginSearch = ref('')
 const collapsedGroups = ref<Set<number>>(new Set())
 
@@ -553,6 +588,9 @@ const roleReadPlugins = computed(() =>
 )
 const roleCreateTask = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_TASK_CREATE),
+)
+const roleDeleteStep = computed(() =>
+  $application.hasRole(Permission.GROUND_CONTROL_STEP_DELETE),
 )
 const getFirstLine = (markdownText) => {
   if (!markdownText) return "";
@@ -813,6 +851,25 @@ function editPlugin(plugin: any) {
 function confirmDeletePlugin(plugin: any) {
   pluginToDelete.value = plugin
   showDeletePluginConfirm.value = true
+}
+
+function confirmDeleteStep(step: any) {
+  stepToDelete.value = step
+  showDeleteStepConfirm.value = true
+}
+
+async function deleteStep() {
+  if (!stepToDelete.value) return
+  try {
+    await Step.deleteStepStepStepIdDelete({ path: { step_id: stepToDelete.value.id } })
+    refresh()
+  }
+  catch (error: any) {
+    $handleApiError(error)
+  }
+  finally {
+    stepToDelete.value = null
+  }
 }
 
 async function deletePlugin() {

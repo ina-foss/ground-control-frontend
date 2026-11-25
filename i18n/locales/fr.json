@@ -58,6 +58,9 @@
   "breadcrumb": {
     "home": "Accueil"
   },
+  "home": {
+    "auth": "Authentification en cours..."
+  },
   "project": {
     "title": "Projets",
     "statusPlaceholder": "Statut",
@@ -374,6 +377,11 @@
       "notFound": "Aucune tâche trouvée.",
       "loadError": "Impossible de charger les tâches",
       "pageReport": "Page {current} sur {totalPages} — {total} tâches"
+    },
+    "delete": {
+      "tooltip": "Supprimer l'étape",
+      "title": "Supprimer l'étape",
+      "confirm": "Êtes-vous sûr de vouloir supprimer l'étape « {name} » ?"
     }
   },
   "strategy": {
