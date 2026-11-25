@@ -284,6 +284,7 @@ style="color: #0B7698 !important;
         <OrganismStepTasks
           :ref="(el) => setStepTasksRef(el, slotProps.data.id)"
           :step="slotProps.data"
+          :target-task-id="slotProps.data.id === targetStepId ? targetTaskId : null"
           @instruction="toggleInstructionPopover"
         />
       </template>
@@ -624,11 +625,23 @@ const { data, refresh, status } = useAsyncData(
 
 const expandedRows = ref({})
 
+const targetStepId = computed(() =>
+  route.query.step_id ? Number(route.query.step_id) : null
+)
+const targetTaskId = computed(() =>
+  route.query.task_id ? Number(route.query.task_id) : null
+)
+
 watch(
     () => data.value,
     (newData) => {
       if (!newData?.steps) return
-      if(newData?.steps.length ===1){
+      if (targetStepId.value != null && newData.steps.some((step) => step.id === targetStepId.value)) {
+        expandedRows.value = {
+          ...expandedRows.value,
+          [targetStepId.value]: true,
+        }
+      } else if(newData?.steps.length ===1){
         expandedRows.value = newData.steps.reduce(
             (acc, step) => {
               acc[step.id] = true

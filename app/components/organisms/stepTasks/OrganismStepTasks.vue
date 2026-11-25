@@ -482,7 +482,7 @@ import {
 import { useStatusMap, type StatusOption } from "~/helpers/statusMap";
 import { useAuth } from "~/stores/auth";
 
-const props = defineProps<{ step: any }>();
+const props = defineProps<{ step: any; targetTaskId?: number | null }>();
 defineEmits<{
   (e: "instruction", event: Event, task: TaskListPerStep): void;
 }>();
@@ -679,10 +679,38 @@ onBeforeUnmount(() => {
   if (searchTimer) clearTimeout(searchTimer);
 });
 
-onMounted(() => {
+// When arriving with a task to focus on (e.g. after finishing it, or via the
+// breadcrumb), land on the pagination page containing that task instead of page 1.
+async function locateTargetTaskPage() {
+  if (props.targetTaskId == null) return;
+  try {
+    const all = (await Task.readStepTasksStepStepIdTasksGet({
+      path: { step_id: props.step.id },
+      query: { skip: 0, limit: 100000 },
+    })) as TaskListPerStep[];
+    const index = all.findIndex((task) => task.id === props.targetTaskId);
+    if (index !== -1) {
+      first.value = Math.floor(index / paginatorSize.value) * paginatorSize.value;
+    }
+  } catch (err) {
+    console.error("Error locating target task page:", err);
+  }
+}
+
+onMounted(async () => {
+  await locateTargetTaskPage();
   load();
   loadStatusOptions();
 });
+
+watch(
+  () => props.targetTaskId,
+  async (newTargetTaskId) => {
+    if (newTargetTaskId == null) return;
+    await locateTargetTaskPage();
+    load(true);
+  },
+);
 
 const statusOptions = ref<StatusOption[]>([]);
 async function loadStatusOptions() {

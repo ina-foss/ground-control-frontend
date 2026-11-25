@@ -339,7 +339,13 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
           }
 
           if (isAdminOrSuperAdmin.value) {
-            navigateTo({ path: `/projects/${route.query.project_id}` })
+            navigateTo({
+              path: `/projects/${route.query.project_id}`,
+              query: {
+                step_id: data.value.step_id,
+                task_id: data.value.id,
+              },
+            })
           } else if (!nextTaskId) {
             navigateTo({
               path: "/dashboard",

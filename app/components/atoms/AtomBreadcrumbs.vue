@@ -66,7 +66,13 @@ const newBreadCrumbs = computed(()=>{
     bd.push({
       label: getData.value.step.project.title,
       route: !isContinuousAnnotator.value
-        ? localePath(`/projects/${getData.value.step.project.id}`)
+        ? {
+            path: localePath(`/projects/${getData.value.step.project.id}`),
+            query: {
+              step_id: getData.value.step_id,
+              task_id: getData.value.id,
+            },
+          }
         : localePath('/dashboard')
     })
     bd.push({
