@@ -74,8 +74,11 @@ export default class ResizeTooltip {
         this.acc = null;      // accumulated (intended) edge positions
         this.prevRaw = null;  // raw mouse-based edges from the previous frame
 
-        if(!thumbnailUrlFromAmalia )this.getAndStoreThumbnailUrl()
-        if(thumbnailUrlFromAmalia) this.thumbnailUrl = thumbnailUrlFromAmalia
+        if(thumbnailUrlFromAmalia == undefined ){
+          console.warn(thumbnailUrlFromAmalia)
+          throw new Error('error from thumnail, value :', thumbnailUrlFromAmalia)
+        }
+        this.thumbnailUrl = thumbnailUrlFromAmalia
 
         this.updateThumbnailUrl(this.popup,null,PREVIEW_IMAGE)
 
