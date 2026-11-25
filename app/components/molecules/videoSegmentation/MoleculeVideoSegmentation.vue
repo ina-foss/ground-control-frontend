@@ -266,7 +266,7 @@
 }
 
 .gc-timeline :deep(.vis-item:hover:not(.vis-selected)) {
-  box-shadow: inset 0 0 0 1px var(--segment-border);
+  box-shadow: inset 0 0 0 1px var(--gc-segment-active-bg, var(--segment-border));
 }
 
 .gc-timeline :deep(.gc-segment-timecodes) {

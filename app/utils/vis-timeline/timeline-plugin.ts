@@ -313,10 +313,27 @@ export default class TimelinePlugin {
      return new DataSet( items.map((item: Partial<Segment>,id ) => {
       const plugin = this.getPlugin(item.group)
       const { style, ...itemWithoutStyle } = item;
+
+      const itemStyle = style || plugin?.itemStyle || ''
+
+      const backgroundColor = itemStyle.match(
+        /(?:^|;)\s*background-color\s*:\s*([^;]+)/i
+      )?.[1]?.trim()
+
+      const borderColor = itemStyle.match(
+        /(?:^|;)\s*border-color\s*:\s*([^;]+)/i
+      )?.[1]?.trim()
+
+      const segmentStyle = backgroundColor && borderColor
+        ? `${itemStyle.replace(/(?:^|;)\s*background-color\s*:\s*[^;]+;?/i, ';')};
+          background-color: var(--gc-segment-hover-bg, ${backgroundColor});
+          --gc-segment-active-bg: ${borderColor};`
+        : itemStyle
+
       const newItem = {
         ...itemWithoutStyle,
         title: item.title || item.content || '',
-        style: style || plugin?.itemStyle || '',
+        style: segmentStyle,
         subgroup: plugin?.subgroupStack ? id : undefined,
         editable: {
           updateTime: item.editable?.updateTime ?? this.isThisGroupTimeEditable(item.group),
