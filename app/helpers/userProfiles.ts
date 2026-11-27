@@ -36,7 +36,6 @@ const SUPER_ADMIN_PERMISSIONS: string[] = [
   Permission.GROUND_CONTROL_STEP_DELETE,
   //plugin
   Permission.GROUND_CONTROL_PLUGIN_CREATE,
-  Permission.GROUND_CONTROL_PLUGIN_READ_ALL,
   Permission.GROUND_CONTROL_PLUGIN_DELETE,
   //manage roles
   Permission.GROUND_CONTROL_ACCESS_CONTROL_MANAGE,
@@ -51,9 +50,17 @@ export const isAdminOrSuperAdminProfile = (
   hasRole: (permission: string) => boolean,
 ): boolean => ADMIN_PERMISSIONS.every(hasRole);
 
+export const isSuperAdminProfile = (
+  hasRole: (permission: string) => boolean,
+): boolean => SUPER_ADMIN_PERMISSIONS.every(hasRole);
+
 const ONBOARDING_ANNOTATOR_PERMISSIONS: string[] = [
   Permission.GROUND_CONTROL_PROJECT_READ_ALL
 ];
+
+export const isOnboardingAnnotatorProfile = (
+  hasRole: (permission: string) => boolean,
+): boolean => ONBOARDING_ANNOTATOR_PERMISSIONS.every(hasRole);
 
 const CONTINUOUS_ANNOTATOR_PERMISSIONS: string[] = [
 ];

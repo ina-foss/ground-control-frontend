@@ -201,7 +201,7 @@
         <template #body="slotProps">
           <div class="flex txt">
             <Button
-              v-if="slotProps.data.plugins?.length > 0 && roleReadPlugins"
+              v-if="slotProps.data.plugins?.length > 0 && isSuperAdmin"
               icon="pi pi-list"
               outlined
               v-tooltip="t('task.seeConfigurations')"
@@ -496,6 +496,7 @@ import { useI18n } from '#imports';
 import { Project, Permission, Step, type PluginWithIdDto } from "~/api/generate";
 import {Status, Task, type TaskWithIdDto, Plugin } from "~/api/generate/index.js";
 import {useStatusMap} from "~/helpers/statusMap"
+import { isSuperAdminProfile } from "~/helpers/userProfiles";
 
 const { t } = useI18n()
 
@@ -584,8 +585,8 @@ const toggleStrategy = () => {
 const roleCreatePlugin = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PLUGIN_CREATE),
 )
-const roleReadPlugins = computed(() =>
-  $application.hasRole(Permission.GROUND_CONTROL_PLUGIN_READ_ALL),
+const isSuperAdmin = computed(() =>
+  isSuperAdminProfile((role) => $application.hasRole(role)),
 )
 const roleCreateTask = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_TASK_CREATE),

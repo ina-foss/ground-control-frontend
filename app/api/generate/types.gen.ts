@@ -75,6 +75,20 @@ export type AnnotationFullCreate = {
 };
 
 /**
+ * AnnotationStatusUpdate
+ *
+ * DTO to change the status of an annotation.
+ *
+ * Only the statuses an annotator can toggle between are accepted.
+ */
+export type AnnotationStatusUpdate = {
+    /**
+     * Status
+     */
+    status: 'in-progress' | 'done';
+};
+
+/**
  * AnnotationTaskCreate
  *
  * Schema for creating an AnnotationTask, representing the relationship
@@ -4728,6 +4742,44 @@ export type FinishAnnotationAnnotationFinishAnnotationIdPatchResponses = {
 };
 
 export type FinishAnnotationAnnotationFinishAnnotationIdPatchResponse = FinishAnnotationAnnotationFinishAnnotationIdPatchResponses[keyof FinishAnnotationAnnotationFinishAnnotationIdPatchResponses];
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchData = {
+    body: AnnotationStatusUpdate;
+    path: {
+        /**
+         * Annotation Id
+         */
+        annotation_id: number;
+    };
+    query?: never;
+    url: '/annotation/{annotation_id}/status';
+};
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchError = UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchErrors[keyof UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchErrors];
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnnotationDto;
+};
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse = UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponses[keyof UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponses];
 
 export type GetAllAnnotationsAnnotationsGetData = {
     body?: never;

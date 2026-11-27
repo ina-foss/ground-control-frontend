@@ -46,7 +46,7 @@ import OrganismAnnotation from "~/components/organisms/annotation/OrganismAnnota
 import { Annotation } from "~/api/generate/"
 import {getHandler, patchDataBeforeSaving} from "~/composables/useAnnotationTypeRegistry"
 import annotationFlow from "~/middleware/annotationFlow";
-import { isAdminOrSuperAdminProfile } from "~/helpers/userProfiles";
+import { isAdminOrSuperAdminProfile, isOnboardingAnnotatorProfile } from "~/helpers/userProfiles";
 
 const refresh = useRefreshStore();
 const route = useRoute();
@@ -69,6 +69,14 @@ const pendingNavigation = ref<RouteLocationRaw | null>(null);
 
 const isAdminOrSuperAdmin = computed(()=>{
   return isAdminOrSuperAdminProfile((role) => useService().$application.hasRole(role))
+})
+
+// Admin projet, Super admin and Annotateur prise en main all get sent back to
+// the project's task list after finishing/skipping a task, instead of the
+// dashboard or the next assigned task like a regular annotator.
+const backToProjectTaskList = computed(()=>{
+  return isAdminOrSuperAdmin.value ||
+    isOnboardingAnnotatorProfile((role) => useService().$application.hasRole(role))
 })
 
 
@@ -328,7 +336,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
         if (action === "end") {
           await refreshRelevantTask();
           const nextTaskId = relevantTask.value?.task_ids?.[0];
-          if (!isAdminOrSuperAdmin.value && !nextTaskId) {
+          if (!backToProjectTaskList.value && !nextTaskId) {
             toast.add({
               severity: "info",
               summary: "Merci pour votre travail !",
@@ -338,7 +346,7 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
             });
           }
 
-          if (isAdminOrSuperAdmin.value) {
+          if (backToProjectTaskList.value) {
             navigateTo({
               path: `/projects/${route.query.project_id}`,
               query: {
@@ -413,7 +421,7 @@ const handleSubmit = async (event, action) => {
           life: 4000,
         });
       }
-      isAdminOrSuperAdmin.value ? navigateTo({
+      backToProjectTaskList.value ? navigateTo({
         path: `/projects/${route.query.project_id}`,
       }) : navigateTo({
         path: "/dashboard",
