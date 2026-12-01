@@ -15,10 +15,11 @@ export declare class MetadataUtils {
      */
     static getTranscriptionLocalisations(metadata: Metadata, parseLevel?: number, withSubLocalisations?: boolean): Array<TranscriptionLocalisation>;
     /**
-     * Return list of transcription
+     * Return list of annotation localisations (segments du module Segmentation)
      * @param metadata localisation
+     * @param fps images par seconde : les `tcin`/`tcout` en `HH:MM:SS:FF` sont lus au cadre près (PXA-933)
      */
-    static getAnnotationLocalisations(metadata: Metadata): Array<AnnotationLocalisation>;
+    static getAnnotationLocalisations(metadata: Metadata, fps?: number): Array<AnnotationLocalisation>;
     /**
      * In charge to parse transcription
      * @param l localisation

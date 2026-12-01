@@ -38,6 +38,8 @@ export declare class MediaPlayerElement {
      * seule fois par vie de l'instance dans {@link setMediaPlayer}.
      */
     readonly playback: PlaybackState;
+    /** Glissement du curseur de lecture : voir {@link beginSeekDrag}. */
+    private readonly seekDrag;
     isMetadataLoaded: boolean;
     width: number;
     constructor();
@@ -79,6 +81,38 @@ export declare class MediaPlayerElement {
      * Return media source
      */
     getMediaPlayer(): MediaElement;
+    /**
+     * Commence un glissement du curseur de lecture, comme l'appui sur la barre de
+     * progression : arme le geste sans rien déplacer. À faire suivre de {@link seekDragTo}
+     * puis de {@link endSeekDrag} (ou {@link cancelSeekDrag}). `playback.seekDragging` vaut
+     * vrai pendant le geste. Sans effet en mode image.
+     */
+    beginSeekDrag(): void;
+    /**
+     * Déplace la cible du glissement. Émet `SEEKING` avec le temps visé (image de
+     * prévisualisation, `playback.seekingTime`), met la lecture en pause au premier appel
+     * si elle était en cours, et positionne le média au plus une fois toutes les 150 ms.
+     * Arme le geste si {@link beginSeekDrag} n'a pas été appelé.
+     *
+     * @param time temps visé en secondes, dans le repère de `getMediaPlayer().getCurrentTime()`
+     */
+    seekDragTo(time: number): void;
+    /**
+     * Termine le glissement, comme le relâchement de la souris : positionnement exact
+     * (avec coupe précise HLS après un vrai glissement), `SEEKED` porteur de la position en
+     * pourcentage, reprise de la lecture si le geste l'avait mise en pause. Appelé juste
+     * après {@link beginSeekDrag}, sans {@link seekDragTo}, il équivaut à un clic sur la barre.
+     *
+     * @param time position finale en secondes ; par défaut la dernière cible de
+     *   {@link seekDragTo}, sinon la position courante
+     */
+    endSeekDrag(time?: number): void;
+    /**
+     * Abandonne le glissement sans positionnement final : le média reste là où le dernier
+     * positionnement en direct l'a laissé, `SEEKED` est émis sans valeur et la lecture
+     * reprend si le geste l'avait mise en pause.
+     */
+    cancelSeekDrag(): void;
     /**
      * Set picture element. Mirrors {@link setMediaPlayer} for `media === 'PICTURE'`
      * configurations: instead of wrapping a `<video>` into a {@link MediaElement},

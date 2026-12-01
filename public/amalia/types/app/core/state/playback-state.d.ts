@@ -37,6 +37,7 @@ export declare class PlaybackState {
     private readonly _seekingTime;
     private readonly _fullscreen;
     private readonly _displayState;
+    private readonly _seekDragging;
     /** Position courante en secondes (TIME_CHANGE). */
     readonly currentTime: import("@angular/core").Signal<number>;
     /** Durée du média en secondes (DURATION_CHANGE). */
@@ -56,6 +57,12 @@ export declare class PlaybackState {
     /** État d'affichage responsive xs/s/sm/m/l (PLAYER_RESIZED → MediaPlayerElement.getDisplayState()). */
     readonly displayState: import("@angular/core").Signal<string>;
     /**
+     * Vrai pendant un glissement du curseur de lecture (`MediaPlayerElement.beginSeekDrag()`
+     * → `endSeekDrag()` / `cancelSeekDrag()`), qu'il vienne de la barre de contrôle ou d'un
+     * autre appelant.
+     */
+    readonly seekDragging: import("@angular/core").Signal<boolean>;
+    /**
      * Temps à afficher : pendant un drag de la barre de progression, la cible du seek
      * prime sur la position réelle du média.
      */
@@ -63,6 +70,11 @@ export declare class PlaybackState {
     /** Progression 0-100 basée sur {@link displayTime} ; 0 tant que la durée est inconnue. */
     readonly progressPercent: import("@angular/core").Signal<number>;
     private connected;
+    /**
+     * Écrit par le {@link import('../media/seek-drag-controller').SeekDragController}, seul
+     * à connaître le début et la fin d'un glissement (aucun événement ne les porte).
+     */
+    setSeekDragging(value: boolean): void;
     /**
      * Abonne le store aux événements du player. **Idempotent** : les appels suivants sont
      * ignorés — un MediaPlayerElement recyclé (detach/reattach du même player-id) repasse

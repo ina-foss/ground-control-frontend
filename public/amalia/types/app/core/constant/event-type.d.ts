@@ -375,6 +375,47 @@ export declare enum PlayerEventType {
      * Invoked when user changes the timeline display filters (validate panel or close a track)
      * Payload : { filters: { [dataType: string]: boolean } } — seuls les types présents dans le média
      */
-    TIMELINE_DISPLAY_FILTERS_CHANGE = "ina.player.TIMELINE_DISPLAY_FILTERS_CHANGE"
+    TIMELINE_DISPLAY_FILTERS_CHANGE = "ina.player.TIMELINE_DISPLAY_FILTERS_CHANGE",
+    /**
+     * Émis par la frise (amalia-multitrack-timeline) au clic sur une bande d'extrait utilisateur,
+     * après le seek sur son début (PXA-928 lot 2).
+     * Payload : { id, type: 'EXTRAITS_UTILISATEUR', label, tcIn, tcOut (absolus, + tcOffset), mediaTcIn, mediaTcOut }
+     */
+    MULTITRACK_TIMELINE_SEGMENT_SELECT = "ina.player.MULTITRACK_TIMELINE_SEGMENT_SELECT",
+    /**
+     * Émis par la frise quand sa fenêtre visible change (zoom, déplacement, suivi de la tête de
+     * lecture, réinitialisation), une fois la fenêtre stabilisée (PXA-928 lot 3).
+     * Payload : { tcIn, tcOut (absolus, + tcOffset), mediaTcIn, mediaTcOut, zoomed }
+     */
+    MULTITRACK_TIMELINE_VIEW_CHANGE = "ina.player.MULTITRACK_TIMELINE_VIEW_CHANGE",
+    /**
+     * Émis par la frise après un patch IN/OUT accepté par l'hôte (status 'success'), pour que le
+     * module Segmentation mette le segment à jour en place (PXA-928 lot 5).
+     * Payload : { id (annotation), extractId, edge, tcIn, tcOut (absolus), mediaTcIn, mediaTcOut }
+     */
+    MULTITRACK_TIMELINE_EXTRACT_CHANGED = "ina.player.MULTITRACK_TIMELINE_EXTRACT_CHANGED",
+    /**
+     * Émis par la frise quand un patch IN/OUT est refusé ou sans réponse (lot 5).
+     * Payload : { id (annotation), extractId, edge, status: 'error' | 'timeout', message }
+     */
+    MULTITRACK_TIMELINE_EDIT_ERROR = "ina.player.MULTITRACK_TIMELINE_EDIT_ERROR",
+    /**
+     * Émis par la frise quand la création d'un extrait par double-clic (contrat `ina.annotation.ADD`,
+     * identique à « Ajouter un segment ») a été acceptée par l'hôte ; la bande apparaît au
+     * rechargement des sources « timelines » qui suit (USER_SEGMENT_CHANGED).
+     * Payload : { id (annotation), tcIn, tcOut (absolus), mediaTcIn, mediaTcOut }
+     */
+    MULTITRACK_TIMELINE_EXTRACT_CREATED = "ina.player.MULTITRACK_TIMELINE_EXTRACT_CREATED",
+    /**
+     * Émis par la frise à la fin d'un redimensionnement en hauteur (poignée du bas ou clavier), pour
+     * que l'hôte mémorise la valeur et la repasse dans `data.resize.height` (PXA-939).
+     * Payload : { height (px de la piste principale : imagettes, ou forme d'onde sans imagettes) }
+     */
+    MULTITRACK_TIMELINE_RESIZE = "ina.player.MULTITRACK_TIMELINE_RESIZE",
+    /**
+     * Émis par le plugin annotation quand un segment est sélectionné dans la liste (lot 5) ;
+     * la frise surligne la bande correspondante. Payload : { id, tcIn, tcOut (absolus) }
+     */
+    ANNOTATION_SEGMENT_SELECTED = "ina.annotation.SEGMENT_SELECTED"
 }
 //# sourceMappingURL=event-type.d.ts.map

@@ -17,18 +17,26 @@ export class VideoSync {
   public timeline: Timeline
   public video: AmaliaPlayerService
   public playheadId: string
+  public mediaPlayerElement: any
   public mediaPlayer : any
   private eventEmitter : any
   // range played by playRange(), paused automatically at its end
   private playbackRange: PlaybackRange | null = null
   private readonly onTimeUpdateBound = () => this.onTimeUpdate()
-  private readonly onTimelineClickBound = (props: TimelineEventPropertiesResult) => this.onTimelineClick(props)
+  private readonly onTimelineMouseDownBound = (props: TimelineEventPropertiesResult) => this.onTimelineMouseDown(props)
+  private readonly onTimelineTimeChangeBound = (props: TimelineEventPropertiesResult) => this.onTimelimeChange(props)
+  private readonly onTimelineMouseUpBound = (props:TimelineEventPropertiesResult) => this.onTimelineMouseUp(props)
+  private readonly onTimelineMouseMoveBound = (props: TimelineEventPropertiesResult) => this.onTimelineMouseMove(props)
+  private readonly onWindowPointerUpBound = (event: PointerEvent) => this.onWindowPointerUp(event)
   private readonly onTimelineTimeChangedBound = (props: { id: string | number; time: Date }) => {
   if (props.id !== this.playheadId) return
 
   this.playbackRange = null
   this.video.updateCurrentTc(props.time.getTime() / 1000)
 }
+
+  public axisDrag = false
+  private moveableBeforeAxisDrag: boolean | null = null
 
 
     constructor(_,timeline, elements : VideoElements,video: AmaliaPlayerService) {
@@ -43,23 +51,98 @@ export class VideoSync {
         const players = this.video.getPlayers()
         this.timeline.addCustomTime(0, this.playheadId);
         this.timeline.setCustomTimeTitle('Position lecture', this.playheadId);
-        this.mediaPlayer = players[0]?.mediaPlayerElement?.getMediaPlayer()
+        this.mediaPlayerElement = players[0]?.mediaPlayerElement
+        this.mediaPlayer = this.mediaPlayerElement.getMediaPlayer()
         this.eventEmitter = players[0]?.mediaPlayerElement?.eventEmitter
         this.eventEmitter?.addListener('ina.player.TIME_CHANGE', this.onTimeUpdateBound)
 
         // this.video.addEventListener('loadedmetadata', () => this.onMetadataLoaded());
 
-        this.timeline.on('mouseDown', this.onTimelineClickBound);
+        this.timeline.on('mouseDown', this.onTimelineMouseDownBound);
+        this.timeline.on('mouseUp', this.onTimelineMouseUpBound);
+        this.timeline.on('mouseMove', this.onTimelineMouseMoveBound)
+        this.timeline?.on('timechange', this.onTimelineTimeChangeBound)
         this.timeline.on('timechanged', this.onTimelineTimeChangedBound);
 
     }
 
     destroy() {
         this.eventEmitter?.removeListener?.('ina.player.TIME_CHANGE', this.onTimeUpdateBound)
-        this.timeline?.off('mouseDown', this.onTimelineClickBound)
-        this.timeline?.off('timechanged', this.onTimelineTimeChangedBound)
+        this.timeline.off('mouseDown', this.onTimelineMouseDownBound);
+        this.timeline.off('mouseUp', this.onTimelineMouseUpBound);
+        this.timeline.off('mouseMove', this.onTimelineMouseMoveBound);
+        this.setPanLocked(false)
+        window.removeEventListener('pointerup', this.onWindowPointerUpBound)
+        this.timeline?.off('timechange', this.onTimelineTimeChangeBound)
+        this.timeline.off('timechanged', this.onTimelineTimeChangedBound);
         try { this.timeline?.removeCustomTime(this.playheadId) } catch { /* already gone */ }
     }
+
+    onTimelineMouseDown(event: TimelineEventPropertiesResult){
+      if(event.what == 'axis'){
+        this.playbackRange = null
+        this.axisDrag = true
+        // dragging on the axis scrubs the playhead instead of panning the timeline
+        this.setPanLocked(true)
+        window.addEventListener('pointerup', this.onWindowPointerUpBound)
+        this.timeline.setCustomTime(event.time, this.playheadId)
+        this.mediaPlayerElement.beginSeekDrag()
+        this.mediaPlayerElement.seekDragTo(event.time.getTime()/1000)
+      }
+    }
+
+    onTimelineMouseMove(event: TimelineEventPropertiesResult ){
+      if(this.axisDrag){
+          this.timeline.setCustomTime(event.time,this.playheadId)
+          this.mediaPlayerElement.seekDragTo(event.time.getTime()/1000)
+      }
+    }
+
+    onTimelimeChange(event: TimelineEventPropertiesResult){
+      this.mediaPlayerElement.seekDragTo(event.time.getTime()/1000)
+    }
+
+    onTimelineMouseUp(event: TimelineEventPropertiesResult){
+      this.endAxisDrag(event.time)
+    }
+
+    // reset the timeline behaviour if the pointerUp event happened out of the timeline
+    private onWindowPointerUp(event: PointerEvent) {
+      if (!this.axisDrag) return
+      this.endAxisDrag(this.timeline.getEventProperties(event).time)
+    }
+
+    private endAxisDrag(time: Date) {
+      if (!this.axisDrag) return
+      this.axisDrag = false
+      window.removeEventListener('pointerup', this.onWindowPointerUpBound)
+      this.setPanLocked(false)
+      this.mediaPlayerElement.endSeekDrag(time.getTime()/1000)
+    }
+
+    /**
+     * @brief Lock/unlock horizontal and vertical timeline dragging.
+     */
+    private setPanLocked(locked: boolean) {
+      this.setVerticalDragAllowed(!locked)
+      const rangeOptions = (this.timeline as any).range?.options
+      if (!rangeOptions) return
+      if (locked) {
+        if (this.moveableBeforeAxisDrag === null) this.moveableBeforeAxisDrag = rangeOptions.moveable
+        rangeOptions.moveable = false
+        rangeOptions.verticalScroll = false
+      }
+      else if (this.moveableBeforeAxisDrag !== null) {
+        rangeOptions.moveable = this.moveableBeforeAxisDrag
+        this.moveableBeforeAxisDrag = null
+      }
+    }
+
+    private setVerticalDragAllowed(allowed: boolean) {
+      const touch = (this.timeline as any).touch
+      if (touch) touch.allowDragging = allowed
+    }
+
 
     onTimeUpdate() {
         const currentTime = this.video.callSeek()

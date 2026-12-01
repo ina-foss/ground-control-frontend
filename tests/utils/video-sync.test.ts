@@ -4,11 +4,13 @@ import { VideoSync } from '../../app/utils/vis-timeline/video-sync'
 describe('VideoSync.playRange', () => {
   let currentS = 0
   let emitTimeChange: () => void
-  let onTimelineMouseDown: (props: { item?: unknown, time: Date }) => void
+  let onTimelineMouseDown: (props: { item?: unknown, what?: string, time: Date }) => void
   const video = {
     getPlayers: () => [{
       mediaPlayerElement: {
         getMediaPlayer: () => ({}),
+        beginSeekDrag: vi.fn(),
+        seekDragTo: vi.fn(),
         eventEmitter: { addListener: (_: string, cb: () => void) => { emitTimeChange = cb } },
       },
     }],
@@ -67,11 +69,19 @@ describe('VideoSync.playRange', () => {
     expect(video.onPause).not.toHaveBeenCalled()
   })
 
-  it('cancels the auto pause on a click in the timeline', () => {
+  it('cancels the auto pause on a click on the axis', () => {
     sync.playRange(10_000, 20_000)
     at(12)
-    onTimelineMouseDown({ time: new Date(15_000) })
+    onTimelineMouseDown({ what: 'axis', time: new Date(15_000) })
     at(20.1)
     expect(video.onPause).not.toHaveBeenCalled()
+  })
+
+  it('keeps the auto pause on a click elsewhere in the timeline', () => {
+    sync.playRange(10_000, 20_000)
+    at(12)
+    onTimelineMouseDown({ what: 'background', time: new Date(15_000) })
+    at(20.1)
+    expect(video.onPause).toHaveBeenCalledTimes(1)
   })
 })

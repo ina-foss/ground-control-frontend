@@ -83,8 +83,9 @@ export declare class MetadataManager {
     /**
      * Return annotation metadata
      * @param metadataId metadata
+     * @param fps images par seconde pour lire les timecodes `HH:MM:SS:FF` au cadre près (PXA-933)
      */
-    getAnnotationLocalisations(metadataId: string): Array<AnnotationLocalisation> | null;
+    getAnnotationLocalisations(metadataId: string, fps?: number): Array<AnnotationLocalisation> | null;
     /**
      * Get timeline metadata block
      * @throws AmaliaException
