@@ -5,6 +5,12 @@ import PrimeVue from 'primevue/config'
 import Tag from 'primevue/tag'
 import Button from 'primevue/button'
 import Chip from 'primevue/chip'
+import { createI18n } from 'vue-i18n'
+
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr'
+})
 
 vi.mock('lodash/remove', () => ({
   default: vi.fn()
@@ -39,7 +45,7 @@ describe('SegmentComponent', () => {
   beforeEach(() => {
     wrapper = mount(AtomSegmentation, {
       global: {
-        plugins: [PrimeVue],
+        plugins: [PrimeVue, i18n],
         components: {
           Tag,
           Button,
@@ -83,7 +89,7 @@ describe('SegmentComponent', () => {
   it('affiche le titre quand index egale a 0', () => {
     const wrapper = mount(AtomSegmentation, {
       global: {
-        plugins: [PrimeVue],
+        plugins: [PrimeVue, i18n],
         components: {
           Tag,
           Button,
@@ -140,6 +146,7 @@ describe('SegmentComponent', () => {
         },
       },
       global: {
+        plugins: [i18n],
         provide: {
           topics: ['a', 'a'],
           spanService: {
@@ -182,6 +189,7 @@ describe('SegmentComponent', () => {
         },
       },
       global: {
+        plugins: [i18n],
         provide: {
           spanService: {
             handleSelection: vi.fn(),

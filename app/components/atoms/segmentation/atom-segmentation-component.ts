@@ -11,7 +11,7 @@ const commentIcon = '/icons/icons-svg/icons-svg/comment-icon.svg';
 
 export default defineComponent({
   name: "AtomSegmentation",
-  emits: ['segmentation', 'on-segment-click','activateTopic', 'deactivateTopic','dragging-start','dragging-end','create-span'],
+  emits: ['segmentation', 'on-segment-click','activateTopic', 'deactivateTopic','dragging-start','dragging-end','create-span','move-edge'],
   props: ['phrase', 'topics', 'index', 'topicList', 'segmentationRefs','tcOffset','transcriptions'],
   components: {AtomPluginBlock,AtomPluginAutocompleteList,AtomTranscriptionSpan,AtomComment},
   setup(props, {emit,expose}){
@@ -20,6 +20,7 @@ export default defineComponent({
   const { $application } = useService()
   const { userEmail } = useAuth()
   const { options } = storeToRefs(useOptions())
+  const { t } = useI18n()
   const { extractRGB } = $application
   const jumpToTopic = inject('jumpToTopic',null)
   const segment = ref(null)
@@ -272,6 +273,10 @@ export default defineComponent({
       comment.value.toggle(event)
   }
 
+  function handleMovingBorderButtons(event:MouseEvent,param:number, index:number){
+    event.stopPropagation()
+    emit('move-edge',{start: index, end: index + param})
+  }
 
   function endDrag(event: DragEvent) {
     event.preventDefault()
@@ -307,9 +312,6 @@ export default defineComponent({
     event.preventDefault()
     event.stopPropagation()
   }
-
-
-
 
   const isTopicsLastSegment = computed(() => {
     if (topics[index + 1] == undefined) return true
@@ -355,18 +357,34 @@ export default defineComponent({
   }
 
 
-  const handleSegmentation = () => {
-    emit('segmentation', { index: index })
-    iconBool.value = topicIndex.value === 0 ? 'pi pi-bookmark' : ''
-    topicText.value = topicIndex.value === 0 ? null : "#" + topicIndex.value
+  const canSegment = computed(() => !isTopicsLastSegment.value || topicIndex.value == undefined)
+
+  /**
+   * Keyboard equivalent segmentationcClick (Enter / Space).
+   * Ignores events bubbling from inner buttons
+   **/
+  function handleSegmentationKeydown(event: KeyboardEvent, block: boolean) {
+    if (event.target !== event.currentTarget) return
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    event.preventDefault()
+    handleSegmentation(block)
   }
+
+  const handleSegmentation = (block = true) => {
+    if(block){
+      emit('segmentation', { index: index })
+      iconBool.value = topicIndex.value === 0 ? 'pi pi-bookmark' : ''
+      topicText.value = topicIndex.value === 0 ? null : "#" + topicIndex.value
+    }
+}
 
 
   expose({  id: topicIndex, })
 
 
     return {
-     findIndex :  _.findIndex,
+      t,
+      findIndex :  _.findIndex,
       computeTopicHeight,
       applyHeaderColor,
       dynamicStyle,
@@ -378,6 +396,8 @@ export default defineComponent({
       handleDrop,
       endDrag,
       handleSegmentation,
+      handleSegmentationKeydown,
+      canSegment,
       handleRemove,
       isDragOver,
       isTopicFirstSegment,
@@ -409,6 +429,7 @@ export default defineComponent({
       dialogVisible,
       showSecondaryButtons,
       topicHeader,
+      handleMovingBorderButtons,
     }
   }
 })

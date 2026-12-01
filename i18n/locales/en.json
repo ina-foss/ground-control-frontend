@@ -29,7 +29,13 @@
     },
     "segmentation":{
       "break": "Add a split after",
-      "breakBefore": "Add a split before"
+      "breakBefore": "Add a split before",
+      "atomSegmentationButton":{
+        "addNextSegment": "Add the next segment",
+        "removeThisSegment": "Remove this segment",
+        "moveBorder": "Move the split",
+        "removeBorder": "Delete split "
+      }
     }
   },
   "comment":{

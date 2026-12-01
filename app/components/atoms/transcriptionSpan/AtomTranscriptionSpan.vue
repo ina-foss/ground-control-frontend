@@ -84,6 +84,8 @@
        <div
         v-for="word in sortedWords"
         :key="word.tcin"
+        role="button"
+        tabindex="0"
         :data-tc="word.tcin"
         :tcin="unixToTimestamp(word.tcin)"
         :tcout="unixToTimestamp(word.tcout)"
@@ -94,7 +96,8 @@
         @dragover="addSpanPrewiev"
         @showPopover.capture="atomSpanPopover?.showSpanPopover"
         @hidePopover.capture="atomSpanPopover?.hideSpanPopover"
-        @click="$emit('handleWordClick',{tcin: word.tcin, event: $event, tcout:word.tcout})">
+        @click="$emit('handleWordClick',{tcin: word.tcin, event: $event, tcout:word.tcout})"
+        @keydown="handleWordKeydown($event, word)">
         {{ word.data.text[0] }}
       </div>
       <AtomSpanForm :segmentModal="true" ref="segmentForm"/>
@@ -145,7 +148,16 @@ const { spanArray, segmentForm } = useSpanService()
 const atomSpanPopover = ref()
 const atomSegmentPopover = ref()
 
-defineEmits(['handleWordClick','selection'])
+const emit = defineEmits(['handleWordClick','selection'])
+
+/**
+ * Keyboard equivalent of the click on a word (Enter / Space).
+ **/
+function handleWordKeydown(event: KeyboardEvent, word: { tcin: number, tcout: number }) {
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  emit('handleWordClick', { tcin: word.tcin, event, tcout: word.tcout })
+}
 
 let currentSelection : Node[]
 

@@ -26,6 +26,7 @@
             :segmentation-refs="segmentationRefs"
             :tc-offset="tcOffset"
             :transcriptions="transcriptions"
+            @move-edge="applyEdgeShift(...Object.values($event),false)"
             @dragging-start="handleDragStart"
             @dragging-end="handleDragEnd"
             @segmentation="handleSegmentation($event)"

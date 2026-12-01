@@ -86,8 +86,9 @@ export default defineComponent({
 
     let doubleClickTimeout : NodeJS.Timeout | null = null
 
-    function handleWordClick (event: {tcin: number | string, event: MouseEvent}){
-        if (options.value.ctrlWordClick) {
+    function handleWordClick (event: {tcin: number | string, event: MouseEvent | KeyboardEvent}){
+        // keyboard activation can't be a double click nor a text selection: emit directly
+        if (options.value.ctrlWordClick || event.event instanceof KeyboardEvent) {
         emit('on-segment-click', event)
       } else {
         if (doubleClickTimeout) {

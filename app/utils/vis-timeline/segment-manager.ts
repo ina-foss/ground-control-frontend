@@ -205,6 +205,9 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
 
         const finalEnd = item.end as number
 
+        // cancel segmentation if the future segment has no length
+        if (newEnd == finalEnd) return
+
         this.items.update({ id: item.id, end: newEnd });
 
         const newItem = {

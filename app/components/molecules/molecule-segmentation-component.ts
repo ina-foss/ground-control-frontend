@@ -97,14 +97,47 @@ export default defineComponent({
     }
 
     // Overwrites every slot between the two edges with the dragged topic.
-    const applyEdgeShift = (start:number, end:number) => {
+    const applyEdgeShift = (start:number, end:number, safeDelete = true) => {
+
+      const [startTc, endTc] = [locals[start]?.tcout, locals[end]?.tcout]
+      if(startTc == undefined || endTc == undefined) return
+
+      const currentTopic = topics[start]
+      const nextTopic = _.drop(topics).find(topic=>topic != topics[start])
+
+      // use a temporary array to check if the operation is valid before applying it to the main topics array
+      const temporaryTopics = _.cloneDeep(topics)
+
       if (end > start) {
-        const extendTopic = topics[dragging.start!]
-        for (let i = start + 1; i <= end; i++) topics[i] = extendTopic
+        const extendTopic = temporaryTopics[start!]
+        for (let i = start + 1; i <= end; i++) temporaryTopics[i] = extendTopic
       } else {
-        const extendTopic = topics[dragging.start! + 1]
-        for (let i = start; i > end; i--) topics[i] = extendTopic
+        const extendTopic = temporaryTopics[start! + 1]
+        for (let i = start; i > end; i--) temporaryTopics[i] = extendTopic
       }
+
+      // check if topics still exists
+      if( safeDelete && nextTopic && ( !temporaryTopics.includes(currentTopic) || !temporaryTopics.includes(nextTopic))){
+          console.warn('moving edge should not delete topic')
+          $handleApiError({message:t('segmentation.moveEdges.errors.cannotRemoveTopic'),title:t('error.title.impossibleShift')})
+
+          return
+      }
+
+      if(!safeDelete && nextTopic && !temporaryTopics.includes(nextTopic)){
+        removeBreak(start,true)
+      }
+      else if (!safeDelete && !temporaryTopics.includes(currentTopic)){
+        removeBreak(start)
+      }
+      else{
+        // apply the new topic array
+        topics.splice(0, topics.length, ...temporaryTopics)
+        // trigger related callbacks fo potential other components
+        emit('fusion',{tc: startTc})
+        emit('segmentation',{tc: endTc})
+      }
+
     }
 
     // Watcher after moving a topic edge
@@ -113,28 +146,8 @@ export default defineComponent({
 
       if(dragging.start == dragging.end) return
       const {start,end} = dragging
-      const [startTc, endTc] = [locals[start].tcout, locals[end].tcout]
-      const currentTopic = topics[start]
-      const nextTopic = _.drop(topics).find(topic=>topic != topics[start])
-
-      const savedTopics = _.cloneDeep(topics)
-
       applyEdgeShift(start, end)
 
-      // check if topics still exists
-      if( nextTopic && ( !topics.includes(currentTopic) || !topics.includes(nextTopic))){
-          console.warn('moving edge should not delete topic')
-          $handleApiError({message:t('segmentation.moveEdges.errors.cannotRemoveTopic'),title:t('error.title.impossibleShift')})
-
-          // restore the previous state
-          topics.splice(0, topics.length, ...savedTopics)
-
-        }
-      else{
-        // trigger related callbacks fo potential other components
-        emit('fusion',{tc: startTc})
-        emit('segmentation',{tc: endTc})
-      }
 
         dragging.start = null
         dragging.end = null
@@ -181,16 +194,20 @@ export default defineComponent({
       emit('segmentation',{tc: locals[index].tcout})
     }
 
-    const removeBreak = (index: number) : void => {
+    const removeBreak = (index: number, keepTopTopic = false) : void => {
       let currentIndex = index
       const bottomTopic= topics[currentIndex + 1]
       const topTopic = topics[currentIndex]
-      fusionTopicData(topTopic, bottomTopic)
-      deleteTopic(topTopic)
+
+      const keptTopic = keepTopTopic ? topTopic : bottomTopic
+      const deletedTopic = keepTopTopic ? bottomTopic : topTopic
+
+      fusionTopicData(deletedTopic, keptTopic)
+      deleteTopic(deletedTopic)
       do {
-        topics[currentIndex] = bottomTopic == undefined ? null : bottomTopic
-        currentIndex--
-      } while ((currentIndex >= 0) && (topTopic == topics[currentIndex]))
+        topics[currentIndex] = keptTopic == undefined ? null : keptTopic
+        keepTopTopic ? currentIndex++ : currentIndex--
+      } while ((currentIndex >= 0 || currentIndex <= topics.length) && (deletedTopic == topics[currentIndex]))
       emit('fusion', { tc: locals[index].tcout });
     }
 
@@ -284,6 +301,7 @@ export default defineComponent({
       filteredLocals,
       segmentationRefs,
       isAnnotationEditable,
+      applyEdgeShift,
       handleSegmentation,
       handleSegmentClick,
       deactivateTopic,

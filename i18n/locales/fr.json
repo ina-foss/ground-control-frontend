@@ -29,7 +29,13 @@
     },
     "segmentation":{
       "break": "Création d'une rupture après",
-      "breakBefore": "Création d'une rupture avant"
+      "breakBefore": "Création d'une rupture avant",
+      "atomSegmentationButton": {
+        "addNextSegment": "Ajouter le segment suivant",
+        "removeThisSegment": "Retirer ce segment",
+        "moveBorder": "Déplacer la rupture",
+        "removeBorder": "Supprimer la rupture"
+      }
     }
   },
   "comment":{
