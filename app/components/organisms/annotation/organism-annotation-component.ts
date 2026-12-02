@@ -161,7 +161,19 @@ export default defineComponent({
     }
 
     const allow_skip = computed(() => getParameters.value.allow_skip && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
-    const isAnnotationEditable = computed(()=> route.query.mode == 'edit' && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
+    const isTaskFinished = computed(() => forbiddenStatuses.includes(data.value.status) || annotationsOut.value?.[0]?.annotation_status == Status.DONE)
+    const isAnnotationEditable = computed(()=> route.query.mode == 'edit' && !isTaskFinished.value)
+
+    // `mode=edit` can linger in the URL for a task that's already finished —
+    // e.g. a stale "next task to annotate" pointer, or revisiting a task that
+    // was completed elsewhere. Editing itself is already blocked by
+    // `isAnnotationEditable`, but scrub the query param too so the URL
+    // doesn't keep advertising an edit mode that no longer applies.
+    watch(isTaskFinished, (finished) => {
+      if (finished && route.query.mode === 'edit') {
+        navigateTo({ path: route.path, query: { ...route.query, mode: 'read' } }, { replace: true })
+      }
+    }, { immediate: true })
 
     const annotation_type = data.value.step.annotation_type
 

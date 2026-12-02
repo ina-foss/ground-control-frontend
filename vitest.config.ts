@@ -38,7 +38,8 @@ export default defineVitestConfig({
     // Nuxt's `setupNuxt` beforeAll hook cold-starts a full Nuxt env; under
     // parallel-worker CPU contention it can exceed the default 10s and time out,
     // causing flaky file-level failures. Give the hook (and tests) more headroom.
-    hookTimeout: 15000,
+    // (bumped 15s -> 30s: still timing out at 15s on this machine)
+    hookTimeout: 30000,
     testTimeout: 10000,
     deps: {
       optimizer: {

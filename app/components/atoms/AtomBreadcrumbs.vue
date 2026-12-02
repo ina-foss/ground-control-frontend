@@ -14,7 +14,7 @@
             {{ breadcrumbItem.label }}
           </span>
           <router-link v-else v-slot="{ navigate }" :to="breadcrumbItem.route" custom>
-            <a v-bind="props.action" class="breadcrumb-item text-gray-500 dark:text-surface-300 cursor-pointer" @click.prevent="navigate()">
+            <a v-bind="props.action" class="breadcrumb-item text-gray-500 dark:text-surface-300 cursor-pointer" @click.prevent="breadcrumbItem.onBeforeNavigate?.(); navigate()">
               <span v-if="breadcrumbItem.icon" :class="breadcrumbItem.icon" class="text-[12px] leading-[14px]" :aria-label="breadcrumbItem.ariaLabel" />
               <span v-if="breadcrumbItem.label" class="font-semibold">{{ breadcrumbItem.label }}</span>
             </a>
@@ -66,14 +66,13 @@ const newBreadCrumbs = computed(()=>{
     bd.push({
       label: getData.value.step.project.title,
       route: !isContinuousAnnotator.value
-        ? {
-            path: localePath(`/projects/${getData.value.step.project.id}`),
-            query: {
-              step_id: getData.value.step_id,
-              task_id: getData.value.id,
-            },
-          }
-        : localePath('/dashboard')
+        ? localePath(`/projects/${getData.value.step.project.id}`)
+        : localePath('/dashboard'),
+      // Carry the step/task to land on via the store instead of the URL, so
+      // "/projects/:id" stays a clean link when coming back from a task.
+      onBeforeNavigate: !isContinuousAnnotator.value
+        ? () => refresh.setTargetTask(getData.value.step_id, getData.value.id)
+        : undefined,
     })
     bd.push({
       label:("( "+getData.value?.step_id+" ) "+getData.value?.name ),

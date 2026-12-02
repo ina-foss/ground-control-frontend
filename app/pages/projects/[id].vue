@@ -626,12 +626,12 @@ const { data, refresh, status } = useAsyncData(
 
 const expandedRows = ref({})
 
-const targetStepId = computed(() =>
-  route.query.step_id ? Number(route.query.step_id) : null
-)
-const targetTaskId = computed(() =>
-  route.query.task_id ? Number(route.query.task_id) : null
-)
+// Consumed once on page load — keeps "/projects/:id" a clean, shareable URL
+// (see useRefreshStore's `target_task`) instead of carrying step_id/task_id
+// query params when arriving here after finishing a task or via the breadcrumb.
+const targetStepId = ref(refreshStore.target_task?.step_id ?? null)
+const targetTaskId = ref(refreshStore.target_task?.task_id ?? null)
+refreshStore.clearTargetTask()
 
 watch(
     () => data.value,

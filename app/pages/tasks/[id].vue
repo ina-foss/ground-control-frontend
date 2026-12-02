@@ -129,6 +129,7 @@ async function confirmLeave(): Promise<void> {
 function cancelLeave(): void {
   showLeaveDialog.value = false;
   pendingNavigation.value = null;
+  refresh.clearTargetTask();
 }
 
 onBeforeRouteLeave((to) => {
@@ -347,12 +348,9 @@ function submitAnnotation (action : 'submit' | 'end' , timeSpent, options, { isN
           }
 
           if (backToProjectTaskList.value) {
+            refresh.setTargetTask(data.value.step_id, data.value.id)
             navigateTo({
               path: `/projects/${route.query.project_id}`,
-              query: {
-                step_id: data.value.step_id,
-                task_id: data.value.id,
-              },
             })
           } else if (!nextTaskId) {
             navigateTo({

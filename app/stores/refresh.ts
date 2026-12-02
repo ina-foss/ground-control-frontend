@@ -9,6 +9,11 @@ interface ProjectParametersResponse {
   allow_skip: boolean
 }
 
+interface TargetTask {
+  step_id: number
+  task_id: number
+}
+
 export const useRefreshStore = defineStore('refresh', {
   state: () => {
     return {
@@ -25,12 +30,24 @@ export const useRefreshStore = defineStore('refresh', {
         max_tasks_per_person: 1,
         allow_skip: true,
       } as ProjectParametersResponse,
+      // The step/task to land on when the project page opens next — set right
+      // before navigating back to a project (after finishing a task, or via
+      // the breadcrumb) so `/projects/:id` stays a clean, shareable URL
+      // instead of carrying `step_id`/`task_id` query params. Consumed once
+      // by the project page, which clears it immediately after reading it.
+      target_task: null as TargetTask | null,
     }
   },
   actions: {
     setData(newData) {
       //store works
       this.data = newData
+    },
+    setTargetTask(step_id: number, task_id: number) {
+      this.target_task = { step_id, task_id }
+    },
+    clearTargetTask() {
+      this.target_task = null
     },
     setProjectNumber(newNumber:number | null){
       // 0 is a valid count (no projects), so only reject null/NaN.
