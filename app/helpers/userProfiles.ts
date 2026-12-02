@@ -37,6 +37,7 @@ const SUPER_ADMIN_PERMISSIONS: string[] = [
   //plugin
   Permission.GROUND_CONTROL_PLUGIN_CREATE,
   Permission.GROUND_CONTROL_PLUGIN_DELETE,
+  Permission.GROUND_CONTROL_PLUGIN_UPDATE,
   //manage roles
   Permission.GROUND_CONTROL_ACCESS_CONTROL_MANAGE,
 ];
