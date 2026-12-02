@@ -91,6 +91,34 @@ The application uses environment-based configuration through the `config.json` f
 - **🧪 Testing** - Comprehensive test suite with Vitest and Vue Testing Library
 - **📹 Media Support** - Advanced video/audio playback with HLS streaming
 
+## Docker
+
+No local Node.js/npm installation is required — both setups run entirely inside containers.
+
+### Development (hot-reload)
+
+Runs `nuxt dev` inside the container, with the project bind-mounted so file changes are picked up immediately:
+
+```bash
+docker compose -f .dev/app.dev.yml up --build
+```
+
+The app is then available at `http://localhost:3000`. Use `--build` on the first run or whenever `package.json`/`libs/` change; otherwise `docker compose -f .dev/app.dev.yml up` is enough. Stop it with:
+
+```bash
+docker compose -f .dev/app.dev.yml down
+```
+
+### Production-like (static build + nginx)
+
+Builds a static site (`nuxt generate`) and serves it through nginx (with VOD support for HLS/DASH streaming):
+
+```bash
+docker compose -f .dev/app.yml up --build
+```
+
+The app is then available at `http://localhost:80`.
+
 ## Quick Start
 
 For detailed development setup instructions, see the [Developer Guide](.docs/developer-guide.md).

@@ -1,0 +1,16 @@
+# Ground Control Frontend - dev mode (hot-reload, no npm/node needed on host)
+# Usage: docker compose -f .dev/app.dev.yml up --build
+name: ground-control-dev
+
+services:
+  frontend-dev:
+    build:
+      context: ..
+      dockerfile: .dev/Dockerfile.dev
+    volumes:
+      - ..:/app
+      - /app/node_modules
+      - /app/.nuxt
+      - /app/.output
+    ports:
+      - "3000:3000"

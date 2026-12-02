@@ -2,6 +2,7 @@
   "name": "@ina/amalia",
   "description": "Amalia is a extensible and versatile HTML5 multimedia player",
   "author": "INA",
+  "license": "MIT",
   "version": "2.2.0-develop",
   "main": "amalia.min.js",
   "types": "types/public-api.d.ts",

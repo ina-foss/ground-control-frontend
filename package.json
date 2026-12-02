@@ -1,6 +1,14 @@
 {
   "name": "ground-control-frontend",
   "version": "0.0.1",
+  "license": "MIT",
+  "contributors": [
+    { "name": "Denis RAKULAN", "email": "drakulan-prestataire@ina.fr" },
+    { "name": "Pablo RATOUIT", "email": "pratouit-prestataire@ina.fr" },
+    { "name": "Molka JELASSI", "email": "mjelassi-prestataire@ina.fr" },
+    { "name": "Hounaida REKIK", "email": "hrekik-prestataire@ina.fr" },
+    { "name": "Aziza Melouani", "email": "amelouani-prestataire@ina.fr" }
+  ],
   "type": "module",
   "files": [
     ".output"
