@@ -45,6 +45,18 @@ export default defineComponent({
 
     const timelineVerifyFilterValue = ref<'all' | 'verified' | 'unverified'>('all')
 
+    const segmentCurrentlyFocused = ref<Segment|undefined>()
+
+    const currentPlayheadPosition = ref(new Date(0))
+
+    const showSegmentTrimButtonIn = computed(()=> currentPlayheadPosition.value < segmentCurrentlyFocused.value?.end)
+    const showSegmentTrimButtonOut = computed(()=> currentPlayheadPosition.value > segmentCurrentlyFocused.value?.start )
+
+    const VIDEO_SEGMENTATION_KEYBINDS = {
+      'i': ()=>  timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'start') ,
+      'o': () => timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'end') ,
+    }
+
     /**
      * Hold the verified status of each group
      * @example
@@ -100,6 +112,7 @@ export default defineComponent({
 
     onUnmounted(() => {
       resetTimeline();
+      document.removeEventListener('keydown', callbackVideoSegmentationKeybind )
     });
 
 
@@ -248,6 +261,12 @@ export default defineComponent({
       return !( (refItem.start != msItem.start && refItem.end != msItem.end) || (refItem.start == msItem.start && refItem.end == msItem.end) )
     }
 
+
+    function callbackVideoSegmentationKeybind(event){
+      if(event.target.localName == 'input' || event.target.localName == 'textarea' || event.target.localName == 'button') return
+      VIDEO_SEGMENTATION_KEYBINDS[event.key]?.()
+    }
+
     function callbackAvoidOverlapping(item: Segment,edge: "start"| "end"){
       let segments: Segment[] = []
       if(edge == "start"){
@@ -384,6 +403,8 @@ export default defineComponent({
             timelineManager.on('update:timeline', (event:TimelineEventPropertiesResult) => {
               // keep counts in sync when segments are added/removed/(un)verified
               refreshGroupSummary(timelineManager)
+              // refresh the state of the focused item (take in account edits)
+              segmentCurrentlyFocused.value = helper.getFocusedItem()
               emit('update:timeline',event)
             })
             timelineManager.once('ready', () =>{
@@ -394,6 +415,7 @@ export default defineComponent({
             timelineManager.on('split', callbackReportSplitting);
             timelineManager.on('fusion',callbackReportFusion)
             timelineManager.on('validate-segment', (segment: Segment) => verifySegment(segment))
+            document.addEventListener('keydown', callbackVideoSegmentationKeybind )
             // TODO rename event to `transcription-segmentation`
             timelineManager.on('transcription-split', ({tc}) => {
               const timecodeMs = unixToTimestamp(tc) * 1000
@@ -411,9 +433,13 @@ export default defineComponent({
                 timelineManager.segmentManager.fusionItems(segments)
               })
             })
+            timelineManager.on('select', (event) => {
+             segmentCurrentlyFocused.value = helper.getFocusedItem()
+            })
             timelineManager.on('doubleClick', (event) => {
               doubleClickCallback(event)
             })
+            timelineManager.on('timechanged',()=>currentPlayheadPosition.value = timelineManager?.timeline?.getCustomTime('playhead'))
             timelineManager.on('click', (event : TimelineEventPropertiesResult)=>{
               if(event.event.ctrlKey) launchClickedSegment(event)
             })
@@ -482,6 +508,10 @@ export default defineComponent({
       editSegment,
       player,
       segmentForm,
+      segmentCurrentlyFocused,
+      showSegmentTrimButtonIn,
+      showSegmentTrimButtonOut,
+      VIDEO_SEGMENTATION_KEYBINDS,
       createSegment,
       currentGroupPlugins,
       timelineVerifyFilterValue,

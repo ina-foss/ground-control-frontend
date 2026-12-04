@@ -11,7 +11,20 @@
     "timeline":{
       "zoom": "Zoom in the timeline",
       "horizontalScroll": "Horizontal scroll in the timeline",
-      "split": "Split a segment (timeline)"
+      "split": "Split a segment (timeline)",
+      "ripple_trim_segment":{
+        "segment_locked": "This segment is locked",
+        "in":{
+          "label": "TC In",
+          "enabled": "Snap the segment start to the playhead",
+          "disabled": "Unavailable when the playhead is after the segment end"
+        },
+        "out":{
+          "label": "TC Out",
+          "enabled": "Snap the segment end to the playhead",
+          "disabled": "Unavailable when the playhead is before the segment start"
+        }
+      }
     },
     "transcription":{
       "fw1": "Move forward 1 segment",

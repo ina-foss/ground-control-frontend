@@ -237,6 +237,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
             // only bubble vis-timeline event which all have a 'time' property
             if (event.time) this.emit('doubleClick', event);
         })
+        this.videoSync.on('playheadTimeUpdate', (event) => {this.emit('timechanged',event)})
         this.timeline.on('click', event=>this.emit('click',event))
     }
 

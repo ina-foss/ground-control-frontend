@@ -10,6 +10,39 @@
         </div>
         <div class="flex flex-wrap items-center ">
           <!-- <AtomTimelineLegend :entries="legend" /> -->
+          <button-wrapper v-if="segmentCurrentlyFocused" class="flex gap-xs">
+            <Button
+              v-tooltip="{
+                value: !segmentCurrentlyFocused.editable.updateTime ? t('action.timeline.ripple_trim_segment.segment_locked') :
+                  showSegmentTrimButtonIn ?
+                  t('action.timeline.ripple_trim_segment.in.enabled') :
+                  t('action.timeline.ripple_trim_segment.in.disabled') ,
+                showDelay: 250
+              }"
+              class="h-[33px]"
+              :disabled="!showSegmentTrimButtonIn || !segmentCurrentlyFocused.editable.updateTime"
+              :label="t('action.timeline.ripple_trim_segment.in.label')"
+              outlined
+              icon="pi pi-sign-in"
+              @click="VIDEO_SEGMENTATION_KEYBINDS['i']"
+            />
+            <Button
+              v-tooltip="{
+                value: !segmentCurrentlyFocused.editable.updateTime ? t('action.timeline.ripple_trim_segment.segment_locked') :
+                showSegmentTrimButtonOut ?
+                  t('action.timeline.ripple_trim_segment.out.enabled') :
+                  t('action.timeline.ripple_trim_segment.out.disabled') ,
+                showDelay: 250
+              }"
+              class="h-[33px]"
+              :disabled="!showSegmentTrimButtonOut || !segmentCurrentlyFocused.editable.updateTime"
+              :label="t('action.timeline.ripple_trim_segment.out.label')"
+              outlined
+              icon="pi pi-sign-out"
+              @click="VIDEO_SEGMENTATION_KEYBINDS['o']"
+            />
+          </button-wrapper>
+          <Divider v-if="segmentCurrentlyFocused" layout="vertical" />
           <SelectButton
             v-if="verifiableMode"
             v-model="timelineVerifyFilterValue"

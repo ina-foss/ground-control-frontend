@@ -118,6 +118,28 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
     }
 
     /**
+     * @brief Move one segment extremity to a new time
+     * Check if the new time is valid (can't invert a segment `start` and `end`)
+     **/
+    moveBorderToTime(segment: Segment | undefined, newTime: Date| undefined, border: 'start' | 'end') {
+      if(!segment || !newTime || !segment.editable.updateTime) return
+
+      if (border === 'start') {
+        if(newTime >= segment.end) {
+          throw new Error("New start time cannot be greater than or equal to end time");
+        }
+        this.items.updateOnly({ id: segment.id, start: newTime });
+      }
+
+      else{
+        if(newTime <= segment.start){
+          throw new Error("New end time cannot be less than or equal to start time");
+        }
+        this.items.updateOnly({ id: segment.id, end: newTime });
+      }
+  }
+
+    /**
      * @brief Verfiy a segment
      * @description Update the `is_verified` property of the segment to `true` after having reset all the segment of the same group.
      * Also update the `editable` property of the segment to prevent further modification.

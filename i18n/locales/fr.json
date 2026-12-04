@@ -11,7 +11,20 @@
     "timeline":{
       "zoom": "Zoom dans la timeline",
       "horizontalScroll": "Déplacement horizontal dans la timeline",
-      "split": "Couper un segment (timeline)"
+      "split": "Couper un segment (timeline)",
+      "ripple_trim_segment":{
+        "segment_locked": "Le segment est verrouillé",
+        "in":{
+          "label": "TC Début",
+          "enabled" : "Raccorder le début du segment à la tête de lecture",
+          "disabled" : "Impossible quand la tête de lecture est après la fin du segment"
+          },
+        "out":{
+          "label": "TC Fin",
+          "enabled": "Raccorder la fin du segment à la tête de lecture",
+          "disabled" : "Impossible quand la tête de lecture est avant le début du segment"
+        }
+      }
     },
     "transcription":{
       "fw1": "Avance de 1 segment",

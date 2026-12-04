@@ -6,7 +6,12 @@ export function createTimelineHelper(TM: TimelineManager) {
     return id ? TM.items.get(id) as Segment : undefined
   }
 
-  return { getFocusedItem }
+  const getPlayHeadTime = () : Date | undefined => {
+      const playHead = TM.timeline.getCustomTime('playhead');
+      return playHead ? playHead : undefined
+  }
+
+  return { getFocusedItem, getPlayHeadTime }
 }
 
 export type TimelineHelper = ReturnType<typeof createTimelineHelper>

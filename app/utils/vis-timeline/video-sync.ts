@@ -5,13 +5,14 @@
 import type AmaliaPlayerService from '~/services/amalia-player-service.js';
 import { formatTimeDetailed } from '../utils';
 import type {Timeline, TimelineEventPropertiesResult} from "vis-timeline/standalone"
+import { EventEmitter } from "events"
 
 // player time updates are coarse: margin used to tell "reached the end" from "seeked away"
 const RANGE_TOLERANCE_MS = 1000
 
 type PlaybackRange = { start: number, end: number, armed: boolean }
 
-export class VideoSync {
+export class VideoSync extends EventEmitter {
 
   public elements: VideoElements
   public timeline: Timeline
@@ -40,6 +41,7 @@ export class VideoSync {
 
 
     constructor(_,timeline, elements : VideoElements,video: AmaliaPlayerService) {
+        super()
         this.video = video
         this.timeline = timeline;
         this.elements = elements;
@@ -149,6 +151,7 @@ export class VideoSync {
         const currentMs = currentTime * 1000;
         this.timeline.setCustomTime(currentMs, this.playheadId);
         this.stopAtRangeEnd(currentMs)
+        this.emit('playheadTimeUpdate', currentMs)
         // this.elements.currentTime.textContent = formatTimeDetailed(currentMs);
     }
 
