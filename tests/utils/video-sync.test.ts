@@ -4,16 +4,18 @@ import { VideoSync } from '../../app/utils/vis-timeline/video-sync'
 describe('VideoSync.playRange', () => {
   let currentS = 0
   let emitTimeChange: () => void
-  let onTimelineMouseDown: (props: { item?: unknown, what?: string, time: Date }) => void
+  type TimelineProps = { item?: unknown, what?: string, id?: string, time: Date }
+  let onTimelineMouseDown: (props: TimelineProps) => void
+  const handlers: Record<string, (props: TimelineProps) => void> = {}
+  const mediaPlayerElement = {
+    getMediaPlayer: () => ({}),
+    beginSeekDrag: vi.fn(),
+    seekDragTo: vi.fn(),
+    endSeekDrag: vi.fn(),
+    eventEmitter: { addListener: (_: string, cb: () => void) => { emitTimeChange = cb } },
+  }
   const video = {
-    getPlayers: () => [{
-      mediaPlayerElement: {
-        getMediaPlayer: () => ({}),
-        beginSeekDrag: vi.fn(),
-        seekDragTo: vi.fn(),
-        eventEmitter: { addListener: (_: string, cb: () => void) => { emitTimeChange = cb } },
-      },
-    }],
+    getPlayers: () => [{ mediaPlayerElement }],
     callSeek: () => currentS,
     updateCurrentTc: vi.fn(),
     onPlay: vi.fn(),
@@ -24,6 +26,7 @@ describe('VideoSync.playRange', () => {
     setCustomTimeTitle: vi.fn(),
     setCustomTime: vi.fn(),
     on: (event: string, cb: typeof onTimelineMouseDown) => {
+      handlers[event] = cb
       if (event === 'mouseDown') onTimelineMouseDown = cb
     },
   }
@@ -83,5 +86,39 @@ describe('VideoSync.playRange', () => {
     onTimelineMouseDown({ what: 'background', time: new Date(15_000) })
     at(20.1)
     expect(video.onPause).toHaveBeenCalledTimes(1)
+  })
+
+  describe('seek drag gesture', () => {
+    it('does not pause on a plain click on the axis', () => {
+      handlers.mouseDown({ what: 'axis', time: new Date(15_000) })
+      handlers.mouseUp({ what: 'axis', time: new Date(15_000) })
+      expect(mediaPlayerElement.beginSeekDrag).toHaveBeenCalledTimes(1)
+      expect(mediaPlayerElement.seekDragTo).not.toHaveBeenCalled()
+      expect(mediaPlayerElement.endSeekDrag).toHaveBeenCalledWith(15)
+    })
+
+    it('scrubs while dragging on the axis and closes the gesture on release', () => {
+      handlers.mouseDown({ what: 'axis', time: new Date(15_000) })
+      handlers.mouseMove({ what: 'axis', time: new Date(18_000) })
+      handlers.mouseUp({ what: 'axis', time: new Date(21_000) })
+      expect(mediaPlayerElement.seekDragTo).toHaveBeenCalledWith(18)
+      expect(mediaPlayerElement.endSeekDrag).toHaveBeenCalledTimes(1)
+      expect(mediaPlayerElement.endSeekDrag).toHaveBeenCalledWith(21)
+    })
+
+    it('closes the gesture when the playhead bar is released', () => {
+      handlers.timechange({ id: 'playhead', time: new Date(30_000) })
+      handlers.timechanged({ id: 'playhead', time: new Date(32_000) })
+      expect(mediaPlayerElement.seekDragTo).toHaveBeenCalledWith(30)
+      expect(mediaPlayerElement.endSeekDrag).toHaveBeenCalledWith(32)
+      expect(video.updateCurrentTc).not.toHaveBeenCalled()
+    })
+
+    it('ignores another custom time bar', () => {
+      handlers.timechange({ id: 'other', time: new Date(30_000) })
+      handlers.timechanged({ id: 'other', time: new Date(32_000) })
+      expect(mediaPlayerElement.seekDragTo).not.toHaveBeenCalled()
+      expect(mediaPlayerElement.endSeekDrag).not.toHaveBeenCalled()
+    })
   })
 })

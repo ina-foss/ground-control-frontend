@@ -33,7 +33,8 @@ export class VideoSync extends EventEmitter {
   if (props.id !== this.playheadId) return
 
   this.playbackRange = null
-  this.video.updateCurrentTc(props.time.getTime() / 1000)
+  // closes the gesture opened by seekDragTo on 'timechange': exact seek, then playback resumes
+  this.mediaPlayerElement.endSeekDrag(props.time.getTime() / 1000)
 }
 
   public axisDrag = false
@@ -88,8 +89,8 @@ export class VideoSync extends EventEmitter {
         this.setPanLocked(true)
         window.addEventListener('pointerup', this.onWindowPointerUpBound)
         this.timeline.setCustomTime(event.time, this.playheadId)
+        // arms the gesture only: the player pauses on the first move, a plain click never pauses
         this.mediaPlayerElement.beginSeekDrag()
-        this.mediaPlayerElement.seekDragTo(event.time.getTime()/1000)
       }
     }
 
@@ -100,7 +101,8 @@ export class VideoSync extends EventEmitter {
       }
     }
 
-    onTimelimeChange(event: TimelineEventPropertiesResult){
+    onTimelimeChange(event: TimelineEventPropertiesResult & { id?: string | number }){
+      if (event.id !== this.playheadId) return
       this.mediaPlayerElement.seekDragTo(event.time.getTime()/1000)
     }
 
