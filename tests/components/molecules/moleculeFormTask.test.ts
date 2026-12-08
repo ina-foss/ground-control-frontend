@@ -178,4 +178,94 @@ describe('MoleculeFormTask — createTaskFromUpload', () => {
     expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('y.json'), expect.anything())
     expect(wrapper.vm.isCreating).toBe(false)
   })
+
+  describe('optional `task` object of the uploaded JSON', () => {
+    const taskBody = (call = 0) => (Task.createTaskTaskPost as any).mock.calls[call][0].body
+
+    const upload = async (name: string, content: any) => {
+      wrapper.vm.fileData = [jsonFile(name, content)]
+      await wrapper.vm.createTaskFromUpload()
+      await flushPromises()
+    }
+
+    it('uses name, instruction and documentation from the JSON', async () => {
+      await upload('file.json', {
+        ...entry('A'),
+        task: { name: 'Morning news', instruction: '# Instructions\nRead the guide', documentation: '# Notice\n- Channel: X' }
+      })
+
+      expect(taskBody()).toMatchObject({
+        name: 'Morning news',
+        instruction: '# Instructions\nRead the guide',
+        documentation: '# Notice\n- Channel: X'
+      })
+    })
+
+    it('keeps the current behaviour when the JSON has no `task` object', async () => {
+      await upload('file.json', entry('A'))
+
+      expect(taskBody()).toMatchObject({ name: 'A', instruction: '' })
+      expect(taskBody()).not.toHaveProperty('documentation')
+    })
+
+    it('falls back field by field when `task` is partial', async () => {
+      await upload('file.json', { ...entry('A'), task: { name: 'Only a name', instruction: '   ' } })
+
+      expect(taskBody()).toMatchObject({ name: 'Only a name', instruction: '' })
+      expect(taskBody()).not.toHaveProperty('documentation')
+    })
+
+    it('falls back to the file name when there is neither `task.name` nor a label', async () => {
+      await upload('fallback.json', {
+        asset: { url: 'http://example.com', media_type: 'video', player_parameters: {} },
+        data: [{}],
+        task: { documentation: 'Some notice' }
+      })
+
+      expect(taskBody()).toMatchObject({ name: 'fallback', documentation: 'Some notice' })
+    })
+
+    it('gives the JSON priority over the values typed in the manual form', async () => {
+      wrapper.vm.activeTab = 'manual'
+      wrapper.vm.name = 'Typed name'
+      wrapper.vm.instruction = 'Typed instruction'
+
+      await upload('file.json', [
+        { ...entry('A'), task: { name: 'From JSON', instruction: 'From JSON too' } },
+        entry('B')
+      ])
+
+      expect(taskBody(0)).toMatchObject({ name: 'From JSON', instruction: 'From JSON too' })
+      // the entry without `task` still follows the manual form
+      expect(taskBody(1)).toMatchObject({ name: 'Typed name_B_2', instruction: 'Typed instruction' })
+    })
+
+    it('applies the rule entry by entry for a file holding several entries', async () => {
+      await upload('batch.json', [
+        { ...entry('A'), task: { name: 'First', documentation: 'Doc 1' } },
+        entry('B'),
+        { ...entry('C'), task: { name: 'Third' } }
+      ])
+
+      expect(Task.createTaskTaskPost).toHaveBeenCalledTimes(3)
+      expect(taskBody(0)).toMatchObject({ name: 'First', documentation: 'Doc 1' })
+      expect(taskBody(1)).toMatchObject({ name: 'B_2' })
+      expect(taskBody(1)).not.toHaveProperty('documentation')
+      expect(taskBody(2)).toMatchObject({ name: 'Third' })
+    })
+
+    it.each([
+      ['null', null],
+      ['a string', 'not an object'],
+      ['an array', ['name']],
+      ['non-string fields', { name: 42, instruction: {}, documentation: ['x'] }]
+    ])('ignores `task` when it is %s', async (_label, task) => {
+      await upload('file.json', { ...entry('A'), task })
+
+      expect(Task.createTaskTaskPost).toHaveBeenCalledOnce()
+      expect(taskBody()).toMatchObject({ name: 'A', instruction: '' })
+      expect(taskBody()).not.toHaveProperty('documentation')
+      expect(consoleErrorSpy).not.toHaveBeenCalled()
+    })
+  })
 })

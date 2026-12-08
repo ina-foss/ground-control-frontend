@@ -317,6 +317,21 @@ const buildTaskName = (baseName, entry, index, count) => {
   return `${baseName}${suffix}`
 }
 
+// An uploaded entry may carry an optional `task` object. Only its non-empty
+// string fields are used; anything else falls back to the form values and the
+// label / file name, so files without `task` behave as before.
+const TASK_FIELDS = ['name', 'instruction', 'documentation']
+
+const readTaskFields = (entry) => {
+  const task = entry?.task
+  if (!task || typeof task !== 'object' || Array.isArray(task)) return {}
+  const fields = {}
+  for (const key of TASK_FIELDS) {
+    if (typeof task[key] === 'string' && task[key].trim()) fields[key] = task[key]
+  }
+  return fields
+}
+
 const validateEntry = (entry) => {
   if (
     stepObject.annotation_type === AnnotationType.SPAN &&
@@ -345,10 +360,13 @@ const createTasksFromFile = async (file) => {
       }
     })
 
+    const taskFields = readTaskFields(entry)
+
     const task = await Task.createTaskTaskPost({
       body: {
-        name: buildTaskName(baseName, entry, index, entries.length),
-        instruction: instruction.value,
+        name: taskFields.name ?? buildTaskName(baseName, entry, index, entries.length),
+        instruction: taskFields.instruction ?? instruction.value,
+        ...(taskFields.documentation ? { documentation: taskFields.documentation } : {}),
         data_type: TaskDataType.AMALIA,
         status: Status.DRAFT,
         expiration_date: endDate.value
