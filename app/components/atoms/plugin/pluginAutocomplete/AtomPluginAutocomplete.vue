@@ -14,9 +14,10 @@
       :scroll-height="maximumScrollHeight + 'px'"
       :placeholder=" (!pluginValueModel?.length || multipleValues) ? 'Taper pour rechercher' : ''"
       :loading="showSkeleton"
+      :panel-class="' w-[280px] min-w-[280px] '"
       @complete="handleFilter"
       @dropdown-click="onDropdownOpen"
-      :panel-class="' w-[280px] min-w-[280px] '">
+      @focus="onFocus">
       <template #option="slotProps">
         <div class="flex items-start space-x-2 w-[100%] overflow-auto gap-2">
           <img

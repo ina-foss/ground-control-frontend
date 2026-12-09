@@ -45,7 +45,12 @@ export const usePluginStore = defineStore('plugin',{
 
     async initialFetch(){
       const SEARCHABLE_TYPES = ['autocomplete', 'listitems']
-      const searchablePlugins = this.pluginList.filter(p => SEARCHABLE_TYPES.includes(p.type))
+      // `pluginList` is a tree (each plugin can have nested `children`), so a shallow
+      // filter would miss every searchable plugin that isn't at the root (e.g. an
+      // autocomplete nested under a timelinerow) - flatten it first.
+      const flattenPlugins = (plugins: PluginWithIdDto[]): PluginWithIdDto[] =>
+        plugins.flatMap((p) => [p, ...flattenPlugins(p.children ?? [])])
+      const searchablePlugins = flattenPlugins(this.pluginList).filter(p => SEARCHABLE_TYPES.includes(p.type))
       const results = await Promise.allSettled(
         searchablePlugins.map(async (item) => {
           const data = await Plugin.searchPluginsPluginsPluginIdSearchGet({ path: { plugin_id: item.id }, query: { query: '' } })

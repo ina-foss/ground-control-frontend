@@ -98,7 +98,7 @@ export default defineComponent({
     }
 
     const showValue = computed(() => {
-      return plugin.value.display_zone != DisplayZone.BLOC
+      return plugin.value.display_zone != DisplayZone.BLOC && plugin.value.display_zone != DisplayZone.SEGMENTATION_TOPIC
     })
 
     const iconClass = computed(() => {
@@ -169,6 +169,13 @@ export default defineComponent({
         if (autoCompleteRef.value) {
           (autoCompleteRef.value as any).filterValue = filterString.value;
         }
+      }
+    }
+
+    function onFocus() {
+      handleFilter({ query: filterString.value })
+      if (autoCompleteRef.value) {
+        autoCompleteRef.value.overlayVisible = true;
       }
     }
 
@@ -250,6 +257,7 @@ export default defineComponent({
       sortedOptionsByFilter,
       autoCompleteRef,
       onDropdownOpen,
+      onFocus,
       showValue,
       multipleValues,
       maximumScrollHeight,
