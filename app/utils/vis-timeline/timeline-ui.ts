@@ -68,12 +68,12 @@ export function buildSegmentDetails(
 ): SegmentDetails | null {
   const ms = toMs(segment);
   if (!ms) return null;
-  let category = plugin?.display_config?.label ?? plugin?.name ?? '';
-  if(segment.algo_name) category  = [segment?.algo_name,segment?.algo_version].join(' - ')
+  const category = segment.algo_name_ ? "Algorithme" :
+                  segment.id_emission ?  "Vérité terrain" : "Annotateur"
   return {
     id: segment.id,
-    title: segment.content ?? '',
-    row: row?.content ?? String(segment.group),
+    title: segment.titre_propre ?? row?.label ?? '',
+    row: segment.sub_title ?? row?.content ?? String(segment.group),
     category,
     summary: segment.summary,
     color: pluginColor(plugin),

@@ -6,10 +6,10 @@
     </group-label>
 
     <div
-      v-if="titre_collection_analyse"
+      v-if="description"
       class="text-sm leading-tight text-[var(--subtitle)]"
     >
-      {{ titre_collection_analyse }}
+      {{ description }}
     </div>
   </div>
 
@@ -46,12 +46,12 @@
 <script setup lang=ts>
 import type { PropType } from 'vue'
 
-defineProps({
+const props = defineProps({
   label: {
     type: String,
     required: true
   },
-    titre_collection_analyse: {
+  description: {
     type: String,
     default: ''
   },

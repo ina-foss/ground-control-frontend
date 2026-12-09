@@ -197,6 +197,7 @@ export default class TimelinePlugin {
     id: segment.group,
     label,
     titre_collection_analyse: segment.titre_collection_analyse,
+    sub_title: segment.sub_title,
     is_verifiable: isVerifiable,
     // verified state is unknown here (segments aren't loaded yet), refreshed by `TimelineManager.refreshGroupLabel`
     content: this.renderGroupLabel(
@@ -205,7 +206,7 @@ export default class TimelinePlugin {
       isVerifiable,
       false,
       null,
-      segment.titre_collection_analyse
+      segment.group
     ),
     editable: this.segmentActionFactory(dynamicPlugin.display_config?.editable as Partial<SegmentEditElements>),
     autobind: undefined,
@@ -230,7 +231,7 @@ export default class TimelinePlugin {
     isVerifiable: boolean,
     isVerified: boolean,
     selectedSegmentNumber: number | null = null,
-    titre_collection_analyse?: string,
+    description?: string,
     oldEl?: HTMLDivElement
   ) => {
     const labelEl = oldEl ?? document.createElement('div')
@@ -239,7 +240,7 @@ export default class TimelinePlugin {
       isVerifiable,
       isVerified,
       selectedSegmentNumber,
-      titre_collection_analyse
+      description
     })
     vnode.appContext = this.appContext
 

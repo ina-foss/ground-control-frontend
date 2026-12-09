@@ -52,8 +52,8 @@
         />
       </div>
 
-        <div class="text-2xl font-bold leading-6 text-title [text-wrap:pretty]">
-        <div v-if="segment.summary " class="pt-4 flex flex-col gap-sm ">
+        <div class="text-2xl  leading-6 text-title [text-wrap:pretty]">
+        <div v-if="segment.summary " class="pt-4 flex flex-col gap-sm font-bold">
           {{ t('timeline.details.summarySectionTitle') }}
         </div>
           {{segment.summary}}

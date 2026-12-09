@@ -8,11 +8,11 @@ function fakeManager() {
   const manager = Object.assign(new EventEmitter(), {
     timeline: { setSelection: vi.fn() },
     groups: new DataSet<GroupSegment>([
-      { id: 'topics', content: 'Topics' },
-      { id: 'GR01', content: 'GR01' },
+      { id: 'topics', content: 'Topics', label: 'Sport' },
+      { id: 'GR01', content: 'GR01', label: 'GR01'},
     ] as GroupSegment[]),
     items: new DataSet<Segment>([
-      { id: '1', group: 'topics', start: 0, end: 10, content: 'Sport' },
+      { id: '1', group: 'topics', start: 0, end: 10, content: 'test' },
       { id: '2', group: 'topics', start: 10, end: 20 },
       { id: '3', group: 'GR01', start: 0, end: 5 },
     ] as Segment[]),

@@ -56,22 +56,41 @@ describe('buildSegmentDetails', () => {
   const segment = { id: '1', group: 'row-1', start: new Date(1000), end: 4500, content: 'JT' } as unknown as Segment
 
   it('maps a vis-timeline item into the panel view model', () => {
-    expect(buildSegmentDetails(segment, { content: 'Row 1' } as GroupSegment, plugin({}, { style: 'background: blue' })))
+    expect(buildSegmentDetails(segment, { content: 'Row 1', label: 'JT' } as GroupSegment, plugin({}, { style: 'background: blue' })))
       .toEqual({
         id: '1',
         title: 'JT',
         row: 'Row 1',
-        category: 'Label',
+        category: 'Annotateur',
+        summary: undefined,
         color: 'blue',
+        is_verified: undefined,
         startMs: 1000,
         endMs: 4500,
         durationMs: 3500,
       })
   })
 
+  it('prefers the segment own title, sub title, summary and verification', () => {
+    const details = buildSegmentDetails(
+      { ...segment, titre_propre: 'Journal de 20h', sub_title: 'Edition', summary: 'Résumé', is_verified: true } as unknown as Segment,
+      { content: 'Row 1', label: 'JT' } as GroupSegment,
+    )
+    expect(details).toMatchObject({ title: 'Journal de 20h', row: 'Edition', summary: 'Résumé', is_verified: true })
+  })
+
+  it.each([
+    [{ algo_name_: 'whisper' }, 'Algorithme'],
+    [{ algo_name_: 'whisper', id_emission: 42 }, 'Algorithme'],
+    [{ id_emission: 42 }, 'Vérité terrain'],
+    [{}, 'Annotateur'],
+  ])('derives the category from %o', (overrides, expected) => {
+    expect(buildSegmentDetails({ ...segment, ...overrides } as unknown as Segment)?.category).toBe(expected)
+  })
+
   it('falls back on the group id and empty values', () => {
     const details = buildSegmentDetails({ ...segment, content: undefined })
-    expect(details).toMatchObject({ title: '', row: 'row-1', category: '', color: DEFAULT_SEGMENT_COLOR })
+    expect(details).toMatchObject({ title: '', row: 'row-1', category: 'Annotateur', color: DEFAULT_SEGMENT_COLOR })
   })
 
   it('returns null for an item without boundaries', () => {

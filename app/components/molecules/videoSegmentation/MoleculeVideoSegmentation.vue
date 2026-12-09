@@ -42,7 +42,7 @@
               @click="VIDEO_SEGMENTATION_KEYBINDS['o']"
             />
           </button-wrapper>
-          <Divider v-if="segmentCurrentlyFocused" layout="vertical" />
+          <Divider v-if="segmentCurrentlyFocused && verifiableMode" layout="vertical" />
           <SelectButton
             v-if="verifiableMode"
             v-model="timelineVerifyFilterValue"
@@ -71,33 +71,6 @@
             </template>
           </SelectButton>
 
-          <Divider layout="vertical"/>
-
-          <Button
-            v-if="visibleRowIds.length < rows.length"
-            size="small"
-            icon="pi pi-refresh"
-            severity="secondary"
-            text
-            outlined
-            @click="resetVisibleRows"
-          />
-          <MultiSelect
-            ref="rowsFilter"
-            v-model="visibleRowIds"
-            data-test="timeline-rows-filter"
-            :options="rows"
-            option-label="label"
-            option-value="id"
-            :max-selected-labels="0"
-            :selected-items-label="t('timeline.rows.selected', { count: visibleRowIds.length, total: rows.length })"
-            :placeholder="t('timeline.rows.none')"
-            :filter-placeholder="t('timeline.rows.search')"
-            :aria-label="t('timeline.rows.label')"
-            :disabled="!ready"
-            filter
-            size="small"
-          />
           <div class="flex hidden items-center gap-1">
             <Button
               v-for="control in zoomControls"

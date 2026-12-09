@@ -391,7 +391,7 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
                 true,
                 isVerified,
                 selectedSegmentNumber,
-                group.titre_collection_analyse
+                group.id
             ),
         })
     }
