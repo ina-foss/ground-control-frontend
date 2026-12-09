@@ -47,14 +47,20 @@ export default defineComponent({
 
     const segmentCurrentlyFocused = ref<Segment|undefined>()
 
+    const isCurrentSegmentBlank = computed(()=>{
+      return timelineManager?.plugins?.isThisGroupBlank(segmentCurrentlyFocused.value?.group)
+    }
+    )
+
     const currentPlayheadPosition = ref(new Date(0))
 
     const showSegmentTrimButtonIn = computed(()=> currentPlayheadPosition.value < segmentCurrentlyFocused.value?.end)
     const showSegmentTrimButtonOut = computed(()=> currentPlayheadPosition.value > segmentCurrentlyFocused.value?.start )
 
     const VIDEO_SEGMENTATION_KEYBINDS = {
-      'i': ()=>  timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'start') ,
-      'o': () => timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'end') ,
+      // Disable shortcut for now
+      // 'i': ()=>  timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'start') ,
+      // 'o': () => timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'end') ,
     }
 
     /**
@@ -501,6 +507,7 @@ export default defineComponent({
       visibleRowIds: overview.visibleRowIds,
       verifiableMode,
       rowsFilter,
+      isCurrentSegmentBlank,
       resetVisibleRows,
       selectedSegment: overview.selectedSegment,
       zoomControls,

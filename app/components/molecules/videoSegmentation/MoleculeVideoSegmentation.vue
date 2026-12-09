@@ -10,7 +10,7 @@
         </div>
         <div class="flex flex-wrap items-center ">
           <!-- <AtomTimelineLegend :entries="legend" /> -->
-          <button-wrapper v-if="segmentCurrentlyFocused" class="flex gap-xs">
+          <button-wrapper v-if="segmentCurrentlyFocused && isCurrentSegmentBlank" class="flex gap-xs">
             <Button
               v-tooltip="{
                 value: !segmentCurrentlyFocused.editable.updateTime ? t('action.timeline.ripple_trim_segment.segment_locked') :
