@@ -12,7 +12,36 @@
     #{{ number }}
   </span>
   <span v-if="timecodes" class="gc-segment-content">
-    IN {{ timecodes.start }} – OUT {{ timecodes.end }}
+    IN
+    <button
+      type="button"
+      v-tooltip.bottom="{
+        value: t('action.timeline.play_before_tc_in'),
+        showDelay: 250
+      }"
+      class="gc-timecode-link underline cursor-pointer pointer-events-auto rounded-sm px-1 py-0.5 hover:bg-current/15 focus-visible:bg-current/15"
+      @pointerdown.stop
+      @mousedown.stop
+      @touchstart.stop
+      @click.stop="handleTimecodeClick('start')"
+    >
+      {{ timecodes.start }}
+    </button>
+    – OUT
+    <button
+      type="button"
+      v-tooltip.bottom="{
+        value: t('action.timeline.play_before_tc_out'),
+        showDelay: 250
+      }"
+      class="gc-timecode-link underline cursor-pointer pointer-events-auto rounded-sm px-1 py-0.5 hover:bg-current/15 focus-visible:bg-current/15"
+      @pointerdown.stop
+      @mousedown.stop
+      @touchstart.stop
+      @click.stop="handleTimecodeClick('end')"
+    >
+      {{ timecodes.end }}
+    </button>
   </span>
 
   <!-- Full button -->
@@ -44,6 +73,8 @@
 import { formatTimeDetailed } from '~/utils/utils'
 import { toMs } from '~/utils/vis-timeline/video'
 
+const { t } = useI18n()
+
 const props = defineProps<{
   segment: Segment
   number?: number
@@ -52,6 +83,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   validate: [segment: Segment]
+  'timecode-click': [timecode: number]
 }>()
 
 const segmentRoot = ref<HTMLElement | null>(null) 
@@ -106,4 +138,12 @@ const timecodes = computed(() => {
     end: formatTimeDetailed(segment.end)
   }
 })
+
+const handleTimecodeClick = (boundary: 'start' | 'end') => {
+  const segment = toMs(props.segment)
+
+  if (!segment) return
+
+  emit('timecode-click', segment[boundary])
+}
 </script>

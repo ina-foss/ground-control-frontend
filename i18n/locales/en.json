@@ -12,6 +12,8 @@
       "zoom": "Zoom in the timeline",
       "horizontalScroll": "Horizontal scroll in the timeline",
       "split": "Split a segment (timeline)",
+      "play_before_tc_in": "Play the 5 seconds before TC IN",
+      "play_before_tc_out": "Play the 5 seconds before TC OUT",
       "ripple_trim_segment":{
         "segment_locked": "This segment is locked",
         "in":{

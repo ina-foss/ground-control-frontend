@@ -10,7 +10,12 @@ import { EventEmitter } from "events"
 // player time updates are coarse: margin used to tell "reached the end" from "seeked away"
 const RANGE_TOLERANCE_MS = 1000
 
-type PlaybackRange = { start: number, end: number, armed: boolean }
+type PlaybackRange = {
+  start: number,
+  end: number,
+  armed: boolean,
+  snapToEnd: boolean
+}
 
 export class VideoSync extends EventEmitter {
 
@@ -160,28 +165,50 @@ export class VideoSync extends EventEmitter {
     /**
      * @brief Play `[startMs, endMs]` then pause. Seeking outside the range cancels the auto pause.
      */
-    playRange(startMs: number, endMs: number) {
-        this.playbackRange = { start: startMs, end: endMs, armed: false }
-        this.video.updateCurrentTc(startMs / 1000)
-        this.video.onPlay()
+    playRange(startMs: number, endMs: number, snapToEnd = false) {
+      if (startMs === endMs) {
+          this.playbackRange = null
+          this.video.onPause()
+          this.video.updateCurrentTc(endMs / 1000)
+          return
+      }
+
+      this.playbackRange = {
+          start: startMs,
+          end: endMs,
+          armed: false,
+          snapToEnd
+      }
+
+      this.video.updateCurrentTc(startMs / 1000)
+      this.video.onPlay()
+  }
+
+  private stopAtRangeEnd(currentMs: number) {
+    const range = this.playbackRange
+    if (!range) return
+
+    // the first updates may still report the time from before the seek
+    if (!range.armed) {
+        range.armed = currentMs >= range.start - RANGE_TOLERANCE_MS && currentMs < range.end
+        return
     }
 
-    private stopAtRangeEnd(currentMs: number) {
-        const range = this.playbackRange
-        if (!range) return
-        // the first updates may still report the time from before the seek
-        if (!range.armed) {
-            range.armed = currentMs >= range.start - RANGE_TOLERANCE_MS && currentMs < range.end
-            return
-        }
-        if (currentMs >= range.end) {
-            this.playbackRange = null
-            if (currentMs <= range.end + RANGE_TOLERANCE_MS) this.video.onPause()
-        }
-        else if (currentMs < range.start - RANGE_TOLERANCE_MS) {
-            this.playbackRange = null
+    if (currentMs >= range.end) {
+        this.playbackRange = null
+
+        if (currentMs <= range.end + RANGE_TOLERANCE_MS) {
+            this.video.onPause()
+
+            if (range.snapToEnd) {
+                this.video.updateCurrentTc(range.end / 1000)
+            }
         }
     }
+    else if (currentMs < range.start - RANGE_TOLERANCE_MS) {
+        this.playbackRange = null
+    }
+  }
 
     onMetadataLoaded() {
         const durationMs = this.video.duration * 1000;

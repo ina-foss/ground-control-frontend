@@ -426,7 +426,11 @@
   opacity: 0;
 }
 
-:global(body:has(.gc-timeline .gc-validate-compact:hover, .gc-timeline .gc-validate-full:hover) .vis-tooltip) {
+:global(body:has(
+  .gc-timeline .gc-validate-compact:hover,
+  .gc-timeline .gc-validate-full:hover,
+  .gc-timeline .gc-timecode-link:hover
+) .vis-tooltip) {
   opacity: 0;
 }
 </style>

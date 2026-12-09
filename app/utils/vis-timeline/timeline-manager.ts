@@ -290,6 +290,9 @@ export default class TimelineManager extends EventEmitter<SegmentManagerEvent & 
             }).findIndex(item => item.id === segment.id) + 1,
             onValidate: (segment: Segment) => {
                 this.emit('validate-segment', segment)
+            },
+            onTimecodeClick: (timecode: number) => {
+                this.videoSync.playRange(Math.max(0, timecode - 5000), timecode, true)
             }
         })
         vnode.appContext = this.appContext
