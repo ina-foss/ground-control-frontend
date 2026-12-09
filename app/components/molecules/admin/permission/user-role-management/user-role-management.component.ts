@@ -105,6 +105,10 @@ export default defineComponent({
         isSaving.value = true;
         errorMessage.value = null;
         successMessage.value = null;
+
+        const wasSuperAdmin =
+          matchUserProfile(props.user.roles ?? [], props.availableRoles) === "superAdmin";
+
         await Users.replaceRolesByNameUsersEmailRolesUpdatePut({
           path: { email: props.user.email },
           body: { role_names: selectedRoles.value.map((role) => role.name) },
@@ -119,6 +123,13 @@ export default defineComponent({
           detail: t("admin.users.rolesUpdatedSuccess"),
           life: 3000,
         });
+
+        const authStore = useAuth();
+        const isSelf = props.user.email === authStore.userEmail;
+        if (isSelf && wasSuperAdmin && selectedProfileKey.value !== "superAdmin") {
+          
+          useService().$auth.logout();
+        }
       } catch (err: any) {
         errorMessage.value =
           err?.body?.detail || t("admin.users.rolesUpdateError");
