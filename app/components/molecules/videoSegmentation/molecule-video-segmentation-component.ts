@@ -58,9 +58,8 @@ export default defineComponent({
     const showSegmentTrimButtonOut = computed(()=> currentPlayheadPosition.value > segmentCurrentlyFocused.value?.start )
 
     const VIDEO_SEGMENTATION_KEYBINDS = {
-      // Disable shortcut for now
-      // 'i': ()=>  timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'start') ,
-      // 'o': () => timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'end') ,
+      'i': ()=>  timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'start') ,
+      'o': () => timelineManager?.segmentManager.moveBorderToTime(helper.getFocusedItem(),helper.getPlayHeadTime(),'end') ,
     }
 
     /**
@@ -269,8 +268,10 @@ export default defineComponent({
 
 
     function callbackVideoSegmentationKeybind(event){
-      if(event.target.localName == 'input' || event.target.localName == 'textarea' || event.target.localName == 'button') return
-      VIDEO_SEGMENTATION_KEYBINDS[event.key]?.()
+      return
+      //disable keybinds for now
+      // if(event.target.localName == 'input' || event.target.localName == 'textarea' || event.target.localName == 'button') return
+      // VIDEO_SEGMENTATION_KEYBINDS[event.key]?.()
     }
 
     function callbackAvoidOverlapping(item: Segment,edge: "start"| "end"){
