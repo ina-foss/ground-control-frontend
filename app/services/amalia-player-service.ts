@@ -1,6 +1,13 @@
 import {VideoPlayerConfig} from './video-player-config';
 import {AudioPlayerConfig} from "./audio-player-config";
 import type {MediaType} from "~/api/generate";
+import pkg from '../../package.json';
+const dependencies = pkg.dependencies;
+
+/**
+  * True when source loaded
+  */
+let amaliaSourceLoaded = false;
 
 export default class AmaliaPlayerService {
   public static TAG_PLAYER_TAG = 'amalia-player';
@@ -8,10 +15,6 @@ export default class AmaliaPlayerService {
   public static TAG_HISTOGRAM = 'amalia-histogram';
   public static TAG_TRANSCRIPTION = 'amalia-transcription';
   public player!: HTMLElement;
-  /**
-   * True when source loaded
-   */
-  private sourceLoaded = false;
   public playerConfiguration: any;
 
   public serviceReady : Promise<void>
@@ -29,6 +32,11 @@ export default class AmaliaPlayerService {
   public waveformUrl:string | null = null
   public customConfig?:Array<string> | null = null
 
+  // Readiness timers kept on the instance so destroy() can cancel them if the
+  // service is torn down before the media duration resolves.
+  private readyInterval?: ReturnType<typeof setInterval>
+  private readyTimeout?: ReturnType<typeof setTimeout>
+
   public constructor(
     playerContainer: HTMLElement,
     playerId: string,
@@ -42,19 +50,17 @@ export default class AmaliaPlayerService {
     customConfig?:Array<string>
   ){
 
-    let interval: NodeJS.Timeout | undefined
-
-    const rejectTimeout = setTimeout(() => {
-      clearTimeout(interval)
+    this.readyTimeout = setTimeout(() => {
+      clearInterval(this.readyInterval)
       throw new Error('AmaliaPlayerService: timed out waiting for mediaElement')
     }, 15000)
 
     // update serviceReady when mediaPlayerElement exists
     this.serviceReady = new Promise((resolve)=>{
-      interval =  setInterval(()=>{
+      this.readyInterval = setInterval(()=>{
         if ( this.getPlayers()?.[0]?.mediaPlayerElement?.getMediaPlayer()?.mediaElement?.duration ){
-          clearInterval(interval)
-          clearTimeout(rejectTimeout)
+          clearInterval(this.readyInterval)
+          clearTimeout(this.readyTimeout)
           this.mediaPlayerElement = this.getPlayers()[0].mediaPlayerElement
           resolve()
         }
@@ -89,17 +95,23 @@ export default class AmaliaPlayerService {
   }
 
   private loadSource() {
-    if (this.sourceLoaded) {
-      return;
+    const version = extractSemver(dependencies['@ina/amalia']);
+    // Resolve against the deploy-injected <base href="/IAGC-XXX/"> for sub-path deployments ("/" otherwise).
+    const baseHref = document.querySelector('base')?.getAttribute('href') ?? '/';
+    const scriptSrc = `${baseHref.endsWith('/') ? baseHref : `${baseHref}/`}amalia/amalia-${version}.min.js`;
+    const scriptElement = document.querySelector(`script[src="${scriptSrc}"]`);
+    if (scriptElement) {
+      amaliaSourceLoaded = true;
     }
-    const base = document.createElement('base')
-    base.href = '/amalia/'
-    document.body.appendChild(base)
-    const script = document.createElement('script');
-    script.setAttribute('type', 'module');
-    script.src = 'amalia.min.js';
-    document.body.appendChild(script);
-    this.sourceLoaded = true;
+    if (amaliaSourceLoaded) {
+      return;
+    } else {
+      const script = document.createElement('script');
+      script.setAttribute('type', 'module');
+      script.src = scriptSrc;
+      document.body.appendChild(script)
+      amaliaSourceLoaded = true;
+    }
   }
 
   public configurePlayer(mediaSrc: string, urlStreamPlayBack?: string, thumbnailBaseUrl?: string, mediaType?: string,
@@ -125,7 +137,7 @@ export default class AmaliaPlayerService {
       large: 300,
       medium: 300,
       small: 300,
-      xsmall: 340
+      xsmall: 140
     };
     this.playerConfiguration.dataSources = [];
     if (mediaType != '') {
@@ -147,13 +159,13 @@ export default class AmaliaPlayerService {
 
   }
   private configureControlBar(mediaType?: string, aspectRatio?: string, customConfig?: Array<string>) {
-    if (mediaType === 'video') {
+    //if (mediaType === 'video') {
       this.playerConfiguration.player.ratio = aspectRatio;
-    } else {
+    /*} else {
       this.updateControlbarConfig('backward-5seconds');
       this.updateControlbarConfig('forward-5seconds');
       this.updateControlbarConfig('aspectRatio');
-    }
+    }*/
     if (customConfig) {
       customConfig.forEach(x => this.updateControlbarConfig(x))
     }
@@ -201,7 +213,7 @@ export default class AmaliaPlayerService {
     if (mediaType ==="audio") {
       this.createHistogram(this.player,playerId);
     }
-    
+
     return this.player;
   }
 
@@ -233,10 +245,18 @@ export default class AmaliaPlayerService {
   }
 
   public getPlayers(){
-    this.player = document.getElementById('PLAYER') as HTMLElement;
+    // Pendant le Picture-in-Picture, la div #PLAYER est deplacee dans le document
+    // de la fenetre PiP : on l'y cherche en repli pour que la barre d'actions
+    // (dernier TC, lecture/pause...) continue de piloter le lecteur.
+    this.player = (document.getElementById('PLAYER')
+      ?? (globalThis as any).documentPictureInPicture?.window?.document.getElementById('PLAYER')) as HTMLElement;
 
     if (!this.player) {
-      console.error("L'élément avec l'ID 'PLAYER' n'a pas été trouvé.");
+      // L'élément #PLAYER peut être absent du DOM de façon transitoire
+      // (navigation de route, composant vidéo non encore monté, déplacement
+      // dans la fenêtre Picture-in-Picture).
+      // Les appelants (callSeek, etc.) gèrent le retour null ; pas de log
+      // pour éviter d'inonder la console depuis les setInterval de polling.
       return null;
     }
 
@@ -253,20 +273,24 @@ export default class AmaliaPlayerService {
   * @return {number} A float that represents the position of the player in second
   * @example 214.1403 which represent 00:03:34.1403
   */
-  public callSeek(): number | undefined {
+  public callSeek(): number {
     const players = this.getPlayers()
     if(players){
       return players[0]?.mediaPlayerElement?.getMediaPlayer().getCurrentTime();
     }
+    return 0
   }
 
+  /**
+   * Return the duration of the current media loaded in the player
+   * @default return in seconds
+   * @param inMs if true, return the value in milliseconds
+   **/
   public getDuration(
-    {inMs}:{
-      /** Whether you want the returned value in seconds or milliseconds */
-      inMs?: boolean
-    } = {}){
-    const durationInMs = this.getPlayers()[0]?.mediaPlayerElement?.getMediaPlayer()?.getDuration()
-    return inMs ? durationInMs : durationInMs * 1000
+    inMs : boolean = true
+  ){
+    const durationInSecond = this.getPlayers()[0]?.mediaPlayerElement?.getMediaPlayer()?.getDuration()
+    return inMs ? durationInSecond * 1000 : durationInSecond
   }
 
 
@@ -292,6 +316,35 @@ export default class AmaliaPlayerService {
       catch (e:any){
       }
     }
+  }
+
+  /**
+   * Release the player: cancel the readiness timers, tear down the underlying
+   * media player / hls instance, and drop the cached element reference. Called
+   * by resetPlayer() on unmount so hls buffers and the media element don't leak
+   * across tasks.
+   */
+  public destroy() {
+    clearInterval(this.readyInterval)
+    clearTimeout(this.readyTimeout)
+    try {
+      const mediaPlayer = this.mediaPlayerElement?.getMediaPlayer?.()
+      mediaPlayer?.pause?.()
+      // amalia/hls.js expose a teardown under one of these names depending on version.
+      mediaPlayer?.destroy?.()
+      mediaPlayer?.dispose?.()
+    } catch (e) {
+      console.warn('AmaliaPlayerService.destroy failed', e)
+    }
+    // Remove the amalia web component from its container so its
+    // disconnectedCallback runs (the container itself is removed by Vue, but a
+    // fast reset may beat the unmount).
+    try {
+      if (this.playerContainer?.firstChild) {
+        this.playerContainer.removeChild(this.playerContainer.firstChild)
+      }
+    } catch { /* already detached */ }
+    this.mediaPlayerElement = null
   }
 
 }

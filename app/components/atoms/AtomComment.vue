@@ -8,12 +8,12 @@
       </div>
     </div>
     <!-- Text aera -->
-    <div v-if="!phrase.data.comments || phrase.data.comments.length == 0" class="flex w-full gap-2 justify-between">
+    <div v-if="!comments?.length" class="flex w-full gap-2 justify-between">
       <InputText v-model="commentText" placeholder="Ajouter un commentaire" class="w-[90%]"/>
       <Button class="hover:!bg-primary" icon="pi pi-arrow-right" @click="createComment"/>
     </div>
     <div v-else>
-      <div v-for="comment in phrase.data.comments" :key="comment" class="flex flex-col gap-[12px]">
+      <div v-for="comment in comments" :key="comment" class="flex flex-col gap-[12px]">
         <InputText v-if="isAnnotationEditable" v-model=comment.text variant="filled" @focus=" startEdit"/>
         <span v-else class="border p-sm rounded-md"> {{ comment.text }}</span>
         <div v-if="!isEdited" class="flex flex-col">
@@ -43,10 +43,21 @@
 
 <script setup lang="ts">
 
-const {phrase, overlay} = defineProps({
-  phrase: {type: Object},
+const { overlay} = defineProps({
   overlay: {type: Object},
 })
+
+const commentsModel = defineModel<any[]>('comments', { default: () => [] })
+
+// sync the local comment variable with the original from the parent.
+// enable immediate visual update on prop mutation
+const comments = ref<any[]>([...(commentsModel.value ?? [])])
+watch(commentsModel, (value) => { comments.value = [...(value ?? [])] })
+
+function setComments(value: any[]) {
+  comments.value = value
+  commentsModel.value = value
+}
 
 const {userEmail} = useAuth()
 
@@ -58,18 +69,18 @@ const isAnnotationEditable = inject('isAnnotationEditable')
 function startEdit() {
   if (isAnnotationEditable) {
     isEdited.value = true
-    lastText = phrase.data.comments[0].text
+    lastText = comments.value[0].text
   }
 }
 function editComment() {
   const date: Date = new Date(Date.now())
   const formattedDate = date.toLocaleString('FR', {day: 'numeric', month: 'short', year: 'numeric'});
   isEdited.value = false
-  phrase.data.comments[0].createdAt = formattedDate
+  comments.value[0].createdAt = formattedDate
 }
 
 function cancelEdit() {
-  phrase.data.comments[0].text = lastText
+  comments.value[0].text = lastText
   isEdited.value = false
 }
 
@@ -82,14 +93,13 @@ function createComment() {
   a.createdAt = formattedDate
   a.type = 'COMMENT'
   a.createdBy = userEmail
-  if (!phrase.data.comments) phrase.data.comments = []
-  phrase.data.comments.push(a)
+  setComments([...comments.value, a])
 }
 
 function deleteComment(commentToDelete) {
-  phrase.data.comments = phrase.data.comments.filter(comment =>
+  setComments(comments.value.filter(comment =>
     !(comment.createdAt === commentToDelete.createdAt && comment.createdBy === commentToDelete.createdBy)
-  );
+  ))
   commentText.value = ""
 }
 

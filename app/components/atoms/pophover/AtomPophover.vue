@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3 p-1 min-w-[220px]">
+  <div class="flex flex-col gap-3 p-1 min-w-[220px] max-w-[400px]">
 
     <div class="flex items-center justify-between gap-2">
       <span class="truncate text-[#484848] text-[17.5px] font-bold">{{ pluginName }}</span>
@@ -44,7 +44,7 @@
         <span class="w-full truncate text-[#212529]">{{ selectedValue?.label }}</span>
         <span
           v-if="selectedValue?.description"
-          class="text-xs text-surface-500 w-full break-words"
+          class="text-xs text-surface-500 w-full truncate"
         >{{ selectedValue?.description }}</span>
       </div>
       <i v-if="isAnnotationEditable" class="pi pi-times-circle text-surface-400 cursor-pointer text-sm shrink-0"

@@ -1,22 +1,20 @@
 <template>
   <div
-    class="w-full max-w-screen max-h-[220px] px-3 py-1 rounded-md transition-all"
+    class="w-full h-full p-lg rounded-md transition-all flex flex-col "
     :class="{
       'cursor-pointer hover:shadow-xl hover:scale-105 bg-white dark:bg-surface-900': isClickable,
       'cursor-not-allowed bg-[#A6A6A640]': !isClickable
      }"
     @click="handleCardClick"
   >
-    <div>
-      <div class="min-h-[75%] max-h-full">
-        <div class="flex justify-between align-middle pl-2">
+      <div class="flex-1 flex flex-col gap-4 pb-md">
+        <div class="flex justify-between align-middle gap-4">
           <p class="font-bold text-2xl self-center">
             {{ formatTitle(project.title) }}
           </p>
-          <p class="h-[66px] w-[24px] flex flex-col items-center gap-2">
+          <p class="flex flex-col items-center gap-2 shrink-0">
             <Button
               style="height: 18px; width: 18px; color: #282828"
-              class="mt-3"
               icon="pi pi-ellipsis-h"
               severity="secondary"
               text
@@ -41,19 +39,24 @@
             </Popover>
             <Button
               v-if="roleDeleteProject"
-              style="height: 22px; padding: 0 0 0 0; margin: 0; color: #0c7da2"
-              severity="error-state"
+              style="height: 32px; width:32px; border-radius: 9999px; padding: 0; margin: auto;"
+              severity="danger"
               text
               rounded
+              aria-label="Supprimer le groupe"
               @click.stop.prevent="deleteDialog = true"
             >
               <img
+                alt=""
+                aria-hidden="true"
                 style="
                   height: 18px;
                   width: 18px;
-                "
-                src="/icons/icons-svg/icons-svg/trashIcon.svg"
-                alt="Trash Icon"
+                  filter: brightness(0) saturate(100%) invert(48%)
+                        sepia(72%) saturate(4640%) hue-rotate(337deg)
+                        brightness(98%) contrast(91%);
+                      "
+                src="/icons/icons-svg/icons-svg/trash-icon.svg"
               >
             </Button>
             <MoleculeDialogConfirm
@@ -79,18 +82,15 @@
           </p>
         </div>
         <div
-          class="flex justify-between justify-items-stretch pl-2 pt-1 items-center text-sm"
+          class="flex justify-between justify-items-stretch items-center text-sm"
         >
-          <div
-            class="flex justify-between items-center justify-items-stretch gap-3"
-          >
+          <div class="flex justify-between items-center justify-items-stretch gap-3">
             <span class="font-bold">
-              <span style="color: #0057ff" class="mr-2"
-                >{{ project.steps_count }} </span
-              ><i class="pi pi-list-check"
-            /></span>
+              <span style="color: #0057ff" class="mr-2">{{ project.steps_count }} </span>
+              <i class="pi pi-list-check"/>
+            </span>
             <Tag
-              class="mb-1 scale-90"
+              class="scale-90"
               :class="`tag-${project.status}`"
               :style="{
                 color: (status_map.find(s => s.value === project.status)?.colorText) || '#000',
@@ -104,15 +104,12 @@
           </div>
         </div>
         <div
-          class="text-sm px-2 py-3 text-slate-500 line-clamp-2 overflow-y-auto"
+          class="text-sm text-subtitle line-clamp-2"
           style="color: #757575; font-size: 12px"
         >
-          {{
-            project.description.charAt(0).toUpperCase() +
-            project.description.slice(1)
-          }}
+          {{ capitalize(project.description) }}
         </div>
-        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && !isAdmin" class="no-task-message pl-2 bg-white dark:bg-surface-900">
+        <div v-if="(!project.tasks_id_to_annotate || project.tasks_id_to_annotate.length === 0) && isContinuousAnnotator" class="no-task-message pl-2 bg-white dark:bg-surface-900">
           <span class="status-circle"/>
           <div>
             <p class="font-bold">{{ t('project.noPendingTasks') }}</p>
@@ -120,19 +117,19 @@
           </div>
         </div>
       </div>
-
-      <Divider class="bottom-0" :pt="{ root:{ style: 'margin-top : 0px; margin-bottom: 0px' } }" />
+      <div class="mt-auto">
+      <Divider :pt="{ root:{ style: 'margin-top : 0px; margin-bottom: 0px' } }" />
       <div
-        class=" w-full flex justify-between pl-2 py-2 text-sm">
+        class=" w-full flex justify-between mt-lg text-sm">
         <p
           v-if="project.created_at != null"
-          class="self-center font-bold text-gray-800 dark:text-surface-100"
+          class="self-center font-bold text-grey-900 dark:text-surface-100"
         >
           {{ $application.formatDate(project.created_at) }}
         </p>
         <Avatar
           v-tooltip.left="project.created_by"
-          :label="project.created_by.charAt(0).toUpperCase()"
+          :label="getInitials(project.created_by)"
           shape="circle"
           style="
             background-color: #0057ff;
@@ -192,8 +189,8 @@ import { defineEmits } from "vue";
 import MoleculeFormProject from "./MoleculeFormProject.vue";
 import { useService ,useI18n} from "#imports";
 import type { PropType } from "vue";
-import type { ProjectDetailDto } from "~/api/generate";
 import {useStatusMap} from "~/helpers/statusMap";
+import {isContinuousAnnotatorProfile} from "~/helpers/userProfiles";
 
 const status_map = useStatusMap();
 const { t } = useI18n()
@@ -205,8 +202,10 @@ const deleteDialog = ref(false);
 const finishDialog = ref(false);
 const archiveDialog = ref(false);
 const progressedTasksCount = ref(0)
+const authStore = useAuth()
+const {userEmail} = storeToRefs(authStore)
 const { project } = defineProps({
-  project: { type: Object as PropType<ProjectDetailDto>, default: () => {} },
+  project: { type: Object as PropType<ProjectListDtoSummary>, default: () => {} },
 });
 
 const refresh = inject("refreshProject");
@@ -228,11 +227,15 @@ const roleUnarchiveProject = computed(() =>
 const roleUpdateProject = computed(() =>
   $application.hasRole(Permission.GROUND_CONTROL_PROJECT_UPDATE),
 );
-const isAdmin = computed(() => $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN));
+// "Annotateur en contrôle continu" is the only profile that works task by
+// task instead of browsing the full project — see isContinuousAnnotatorProfile.
+const isContinuousAnnotator = computed(() => isContinuousAnnotatorProfile((role) => $application.hasRole(role)));
+
 const linkTarget = computed(() => {
-  if (isAdmin.value) {
+  if (!isContinuousAnnotator.value) {
     return { name: 'projects-id', params: { id: project.id } }
-  } else if (project.tasks_id_to_annotate && !isAdmin.value) {
+  }
+  if (project.tasks_id_to_annotate) {
     return { name: 'tasks-id', params: { id: project?.tasks_id_to_annotate[0] } }
   }
   return null
@@ -244,24 +247,15 @@ const handleCardClick = () => {
   const route = localeRoute({
     name: linkTarget.value.name,
     params: linkTarget.value.params,
-    query: !isAdmin.value
-      ? { project_id: project.id, mode: 'edit' }
+    query: isContinuousAnnotator.value
+      ? { email: userEmail.value, project_id: project.id, mode: 'edit' }
       : undefined
   })
-
   if (route) navigateTo(route)
 }
 
 const { $handleApiError } = useNuxtApp();
 
-const formatTitle = (title) => {
-  if (title) {
-    if (title.includes("-")) {
-      title = title.replace("-", " ");
-    }
-    return title.charAt(0).toUpperCase() + title.slice(1);
-  }
-};
 defineEmits(["refreshData"]);
 
 const deleteProject = async () => {

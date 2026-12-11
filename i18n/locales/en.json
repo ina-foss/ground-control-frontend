@@ -1,11 +1,68 @@
 {
-  "comment":{
-    "message":{
-      "emptyComment": "Comment can't be empty.",
-      "successCreate": "Your comment has been posted successfully.",
-      "successDelete": "Your comment has been deleted successfully.",
-      "errorDelete": "Error while deleting the comment : {message}"
+  "keycap":{
+    "space": "Space",
+    "scroll": "Scroll",
+    "enter": "Enter"
+  },
+  "action":{
+    "player":{
+      "playPause": "Pause / Play"
+    },
+    "timeline":{
+      "zoom": "Zoom in the timeline",
+      "horizontalScroll": "Horizontal scroll in the timeline",
+      "split": "Split a segment (timeline)",
+      "play_before_tc_in": "Play the 5 seconds before TC IN",
+      "play_before_tc_out": "Play the 5 seconds before TC OUT",
+      "ripple_trim_segment":{
+        "segment_locked": "This segment is locked",
+        "in":{
+          "label": "TC In",
+          "enabled": "Snap the segment start to the playhead",
+          "disabled": "Unavailable when the playhead is after the segment end"
+        },
+        "out":{
+          "label": "TC Out",
+          "enabled": "Snap the segment end to the playhead",
+          "disabled": "Unavailable when the playhead is before the segment start"
+        }
+      }
+    },
+    "transcription":{
+      "fw1": "Move forward 1 segment",
+      "fw5": "Move forward 5 segments",
+      "fw10": "Move forward 10 segments",
+      "bw1": "Move backward 1 segment",
+      "bw5": "Move backward 5 segments",
+      "bw10": "Move backward 10 segments"
+    },
+    "option":{
+      "segmentTc": "Enable/Disable segment TC",
+      "blockTc": "Enable/Disable block TC",
+      "sync": "Enable/Disable player synchro",
+      "segmentNumber": "Enable/Disable segment n°"
+    },
+    "segmentation":{
+      "break": "Add a split after",
+      "breakBefore": "Add a split before",
+      "atomSegmentationButton":{
+        "addNextSegment": "Add the next segment",
+        "removeThisSegment": "Remove this segment",
+        "moveBorder": "Move the split",
+        "removeBorder": "Delete split "
+      }
     }
+  },
+  "comment":{
+    "addComment": "+ Add a comment",
+    "commentCount": "{count} comment | {count} comments",
+      "message":{
+        "emptyComment": "Comment can't be empty.",
+        "successCreate": "Your comment has been posted successfully.",
+        "successDelete": "Your comment has been deleted successfully.",
+        "errorDelete": "Error while deleting the comment : {message}"
+      },
+    "noComment": "No comment"
   },
   "menu": {
     "options": "Options",
@@ -15,11 +72,21 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "refreshToken": "Refresh token",
-    "logout": "Logout"
+    "logout": "Logout",
+    "version": "Version",
+    "devVersion": "Dev version"
+  },
+  "breadcrumb": {
+    "home": "Home"
+  },
+  "home": {
+    "auth": "Authenticating..."
   },
   "project": {
     "title": "Projects",
     "statusPlaceholder": "Status",
+    "searchPlaceholder": "Search for a project...",
+    "noResults": "No project found",
     "newProject": "New project",
     "editProject": "Edit {title}",
     "status": {
@@ -35,14 +102,48 @@
     "assignedTasksSoon": "New tasks will be assigned to you soon.",
     "finishConfirmTitle": "Are you sure you want to finish this project?",
     "archiveConfirmTitle": "Are you sure you want to archive this project?",
-    "tasksInProgress": "{count} task in progress| {count} tasks in progress"
+    "tasksInProgress": "{count} task in progress| {count} tasks in progress",
+    "sortBy": "Sort by:",
+    "sort": {
+      "recent": "Most recent",
+      "oldest": "Oldest",
+      "nameAsc": "Name A → Z",
+      "nameDesc": "Name Z → A"
+    }
   },
   "error":{
     "title": {
-       "impossibleAction" : "Can't proceed action"
+      "impossibleAction" : "Can't proceed action",
+      "impossibleShift": "Can't move this element"
+    },
+    "annotation":{
+      "saveFailed": "An error occured. This annotation could not be saved."
+    },
+    "refresh":{
+      "invalidProjectNumber": "newNumber should be a valid number"
+    },
+    "toast":{
+      "title": "An error occurred!",
+      "copy": "Copy error",
+      "copied": "Copied!"
+    },
+    "videoSegmentation":{
+      "pluginTimelineError":{
+        "title": "No plugin detected for this screen",
+        "detail": "Check the browser console for more informations",
+        "console": "No plugin have been detected for the timeline, check if the configuration is right.\nList of available zones :\n"
+      }
+    }
+  },
+  "segmentation": {
+    "moveEdges":{
+      "errors": {
+        "cannotRemoveTopic": "Topic should not be deleted this way"
+      }
     }
   },
   "span":{
+    "assignedTypes": "Assigned types",
     "highlight": {
       "errors": {
         "emptySpan" : "The span you atempted to create is empty."
@@ -50,6 +151,7 @@
     },
     "editBorders":{
       "errors":{
+        "errorTitle": "Can't proceed action",
         "removeAllNodesError": "To delete a span, right click on it and hit 'delete'.",
         "wrongDirectionError": "To extend a span in one direction, drag the nearest border and not the opposite one."
       }
@@ -85,6 +187,7 @@
   },
   "contextMenu": {
     "editProperties": "Edit properties",
+    "showProperties": "Show properties",
     "editBounds": "Edit bounds",
     "delete": "Delete"
   },
@@ -103,6 +206,7 @@
       "descriptionPlaceholder": "Enter the project description"
     },
     "settings": {
+      "intro": "Enter the policy settings.",
       "redundancy": "Redundancy",
       "coverage": "Task coverage",
       "maxTasks": "Max tasks per person",
@@ -111,42 +215,116 @@
     },
     "steps": {
       "available": "Available",
-      "selected": "Selected"
+      "selected": "Selected",
+      "presences": "Presences",
+      "alreadyPresent": "Already present",
+      "selectTypeOfStep":"Select one or more types for this step",
+      "spanType":{
+        "title": "Span",
+        "spanMode": "Span mode",
+        "spanModeOptions": {
+          "mono": "Mono",
+          "multi": "Multi"
+        },
+        "new_ui":{
+          "label": "Use the new span design",
+          "hint": "The new design is mandatory for multi span"
+        },
+        "controlPanel": "Show control panel"
+      },
+      "segmentationType": {
+        "title": "Segmentation",
+        "controlPanel": "Show control panel"
+      },
+      "videoSegmentationType": {
+        "title": "Video segmentation",
+        "controlPanel": "Show control panel"
+      }
     }
   },
   "spanControlPanel": {
     "untitledGroupErrorMessage": "This group contains an error, which doesn't impact annotation.",
-    "emptyGroupMessage": "An error as occured, this group cannot be used."
+    "emptyGroupMessage": "An error as occured, this group cannot be used.",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "all": "All",
+    "linkFilter": {
+      "title": "Assignment",
+      "none": "None",
+      "group": "Group"
+    },
+    "roleFilter": {
+      "title": "Role",
+      "complet": "Complete",
+      "incomplet": "Incomplete"
+    }
   },
   "common":{
     "no": "No",
-    "yes": "Yes"
+    "yes": "Yes",
+    "success": "Success",
+    "error": "Error",
+    "close": "Close"
   },
   "actions": {
-    "add": "Add",
-    "edit": "Edit",
-    "modify": "Edit",
-    "archive":"Archive",
-    "finish":"Finish",
-    "unarchive":"Unarchive",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "skip": "Cancel and quit",
-    "save": "Save",
     "abandon": "Abandon and quit",
+    "add": "Add",
+    "annotate": "Annotate",
+    "archive": "Archive",
+    "cancel": "Cancel",
+    "configure": "Configure",
+    "confirm": "Confirm",
+    "create": "Create",
     "delete": "Delete",
+    "edit": "Edit",
+    "finish": "Finish",
+    "leave": "Leave",
+    "modify": "Edit",
     "next": "Next",
     "previous": "Previous",
-    "create": "Create",
+    "save": "Save",
+    "skip": "Cancel and quit",
+    "unarchive": "Unarchive",
     "upload": "Upload",
-    "configure": "Configure"
+    "search": "Search"
+  },
+  "timeline": {
+    "title": "Segments",
+    "summary": "{rows} rows · {segments} segments",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show the whole media",
+    "rows": {
+      "verifyFilter":{
+        "all":"All",
+        "verified": "Verified",
+        "unverified": "To do"
+      },
+      "label": "Displayed rows",
+      "selected": "Rows ({count}/{total})",
+      "none": "No row displayed",
+      "search": "Search a row"
+    },
+    "details": {
+      "title": "Selected segment",
+      "untitled": "Untitled segment",
+      "start": "TC in",
+      "end": "TC out",
+      "duration": "Duration",
+      "play": "Play segment",
+      "edit": "Edit",
+      "empty": "Select a segment on the timeline to see its details.",
+      "summarySectionTitle": "Summary"
+    }
   },
   "player": {
     "actions": {
       "configButton": "Settings",
       "shrink": "Shrink",
       "expand": "Expand",
-      "lastTimecode": "Last TC"
+      "lastTimecode": "Last TC",
+      "enterPictureInPicture": "Switch to windowed mode",
+      "exitPictureInPicture": "Back to screen"
     },
     "config": {
       "title": "Configure player buttons",
@@ -168,7 +346,15 @@
     "statusPlaceholder": "Status",
     "empty": "This project has no steps",
     "tasks":{
-     "seeInstructions": "Click to see task instructions"
+     "seeInstructions": "Click to see task instructions",
+     "notFound": "No task found.",
+     "loadError": "Unable to load tasks",
+     "pageReport": "Page {current} of {totalPages} — {total} tasks"
+    },
+    "delete": {
+      "tooltip": "Delete the step",
+      "title": "Delete the step",
+      "confirm": "Are you sure you want to delete the step « {name} »?"
     }
   },
   "strategy": {
@@ -176,7 +362,17 @@
     "hide": " < Strategy"
   },
   "annotation": {
-    "lastAutoSave": "Last automatic is triggered at {time}",
+    "readModeBadge":{
+      "content" : "Read mode",
+      "tooltip": "This annotation cannot be edited"
+    },
+    "toasts":{
+      "lastAutoSave": "Last automatic is triggered at {time}",
+      "created" : "Annotation created",
+      "created&Ended": "Annotatin created and finished",
+      "submitted": "This annotation has been updated",
+      "submitted&Ended": "This annotation is finished"
+    },
     "dialogs": {
       "abandon": {
         "title": "Task Abandon Confirmation",
@@ -187,11 +383,22 @@
         "description_role": "project manager"
       },
       "finish": {
-        "title": "Task Completion Confirmation",
+        "spans_to_verify_before": "",
+        "spans_to_verify_count": "{count} span | {count} spans",
+        "spans_to_verify_after": " still need to be verified.",
+        "title": "Task completion confirmation",
         "message": "Are you sure you want to finish this task?",
+        "spans_to_verify": "{count}span(s) still need to be verified.",
+        "description_part2": "The task will be locked after validation ",
+        "description_part3": "and cannot be modified.",
+        "confirm_label": "Finish the task",
         "description_part1": "Task marked",
-        "description_status": "Completed",
-        "description_part2": "and locked."
+        "description_status": "Completed"
+      },
+      "leave": {
+        "title": "Leave annotation?",
+        "message": "Are you sure you want to leave this annotation?",
+        "description": "Unsaved changes will be lost."
       }
     },
     "lastUpdated": "Last updated:"
@@ -216,7 +423,8 @@
       "eligibilityInfo": "Task eligibility\nDepending on the assigned status, a task can be automatically activated or deactivated.",
       "deleteTask": "Delete task",
       "noEligibleActivate": "No task eligible for activation",
-      "noEligibleDeactivate": "No task eligible for deactivation"
+      "noEligibleDeactivate": "No task eligible for deactivation",
+      "clearFilters": "Clear all filters"
     },
     "export": "Export",
     "createTask": "Create tasks",
@@ -280,9 +488,12 @@
     "dialog": {
       "subtitleCreate": "Upload a JSON file or configure the plugin manually",
       "subtitleEdit": "Update this plugin's configuration",
-      "uploadHint": "Select a JSON file describing your plugin configuration.",
+      "uploadHint": "Select one or more JSON files describing your plugin configurations.",
       "manualHint": "Edit the JSON directly or use the form to configure each section.",
-      "acceptedFormat": "Accepted format: .json"
+      "acceptedFormat": "Accepted format: .json",
+      "createSuccess": "Plugin created successfully",
+      "createError": "Failed to create plugin",
+      "invalidFileType": "Invalid file type"
     },
     "popover": {
       "search": "Search a plugin…",
@@ -309,7 +520,9 @@
       },
       "upload":{
           "import":"Import one or more tasks",
-          "jsonHint":"Upload a JSON file"
+          "jsonHint":"Upload one or more JSON files",
+          "createSuccess":"Task created successfully",
+          "createError":"Failed to create the task"
       },
       "steps":{
           "info":"Information",
@@ -324,5 +537,326 @@
           "title":"Enter task title",
           "instruction":"Enter task instruction"
       }
+    },
+  "export": {
+    "total": "Full export",
+    "importFormat": "Export in import format",
+    "singleFile": "Single file",
+    "groupByTask": "Group by task",
+    "separateFiles": "Separate files"
+  },
+  "admin": {
+    "tabs": {
+      "users": "By user"
+    },
+    "users": {
+        "title": "User administration",
+        "error": "Error while retrieving users",
+        "noUsers": "No users found",
+        "active": "Active",
+        "inactive": "Inactive",
+        "noRoles": "No roles",
+        "rolesCount": "{count} role | {count} roles",
+        "manageRoles": "Manage roles",
+        "manageRolesFor": "Manage permissions for {name}",
+        "manageListFor": "Manage groups for {name}",
+        "assignedRoles": "Assigned roles",
+        "currentRoles": "Current roles",
+        "selectRoles": "Select roles",
+        "selectRolesPlaceholder": "Choose one or more roles",
+        "removeRole": "Remove this role",
+        "noRolesAssigned": "No roles assigned to this user",
+        "continuousAnnotatorOnlyAnnotates": "This profile can only annotate tasks.",
+        "profile": "Profile",
+        "profilePlaceholder": "Choose a profile",
+        "profileDialogTitle": "Profile for {name}",
+        "profiles": {
+          "superAdmin": "Super admin",
+          "projectAdmin": "Project admin",
+          "onboardingAnnotator": "Onboarding annotator",
+          "continuousAnnotator": "Continuous-monitoring annotator",
+          "custom": "Custom"
+        },
+        "capabilitiesTitlePrefix": "What",
+        "capabilitiesTitleSuffix": "will be able to do:",
+        "rolesUpdatedSuccess": "Permissions have been successfully updated",
+        "rolesUpdateError": "Error while updating roles",
+        "createUser": "Add user",
+        "createUserTitle": "Add a new user",
+        "createUserSuccess": "User has been successfully added",
+        "createUserError": "Error while adding user",
+        "noValidEmails": "No valid email found in the input text",
+        "deleteUser": "Delete user",
+        "deleteUserTitle": "Confirm deletion",
+        "deleteUserMessage": "Are you sure you want to delete user {name} ({email})?",
+        "deleteUserWarning": "This action is irreversible and will also remove all associated roles.",
+        "deleteUserSuccess": "User has been successfully deleted",
+        "deleteUserError": "Error while deleting user",
+        "emailLabel": "Email",
+        "emailsLabel": "Email(s)",
+        "emailPlaceholder": "email{'@'}example.com",
+        "emailsPlaceholder": "email{'@'}example.com; email2{'@'}example.com",
+        "multipleEmailsTooltip": "You can add multiple users by separating emails with semicolons or by pasting a list of emails (e.g. \"Name\" <email{'@'}ina.fr>; email{'@'}ina.fr)",
+        "firstnameLabel": "First name",
+        "firstnamePlaceholder": "User first name",
+        "lastnameLabel": "Last name",
+        "lastnamePlaceholder": "User last name",
+        "taskNamePlaceholder": "Task name",
+        "userNamePlaceholder": "User",
+        "rolesLabel": "Roles (optional)",
+        "filters": "Filters",
+        "filterByEmail": "Filter by email",
+        "filterByFirstname": "Filter by first name",
+        "filterByLastname": "Filter by last name",
+        "filterByProfile": "Filter by profile",
+        "filterByTaskName": "Filter by task",
+        "filterByUserName": "Filter by user",
+        "clearFilters": "Clear filters",
+        "columns": {
+          "email": "Email",
+          "firstname": "First name",
+          "lastname": "Last name",
+          "status": "Status",
+          "profile": "Profile",
+          "roles": "Roles",
+          "actions": "Actions",
+          "created_at": "Added on",
+          "created_by": "Added by",
+          "last_login_at": "Last login"
+        }
+      },
+    "roles": {
+      "admin": "Admin IA Ground-Control",
+      "title": "Role management",
+      "error": "Error while retrieving roles",
+      "noRoles": "No roles found",
+      "noDescription": "No description",
+      "noUser": "No user",
+      "noNamespace": "No namespace",
+      "noTask": "No task",
+      "allNamespace": "All namespaces",
+      "allTask": "All tasks",
+      "createRole": "Create role",
+      "createRoleTitle": "Create a new role",
+      "createRoleSuccess": "Role has been successfully created",
+      "createRoleError": "Error while creating role. Check that the name does not already exist.",
+      "editRole": "Edit role",
+      "editRoleTitle": "Edit role",
+      "updateRoleSuccess": "Role has been successfully updated",
+      "updateRoleError": "Error while updating role",
+      "assignUsers": "{name}",
+      "assignUsersPlaceholder": "Select users",
+      "deleteRole": "Delete role",
+      "deleteRoleTitle": "Confirm deletion",
+      "deleteRoleMessage": "Are you sure you want to delete role \"{name}\"?",
+      "deleteRoleWarning": "This action is irreversible. The role must not be assigned to any users.",
+      "deleteRoleSuccess": "Role has been successfully deleted",
+      "deleteRoleError": "Error while deleting role. The role may still be assigned to users.",
+      "nameLabel": "Role name",
+      "namePlaceholder": "Enter role name",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Enter a description for this role",
+      "descriptionHint": "Optional: provide a translation key (e.g. roles.project.admin.description) so the description is translated in the UI.",
+      "addNewUser": "Add user",
+      "noTaskId": "No ID",
+      "columns": {
+        "namespace": "Namespace",
+        "genricNamespace": "Namespace {name}",
+        "task": "Task",
+        "role": "Role",
+        "name": "Name",
+        "description": "Description",
+        "users": "Users",
+        "use": "Usage",
+        "useInTest": "Use in Test",
+        "executeAndEdit": "Refresh and Edit",
+        "actions": "Actions",
+        "edit": "Edit",
+        "refresh": "Execution management",
+        "taskId": "Task ID",
+        "published": "Validated",
+        "id": "ID"
+      }
+      }
+  },
+  "roles": {
+    "project": {
+      "admin": {
+        "description": "Allows full administration of projects (all permissions)."
+      },
+      "create": {
+        "description": "Allows creating a project."
+      },
+      "read_all": {
+        "description": "Allows listing all projects."
+      },
+      "read": {
+        "description": "Allows viewing a project's details."
+      },
+      "delete": {
+        "description": "Allows deleting a project."
+      },
+      "update": {
+        "description": "Allows updating a project."
+      },
+      "finish": {
+        "description": "Allows marking a project as finished."
+      },
+      "archive": {
+        "description": "Allows archiving a project."
+      },
+      "unarchive": {
+        "description": "Allows unarchiving a project."
+      }
+    },
+    "annotation": {
+      "create": {
+        "description": "Allows creating an annotation."
+      },
+      "get_annotations_by_id": {
+        "description": "Allows retrieving annotations by their ID."
+      },
+      "update_annotation_result": {
+        "description": "Allows updating an annotation's result."
+      },
+      "finish_annotation": {
+        "description": "Allows marking an annotation as finished."
+      },
+      "review": {
+        "description": "Allows reviewing another user's annotations."
+      }
+    },
+    "media": {
+      "read": {
+        "description": "Allows viewing a media item."
+      },
+      "create": {
+        "description": "Allows creating a media item."
+      },
+      "update": {
+        "description": "Allows updating a media item's data."
+      },
+      "delete": {
+        "description": "Allows deleting a media item."
+      },
+      "read_all": {
+        "description": "Allows listing all media items."
+      }
+    },
+    "plugin": {
+      "search_plugins": {
+        "description": "Allows searching for plugins."
+      },
+      "read_all": {
+        "description": "Allows listing all plugins."
+      },
+      "create": {
+        "description": "Allows creating a plugin."
+      },
+      "delete": {
+        "description": "Allows deleting a plugin."
+      },
+      "update": {
+        "description": "Allows updating a plugin."
+      },
+      "read": {
+        "description": "Allows viewing a plugin's details."
+      }
+    },
+    "resource": {
+      "get_transcription": {
+        "description": "Allows retrieving a transcription."
+      }
+    },
+    "step": {
+      "read": {
+        "description": "Allows viewing a step."
+      },
+      "create": {
+        "description": "Allows creating a step."
+      },
+      "update": {
+        "description": "Allows updating a step's data."
+      },
+      "delete": {
+        "description": "Allows deleting a step."
+      },
+      "read_all": {
+        "description": "Allows listing all steps."
+      }
+    },
+    "tag": {
+      "read": {
+        "description": "Allows viewing a tag."
+      },
+      "update": {
+        "description": "Allows updating a tag."
+      },
+      "delete": {
+        "description": "Allows deleting a tag."
+      },
+      "read_all": {
+        "description": "Allows listing all tags."
+      }
+    },
+    "taskComment": {
+      "read_task_comment": {
+        "description": "Allows viewing a task comment."
+      },
+      "read_task_comments_by_task_id": {
+        "description": "Allows listing a given task's comments."
+      },
+      "create_task_comment": {
+        "description": "Allows creating a task comment."
+      },
+      "update_task_comment": {
+        "description": "Allows updating a task comment."
+      },
+      "delete_task_comment": {
+        "description": "Allows deleting a task comment."
+      },
+      "read_task_comments": {
+        "description": "Allows listing all task comments."
+      }
+    },
+    "task": {
+      "read": {
+        "description": "Allows viewing a task."
+      },
+      "create": {
+        "description": "Allows creating a task."
+      },
+      "task_inject": {
+        "description": "Allows injecting tasks into a project."
+      },
+      "update": {
+        "description": "Allows updating a task's data."
+      },
+      "delete": {
+        "description": "Allows deleting a task."
+      },
+      "activate": {
+        "description": "Allows activating a task."
+      },
+      "update_expiration_date": {
+        "description": "Allows updating a task's expiration date."
+      }
+    },
+    "user": {
+      "read_all": {
+        "description": "Allows listing all users."
+      },
+      "create": {
+        "description": "Allows creating a user."
+      },
+      "get_user_by_email": {
+        "description": "Allows looking up a user by email address."
+      }
+    },
+    "access-control": {
+      "manage": {
+        "description": "Allows managing the application's roles and access rights."
+      }
     }
+  }
 }

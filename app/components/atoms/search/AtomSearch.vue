@@ -7,7 +7,7 @@
       <Button class="!bg-white dark:!bg-surface-900 !border-white" severity="secondary" icon="pi pi-chevron-circle-right" @click="invertInterface" />
     </div>
     <div v-if="labels.length > 0" class="w-[75%]">
-      <Select v-model="selectedSearch" :options="labels" editable show-clear />
+      <Select v-model="selectedSearch" :options="labels" editable show-clear aria-label="Recherche" />
     </div>
     <div v-else class="w-[75%]">
       <div class="relative w-full">

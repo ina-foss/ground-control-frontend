@@ -8,6 +8,7 @@ import type { DataSet } from "vis-data"
 import type {Timeline } from 'vis-timeline/standalone'
 import type { VideoSync } from './video-sync'
 import { EventEmitter } from "events"
+import {toMs}  from '~/utils/vis-timeline/video';
 import { reduceRight } from "lodash";
 
 export interface SegmentManagerEvent {
@@ -36,6 +37,16 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         this.selectedGroup = parseInt(groupId);
     }
 
+    getAllSegmentByGroup(group){
+      if(group){
+        return this.items.get({
+          filter :(el) => {
+            return el.group == group
+        }
+      })
+      }
+    }
+
     checkOverlap(newItem) {
         const allItems = this.items.get();
         for (const item of allItems) {
@@ -55,13 +66,40 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         return false;
     }
 
-    getSegmentsByTime(time:number,group:number): Array<any>{
+    getSegmentsByTime(time:number,group?:string): Array<Segment>{
      return this.items.get({
         filter: (item):boolean => {
           return item.group == group && item.start <= time && item.end >= time;
-        }
+        },
+        order: (a,b) => toMs(a).start - toMs(b).start
       });
     }
+
+    /**
+     * @brief Return the first segment to the right of the `item`
+     **/
+    getNextSegment(item?: Segment): Segment | null{
+      if(!item) return null
+      return this.items.get({
+            filter: (datasetItem : Segment ) => {
+              return item.group == datasetItem.group && toMs(datasetItem).start >= toMs(item).end
+            },
+            order: (a, b) => toMs(b).end - toMs(a).end
+          })[0] as Segment | null
+  }
+
+    /**
+     * @brief Return the first segment to the right of the `item`
+     **/
+    getPrevSegment (item?: Segment): Segment | null{
+      if(!item) return null
+      return this.items.get({
+            filter: (datasetItem : Segment ) => {
+              return item.group == datasetItem.group && toMs(datasetItem).end <= toMs(item).start
+            },
+            order: (a, b) => toMs(b).end - toMs(a).end
+          })[0] as Segment | null
+  }
 
 
     add(startTime, duration = 10000) {
@@ -71,7 +109,6 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
             start: startTime,
             end: startTime + duration
         };
-        debugger
         if (this.checkOverlap(newItem)) {
             // throw new BusinessError(ErrorCode.SEGMENT_OVERLAP);
         }
@@ -79,6 +116,54 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
         this.items.add(newItem);
         return newItem;
     }
+
+    /**
+     * @brief Move one segment extremity to a new time
+     * Check if the new time is valid (can't invert a segment `start` and `end`)
+     **/
+    moveBorderToTime(segment: Segment | undefined, newTime: Date| undefined, border: 'start' | 'end') {
+      if(!segment || !newTime || !segment.editable.updateTime) return
+
+      if (border === 'start') {
+        if(newTime >= segment.end) {
+          throw new Error("New start time cannot be greater than or equal to end time");
+        }
+        this.items.updateOnly({ id: segment.id, start: newTime });
+      }
+
+      else{
+        if(newTime <= segment.start){
+          throw new Error("New end time cannot be less than or equal to start time");
+        }
+        this.items.updateOnly({ id: segment.id, end: newTime });
+      }
+  }
+
+    /**
+     * @brief Verfiy a segment
+     * @description Update the `is_verified` property of the segment to `true` after having reset all the segment of the same group.
+     * Also update the `editable` property of the segment to prevent further modification.
+     **/
+
+    verify(segment: Segment) {
+        const currentSegment = this.items.get(segment.id)
+        if (!currentSegment) return
+
+        const wasVerified = currentSegment.is_verified === true
+
+        const sameGroupSegments = this.getAllSegmentByGroup(segment.group)
+        sameGroupSegments?.forEach(s => {
+            if (s.is_verified) {
+            this.items.updateOnly({ id: s.id, is_verified: undefined,editable:{ ...s.editable, updateTime: true, remove : false } })
+            }
+        })
+
+        if (!wasVerified) {
+            this.items.updateOnly({ id: segment.id, is_verified: true, editable:{ ...segment.editable, updateTime: false, remove : false } })
+        }
+    }
+
+
 
     addWithRange(startTime, endTime) {
         if (endTime <= startTime) {
@@ -128,9 +213,9 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
     /**
     * @brief Split an item from the timeline at the given time
     * @param splitTime optional - the time
-    * @param itemId optional - the
+    * @param itemId optional - the id of the item you want to split
     */
-    splitItem(splitTime?: number, itemId?: number) {
+    splitItem(splitTime?: number, itemId?: string, itemProp? ) {
         const selection = this.timeline.getSelection()?.[0];
         if ( selection == undefined && itemId == undefined ) {
             return
@@ -139,10 +224,12 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
 
         const item = itemId ? this.items.get(itemId) : this.items.get(selection!);
 
-
         const newEnd = splitTime || (this.sync.getCurrentTimeMs() * 1000)
 
         const finalEnd = item.end as number
+
+        // cancel segmentation if the future segment has no length
+        if (newEnd == finalEnd) return
 
         this.items.update({ id: item.id, end: newEnd });
 
@@ -150,7 +237,9 @@ export class SegmentManager extends EventEmitter<SegmentManagerEvent> {
             ...item,
             id: null,
             start: newEnd,
-            end: finalEnd
+            end: finalEnd,
+            ...itemProp,
+
         };
 
         this.items.add(newItem);

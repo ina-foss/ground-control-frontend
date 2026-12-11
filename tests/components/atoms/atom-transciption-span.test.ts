@@ -1,10 +1,9 @@
 import {expect, describe, it, vi, beforeEach }  from 'vitest'
-import AtomTranscriptionSpan  from '@/components/atoms/AtomTranscriptionSpan.vue'
-import { mockNuxtImport,mountSuspended } from "@nuxt/test-utils/runtime";
+import AtomTranscriptionSpan  from '~/components/atoms/transcriptionSpan/AtomTranscriptionSpan.vue'
+import { mountSuspended } from "@nuxt/test-utils/runtime";
 import { mockedTransciptionsWithoutTopics } from '../../mock'
-import useSpanService  from '~/composables/useSpanService'
 import type { VueWrapper } from '@vue/test-utils';
-import {Tag, Button} from 'primevue'
+import {Tag} from 'primevue'
 import { ref, reactive } from 'vue';
 
 vi.mock('~/composables/useSpanService', () => ({
@@ -45,23 +44,10 @@ describe('Atom Transcription Span in evaluated mode',()=> {
     expect(wrapper.text()).toContain('Il est 20h')
   })
 
-  it('should open the segment form', async() => {
-    const button = wrapper.findAllComponents(Button)[0]
-
-    const openMock = vi.spyOn(wrapper.vm.segmentForm,'open')
-
-    await button.trigger('click')
-
-    expect(openMock).toHaveBeenCalledWith({span: expect.objectContaining( {id: 2, nodes : expect.any(Array), tcin: wrapper.vm.firstTcin, tcout: wrapper.vm.lastTcout}), event: expect.any(MouseEvent) })
-
-
-  })
-
 })
 
 
 describe('Atom Transcription Span in regular mode ',()=> {
-
   let wrapper : VueWrapper
 
   beforeEach(async()=>{

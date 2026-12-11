@@ -1,5 +1,5 @@
-import Lara from '@primevue/themes/lara'
-import {definePreset} from '@primevue/themes'
+import Lara from '@primeuix/themes/lara'
+import {definePreset} from '@primeuix/themes'
 
 export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
   semantic: {
@@ -474,7 +474,12 @@ export const INA_DESIGN_SYSTEM_PRIME_PRESET = {
       }
     },
     dialog: {
-      borderRadius: 'var(--radius-sm)',
+      root: {
+        borderRadius: 'var(--radius-md)',
+      },
+      header: {
+        padding: 'var(--space-md)',
+      },
       colorScheme: {
         light: {
           background: 'var(--surface-color)',

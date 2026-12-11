@@ -35,7 +35,7 @@ v-tooltip.bottom="{ value: title, showDelay: 400, class: 'single-line-tooltip' }
                       <p  class="text-ellipsis font-bold line-clamp-2"> {{title }} </p>
 
                   </div>
-                  <Button v-if="isAnnotationEditable" class="min-w-[33px] "  icon="pi pi-pencil" severity="contrast" text @click="editTitle = true" />
+                  <Button v-if="isAnnotationEditable && annotation_type == AnnotationType.SEGMENTATION" class="min-w-[33px] "  icon="pi pi-pencil" severity="contrast" text @click="editTitle = true" />
                 </div>
                 <AtomPluginBlock
 v-model:plugin-values="pluginValues" :topic-index="topicIndex" :is-topic-first-segment="isTopicFirstSegment"
@@ -80,7 +80,7 @@ v-for="(chip, index) in chipList" :key="chip.label" :label="chip.label" :removab
       </Button>
     </div>
     <div
-      :class="`bg-white dark:bg-surface-900 relative p-3${isTopicFirstSegment? 'mt-[10px]' : ' '} z-40 isolate  text-sm col-auto grow rounded-md cursor-pointer transition-all relative hover:shadow-lg `"
+      :class="`bg-white dark:bg-surface-900 relative p-3 ${isTopicFirstSegment? 'mt-[10px]' : ' '} z-40 isolate  text-sm col-auto grow rounded-md cursor-pointer transition-all relative hover:shadow-lg `"
       @mouseup="$emit('on-segment-click', { tcin: phrase.tcin, tcout: phrase.tcout, index: index})">
       <AtomTranscriptionSpan v-if="annotation_type=='auto-summary'" :key="index" :local="phrase"  @mouseup="emit('create-span',$event)" />
         <p v-else class="customText">{{ $props.phrase.data?.text[0] }}</p>
@@ -100,37 +100,54 @@ v-if="options.number_segment"
     </div>
     <div class="relative gap-0  w-[calc(100%+20px)] z-40 ">
       <div
+        :role="isAnnotationEditable && canSegment ? 'button' : undefined"
+        :tabindex="isAnnotationEditable && canSegment ? 0 : undefined"
         :class="`absolute z-50 w-full left-[-10px] h-6 over pointer-events-auto cursor-pointer  transition rounded-full`"
-        @click="handleSegmentation">
+        @click="handleSegmentation(canSegment)"
+        @keydown="handleSegmentationKeydown($event, canSegment)" >
         <div ref="ruptureTemplate" v-if="isAnnotationEditable"
           :class="` justify-center w-full border-t-2 border-dashed text-white relative drag-over:flex  h-0 ${isDragOver ? 'flex' : 'hidden group-hover:flex' }  ${isTopicsLastSegment && topicIndex != undefined ? 'border-t-primary' : ' border-t-error'}  translate-y-[10px] group-hover:flex items-center   transition`">
           <i v-if="!isTopicsLastSegment || topicIndex == undefined"
             class="pi pi-hashtag  translate-y-[-1px] bg-error p-[5px] rounded  hover:bg-red-600 " />
-          <div v-else class="flex justify-around w-[80px]">
-            <div
-v-tooltip.left="{ value: 'Déplacer une rupture', showDelay: 400 }" style="height:24px;width:24px;"
+          <button-wrapper v-else class="flex justify-center w-full gap-md ">
+            <button
+              v-tooltip.left="{ value: t('action.segmentation.atomSegmentationButton.addNextSegment'), showDelay: 400 }" style="height:24px;width:24px;"
+              @click="handleMovingBorderButtons($event,1,index)"
+              class=" bg-primary  cursor-pointer rounded hover:bg-[#0C7DA2] flex items-center justify-center font-bold [ol:last-of-type_&]:hidden">
+              +1
+            </button>
+            <button
+              v-tooltip.left="{ value: t('action.segmentation.atomSegmentationButton.moveBorder'), showDelay: 400 }" style="height:24px;width:24px;"
               :draggable="isTopicsLastSegment && topics[topicIndex]!=null"
-              class=" bg-primary  cursor-ns-resize rounded hover:bg-[#0C7DA2] flex items-center justify-center">
+              class=" bg-primary  cursor-ns-resize rounded hover:bg-[#0C7DA2] flex items-center justify-center ">
               <img
-style="height:16px;width:16px;" class="pointer-events-none"
+                style="height:16px;width:16px;" class="pointer-events-none"
                 src="/icons/icons-svg/icons-svg/move-icon.svg"
                 alt="move icon" >
-            </div>
-            <div
-v-tooltip.right="{ value: 'Supprimer une rupture', showDelay: 400 }" style="height:24px;width:24px; "
+            </button>
+            <button
+              v-tooltip.right="{ value: t('action.segmentation.atomSegmentationButton.removeBorder'), showDelay: 400 }" style="height:24px;width:24px; "
+              @click.stop="handleSegmentation()"
               class=" bg-red-500  cursor-pointer rounded hover:bg-red-600 flex items-center justify-center">
               <img
-style="height:16px;width:16px;" src="/icons/icons-svg/icons-svg/trash-icon.svg"
+                style="height:16px;width:16px;" src="/icons/icons-svg/icons-svg/trash-icon.svg"
                 alt="delete icon" >
-            </div>
-          </div>
+            </button>
+            <button
+              v-if="index"
+              v-tooltip.left="{ value: t('action.segmentation.atomSegmentationButton.removeThisSegment'), showDelay: 400 }" style="height:24px;width:24px;"
+              @click="handleMovingBorderButtons($event,-1,index)"
+              class=" bg-error  cursor-pointer rounded hover:bg-red-600 flex items-center justify-center font-bold">
+              -1
+            </button>
+          </button-wrapper>
         </div>
       </div>
     </div>
   </div>
 
   <Popover ref="comment">
-    <AtomComment :phrase="phrase" :overlay="comment" />
+    <AtomComment v-model:comments="phrase.data.comments" :overlay="comment" />
   </Popover>
 </template>
 

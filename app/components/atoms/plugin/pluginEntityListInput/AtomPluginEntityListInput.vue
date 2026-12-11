@@ -27,6 +27,7 @@
                 option-label="label"
                 option-value="id"
                 :placeholder="t('spanForm.virtualSpan.role')"
+                :aria-label="t('spanForm.virtualSpan.role')"
                 @update:model-value="updateIntervenant(intervenant._id)"
             />
 

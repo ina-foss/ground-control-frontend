@@ -27,7 +27,8 @@
                         <div class="flex flex-wrap p-1 gap-2 w-full">
                           <div class="flex justify-between w-full">
                           <Avatar
-                              v-tooltip.top="item.created_by" :label=item.created_by.charAt(0).toUpperCase()
+                              v-tooltip.top="item.created_by"
+                              :label="getInitials(item.created_by)"
                               shape="circle"
                               class="!bg-[#0057FF] !text-white font-medium h-4 w-4 rounded-full flex items-center justify-center"/>
                             <Button
@@ -71,7 +72,7 @@ v-if="item.created_by === userEmail" style="height: 22px; padding:0 0 0 0;margin
                 </div>
                 <div class="flex flex-col gap-[10px]">
                   <div class="h-20">
-                    <Textarea v-model="comment" class="h-full text-xs" fluid placeholder="Entrer votre message"/>
+                    <Textarea v-model="comment" class="h-full text-xs" fluid placeholder="Entrer votre message" aria-label="Nouveau commentaire"/>
                   </div>
                   <div class="flex justify-center gap-3 ">
                     <Button

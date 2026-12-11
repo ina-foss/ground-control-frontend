@@ -1,9 +1,9 @@
 <template>
-  <div v-if="userHasAnnotationReview" class="flex justify-start gap-2">
+  <div v-if="userHasAnnotationReview" class="flex flex-wrap justify-start gap-2  max-w-full">
     <Avatar
       v-for="(annotation, index) in annotationList" :key="index" v-tooltip.top="annotation.user_email"
       class="avatarClass"
-      :label="annotation.user_email.charAt(0).toUpperCase()" shape="circle"
+      :label="getInitials(annotation.user_email)" shape="circle"
        :style="{
         backgroundColor: getColorForAnnotation(
           annotation.annotation_status,
@@ -16,7 +16,7 @@
     <div v-if="userAnnotationForCurrentTask" class="flex gap-2 items-center">
       <Avatar
         v-tooltip.top="userAnnotationForCurrentTask.user_email"
-        :label="userAnnotationForCurrentTask.user_email.charAt(0).toUpperCase()"
+        :label="getInitials(userAnnotationForCurrentTask.user_email)"
         shape="circle"
         class="avatarClass"
         :style="{

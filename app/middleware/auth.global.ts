@@ -1,6 +1,7 @@
 import type { User } from "oidc-client-ts";
 import { useAuth } from "../stores/auth";
 import { useService } from "../composables/useService";
+import type { RoleResponse } from "~/api/generate";
 
 
 const authFlowRoutes = ["/auth", "/silent-refresh", "/logout"];
@@ -24,7 +25,9 @@ export default defineNuxtRouteMiddleware(async (from: any, to:any) => {
     /* eslint-disable no-console */
     console.log("✅ Utilisateur authentifié, mise à jour du store");
     authStore.setUpUserCredentials(user);
+    // add the token in the header of all future requests
     services.$application.setupHeader();
-    services.$application.checkUser();
+    // load user roles from database
+    authStore.setDbRoles();
   }
 });

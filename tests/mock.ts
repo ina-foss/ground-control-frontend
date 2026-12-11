@@ -5031,7 +5031,11 @@
       id: 1,
       created_at: "2025-02-25T15:26:12.383995",
       updated_at: null,
-      steps: []
+      steps: [{
+        id:232,
+        title: "Step title",
+        settings: {}
+      }]
     },
     {
       title: "Project test",

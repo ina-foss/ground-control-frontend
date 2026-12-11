@@ -1,7 +1,8 @@
 import _ from 'lodash'
-import type { PluginWithIdDto } from '~/api/generate'
-import { Plugin } from '~/api/generate'
+import type { PluginWithIdDto, SpanSettings } from '~/api/generate'
+import { Plugin, SpanMode } from '~/api/generate'
 import { useI18n } from '#imports'
+import {inject} from "vue";
 
 export default defineComponent({
   name: 'AtomPluginItemslist',
@@ -17,9 +18,21 @@ export default defineComponent({
   emits:['update:pluginValue'],
   setup(props, {emit}) {
     const { isForResearch } = useSpanService()
-    const { t } = useI18n()
+    const { getStepSettings } = storeToRefs(useRefreshStore())
+    const settings = computed<SpanSettings | undefined>(
+  () => getStepSettings.value
+  )
 
-    const {error,groupDisplay,plugin,pluginItemsConfig : pluginItemsConfig} = toRefs(props)
+
+  const isMulti = computed(
+    () => settings.value?.mode === SpanMode.MULTI
+  )
+
+
+
+    const { t } = useI18n()
+    const isAnnotationEditable = inject('isAnnotationEditable')
+    const { plugin, pluginItemsConfig : pluginItemsConfig } = toRefs(props)
 
     const { data } = useAsyncData(`${plugin.value.name}`, async () => await Plugin.searchPluginsPluginsPluginIdSearchGet({ path: { plugin_id: plugin.value?.id }, query: { query: '' } }), { immediate: false })
 
@@ -51,12 +64,83 @@ export default defineComponent({
       return allOptions.value.some(option=>option.group)
     })
 
+    const isCountVisibile = computed(()=>{
+      return plugin.value?.display_config?.count_visibility
+    })
+
     const groupByOptions =  computed(()=>_.groupBy(allOptions.value,"group"))
 
-    const pluginValue = computed({
-        get: () => Array.isArray(props.pluginValue) ? props.pluginValue[0] : props.pluginValue,
-        set : newValue => Array.isArray(newValue) ? emit('update:pluginValue',newValue) : emit('update:pluginValue',[newValue])
+    const pluginValueModel = computed({
+        get: () => {
+           if (isMulti.value) {
+            return  Array.isArray(props.pluginValue) 
+            ? props.pluginValue 
+            : props.pluginValue
+              ? [props.pluginValue]
+              : []
+          }
+
+           return Array.isArray(props.pluginValue)
+            ? props.pluginValue[0]
+            : props.pluginValue
+        },
+
+        set : newValue => 
+          Array.isArray(newValue) 
+            ? emit('update:pluginValue',newValue) 
+            : emit('update:pluginValue',[newValue])
     })
+
+
+  function isOptionSelected(option: any) {
+    if (isMulti.value) {
+      return Array.isArray(pluginValueModel.value)
+        && pluginValueModel.value.some(value => _.isEqual(value, option))
+    }
+
+    return _.isEqual(pluginValueModel.value, option)
+  }
+
+  function toggleOption(option: any) {
+  if (!isAnnotationEditable) return
+
+  if (!isMulti.value) {
+    pluginValueModel.value = isOptionSelected(option) ? null : option
+    return
+  }
+
+  const currentValues = Array.isArray(pluginValueModel.value)
+    ? [...pluginValueModel.value]
+    : []
+
+  const optionIndex = currentValues.findIndex(value => _.isEqual(value, option))
+
+  if (optionIndex >= 0) {
+    currentValues.splice(optionIndex, 1)
+  } else {
+    currentValues.push(option)
+  }
+
+  pluginValueModel.value = currentValues
+}
+
+function handleDropdownSelection(option: any) {
+  if (!option) {
+    if (!isMulti.value) {
+      pluginValueModel.value = null
+    }
+    return
+  }
+
+  if (isMulti.value) {
+    if (!isOptionSelected(option)) {
+      toggleOption(option)
+    }
+    return
+  }
+
+  pluginValueModel.value = option
+}
 
 
 
@@ -81,7 +165,7 @@ export default defineComponent({
         const group = object.group.toLowerCase().replace(/s$/, "");
         if (object.label.toLowerCase().includes(group)) {
           const newLabel = object.label.replace(new RegExp(group, "i"), "").replace(/\s+/g, " ").trim();
-          return newLabel.charAt(0).toUpperCase() + newLabel.slice(1);
+          return capitalize(newLabel);
         }
       }
       return object.label
@@ -89,8 +173,7 @@ export default defineComponent({
 
     return {
       isEqual: _.isEqual,
-      pluginValue,
-      groupDisplay,
+      pluginValueModel,
       allOptions,
       visibleOptions,
       dropdownOptions,
@@ -98,8 +181,13 @@ export default defineComponent({
       groupButtonLayout,
       groupByOptions,
       customizedLabel,
-      error,
-      t
+      t,
+      isAnnotationEditable,
+      isCountVisibile,
+      isMulti,
+      isOptionSelected,
+      toggleOption,
+      handleDropdownSelection,
     }
   },
 })

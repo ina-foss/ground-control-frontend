@@ -34,10 +34,43 @@ return
     })
 
 
+        const isSingleOption = computed(() => options.value?.length === 1)
+
+        const isChecked = computed({
+            get: () => {
+                const val = props.pluginValue
+                return Array.isArray(val) ? val.some(item => item != null) : val != null && val !== ''
+            },
+            set: (checked: boolean) => {
+                emit('update:pluginValue', checked ? [options.value[0]] : [])
+            }
+        })
+
+        /**
+          Pre-selects the option whose id/extId matches display_config.default_value
+         */
+        watch(
+            options,
+            (opts) => {
+                const defaultValue = plugin.value?.display_config?.default_value
+                const val = props.pluginValue
+                const isEmpty = Array.isArray(val) ? val.every(item => item == null) : val == null || val === ''
+                if (defaultValue == null || defaultValue === '' || !opts?.length || !isEmpty) return
+
+                const defaultOption = opts.find(option =>
+                    String(option.extId ?? option.ext_id ?? '') === String(defaultValue)
+                    || String(option.id ?? '') === String(defaultValue)
+                )
+                if (defaultOption) emit('update:pluginValue', [defaultOption])
+            },
+            { immediate: true }
+        )
+
         return {
-            plugin,
             selectedCategory,
-            options
+            options,
+            isSingleOption,
+            isChecked
         }
     },
 })

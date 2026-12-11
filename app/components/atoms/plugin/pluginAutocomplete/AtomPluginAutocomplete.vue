@@ -9,13 +9,15 @@
       :class="{'basis-[calc(100%-220px)]': $slots.default}"
       :delay="300"
       :disabled="!isAnnotationEditable"
-      :dropdown="!pluginValue?.length || multipleValues" dropdown-mode="current"
-      input-id="autocomplete-input"
+      :dropdown="!pluginValueModel?.length || multipleValues" dropdown-mode="current"
+      input-id="inputDomId"
       :scroll-height="maximumScrollHeight + 'px'"
-      :placeholder=" (!pluginValue?.length || multipleValues) ? 'Taper pour rechercher' : ''"
+      :placeholder=" (!pluginValueModel?.length || multipleValues) ? 'Taper pour rechercher' : ''"
       :loading="showSkeleton"
+      :panel-class="' w-[280px] min-w-[280px] '"
       @complete="handleFilter"
-      @dropdown-click="onDropdownOpen">
+      @dropdown-click="onDropdownOpen"
+      @focus="onFocus">
       <template #option="slotProps">
         <div class="flex items-start space-x-2 w-[100%] overflow-auto gap-2">
           <img
@@ -36,7 +38,7 @@
       </template>
 
       <template #chip="slotProps">
-        <chip-wrapper class="flex items-center rounded-full bg-surface-100 max-w-full p-1 justify-around gap-2 px-4 ">
+        <chip-wrapper class="flex items-center rounded-full bg-surface-100 max-w-[700px] w-full p-1 justify-around gap-2 px-4 ">
             <img
                 v-if="!slotProps.value.image?.includes('icons')"
                 :src="slotProps.value.image"
@@ -57,11 +59,11 @@
 
     </AutoComplete>
     <div
-      v-if="pluginValue?.[0]?.link && !iconClass"
+      v-if="pluginValueModel?.[0]?.link && !iconClass"
       class="absolute right-7 -translate-y-1/2 flex items-center"
     >
       <a
-        :href="pluginValue[0].link"
+        :href="pluginValueModel[0].link"
         target="_blank"
         rel="noopener noreferrer"
         class="flex items-center p-2 rounded-[4px] gap-2 outline outline-1 outline-[#003A4C] no-underline"
@@ -75,11 +77,11 @@
       </a>
     </div>
     <div
-      v-else-if="pluginValue[0]?.link && iconClass"
+      v-else-if="pluginValueModel[0]?.link && iconClass"
       class="absolute right-10 -translate-y-1/2 flex items-center"
     >
       <a
-        :href="pluginValue[0].link"
+        :href="pluginValueModel[0].link"
         target="_blank"
         rel="noopener noreferrer"
         class="flex items-center gap-1 text-sm font-bold text-gray-600 dark:text-surface-300 hover:text-blue-50"
@@ -89,17 +91,18 @@
       </a>
    </div>
   </div>
-  <div v-if="source" class="  h-[300px] ">
+  <div v-else class="  h-[300px] ">
     <div class="w-full flex justify-center" @click.self="$emit('closeModal')">
       <div class="relative custom-multiselect">
         <AutoComplete
             ref="autoCompleteRef"
-            v-model="pluginValue"
+            v-model="pluginValueModel"
             multiple
             dropdown
             dropdown-mode="current"
             :suggestions="options"
             option-label="label"
+            :input-id="inputDomId"
             :placeholder="pluginName"
             :max-selected-labels="0"
             :selected-items-label="pluginName"

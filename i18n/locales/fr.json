@@ -1,11 +1,68 @@
 {
-  "comment":{
-    "message":{
-      "successCreate": "Votre commentaire à été envoyé",
-      "successDelete": "Votre commentaire à été supprimé",
-      "errorDelete": "Echec de la suppression du commentaire : {message}",
-      "emptyComment": "Le commentaire ne peut pas être vide."
+  "keycap":{
+    "space": "Espace",
+    "scroll": "Faire défiler",
+    "enter": "Entrée"
+  },
+  "action":{
+    "player":{
+      "playPause": "Pause / Lecture du média"
+    },
+    "timeline":{
+      "zoom": "Zoom dans la timeline",
+      "horizontalScroll": "Déplacement horizontal dans la timeline",
+      "split": "Couper un segment (timeline)",
+      "play_before_tc_in": "Lire les 5 secondes précédant le TC IN",
+      "play_before_tc_out": "Lire les 5 secondes précédant le TC OUT",
+      "ripple_trim_segment":{
+        "segment_locked": "Le segment est verrouillé",
+        "in":{
+          "label": "TC Début",
+          "enabled" : "Raccorder le début du segment à la tête de lecture",
+          "disabled" : "Impossible quand la tête de lecture est après la fin du segment"
+          },
+        "out":{
+          "label": "TC Fin",
+          "enabled": "Raccorder la fin du segment à la tête de lecture",
+          "disabled" : "Impossible quand la tête de lecture est avant le début du segment"
+        }
+      }
+    },
+    "transcription":{
+      "fw1": "Avance de 1 segment",
+      "fw5": "Avance de 5 segments",
+      "fw10": "Avance de 10 segments",
+      "bw1": "Recule de 1 segment",
+      "bw5": "Recule de 5 segments",
+      "bw10": "Recule de 10 segments"
+    },
+    "option":{
+      "segmentTc": "Activer/Désactiver les TC segments",
+      "blockTc": "Activer/Désactiver les TC blocs",
+      "sync": "Activer/Désactiver la synchro player",
+      "segmentNumber": "Activer/Désactiver les n° segments"
+    },
+    "segmentation":{
+      "break": "Création d'une rupture après",
+      "breakBefore": "Création d'une rupture avant",
+      "atomSegmentationButton": {
+        "addNextSegment": "Ajouter le segment suivant",
+        "removeThisSegment": "Retirer ce segment",
+        "moveBorder": "Déplacer la rupture",
+        "removeBorder": "Supprimer la rupture"
+      }
     }
+  },
+  "comment":{
+     "addComment": "+ Ajouter un commentaire",
+    "commentCount": "{count} commentaire | {count} commentaires",
+      "message":{
+        "successCreate": "Votre commentaire à été envoyé",
+        "successDelete": "Votre commentaire à été supprimé",
+        "errorDelete": "Echec de la suppression du commentaire : {message}",
+        "emptyComment": "Le commentaire ne peut pas être vide."
+      },
+    "noComment": "Pas de commentaire"
   },
   "menu": {
     "options": "Options",
@@ -15,11 +72,21 @@
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre",
     "refreshToken": "Rafraîchir le token",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "version": "Version",
+    "devVersion": "Version dev"
+  },
+  "breadcrumb": {
+    "home": "Accueil"
+  },
+  "home": {
+    "auth": "Authentification en cours..."
   },
   "project": {
     "title": "Projets",
     "statusPlaceholder": "Statut",
+    "searchPlaceholder": "Chercher un projet",
+    "noResults": "Aucun projet trouvé",
     "newProject": "Nouveau projet",
     "editProject": "Modifier {title}",
     "status": {
@@ -35,14 +102,48 @@
     "assignedTasksSoon": "De nouvelles tâches vous seront bientôt attribuées.",
     "finishConfirmTitle": "Êtes-vous sûr de vouloir terminer ce projet ?",
     "archiveConfirmTitle": "Êtes-vous sûr de vouloir archiver ce projet ?",
-    "tasksInProgress": "{count} tâche en cours| {count} tâches en cours"
+    "tasksInProgress": "{count} tâche en cours| {count} tâches en cours",
+    "sortBy": "Trier par :",
+    "sort": {
+      "recent": "Plus récents",
+      "oldest": "Plus anciens",
+      "nameAsc": "Nom A → Z",
+      "nameDesc": "Nom Z → A"
+    }
   },
   "error":{
     "title": {
-       "impossibleAction" : "Action impossible"
+       "impossibleAction" : "Action impossible",
+      "impossibleShift": "Déplacement impossible"
+    },
+    "annotation":{
+      "saveFailed": "Une erreur est survenu. Cette annotation n'a pas pu être enregistrée."
+    },
+    "refresh":{
+      "invalidProjectNumber": "Le nombre de projets doit être un nombre valide"
+    },
+    "toast":{
+      "title": "Une erreur est survenue !",
+      "copy": "Copier l'erreur",
+      "copied": "Copié !"
+    },
+    "videoSegmentation":{
+      "pluginTimelineError":{
+        "title": "Aucun plugin détecté pour cet écran",
+        "detail": "Consulter la console pour plus d'information",
+        "console": "Aucun plugin présent dans la timeline n'a été détecté, vérifier la bonne configuration des plugins.\nListe des zones disponibles :\n"
+      }
+    }
+  },
+  "segmentation": {
+    "moveEdges":{
+      "errors": {
+        "cannotRemoveTopic": "Aucun topic ne doit être supprimé."
+      }
     }
   },
   "span":{
+    "assignedTypes": "Types assignés",
     "highlight": {
       "errors": {
         "emptySpan" : "Un span doit contenir au moins un mot."
@@ -50,6 +151,7 @@
     },
     "editBorders":{
       "errors":{
+        "errorTitle": "Action impossible",
         "removeAllNodesError": "Pour supprimer un span, effectuez un clic droit puis sélectionner 'supprimer'.",
         "wrongDirectionError": "Pour étendre un span dans une direction, sélectionnez le bord du span le plus proche."
       }
@@ -85,6 +187,7 @@
   },
   "contextMenu": {
     "editProperties": "Éditer les propriétés",
+    "showProperties": "Voir les propriétés",
     "editBounds": "Éditer les bornes",
     "delete": "Supprimer"
   },
@@ -103,6 +206,7 @@
       "descriptionPlaceholder": "Entrez la description du projet"
     },
     "settings": {
+      "intro": "Entrez les paramètres de stratégie",
       "redundancy": "Redondance",
       "coverage": "Couverture des tâches",
       "maxTasks": "Max tâche par personne",
@@ -111,42 +215,116 @@
     },
     "steps": {
       "available": "Disponibles",
-      "selected": "Sélectionnés"
+      "selected": "Sélectionnés",
+      "presences": "Présents",
+      "alreadyPresent": "Déja présent",
+      "selectTypeOfStep":"Sélectionner un ou plusieurs types pour cette étape",
+      "spanType":{
+        "title": "Span",
+        "spanMode": "Mode de span",
+        "spanModeOptions": {
+          "mono": "Mono",
+          "multi": "Multi"
+        },
+        "new_ui":{
+          "label": "Utiliser le nouveau design des spans",
+          "hint": "Le nouveau design est obligatoire pour le mode Multi"
+        },
+        "controlPanel": "Afficher le panneau de contrôle"
+      },
+      "segmentationType": {
+        "title": "Segmentation",
+        "controlPanel": "Afficher le panneau de contrôle"
+      },
+      "videoSegmentationType": {
+        "title": "Vidéo-segmentation",
+        "controlPanel": "Afficher le panneau de contrôle"
+      }
     }
   },
   "spanControlPanel": {
     "untitledGroupErrorMessage": "Ce groupe contient une erreur, mais reste sans impact pour annoter.",
-    "emptyGroupMessage": "Une erreur a été détectée, ce groupe n’est plus utilisable."
+    "emptyGroupMessage": "Une erreur a été détectée, ce groupe n’est plus utilisable.",
+    "showDetails": "Voir les détails",
+    "hideDetails": "Masquer les détails",
+    "all": "Tous",
+    "linkFilter": {
+      "title": "Assignation",
+      "none": "Aucun",
+      "group": "Groupe"
+    },
+    "roleFilter": {
+      "title": "Rôle",
+      "complet": "Complet",
+      "incomplet": "Incomplet"
+    }
   },
   "common":{
     "no": "Non",
-    "yes": "Oui"
+    "yes": "Oui",
+    "success": "Succès",
+    "error": "Erreur",
+    "close": "Fermer"
   },
   "actions": {
-    "add": "Ajouter",
-    "edit": "Éditer",
-    "modify": "Modifier",
-    "archive":"Archiver",
-    "finish":"Terminer",
-    "unarchive":"Désarchiver",
-    "cancel": "Annuler",
-    "confirm": "Confirmer",
-    "skip": "Abandonner et quitter",
-    "save": "Enregistrer",
     "abandon": "Abandonner et quitter",
+    "add": "Ajouter",
+    "annotate": "Annoter",
+    "archive": "Archiver",
+    "cancel": "Annuler",
+    "configure": "Configurer",
+    "confirm": "Confirmer",
+    "create": "Créer",
     "delete": "Supprimer",
+    "edit": "Éditer",
+    "finish": "Terminer",
+    "leave": "Quitter",
+    "modify": "Modifier",
     "next": "Suivant",
     "previous": "Précédent",
-    "create": "Créer",
+    "save": "Enregistrer",
+    "skip": "Abandonner et quitter",
+    "unarchive": "Désarchiver",
     "upload": "Télécharger",
-    "configure": "Configurer"
+    "search": "Rechercher"
+  },
+  "timeline": {
+    "title": "Segments",
+    "summary": "{rows} lignes · {segments} segments",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Afficher tout le média",
+    "rows": {
+      "verifyFilter":{
+        "all":"Toutes",
+        "verified": "Validées",
+        "unverified": "À traiter"
+      },
+      "label": "Lignes affichées",
+      "selected": "Lignes ({count}/{total})",
+      "none": "Aucune ligne affichée",
+      "search": "Rechercher une ligne"
+    },
+    "details": {
+      "title": "Segment sélectionné",
+      "untitled": "Segment sans titre",
+      "start": "TC entrée",
+      "end": "TC sortie",
+      "duration": "Durée",
+      "play": "Lire le segment",
+      "edit": "Modifier",
+      "empty": "Sélectionnez un segment sur la frise pour afficher son détail.",
+      "summarySectionTitle": "Résumé"
+    }
   },
   "player": {
     "actions": {
       "configButton": "Configuration",
       "shrink": "Rétrécir",
       "expand": "Agrandir",
-      "lastTimecode": "Dernier TC"
+      "lastTimecode": "Dernier TC",
+      "enterPictureInPicture": "Passer en fenêtré",
+      "exitPictureInPicture": "Retour dans l'écran"
     },
     "config": {
       "title": "Configurer les boutons du player",
@@ -164,22 +342,43 @@
     }
   },
   "annotation": {
-    "lastAutoSave": "Sauvegarde automatique déclenchée à {time}",
+    "readModeBadge":{
+      "content" : "Mode lecture",
+      "tooltip": "Cette annotation n'est pas modifiable"
+    },
+    "toasts":{
+      "lastAutoSave": "Sauvegarde automatique déclenchée à {time}",
+      "created" : "Annotation créée",
+      "created&Ended": "Annotation créée et terminée",
+      "submitted": "Cette annotation a été mise à jour",
+      "submitted&Ended": "Cette annotation est terminée"
+    },
     "dialogs": {
       "abandon": {
         "title": "Confirmation d’abandon de tâche",
-        "message": "Êtes-vous sûr de vouloir abandonner et quitter cette tâche?",
+        "message": "Êtes-vous sûr de vouloir abandonner et quitter cette tâche ?",
         "description_part1": "Anomalie signalée.\n Statut",
         "description_status": "Abandonnée",
         "description_part2": "jusqu’à revalidation du",
         "description_role": "chef de projet"
       },
       "finish": {
-        "title": "Confirmation d'une tâche terminée",
-        "message": "Êtes-vous sûr de vouloir terminer cette tâche?",
+        "spans_to_verify_before": "Il reste ",
+        "spans_to_verify_count": "{count} span | {count} spans",
+        "spans_to_verify_after": " à vérifier.",
+        "title": "Confirmation de fin de tâche",
+        "message": "Êtes-vous sûr de vouloir terminer cette tâche ?",
+        "spans_to_verify": "Il reste{count}span(s) à vérifier.",
+        "description_part2": "La tâche sera verrouillée après validation ",
+        "description_part3": "et ne pourra plus être modifiée.",
+        "confirm_label": "Terminer la tâche",
         "description_part1": "Tâche marquée",
-        "description_status": "Terminée",
-        "description_part2": "et verrouillée."
+        "description_status": "Terminée"
+      },
+      "leave": {
+        "title": "Quitter sans enregistrer ?",
+        "message": "Vous avez des modifications non sauvegardées.",
+        "description": "Si vous quittez cette page maintenant, vos modifications seront perdues."
       }
     },
     "lastUpdated": "Dernier enregistrement :"
@@ -195,7 +394,15 @@
     "statusPlaceholder": "Statut",
     "empty": "Ce projet ne comporte aucune étape",
     "tasks": {
-      "seeInstructions": "Cliquer pour consulter les instructions de cette tâche"
+      "seeInstructions": "Cliquer pour consulter les instructions de cette tâche",
+      "notFound": "Aucune tâche trouvée.",
+      "loadError": "Impossible de charger les tâches",
+      "pageReport": "Page {current} sur {totalPages} — {total} tâches"
+    },
+    "delete": {
+      "tooltip": "Supprimer l'étape",
+      "title": "Supprimer l'étape",
+      "confirm": "Êtes-vous sûr de vouloir supprimer l'étape « {name} » ?"
     }
   },
   "strategy": {
@@ -216,18 +423,19 @@
       "eligibilityInfo": "Éligibilité des tâches\nSelon le statut attribué, une tâche peut être activée ou désactivée automatiquement.",
       "deleteTask": "Supprimer la tâche",
       "noEligibleActivate": "Aucune tâche éligible à activer",
-      "noEligibleDeactivate": "Aucune tâche éligible à désactiver"
+      "noEligibleDeactivate": "Aucune tâche éligible à désactiver",
+      "clearFilters": "Effacer tous les filtres"
     },
     "export": "Exporter",
     "createTask": "Créer des tâches",
     "addconfig": "Ajouter une configuration" ,
     "uploadConfig": "Télécharger la configuration",
     "seeConfigurations": "Cliquer pour consulter les configurations",
-    "uploadLimit": "Vous ne pouvez télécharger qu’une seule configuration. Supprimez-la pour en téléverser une nouvelle."
+    "uploadLimit": "Vous ne pouvez télécharger qu’une seule configuration. Supprimez-la pour en télécharger une nouvelle."
   },
   "plugin": {
     "tab": {
-      "upload": "Uploader",
+      "upload": "Télécharger",
       "manualConfig": "Configuration manuelle"
     },
     "editor": {
@@ -278,11 +486,14 @@
       "title": "Modifier la configuration"
     },
     "dialog": {
-      "subtitleCreate": "Téléversez un fichier JSON ou configurez le plugin manuellement",
+      "subtitleCreate": "Télécharger un ou plusieurs fichiers JSON ou configurer le plugin manuellement",
       "subtitleEdit": "Mettez à jour la configuration de ce plugin",
-      "uploadHint": "Sélectionnez un fichier JSON décrivant la configuration de votre plugin.",
-      "manualHint": "Éditez directement le JSON ou utilisez le formulaire pour configurer chaque section.",
-      "acceptedFormat": "Format accepté : .json"
+      "uploadHint": "Sélectionner un ou plusieurs fichiers JSON décrivant la configuration de vos plugins.",
+      "manualHint": "Éditer directement le JSON ou utiliser le formulaire pour configurer chaque section.",
+      "acceptedFormat": "Format accepté : .json",
+      "createSuccess": "Plugin créé avec succès",
+      "createError": "Échec de la création du plugin",
+      "invalidFileType": "Type de fichier invalide"
     },
     "popover": {
       "search": "Rechercher un plugin…",
@@ -309,7 +520,9 @@
       },
       "upload":{
           "import":"Importer une ou plusieurs tâches",
-          "jsonHint":"Téléchargez un fichier JSON"
+          "jsonHint":"Téléchargez un ou plusieurs fichiers JSON",
+          "createSuccess":"Tâche créée avec succès",
+          "createError":"Échec de la création de la tâche"
       },
       "steps":{
           "info":"Informations",
@@ -324,5 +537,326 @@
           "title":"Entrez le titre de la tâche",
           "instruction":"Entrez l'instruction de tâche"
       }
+    },
+  "export": {
+    "total": "Export total",
+    "importFormat": "Export au format d'import",
+    "singleFile": "Un seul fichier",
+    "groupByTask": "Regrouper par tâche",
+    "separateFiles": "Fichiers séparés"
+  },
+  "admin": {
+    "tabs": {
+      "users": "Par utilisateur"
+    },
+    "users": {
+      "title": "Administration des utilisateurs",
+      "error": "Erreur lors de la récupération des utilisateurs",
+      "noUsers": "Aucun utilisateur trouvé",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "noRoles": "Aucun rôle",
+      "rolesCount": "{count} rôle | {count} rôles",
+      "manageRoles": "Gérer les rôles",
+      "manageRolesFor": "Gérer les autorisations de {name}",
+      "manageListFor": "Gérer les groupes de {name}",
+      "assignedRoles": "Rôles attribués",
+      "currentRoles": "Rôles actuels",
+      "selectRoles": "Sélectionner les rôles",
+      "selectRolesPlaceholder": "Choisir un ou plusieurs rôles",
+      "removeRole": "Retirer ce rôle",
+      "noRolesAssigned": "Aucun rôle attribué à cet utilisateur",
+      "continuousAnnotatorOnlyAnnotates": "Ce profil peut uniquement annoter les tâches.",
+      "profile": "Profil",
+      "profilePlaceholder": "Choisir un profil",
+      "profileDialogTitle": "Profil de {name}",
+      "profiles": {
+        "superAdmin": "Super admin",
+        "projectAdmin": "Admin projet",
+        "onboardingAnnotator": "Annotateur prise en main",
+        "continuousAnnotator": "Annotateur en contrôle continu",
+        "custom": "Personnalisé"
+      },
+      "capabilitiesTitlePrefix": "Ce que",
+      "capabilitiesTitleSuffix": "pourra faire :",
+      "rolesUpdatedSuccess": "Les autorisations ont été mis à jour avec succès",
+      "rolesUpdateError": "Erreur lors de la mise à jour des rôles",
+      "createUser": "Ajouter un utilisateur",
+      "createUserTitle": "Ajouter un nouvel utilisateur",
+      "createUserSuccess": "L'utilisateur a été ajouté avec succès",
+      "createUserError": "Erreur lors de l'ajout de l'utilisateur",
+      "noValidEmails": "Aucun email valide trouvé dans le texte saisi",
+      "deleteUser": "Supprimer l'utilisateur",
+      "deleteUserTitle": "Confirmer la suppression",
+      "deleteUserMessage": "Êtes-vous sûr de vouloir supprimer l'utilisateur {name} ({email}) ?",
+      "deleteUserWarning": "Cette action est irréversible et supprimera également tous les rôles associés.",
+      "deleteUserSuccess": "L'utilisateur a été supprimé avec succès",
+      "deleteUserError": "Erreur lors de la suppression de l'utilisateur",
+      "emailLabel": "Email",
+      "emailsLabel": "Email(s)",
+      "emailPlaceholder": "email{'@'}example.com",
+      "emailsPlaceholder": "email{'@'}example.com; email2{'@'}example.com",
+      "multipleEmailsTooltip": "Vous pouvez ajouter plusieurs utilisateurs en séparant les emails par des points-virgules ou en collant une liste d'emails (ex: \"Nom\" <email{'@'}ina.fr>; email{'@'}ina.fr)",
+      "firstnameLabel": "Prénom",
+      "firstnamePlaceholder": "Prénom de l'utilisateur",
+      "lastnameLabel": "Nom",
+      "lastnamePlaceholder": "Nom de l'utilisateur",
+      "taskNamePlaceholder": "Nom de la tâche",
+      "userNamePlaceholder": "Utilisateur",
+      "rolesLabel": "Rôles (optionnel)",
+      "filters": "Filtres",
+      "filterByEmail": "Filtrer par email",
+      "filterByFirstname": "Filtrer par prénom",
+      "filterByLastname": "Filtrer par nom",
+      "filterByProfile": "Filtrer par profil",
+      "filterByTaskName": "Filtrer par tâche",
+      "filterByUserName": "Filtrer par utilisateur",
+      "clearFilters": "Effacer les filtres",
+      "columns": {
+        "email": "Email",
+        "firstname": "Prénom",
+        "lastname": "Nom",
+        "status": "Statut",
+        "profile": "Profil",
+        "roles": "Rôles",
+        "actions": "Actions",
+        "created_at": "Ajouté le",
+        "created_by": "Ajouté par",
+        "last_login_at": "Dernière connexion"
+      }
+    },
+    "roles": {
+      "admin": "Admin Ground-Control IA",
+      "title": "Gestion des rôles",
+      "error": "Erreur lors de la récupération des rôles",
+      "noRoles": "Aucun rôle trouvé",
+      "noDescription": "Aucune description",
+      "noUser": "Aucun utilisateur",
+      "noNamespace": "Aucun espace",
+      "noTask": "Aucune tâche",
+      "allNamespace": "Tous les espaces",
+      "allTask": "Toutes les tâches",
+      "createRole": "Créer un rôle",
+      "createRoleTitle": "Créer un nouveau rôle",
+      "createRoleSuccess": "Le rôle a été créé avec succès",
+      "createRoleError": "Erreur lors de la création du rôle. Vérifiez que le nom n'existe pas déjà.",
+      "editRole": "Modifier le rôle",
+      "editRoleTitle": "Modifier le rôle",
+      "updateRoleSuccess": "Le rôle a été modifié avec succès",
+      "updateRoleError": "Erreur lors de la modification du rôle",
+      "assignUsers": "{name}",
+      "assignUsersPlaceholder": "Sélectionner des utilisateurs",
+      "deleteRole": "Supprimer le rôle",
+      "deleteRoleTitle": "Confirmer la suppression",
+      "deleteRoleMessage": "Êtes-vous sûr de vouloir supprimer le rôle \"{name}\" ?",
+      "deleteRoleWarning": "Cette action est irréversible. Le rôle ne doit pas être assigné à des utilisateurs.",
+      "deleteRoleSuccess": "Le rôle a été supprimé avec succès",
+      "deleteRoleError": "Erreur lors de la suppression du rôle. Le rôle est peut-être assigné à des utilisateurs.",
+      "nameLabel": "Nom du rôle",
+      "namePlaceholder": "Entrez le nom du rôle",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Entrez une description pour ce rôle",
+      "descriptionHint": "Optionnel : indiquez une clé de traduction (ex. roles.project.admin.description) pour que la description soit traduite dans l'interface.",
+      "addNewUser": "Ajouter un utilisateur",
+      "noTaskId": "Aucun ID",
+      "columns": {
+        "namespace": "Espace",
+        "genricNamespace": "Espace {name}",
+        "task": "Tâche",
+        "role": "Rôle",
+        "name": "Nom",
+        "description": "Description",
+        "users": "Utilisateurs",
+        "use": "Utilisation",
+        "useInTest": "Utilisation en test",
+        "executeAndEdit": "Actualisation et édition",
+        "actions": "Actions",
+        "edit": "Modifier",
+        "refresh": "Gestion de l'exécution",
+        "taskId": "ID tâche",
+        "published": "Validé",
+        "id": "ID"
+      }
     }
+  },
+  "roles": {
+    "project": {
+      "admin": {
+        "description": "Permet d'administrer entièrement les projets (tous les droits)."
+      },
+      "create": {
+        "description": "Permet de créer un projet."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste de tous les projets."
+      },
+      "read": {
+        "description": "Permet de consulter le détail d'un projet."
+      },
+      "delete": {
+        "description": "Permet de supprimer un projet."
+      },
+      "update": {
+        "description": "Permet de modifier un projet."
+      },
+      "finish": {
+        "description": "Permet de marquer un projet comme terminé."
+      },
+      "archive": {
+        "description": "Permet d'archiver un projet."
+      },
+      "unarchive": {
+        "description": "Permet de désarchiver un projet."
+      }
+    },
+    "annotation": {
+      "create": {
+        "description": "Permet de créer une annotation."
+      },
+      "get_annotations_by_id": {
+        "description": "Permet de consulter des annotations à partir de leur identifiant."
+      },
+      "update_annotation_result": {
+        "description": "Permet de modifier le résultat d'une annotation."
+      },
+      "finish_annotation": {
+        "description": "Permet de marquer une annotation comme terminée."
+      },
+      "review": {
+        "description": "Permet de consulter et revoir les annotations d'un autre utilisateur."
+      }
+    },
+    "media": {
+      "read": {
+        "description": "Permet de consulter un média."
+      },
+      "create": {
+        "description": "Permet d'ajouter un média."
+      },
+      "update": {
+        "description": "Permet de modifier les données d'un média."
+      },
+      "delete": {
+        "description": "Permet de supprimer un média."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des médias."
+      }
+    },
+    "plugin": {
+      "search_plugins": {
+        "description": "Permet de rechercher des plugins."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des plugins."
+      },
+      "create": {
+        "description": "Permet de créer un plugin."
+      },
+      "delete": {
+        "description": "Permet de supprimer un plugin."
+      },
+      "update": {
+        "description": "Permet de modifier un plugin."
+      },
+      "read": {
+        "description": "Permet de consulter le détail d'un plugin."
+      }
+    },
+    "resource": {
+      "get_transcription": {
+        "description": "Permet de récupérer une transcription."
+      }
+    },
+    "step": {
+      "read": {
+        "description": "Permet de consulter une étape."
+      },
+      "create": {
+        "description": "Permet de créer une étape."
+      },
+      "update": {
+        "description": "Permet de modifier les données d'une étape."
+      },
+      "delete": {
+        "description": "Permet de supprimer une étape."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des étapes."
+      }
+    },
+    "tag": {
+      "read": {
+        "description": "Permet de consulter un tag."
+      },
+      "update": {
+        "description": "Permet de modifier un tag."
+      },
+      "delete": {
+        "description": "Permet de supprimer un tag."
+      },
+      "read_all": {
+        "description": "Permet de consulter la liste des tags."
+      }
+    },
+    "taskComment": {
+      "read_task_comment": {
+        "description": "Permet de consulter un commentaire de tâche."
+      },
+      "read_task_comments_by_task_id": {
+        "description": "Permet de consulter les commentaires d'une tâche donnée."
+      },
+      "create_task_comment": {
+        "description": "Permet de créer un commentaire sur une tâche."
+      },
+      "update_task_comment": {
+        "description": "Permet de modifier un commentaire de tâche."
+      },
+      "delete_task_comment": {
+        "description": "Permet de supprimer un commentaire de tâche."
+      },
+      "read_task_comments": {
+        "description": "Permet de consulter tous les commentaires de tâches."
+      }
+    },
+    "task": {
+      "read": {
+        "description": "Permet de consulter une tâche."
+      },
+      "create": {
+        "description": "Permet de créer une tâche."
+      },
+      "task_inject": {
+        "description": "Permet d'injecter des tâches dans un projet."
+      },
+      "update": {
+        "description": "Permet de modifier les données d'une tâche."
+      },
+      "delete": {
+        "description": "Permet de supprimer une tâche."
+      },
+      "activate": {
+        "description": "Permet d'activer une tâche."
+      },
+      "update_expiration_date": {
+        "description": "Permet de modifier la date d'expiration d'une tâche."
+      }
+    },
+    "user": {
+      "read_all": {
+        "description": "Permet de consulter la liste des utilisateurs."
+      },
+      "create": {
+        "description": "Permet de créer un utilisateur."
+      },
+      "get_user_by_email": {
+        "description": "Permet de retrouver un utilisateur à partir de son adresse e-mail."
+      }
+    },
+    "access-control": {
+      "manage": {
+        "description": "Permet de gérer les rôles et les droits d'accès de l'application."
+      }
+    }
+  }
 }

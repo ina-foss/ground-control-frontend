@@ -20,17 +20,17 @@ export default defineComponent({
 
     const { selectComponent } = usePluginStore()
 
-    const pluginValues = computed({
+    const pluginValuesModel = computed({
         get: ()  => props.pluginValues,
         set : newValue  => emit('update:pluginValues',newValue)
     })
 
-    const config = getPluginList.value.filter(plugin=>plugin.display_zone==DisplayZone.BLOC)
+    const config = getPluginList.value.filter(plugin=>plugin.display_zone==DisplayZone.BLOC || plugin.display_zone==DisplayZone.SEGMENTATION_TOPIC)
 
     return {
       config,
       selectComponent,
-      pluginValues
+      pluginValuesModel
     }
   }
 })

@@ -3,6 +3,12 @@ import { defineComponent } from "vue";
 
 export default defineComponent({
   name: "AtomVideoOption",
+  props: {
+    isEvaluatedSpan: {
+      type: Boolean,
+      default: false,
+    },
+  },
   setup(){
     const store = useOptions()
     const {options} =storeToRefs(store)
@@ -17,10 +23,10 @@ export default defineComponent({
     );
 
     const previousOptions = videoOptionPM.get()?.items
-    if(previousOptions) options.value = previousOptions
+    if(previousOptions) Object.assign(options.value, previousOptions)
 
     return{
-      options
+      options,
     }
 
   }

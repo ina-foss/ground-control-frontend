@@ -9,7 +9,7 @@ class="flex cursor-pointer items-center flex-start gap-2  w-full"
         <Tag :severity="tcColor" class="!text-black" >
           <div class="flex justify-center  items-center gap-3">
             <i class="pi pi-clock" style="font-size: 1.5rem"/>
-            <p class="text-sm">{{$application.timestampToUnix(transcriptions[0].tcin)  }}</p>
+            <p class="text-sm">{{timestampToUnix(transcriptions[0].tcin)  }}</p>
           </div>
         </Tag>
         <Tag
@@ -51,7 +51,7 @@ icon="pi pi-check" :outlined="true" rounded  style="scale: 0.8;color: black;back
 v-if="editTranscriptionTag != ' '"
                style="border: 1px solid #0057FF; color: #0057FF;background-color: white;font-weight: bold" severity="info" :value="editTranscriptionTag"/>
         </div>
-        <Textarea v-model="editedTranscription.text" :auto-resize="true" style="width: 95%;color: black"/>
+        <Textarea v-model="editedTranscription.text" aria-label="Résultat de la transcription" :auto-resize="true" style="width: 95%;color: black"/>
         <div class="flex justify-center" style="color: black"/>
       </div>
       <!-- Footer with Buttons -->
@@ -80,13 +80,11 @@ v-if="editTranscriptionTag != ' '"
 
 <script setup lang="js">
 import Textarea from 'primevue/textarea';
-import { useService } from '#imports';
 
 import { useTopicList } from '../../composables/useTopicList'
 import {Status as Status} from '../../api/generate';
 const emits = defineEmits(['confirm', 'onSegmentClick'])
 const toast = useToast()
-const { $application }  = useService()
 
 const { topicList } = useTopicList()
 

@@ -8,6 +8,35 @@ import { TypePlugin, type PluginAutocompleteValueDTO, type PluginWithIdDto } fro
 */
 export const DEFAULT_COLOR_CYLCLING = [3, 9, 8, 4, 1, 2, 7, 6, 10, 5 ]
 
+const cssVarCache = new Map<string, string>()
+
+/**
+ * @brief Read a CSS custom property off `document.body`, once.
+ *
+ * `getPropertyValue` on a computed style has to flush the document's pending
+ * style invalidations before it can answer, so calling it from a render path
+ * forces a full style recalculation on every call. The `--extra-*` palette is
+ * static, so the value is read a single time and reused.
+ *
+ * Empty results are deliberately not cached: the stylesheet may not have been
+ * applied yet on the first call, and we want the next one to retry.
+ */
+function readCssVar(name: string): string {
+  const cached = cssVarCache.get(name)
+  if (cached !== undefined) return cached
+  const value = getComputedStyle(document.body).getPropertyValue(name).trim()
+  if (value) cssVarCache.set(name, value)
+  return value
+}
+
+/**
+ * @brief Drop the cached CSS variable values.
+ * Call this if the theme changes at runtime, otherwise the old palette sticks.
+ */
+export function invalidateColorCache() {
+  cssVarCache.clear()
+}
+
 /**
  * @brief Convert hexadecimal color in RGBA
  * @param hex The color in hexadecimal format
@@ -37,12 +66,13 @@ export function hexToRgba(hex: string, opacity: number) {
 /**
   * @brief Return the css variable and the associated hex value from a integer
   */
-export function computeColor(seed: number | null | undefined){
-  if(seed == null || seed == undefined) return {full: 'bg-gray-500', hex:'#BEBEBE' }
+export function computeColor(seed: number | null | undefined, defaultColor?){
+  const defaultResponse = defaultColor ??  {full: 'bg-gray-500', hex:'#BEBEBE' }
+  if(seed == null || seed == undefined || seed == 0 ) return defaultResponse
   seed = DEFAULT_COLOR_CYLCLING[seed % DEFAULT_COLOR_CYLCLING.length]
   const full = 'bg-extra'+ (seed)
-  const hex = getComputedStyle(document.body).getPropertyValue('--extra-'+(seed))
-  return {  hex: hex, full : full , fullHexTransparent: 'bg-['+hex+'4f]'}
+  const hex = readCssVar('--extra-'+(seed))
+  return hex ? {  hex: hex, full : full , fullHexTransparent: 'bg-['+hex+'4f]'} : defaultResponse
 }
 
 /**
@@ -118,9 +148,7 @@ export function parseRgba(color) {
    if (labelIndex == null) return { full: 'bg-gray-500', hex: '#BEBEBE' };
    labelIndex = DEFAULT_COLOR_CYLCLING[labelIndex % DEFAULT_COLOR_CYLCLING.length];
    const full = 'bg-extra' + labelIndex;
-   const hex = getComputedStyle(document.body).getPropertyValue(
-     '--extra-' + labelIndex,
-   );
+   const hex = readCssVar('--extra-' + labelIndex);
    return { hex: hex, full: full, fullHexTransparent: 'bg-[' + hex + '4f]' };
  }
 
@@ -147,14 +175,13 @@ export function getRelativePluginColor(
   occurenceArray: PluginAutocompleteValueDTO[],
   opacity: number = 0.25,
 ) {
+  if(!occurenceArray || !occurenceArray.length || !pluginValue || !pluginValue.length) return `rgba(170,170,170,${opacity})`
   const index = _.findIndex(occurenceArray, (value) =>
     _.isEqual(value, pluginValue[0]),
   );
   if(index < 0) return `rgba(170,170,170,${opacity})`
   const newCyclingIndex = DEFAULT_COLOR_CYLCLING[index % DEFAULT_COLOR_CYLCLING.length]
-  const hex = getComputedStyle(document.body).getPropertyValue(
-    '--extra-' + (newCyclingIndex),
-  );
+  const hex = readCssVar('--extra-' + (newCyclingIndex));
   return hexToRgba(hex, opacity);
 }
 
@@ -184,5 +211,6 @@ export function getAbsolutePluginColor(
 }
 
 export function getColorWithOpacity(opacity: number) {
-  return `rgba(183, 177, 255, ${opacity})`
+  return `rgba(170, 177, 170, ${opacity})`
 }
+

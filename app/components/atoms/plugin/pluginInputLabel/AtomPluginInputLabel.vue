@@ -1,11 +1,12 @@
 <template>
-  <div class=" grid grid-cols-[100px_auto] pt-3 gap-4 gap-y-5 items-center" >
+  <div class=" grid grid-cols-[100px_auto] gap-4 gap-y-5 items-center" >
 
     <slot/>
       <InputText
+          :disabled="!isAnnotationEditable"
           v-model="defaultLabel"
           :placeholder="plugin.display_config.label"
-          :class="['w-[calc(100%-110px)]', hasError ? 'p-invalid' : '']"
+          :class="['w-[calc(100%-350px)]', hasError ? 'p-invalid' : '']"
       />
   </div>
 </template>

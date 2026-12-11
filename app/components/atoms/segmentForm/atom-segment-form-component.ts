@@ -8,38 +8,61 @@ export default defineComponent({
   props: {
     zone:{
       type: String  as PropType<DisplayZone>,
+      required: false
+    },
+    plugins: {
+      type: Object as PropType<Array<PluginWithIdDto>>,
+      required: false
     }
   },
   components:{MoleculePlugins},
   setup(props, {emit,expose} ) {
 
-    const {zone} = toRefs(props)
     const {t} = useI18n()
-    const {$application} = useService()
-    const {timestampToUnix} = $application
     const {pluginList} = storeToRefs(usePluginStore())
     const isOpen = ref(false)
-    const currentSegment = ref(null)
+    const currentSegment = ref<Segment | null>(null)
     const textSpan = ref(null)
     const showErrorMessage = ref(false)
     const pluginComponent = ref()
     const {pluginValues,affectPluginValues, initPluginValues} = useSpanService()
 
-    function open(segment){
+    let closeCallback : undefined | (() => void)
+
+    function open(segment : Segment, {closeFunction} : {closeFunction?: () => void} ){
       isOpen.value = true
+      closeCallback = closeFunction
       currentSegment.value = segment
       affectPluginValues(segment.plugins)
     }
 
     function handleConfirmationButton(){
+      if(closeCallback) closeCallback = undefined
       showErrorMessage.value = pluginComponent.value.checkPluginValues()
       if(!showErrorMessage.value || Object.values(showErrorMessage.value).every(v=>v) ){
         isOpen.value =false
         emit('create:segment',{...currentSegment.value,plugins:_.cloneDeep(pluginValues)})
       }
     }
+    const enterKeydown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return
+      event.preventDefault()
+      handleConfirmationButton()
+    }
+    watch(isOpen, (open) => {
+      if (open) {
+        window.addEventListener("keydown", enterKeydown)
+      } else {
+        window.removeEventListener("keydown", enterKeydown)
+      }
+    })
+
+    function onCancel()  {
+      isOpen.value = false
+    }
 
     function onClose(){
+      if(closeCallback) closeCallback()
       showErrorMessage.value = false
       initPluginValues(pluginList.value)
     }
@@ -48,13 +71,13 @@ export default defineComponent({
 
     return {
       isOpen,
-      zone,
       handleConfirmationButton,
       showErrorMessage,
       pluginComponent,
       currentSegment,
       timestampToUnix,
       onClose,
+      onCancel,
       t,
       textSpan
     }

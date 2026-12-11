@@ -9,5 +9,6 @@ export default function useTimeline(parameters? : TimelineParameters) {
 }
 
 export function resetTimeline(){
+  timelineManager?.destroy()
   timelineManager = null
 }

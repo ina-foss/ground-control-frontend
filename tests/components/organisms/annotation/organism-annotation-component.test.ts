@@ -59,8 +59,7 @@ vi.mock('~/stores/refresh', () => ({
 vi.mock('~/composables/useService', () => ({
   useService: vi.fn().mockReturnValue({
     $application: {
-      hasRole: vi.fn().mockReturnValue(false),
-      unixToTimestamp: vi.fn()
+      hasRole: vi.fn().mockReturnValue(false)
     }
   })
 }))
@@ -224,7 +223,6 @@ describe('OrganismAnnotationComponent', () => {
 
  it('emits finish-annotation on finish for transcription', async () => {
     const wrapper = factory()
-    wrapper.vm.isAdmin=true
     wrapper.vm.moleculeAnnotationRef.annotationFunction =vi.fn().mockReturnValue([])
     wrapper.vm.moleculeAnnotationRef.locals =  []
     expect(wrapper.emitted()['finish-annotation']).toBeFalsy()
@@ -234,7 +232,6 @@ describe('OrganismAnnotationComponent', () => {
 
   it('emits finish-annotation on finish for auto-summary', async () => {
     const wrapper = factoryAutoSummary()
-    wrapper.vm.isAdmin=true
     wrapper.vm.tabsRef = {
       moleculeAnnotationRef: ref({
         annotationFunction: vi.fn().mockReturnValue([]),
@@ -331,7 +328,6 @@ describe('OrganismAnnotationComponent', () => {
 
   it('emits submit-annotation on handleSubmit when transcription', async () => {
     const wrapper = factory()
-    wrapper.vm.isAdmin=true
     wrapper.vm.moleculeAnnotationRef.annotationFunction =vi.fn().mockReturnValue([])
     wrapper.vm.moleculeAnnotationRef.locals =  []
     expect(wrapper.emitted()['submit-annotation']).toBeFalsy()

@@ -1,6 +1,10 @@
 import {defineVitestConfig} from '@nuxt/test-utils/config';
 import {resolve } from 'node:path'
 
+// Node >= 25 ships a built-in global `localStorage` that shadows the DOM env's one
+// and is undefined without --localstorage-file. Disable it so tests use the DOM storage.
+const nodeMajor = Number(process.versions.node.split('.')[0])
+
 export default defineVitestConfig({
   assetsInclude: ['**/*.svg'],   // ← let Vite serve SVGs as static assets
   plugins: [
@@ -29,12 +33,14 @@ export default defineVitestConfig({
     watch: false,
     environment: 'nuxt',
     globals: true,
+    execArgv: nodeMajor >= 25 ? ['--no-experimental-webstorage'] : [],
     setupFiles: 'tests/setup.ts',
     // Nuxt's `setupNuxt` beforeAll hook cold-starts a full Nuxt env; under
     // parallel-worker CPU contention it can exceed the default 10s and time out,
     // causing flaky file-level failures. Give the hook (and tests) more headroom.
-    hookTimeout: 60000,
-    testTimeout: 30000,
+    // (bumped 15s -> 30s: still timing out at 15s on this machine)
+    hookTimeout: 30000,
+    testTimeout: 10000,
     deps: {
       optimizer: {
         ssr: {

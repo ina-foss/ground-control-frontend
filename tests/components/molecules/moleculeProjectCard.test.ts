@@ -112,13 +112,13 @@ describe('MoleculeProjectCard component', () => {
   })
 
   it('delete button should not be visible for non-admin', async () => {
-    let deleteButton = wrapper.find('button[data-p-severity="error-state"]')
+    let deleteButton = wrapper.find('button[data-p-severity="danger"]')
     expect(deleteButton.exists()).toBeFalsy()
 
     mockStatus.hasRole = true
     await wrapper.vm.$nextTick()
 
-    deleteButton = wrapper.find('button[data-p-severity="error-state"]')
+    deleteButton = wrapper.find('button[data-p-severity="danger"]')
     expect(deleteButton.exists()).toBeTruthy()
   })
 
@@ -138,7 +138,7 @@ describe('MoleculeProjectCard component', () => {
       props: { project: { ...mockedProject } }
     })
 
-    const deleteButton = wrapper.get('button[data-p-severity="error-state"]')
+    const deleteButton = wrapper.get('button[data-p-severity="danger"]')
     await deleteButton.trigger('click')
 
     const deleteDialog = wrapper.getComponent(Dialog)
@@ -167,7 +167,7 @@ describe('MoleculeProjectCard component', () => {
     })
 
     const consoleMock = vi.spyOn(console, 'error')
-    const deleteButton = wrapper.get('button[data-p-severity="error-state"]')
+    const deleteButton = wrapper.get('button[data-p-severity="danger"]')
     await deleteButton.trigger('click')
 
     const deleteDialog = wrapper.getComponent(Dialog)

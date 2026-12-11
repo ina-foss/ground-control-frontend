@@ -11,11 +11,20 @@
       src="/icons/icons-svg/icons-svg/account-icon.svg"
       alt="Account Icon">
   </Avatar>
-  <Menu id="overlay_menu" ref="menu" :model="items" :popup="true"/>
+  <Menu id="overlay_menu" ref="menu" :model="items" :popup="true">
+    <template #end>
+      <div class="menu-version">
+        {{t('menu.version')}} {{ config?.version }}
+        ({{ data?.version }})
+      </div>
+    </template>
+  </Menu>
 </template>
 
 <script setup>
 import {useI18n} from '#imports'
+import {getApplicationConfiguration} from "~/services/dynamic-configuration-service.js";
+import {Management} from "~/api/generate/";
 
 const {locale, setLocale, t} = useI18n()
 const router = useRouter()
@@ -24,9 +33,12 @@ const authService = useService()
 const {userEmail} = storeToRefs(authStore);
 const colorMode = useColorMode()
 const menu = ref();
+const canManageAccessControl = computed(() => authService.$application.hasRole(Permission.GROUND_CONTROL_ACCESS_CONTROL_MANAGE))
+const config = getApplicationConfiguration()
+const {data} = useAsyncData('health', () => Management.getHealthManagementHealthGet({}))
 defineExpose({menu})
 const items = computed(() => {
-  const isLight = colorMode.preference === 'light'
+  const isLight = colorMode.value === 'light'
 
   return [
     {
@@ -41,6 +53,24 @@ const items = computed(() => {
             toggleDarkMode()
           }
         },
+        ...(canManageAccessControl.value ? [
+            {
+              icon: 'pi pi-users',
+              label: t('admin.users.title'),
+              value: 'admin-users',
+              command: () => {
+                router.push("/admin/users")
+              }
+            },
+            {
+              icon: 'pi pi-shield',
+              label: t('admin.roles.title'),
+              value: 'admin-roles',
+              command: () => {
+                router.push("/admin/roles")
+              }
+            }
+          ] : []),
         {
           label: t('menu.refreshToken'),
           icon: 'pi pi-refresh',
@@ -77,8 +107,7 @@ const switchToLocal = async () => {
 
 
 const toggleDarkMode = () => {
-  if (colorMode.preference == 'dark') colorMode.preference = 'light'
-  else colorMode.preference = 'dark'
+  colorMode.preference = colorMode.value === 'dark' ? 'light' : 'dark'
 }
 
 const handleLogout = () => authService.$auth.logout()
@@ -91,5 +120,13 @@ const handleLogout = () => authService.$auth.logout()
 
 :root[class="dark"] .toggle-icon:before {
   content: "\e9c8";
+}
+.menu-version {
+  margin: 0px 12px 0;
+  padding: 4px 4px 4px;
+  border-top: 1px solid var(--p-content-border-color);
+  color: var(--p-text-muted-color);
+  font-size: 0.9rem;
+  font-weight: 400;
 }
 </style>

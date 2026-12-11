@@ -12,6 +12,7 @@ declare interface SpanBase {
   label: string,
 }
 
+export type SpanType = 'title' | 'segment' | 'content';
 declare interface Span extends SpanBase {
     deletedItems: number,
     verified:boolean
@@ -25,8 +26,9 @@ declare interface Span extends SpanBase {
     nodes: Node[],
     tcin: number | string,
     tcout: number | string,
-    isSegment?: boolean,
-    plugins: PluginAutocompleteValueDTO[]
+    plugins: PluginAutocompleteValueDTO[],
+    type?: SpanType,
+    segmentIndex?: number
   }
 
 declare interface SpanGroup extends SpanBase  {

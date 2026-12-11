@@ -57,6 +57,11 @@ const optionsSchema = z.strictObject({
    */
   timecode_segment: z.boolean(),
 
+  /** if the `last_timecode` panel is visible
+   * @defaultValue `false`
+   */
+  last_timecodes: z.boolean(),
+
   /** if the annotations are divided by bloc
    * @defaultValue `false`
    */
@@ -85,6 +90,7 @@ export const useOptions = defineStore("annotation-options",() => {
       span: true,
       timecode_bloc: true,
       timecode_segment:false,
+      last_timecodes: false,
       bloc: true,
       player: true,
       transcription: true,

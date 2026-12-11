@@ -1,5 +1,6 @@
 import {defineComponent} from "vue"
 import _ from "lodash"
+import {scrollSegmentIntoView} from "~/utils/scroll"
 
 export default defineComponent({
   name: "AtomSearch",
@@ -51,7 +52,7 @@ export default defineComponent({
       if (array.length > 0) {
         const spanId = correspondingSpan(searchIndex.value)?.id
         if (spanId) {
-          setTimeout(() => array[searchIndex.value]?.scrollIntoView({behavior: 'smooth'}), 100)
+          setTimeout(() => array[searchIndex.value] && scrollSegmentIntoView(array[searchIndex.value], 'start'), 100)
           emit('find-element', {index: spanId})
         } else if (iterableSegmentSpan.value.length !== 0) {
           emit('find-element', {div: iterableSegmentSpan.value[searchIndex.value]})
@@ -65,7 +66,7 @@ export default defineComponent({
       if (selectedSpan.value.length > 0) {
         const spanId = correspondingSpan(searchIndex.value)?.id
         if (spanId) {
-          setTimeout(() => selectedSpan.value[newIndex]?.scrollIntoView({behavior: 'smooth'}), 100)
+          setTimeout(() => selectedSpan.value[newIndex] && scrollSegmentIntoView(selectedSpan.value[newIndex], 'start'), 100)
           emit('find-element', {index: spanId})
         } else if (iterableSegmentSpan.value.length !== 0) {
           emit('find-element', {div: iterableSegmentSpan.value[searchIndex.value]})
@@ -76,7 +77,7 @@ export default defineComponent({
     })
 
     const highlightWordDiv = (wordDiv: Element) => {
-      const text = extractTextFromSpan(wordDiv)
+      const text = extractTextFromSpan(wordDiv,false)
       const regex = new RegExp(`(${selectedSearch.value})`, "gi");
       if (!regex?.test(text)) return
 
@@ -185,7 +186,6 @@ export default defineComponent({
       invertInterface,
       downIndex,
       upIndex,
-      list,
       clear,
       highlightResults
     }

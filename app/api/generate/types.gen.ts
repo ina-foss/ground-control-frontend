@@ -75,6 +75,20 @@ export type AnnotationFullCreate = {
 };
 
 /**
+ * AnnotationStatusUpdate
+ *
+ * DTO to change the status of an annotation.
+ *
+ * Only the statuses an annotator can toggle between are accepted.
+ */
+export type AnnotationStatusUpdate = {
+    /**
+     * Status
+     */
+    status: 'in-progress' | 'done';
+};
+
+/**
  * AnnotationTaskCreate
  *
  * Schema for creating an AnnotationTask, representing the relationship
@@ -148,12 +162,66 @@ export type AnnotationWithIdDto = {
 };
 
 /**
+ * AssignRolesByNameRequest
+ *
+ * Request schema for replacing a user's roles by name.
+ *
+ * Missing roles are automatically created. This endpoint is intended for
+ * administrative bulk operations where role names are known but IDs are not.
+ *
+ * Attributes:
+ * role_names: List of role names to assign. Roles that do not exist will
+ * be created automatically.
+ */
+export type AssignRolesByNameRequest = {
+    /**
+     * Role Names
+     */
+    role_names: Array<string>;
+};
+
+/**
+ * AssignRolesRequest
+ *
+ * Request schema for assigning roles to a user by role ID.
+ *
+ * Attributes:
+ * role_ids: List of role IDs to assign.
+ */
+export type AssignRolesRequest = {
+    /**
+     * Role Ids
+     */
+    role_ids: Array<number>;
+};
+
+/**
  * Body_task_inject_step__step_id__post
  */
 export type BodyTaskInjectStepStepIdPost = {
     annotation: AnnotationFullCreate;
     task: TaskBaseDto;
     media: MediaCreate;
+};
+
+/**
+ * BulkCreateUsersRequest
+ *
+ * Request schema for bulk-creating multiple users with shared roles.
+ *
+ * Attributes:
+ * emails: List of email addresses to create as users.
+ * role_ids: Role IDs to assign to all created users.
+ */
+export type BulkCreateUsersRequest = {
+    /**
+     * Emails
+     */
+    emails: Array<string>;
+    /**
+     * Role Ids
+     */
+    role_ids?: Array<number>;
 };
 
 /**
@@ -194,6 +262,58 @@ export type ConfigData = {
      */
     client_secret?: string | null;
     [key: string]: unknown;
+};
+
+/**
+ * CreateRoleRequest
+ *
+ * Request schema for creating a new role.
+ *
+ * Attributes:
+ * name: The unique role name (e.g. ``app:resource:action``).
+ * description: Optional i18n translation key resolved by the front-end
+ * (e.g. ``roles.project.admin.description``). Defaults to the key
+ * derived from ``name`` when omitted.
+ */
+export type CreateRoleRequest = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * CreateUserRequest
+ *
+ * Request schema for creating a single user.
+ *
+ * Attributes:
+ * email: The user's email address (will become the primary key).
+ * firstname: The user's first name (optional).
+ * lastname: The user's last name (optional).
+ * role_ids: List of role IDs to assign to the user on creation.
+ */
+export type CreateUserRequest = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstname?: string | null;
+    /**
+     * Lastname
+     */
+    lastname?: string | null;
+    /**
+     * Role Ids
+     */
+    role_ids?: Array<number>;
 };
 
 /**
@@ -245,6 +365,15 @@ export type DisplayConfig = {
      * Is Verifiable
      */
     is_verifiable?: boolean | null;
+    /**
+     * Is Required
+     */
+    is_required?: boolean | null;
+    /**
+     * Count Visibility
+     */
+    count_visibility?: boolean | null;
+    [key: string]: unknown;
 };
 
 /**
@@ -254,17 +383,27 @@ export type DisplayConfig = {
  *
  * Attributes:
  * BLOC (str): Represents a standalone block zone.
- * SPAN_MODAL_LEFT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_LEFT_SEGMENT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_RIGHT (str): Represents a modal that spans the right side.
- * GROUP_MODAL (str): Represents a grouped modal zone for multiple plugins.
+ * SPAN_MODAL_LEFT (str): Legacy display zone representing a left-side modal.
+ * SPAN_MODAL_LEFT_SEGMENT (str): Legacy display zone representing a left-side modal for segment annotations.
+ * SPAN_MODAL_RIGHT (str): Legacy display zone representing a right-side modal.
+ * GROUP_MODAL (str): Legacy display zone representing a grouped modal for multiple plugins.
+ * SEGMENTATION_TOPIC (str): Display zone for segmentation topic annotations.
+ * SPAN_WORD (str): Display zone for word-level span annotations.
+ * SEGMENT (str): Display zone for segment-level annotations.
+ * SPAN_GROUP (str): Display zone for grouped span annotations.
  */
 export const DisplayZone = {
     BLOC: 'bloc',
     SPAN_MODAL_LEFT: 'span_modal_left',
     SPAN_MODAL_LEFT_SEGMENT: 'span_modal_left_segment',
     SPAN_MODAL_RIGHT: 'span_modal_right',
-    GROUP_MODAL: 'group_modal'
+    GROUP_MODAL: 'group_modal',
+    SEGMENTATION_TOPIC: 'segmentation_topic',
+    SPAN_WORD: 'span_word',
+    SEGMENT: 'segment',
+    SPAN_GROUP: 'span_group',
+    TIMELINE_GROUP: 'timeline_group',
+    TIMELINE_SEGMENT: 'timeline_segment'
 } as const;
 
 /**
@@ -274,10 +413,14 @@ export const DisplayZone = {
  *
  * Attributes:
  * BLOC (str): Represents a standalone block zone.
- * SPAN_MODAL_LEFT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_LEFT_SEGMENT (str): Represents a modal that spans the left side.
- * SPAN_MODAL_RIGHT (str): Represents a modal that spans the right side.
- * GROUP_MODAL (str): Represents a grouped modal zone for multiple plugins.
+ * SPAN_MODAL_LEFT (str): Legacy display zone representing a left-side modal.
+ * SPAN_MODAL_LEFT_SEGMENT (str): Legacy display zone representing a left-side modal for segment annotations.
+ * SPAN_MODAL_RIGHT (str): Legacy display zone representing a right-side modal.
+ * GROUP_MODAL (str): Legacy display zone representing a grouped modal for multiple plugins.
+ * SEGMENTATION_TOPIC (str): Display zone for segmentation topic annotations.
+ * SPAN_WORD (str): Display zone for word-level span annotations.
+ * SEGMENT (str): Display zone for segment-level annotations.
+ * SPAN_GROUP (str): Display zone for grouped span annotations.
  */
 export type DisplayZone = typeof DisplayZone[keyof typeof DisplayZone];
 
@@ -292,6 +435,34 @@ export type ExceptionResponse = {
      */
     detail?: string | null;
 };
+
+/**
+ * ExpirationFilter
+ *
+ * Enum representing the expiration filter applied when listing tasks.
+ *
+ * Attributes:
+ * EXPIRED (str): Only tasks whose expiration_date is before now.
+ * ACTIVE (str): Only tasks whose expiration_date is now/in the future or unset.
+ * ALL (str): No restriction on the expiration_date.
+ */
+export const ExpirationFilter = {
+    EXPIRED: 'expired',
+    ACTIVE: 'active',
+    ALL: 'all'
+} as const;
+
+/**
+ * ExpirationFilter
+ *
+ * Enum representing the expiration filter applied when listing tasks.
+ *
+ * Attributes:
+ * EXPIRED (str): Only tasks whose expiration_date is before now.
+ * ACTIVE (str): Only tasks whose expiration_date is now/in the future or unset.
+ * ALL (str): No restriction on the expiration_date.
+ */
+export type ExpirationFilter = typeof ExpirationFilter[keyof typeof ExpirationFilter];
 
 /**
  * HTTPValidationError
@@ -436,6 +607,41 @@ export const MediaType = {
 export type MediaType = typeof MediaType[keyof typeof MediaType];
 
 /**
+ * PaginatedUsersResponse
+ *
+ * Paginated response wrapper for user listings.
+ *
+ * Attributes:
+ * items: The list of users on the current page.
+ * total: Total number of users matching the query.
+ * page: The current page index (0-based).
+ * page_size: Number of items per page.
+ * total_pages: Total number of pages.
+ */
+export type PaginatedUsersResponse = {
+    /**
+     * Items
+     */
+    items: Array<UserWithRolesResponse>;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Page
+     */
+    page: number;
+    /**
+     * Page Size
+     */
+    page_size: number;
+    /**
+     * Total Pages
+     */
+    total_pages: number;
+};
+
+/**
  * Permission
  *
  * Represents permission actions as an enumeration for various resources and operations in the system.
@@ -481,6 +687,8 @@ export type MediaType = typeof MediaType[keyof typeof MediaType];
  * :type CREATE_PLUGIN: str
  * :ivar DELETE_PLUGIN: Permission string to delete a plugin.
  * :type DELETE_PLUGIN: str
+ * :ivar UPDATE_PLUGIN: Permission string to update a plugin.
+ * :type UPDATE_PLUGIN: str
  * :ivar READ_PLUGIN: Permission string to read a single plugin.
  * :type READ_PLUGIN: str
  * :ivar GET_TRANSCRIPTION: Permission string to get a transcription.
@@ -533,7 +741,6 @@ export type MediaType = typeof MediaType[keyof typeof MediaType];
  * :type GET_USER_BY_EMAIL: str
  */
 export const Permission = {
-    GROUND_CONTROL_PROJECT_ADMIN: 'ground-control:project:admin',
     GROUND_CONTROL_PROJECT_CREATE: 'ground-control:project:create',
     GROUND_CONTROL_PROJECT_READ_ALL: 'ground-control:project:read_all',
     GROUND_CONTROL_PROJECT_READ: 'ground-control:project:read',
@@ -556,6 +763,7 @@ export const Permission = {
     GROUND_CONTROL_PLUGIN_READ_ALL: 'ground-control:plugin:read_all',
     GROUND_CONTROL_PLUGIN_CREATE: 'ground-control:plugin:create',
     GROUND_CONTROL_PLUGIN_DELETE: 'ground-control:plugin:delete',
+    GROUND_CONTROL_PLUGIN_UPDATE: 'ground-control:plugin:update',
     GROUND_CONTROL_PLUGIN_READ: 'ground-control:plugin:read',
     GROUND_CONTROL_RESOURCE_GET_TRANSCRIPTION: 'ground-control:resource:get_transcription',
     GROUND_CONTROL_STEP_READ: 'ground-control:step:read',
@@ -582,7 +790,8 @@ export const Permission = {
     GROUND_CONTROL_TASK_UPDATE_EXPIRATION_DATE: 'ground-control:task:update_expiration_date',
     GROUND_CONTROL_USER_READ_ALL: 'ground-control:user:read_all',
     GROUND_CONTROL_USER_CREATE: 'ground-control:user:create',
-    GROUND_CONTROL_USER_GET_USER_BY_EMAIL: 'ground-control:user:get_user_by_email'
+    GROUND_CONTROL_USER_GET_USER_BY_EMAIL: 'ground-control:user:get_user_by_email',
+    GROUND_CONTROL_ACCESS_CONTROL_MANAGE: 'ground-control:access-control:manage'
 } as const;
 
 /**
@@ -631,6 +840,8 @@ export const Permission = {
  * :type CREATE_PLUGIN: str
  * :ivar DELETE_PLUGIN: Permission string to delete a plugin.
  * :type DELETE_PLUGIN: str
+ * :ivar UPDATE_PLUGIN: Permission string to update a plugin.
+ * :type UPDATE_PLUGIN: str
  * :ivar READ_PLUGIN: Permission string to read a single plugin.
  * :type READ_PLUGIN: str
  * :ivar GET_TRANSCRIPTION: Permission string to get a transcription.
@@ -932,6 +1143,14 @@ export type ProjectBaseDto = {
      * Created By
      */
     created_by: string;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
 };
 
 /**
@@ -977,6 +1196,14 @@ export type ProjectDetailDto = {
      */
     created_by: string;
     /**
+     * Updated At
+     */
+    updated_at: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
+    /**
      * Id
      */
     id: number;
@@ -984,10 +1211,6 @@ export type ProjectDetailDto = {
      * Created At
      */
     created_at: string | null;
-    /**
-     * Updated At
-     */
-    updated_at: string | null;
     /**
      * Steps
      */
@@ -1040,6 +1263,14 @@ export type ProjectListDto = {
      */
     created_by: string;
     /**
+     * Updated At
+     */
+    updated_at: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
+    /**
      * Id
      */
     id: number;
@@ -1047,10 +1278,6 @@ export type ProjectListDto = {
      * Created At
      */
     created_at: string | null;
-    /**
-     * Updated At
-     */
-    updated_at: string | null;
     /**
      * Medias
      */
@@ -1127,6 +1354,71 @@ export type ProjectParametersResponse = {
 };
 
 /**
+ * ProjectSearchField
+ *
+ * Enum representing the project textual fields that can be searched.
+ *
+ * Values match the ``Project`` attribute names so they can be used directly.
+ */
+export const ProjectSearchField = { TITLE: 'title', DESCRIPTION: 'description' } as const;
+
+/**
+ * ProjectSearchField
+ *
+ * Enum representing the project textual fields that can be searched.
+ *
+ * Values match the ``Project`` attribute names so they can be used directly.
+ */
+export type ProjectSearchField = typeof ProjectSearchField[keyof typeof ProjectSearchField];
+
+/**
+ * ProjectSortOrder
+ *
+ * Enum representing the ordering applied to a project listing.
+ *
+ * Attributes:
+ * NEWEST_FIRST (str): Most recently created first (``created_at`` DESC).
+ * OLDEST_FIRST (str): Oldest created first (``created_at`` ASC).
+ * TITLE_ASC (str): Alphabetical on the project title (A -> Z).
+ * TITLE_DESC (str): Reverse alphabetical on the project title (Z -> A).
+ */
+export const ProjectSortOrder = {
+    NEWEST_FIRST: 'newest_first',
+    OLDEST_FIRST: 'oldest_first',
+    TITLE_ASC: 'title_asc',
+    TITLE_DESC: 'title_desc'
+} as const;
+
+/**
+ * ProjectSortOrder
+ *
+ * Enum representing the ordering applied to a project listing.
+ *
+ * Attributes:
+ * NEWEST_FIRST (str): Most recently created first (``created_at`` DESC).
+ * OLDEST_FIRST (str): Oldest created first (``created_at`` ASC).
+ * TITLE_ASC (str): Alphabetical on the project title (A -> Z).
+ * TITLE_DESC (str): Reverse alphabetical on the project title (Z -> A).
+ */
+export type ProjectSortOrder = typeof ProjectSortOrder[keyof typeof ProjectSortOrder];
+
+/**
+ * ProjectUpdateDto
+ *
+ * DTO used to update a project's title and description only.
+ */
+export type ProjectUpdateDto = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
  * ProjectWithIdDto
  *
  * Extends ProjectBaseDto with an additional id field.
@@ -1166,10 +1458,75 @@ export type ProjectWithIdDto = {
      */
     created_by: string;
     /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * Updated By
+     */
+    updated_by?: string | null;
+    /**
      * Id
      */
     id: number;
 };
+
+/**
+ * RoleResponse
+ *
+ * Response schema for a role.
+ *
+ * Attributes:
+ * id: The role's integer primary key.
+ * name: The unique role name.
+ * description: Optional human-readable description.
+ * created_at: When the role was created.
+ * updated_at: When the role was last updated.
+ */
+export type RoleResponse = {
+    /**
+     * Id
+     */
+    id: number | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+};
+
+/**
+ * SearchMode
+ *
+ * Enum representing how the text search is performed.
+ *
+ * Attributes:
+ * EXACT (str): SQL case-insensitive substring match (ILIKE).
+ * FUZZY (str): In-memory typo/accent tolerant matching.
+ */
+export const SearchMode = { EXACT: 'exact', FUZZY: 'fuzzy' } as const;
+
+/**
+ * SearchMode
+ *
+ * Enum representing how the text search is performed.
+ *
+ * Attributes:
+ * EXACT (str): SQL case-insensitive substring match (ILIKE).
+ * FUZZY (str): In-memory typo/accent tolerant matching.
+ */
+export type SearchMode = typeof SearchMode[keyof typeof SearchMode];
 
 /**
  * Status
@@ -1241,6 +1598,14 @@ export type StepCreate = {
      * Must be at least 1
      */
     max_tasks_per_person?: number;
+    /**
+     * Settings
+     *
+     * Type-specific settings. On create/update, a partial payload is validated against the step type and completed with its defaults.
+     */
+    settings?: {
+        [key: string]: unknown;
+    } | null;
 };
 
 /**
@@ -1293,6 +1658,14 @@ export type StepDetailDto = {
      * Must be at least 1
      */
     max_tasks_per_person?: number;
+    /**
+     * Settings
+     *
+     * Type-specific settings. On create/update, a partial payload is validated against the step type and completed with its defaults.
+     */
+    settings?: {
+        [key: string]: unknown;
+    } | null;
     /**
      * Id
      */
@@ -1364,6 +1737,14 @@ export type StepDto = {
      */
     max_tasks_per_person?: number;
     /**
+     * Settings
+     *
+     * Type-specific settings. On create/update, a partial payload is validated against the step type and completed with its defaults.
+     */
+    settings?: {
+        [key: string]: unknown;
+    } | null;
+    /**
      * Id
      */
     id: number;
@@ -1383,6 +1764,20 @@ export type StepDto = {
 export type StepProjectDto = {
     annotation_type: AnnotationType;
     project: ProjectWithIdDto;
+};
+
+/**
+ * StepSummaryDto
+ */
+export type StepSummaryDto = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Annotation Type
+     */
+    annotation_type: string;
 };
 
 /**
@@ -1609,6 +2004,96 @@ export type TaskListDto = {
 };
 
 /**
+ * TaskListPerStep
+ *
+ * DTO for listing tasks, extending TaskCreateDto with additional
+ * fields relevant for listing tasks.
+ */
+export type TaskListPerStep = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Instruction
+     */
+    instruction?: string | null;
+    data_type: TaskDataType;
+    status: Status;
+    previous_status?: Status | null;
+    /**
+     * Lead Time
+     */
+    lead_time: number | null;
+    /**
+     * Step Id
+     */
+    step_id: number;
+    /**
+     * Media Id
+     */
+    media_id: number;
+    /**
+     * Documentation
+     */
+    documentation?: string | null;
+    /**
+     * Expiration Date
+     */
+    expiration_date?: string | null;
+    /**
+     * Redundancy
+     */
+    redundancy?: number;
+    /**
+     * Priority
+     */
+    priority?: number;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Created At
+     */
+    created_at: string | null;
+    /**
+     * Updated At
+     */
+    updated_at: string | null;
+    /**
+     * Task Comments
+     */
+    task_comments?: Array<TaskCommentDto>;
+    /**
+     * Annotations
+     */
+    annotations: Array<AnnotationWithIdDto>;
+};
+
+/**
+ * TaskSearchField
+ *
+ * Enum representing the task textual fields that can be searched.
+ *
+ * Values match the ``Task`` attribute names so they can be used directly.
+ */
+export const TaskSearchField = {
+    NAME: 'name',
+    INSTRUCTION: 'instruction',
+    DOCUMENTATION: 'documentation'
+} as const;
+
+/**
+ * TaskSearchField
+ *
+ * Enum representing the task textual fields that can be searched.
+ *
+ * Values match the ``Task`` attribute names so they can be used directly.
+ */
+export type TaskSearchField = typeof TaskSearchField[keyof typeof TaskSearchField];
+
+/**
  * TaskWithIdDto
  *
  * Extends TaskBaseDto with an additional id field.
@@ -1686,7 +2171,8 @@ export const TypePlugin = {
     SUGGESTIONLIST: 'suggestionlist',
     INPUTLABEL: 'inputlabel',
     ENTITYLISTINPUT: 'entitylistinput',
-    MULTISELECTOPTIONS: 'multiselectoptions'
+    MULTISELECTOPTIONS: 'multiselectoptions',
+    TIMELINEROW: 'timelinerow'
 } as const;
 
 /**
@@ -1704,47 +2190,106 @@ export const TypePlugin = {
 export type TypePlugin = typeof TypePlugin[keyof typeof TypePlugin];
 
 /**
- * UserBaseDto
+ * UpdateRoleRequest
  *
- * Base DTO representing a user object.
+ * Request schema for updating an existing role.
+ *
+ * All fields are optional; only provided fields are updated.
+ *
+ * Attributes:
+ * name: New role name (optional).
+ * description: New i18n translation key for the role's description
+ * (optional).
  */
-export type UserBaseDto = {
+export type UpdateRoleRequest = {
     /**
-     * Email
+     * Name
      */
-    email: string;
+    name?: string | null;
     /**
-     * Role
+     * Description
      */
-    role: string;
+    description?: string | null;
 };
 
 /**
- * UserDto
+ * UserPreferenceDto
  *
- * DTO representing a user object, extending UserBaseDto with associated projects.
+ * DTO exposing the preferences of the authenticated user.
+ *
+ * A user who never chose anything gets the documented defaults
+ * (``project_sort_order`` = ``newest_first``).
  */
-export type UserDto = {
+export type UserPreferenceDto = {
+    /**
+     * User Email
+     */
+    user_email: string;
+    project_sort_order: ProjectSortOrder;
+};
+
+/**
+ * UserPreferenceUpdateDto
+ *
+ * DTO used to update the preferences of the authenticated user.
+ */
+export type UserPreferenceUpdateDto = {
+    project_sort_order: ProjectSortOrder;
+};
+
+/**
+ * UserWithRolesResponse
+ *
+ * Full user response including assigned roles and timestamps.
+ *
+ * Attributes:
+ * sub: OIDC subject identifier (from the JWT ``sub`` claim).
+ * email: The user's email address (primary key).
+ * firstname: The user's first name.
+ * lastname: The user's last name.
+ * is_active: Whether the user account is active.
+ * created_at: When the user record was created.
+ * updated_at: When the user record was last updated.
+ * last_login_at: Timestamp of the user's most recent login.
+ * roles: List of roles assigned to this user.
+ */
+export type UserWithRolesResponse = {
+    /**
+     * Sub
+     */
+    sub?: string | null;
     /**
      * Email
      */
     email: string;
     /**
-     * Role
+     * Firstname
      */
-    role: string;
+    firstname?: string | null;
     /**
-     * Projects
+     * Lastname
      */
-    projects?: Array<ProjectDetailDto>;
+    lastname?: string | null;
     /**
-     * Annotations
+     * Is Active
      */
-    annotations?: Array<AnnotationCreate>;
+    is_active?: boolean;
     /**
      * Created At
      */
-    created_at: string | null;
+    created_at?: string | null;
+    /**
+     * Updated At
+     */
+    updated_at?: string | null;
+    /**
+     * Last Login At
+     */
+    last_login_at?: string | null;
+    /**
+     * Roles
+     */
+    roles?: Array<RoleResponse>;
 };
 
 /**
@@ -1775,111 +2320,949 @@ export type ValidationError = {
     };
 };
 
-export type ReadUsersUsersGetData = {
+/**
+ * AnnotationBase
+ *
+ * DTO containing all basic informations about Task except result
+ */
+export type AnnotationBase = {
+    /**
+     * User Email
+     */
+    user_email: string;
+    annotation_status: Status;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * AutoSummarySettings
+ *
+ * Settings for the Auto Summary step.
+ *
+ * Auto summary steps expose no display, synchronization or comment settings.
+ */
+export type AutoSummarySettings = {
+    [key: string]: never;
+};
+
+/**
+ * BaseStepSettings
+ *
+ * Common base class shared by every typed step settings model.
+ *
+ * It intentionally carries no field so step types without display or
+ * synchronization options (e.g. AUTO_SUMMARY) can inherit from it directly.
+ * Unknown keys are rejected to keep a settings JSON always compatible with
+ * the step type.
+ */
+export type BaseStepSettings = {
+    [key: string]: never;
+};
+
+/**
+ * BoolSetting
+ */
+export type BoolSetting = {
+    /**
+     * Value
+     */
+    value?: boolean | null;
+    /**
+     * Is Visible
+     */
+    is_visible?: boolean;
+};
+
+/**
+ * DisplaySettings
+ */
+export type DisplaySettings = {
+    span?: BoolSetting;
+    tc_bloc?: BoolSetting;
+    tc_segment?: BoolSetting;
+    segment_number?: BoolSetting;
+    is_latest_timecodes?: BoolSetting;
+};
+
+/**
+ * DisplaySettingsGroup
+ */
+export type DisplaySettingsGroup = {
+    value?: DisplaySettings | null;
+    /**
+     * Is Visible
+     */
+    is_visible?: boolean;
+};
+
+/**
+ * IntSetting
+ */
+export type IntSetting = {
+    /**
+     * Value
+     */
+    value?: number | null;
+    /**
+     * Is Visible
+     */
+    is_visible?: boolean;
+};
+
+/**
+ * LaunchMode
+ */
+export const LaunchMode = { CLICK: 'click', CTRL_CLICK: 'ctrl_click' } as const;
+
+/**
+ * LaunchMode
+ */
+export type LaunchMode = typeof LaunchMode[keyof typeof LaunchMode];
+
+/**
+ * LaunchModeSetting
+ */
+export type LaunchModeSetting = {
+    value?: LaunchMode | null;
+    /**
+     * Is Visible
+     */
+    is_visible?: boolean;
+};
+
+/**
+ * SynchronizationSettings
+ *
+ * Player / transcription synchronization parameters of a step.
+ */
+export type SynchronizationSettings = {
+    player_to_transcription?: BoolSetting;
+    transcription_to_player?: BoolSetting;
+    loop_segment?: BoolSetting;
+    launch_mode?: LaunchModeSetting;
+    before_word?: IntSetting;
+    after_word?: IntSetting;
+};
+
+/**
+ * SynchronizationSettingsGroup
+ */
+export type SynchronizationSettingsGroup = {
+    value?: SynchronizationSettings | null;
+    /**
+     * Is Visible
+     */
+    is_visible?: boolean;
+};
+
+/**
+ * DisplayableStepSettings
+ *
+ * Base settings for step types exposing display / synchronization / comments.
+ */
+export type DisplayableStepSettings = {
+    display?: DisplaySettingsGroup;
+    synchronization?: SynchronizationSettingsGroup;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+};
+
+/**
+ * Setting
+ *
+ * Base of every configurable parameter: a value and its UI visibility.
+ *
+ * Each display, synchronization and comment parameter - and the display and
+ * synchronization groups themselves - is exposed with the same shape, so the
+ * front-end reads, writes and hides any of them through a single uniform
+ * contract::
+ *
+ * {"value": true, "is_visible": false}
+ *
+ * A hidden setting has no value: whatever value is sent is discarded and it
+ * is serialized as ``{"value": null, "is_visible": false}``. A visible setting requires one.
+ *
+ * A bare value is also accepted and coerced to ``{"value": <value>}`` with
+ * the default visibility, so settings persisted before this change - and
+ * partial payloads sent by older clients - stay valid without a migration.
+ */
+export type Setting = {
+    /**
+     * Value
+     */
+    value?: unknown;
+    /**
+     * Is Visible
+     */
+    is_visible?: boolean;
+};
+
+/**
+ * SegmentationSettings
+ */
+export type SegmentationSettings = {
+    display?: DisplaySettingsGroup;
+    synchronization?: SynchronizationSettingsGroup;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+    /**
+     * Control Panel
+     *
+     * Whether the segmentation control panel is shown in the task view.
+     */
+    control_panel?: boolean;
+};
+
+/**
+ * Metadata
+ */
+export type Metadata = {
+    /**
+     * Is Enabled
+     */
+    is_enabled?: boolean;
+    /**
+     * Id
+     */
+    id: string;
+};
+
+/**
+ * SpanMetadata
+ */
+export type SpanMetadata = {
+    amalia_transcription?: Metadata;
+    transcription?: Metadata;
+};
+
+/**
+ * SpanAction
+ *
+ * Enum for span actions.
+ */
+export const SpanAction = {
+    ADD: 'add',
+    EDIT_PROPERTIES: 'edit_properties',
+    EDIT_EDGES: 'edit_edges',
+    REMOVE: 'remove'
+} as const;
+
+/**
+ * SpanAction
+ *
+ * Enum for span actions.
+ */
+export type SpanAction = typeof SpanAction[keyof typeof SpanAction];
+
+/**
+ * SpanMode
+ */
+export const SpanMode = { MONO: 'mono', MULTI: 'multi' } as const;
+
+/**
+ * SpanMode
+ */
+export type SpanMode = typeof SpanMode[keyof typeof SpanMode];
+
+/**
+ * SpanUI
+ *
+ * Enum for span UI
+ */
+export const SpanUi = { CLASSIC: 'classic', NEW: 'new' } as const;
+
+/**
+ * SpanUI
+ *
+ * Enum for span UI
+ */
+export type SpanUi = typeof SpanUi[keyof typeof SpanUi];
+
+/**
+ * SpanSettings
+ *
+ * Settings of a SPAN step.
+ */
+export type SpanSettings = {
+    display?: DisplaySettingsGroup;
+    synchronization?: SynchronizationSettingsGroup;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+    mode?: SpanMode;
+    /**
+     * The UI to use for the span step.
+     */
+    ui?: SpanUi;
+    /**
+     * Control Panel
+     *
+     * Whether the span control panel is shown in the task view.
+     */
+    control_panel?: boolean;
+    metadata?: SpanMetadata;
+    /**
+     * Actions
+     */
+    actions?: Array<SpanAction>;
+};
+
+/**
+ * TranscriptionSettings
+ *
+ * Settings for the Transcription step.
+ */
+export type TranscriptionSettings = {
+    [key: string]: never;
+};
+
+/**
+ * VideoSegmentationSettings
+ *
+ * Settings of a VIDEO_SEGMENTATION step.
+ */
+export type VideoSegmentationSettings = {
+    display?: DisplaySettingsGroup;
+    synchronization?: SynchronizationSettingsGroup;
+    /**
+     * Comments
+     */
+    comments?: boolean;
+    /**
+     * Quick Create
+     *
+     * Allow to create segment without automatically opening its modal
+     */
+    quick_create?: boolean;
+    /**
+     * Control Panel
+     *
+     * Whether the video segmentation control panel is shown in the task view.
+     */
+    control_panel?: boolean;
+};
+
+/**
+ * StepPluginDto
+ */
+export type StepPluginDto = {
+    plugins: PluginWithIdDto;
+};
+
+/**
+ * ExpirationDateUpdateDto
+ */
+export type ExpirationDateUpdateDto = {
+    /**
+     * Expiration Date
+     */
+    expiration_date: string;
+};
+
+/**
+ * PaginatedTasksDTO
+ *
+ * DTO for handling paginated task request results.
+ * Contains a list of task requests and the total number of records available.
+ */
+export type PaginatedTasksDto = {
+    /**
+     * Task Requests
+     */
+    task_requests: Array<TaskListDto>;
+    /**
+     * Total Records
+     */
+    total_records: number;
+};
+
+/**
+ * TaskCreateDto
+ *
+ * DTO for creating new task instances.
+ * Includes all fields from TaskBaseDto plus an optional
+ * data field for additional task-specific data.
+ */
+export type TaskCreateDto = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Instruction
+     */
+    instruction?: string | null;
+    data_type: TaskDataType;
+    status: Status;
+    previous_status?: Status | null;
+    /**
+     * Lead Time
+     */
+    lead_time: number | null;
+    /**
+     * Step Id
+     */
+    step_id: number;
+    /**
+     * Media Id
+     */
+    media_id: number;
+    /**
+     * Documentation
+     */
+    documentation?: string | null;
+    /**
+     * Expiration Date
+     */
+    expiration_date?: string | null;
+    /**
+     * Redundancy
+     */
+    redundancy?: number;
+    /**
+     * Priority
+     */
+    priority?: number;
+};
+
+/**
+ * UserDto
+ *
+ * DTO representing a user object, extending UserBaseDto with associated projects.
+ */
+export type UserDto = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstname?: string | null;
+    /**
+     * Lastname
+     */
+    lastname?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Projects
+     */
+    projects?: Array<ProjectDetailDto>;
+    /**
+     * Annotations
+     */
+    annotations?: Array<AnnotationCreate>;
+    /**
+     * Created At
+     */
+    created_at: string | null;
+};
+
+/**
+ * UserWithTasksDto
+ *
+ * DTO representing a user object with associated tasks.
+ */
+export type UserWithTasksDto = {
+    /**
+     * Email
+     */
+    email: string;
+    /**
+     * Firstname
+     */
+    firstname?: string | null;
+    /**
+     * Lastname
+     */
+    lastname?: string | null;
+    /**
+     * Is Active
+     */
+    is_active?: boolean;
+    /**
+     * Projects
+     */
+    projects?: Array<ProjectDetailDto>;
+    /**
+     * Annotations
+     */
+    annotations?: Array<AnnotationCreate>;
+    /**
+     * Created At
+     */
+    created_at: string | null;
+    /**
+     * Tasks
+     */
+    tasks?: Array<TaskListDto>;
+};
+
+export type ListUsersUsersGetData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Skip
+         * Page
          */
-        skip?: number;
+        page?: number;
         /**
-         * Limit
+         * Page Size
          */
-        limit?: number;
+        page_size?: number;
+        /**
+         * Sort By
+         */
+        sort_by?: 'email' | 'firstname' | 'lastname' | 'is_active' | 'created_at' | 'updated_at' | 'last_login_at';
+        /**
+         * Sort Order
+         */
+        sort_order?: 'asc' | 'desc';
+        /**
+         * Search
+         */
+        search?: string | null;
+        /**
+         * Roles
+         */
+        roles?: Array<string> | null;
     };
     url: '/users';
 };
 
-export type ReadUsersUsersGetErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
+export type ListUsersUsersGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ReadUsersUsersGetError = ReadUsersUsersGetErrors[keyof ReadUsersUsersGetErrors];
+export type ListUsersUsersGetError = ListUsersUsersGetErrors[keyof ListUsersUsersGetErrors];
 
-export type ReadUsersUsersGetResponses = {
+export type ListUsersUsersGetResponses = {
     /**
-     * Response Read Users Users Get
-     *
      * Successful Response
      */
-    200: Array<UserDto>;
+    200: PaginatedUsersResponse;
 };
 
-export type ReadUsersUsersGetResponse = ReadUsersUsersGetResponses[keyof ReadUsersUsersGetResponses];
+export type ListUsersUsersGetResponse = ListUsersUsersGetResponses[keyof ListUsersUsersGetResponses];
 
-export type CreateUserUserPostData = {
-    body: UserBaseDto;
+export type CreateUserUsersPostData = {
+    body: CreateUserRequest;
     path?: never;
     query?: never;
-    url: '/user';
+    url: '/users';
 };
 
-export type CreateUserUserPostErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
+export type CreateUserUsersPostErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type CreateUserUserPostError = CreateUserUserPostErrors[keyof CreateUserUserPostErrors];
+export type CreateUserUsersPostError = CreateUserUsersPostErrors[keyof CreateUserUsersPostErrors];
 
-export type CreateUserUserPostResponses = {
+export type CreateUserUsersPostResponses = {
     /**
      * Successful Response
      */
-    200: UserDto;
+    201: UserWithRolesResponse;
 };
 
-export type CreateUserUserPostResponse = CreateUserUserPostResponses[keyof CreateUserUserPostResponses];
+export type CreateUserUsersPostResponse = CreateUserUsersPostResponses[keyof CreateUserUsersPostResponses];
 
-export type GetAllRolesUserRolesGetData = {
+export type ListUserEmailsUsersEmailsGetData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/user/roles';
+    url: '/users/emails';
 };
 
-export type GetAllRolesUserRolesGetErrors = {
+export type ListUserEmailsUsersEmailsGetResponses = {
     /**
-     * Unauthorized
+     * Response List User Emails Users Emails Get
+     *
+     * Successful Response
      */
-    401: ExceptionResponse;
-    /**
-     * Forbidden
-     */
-    403: ExceptionResponse;
+    200: Array<string>;
 };
 
-export type GetAllRolesUserRolesGetError = GetAllRolesUserRolesGetErrors[keyof GetAllRolesUserRolesGetErrors];
+export type ListUserEmailsUsersEmailsGetResponse = ListUserEmailsUsersEmailsGetResponses[keyof ListUserEmailsUsersEmailsGetResponses];
 
-export type GetAllRolesUserRolesGetResponses = {
+export type BulkCreateUsersUsersBulkPostData = {
+    body: BulkCreateUsersRequest;
+    path?: never;
+    query?: never;
+    url: '/users/bulk';
+};
+
+export type BulkCreateUsersUsersBulkPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type BulkCreateUsersUsersBulkPostError = BulkCreateUsersUsersBulkPostErrors[keyof BulkCreateUsersUsersBulkPostErrors];
+
+export type BulkCreateUsersUsersBulkPostResponses = {
+    /**
+     * Response Bulk Create Users Users Bulk Post
+     *
+     * Successful Response
+     */
+    201: Array<UserWithRolesResponse>;
+};
+
+export type BulkCreateUsersUsersBulkPostResponse = BulkCreateUsersUsersBulkPostResponses[keyof BulkCreateUsersUsersBulkPostResponses];
+
+export type DeleteUserUsersEmailDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}';
+};
+
+export type DeleteUserUsersEmailDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteUserUsersEmailDeleteError = DeleteUserUsersEmailDeleteErrors[keyof DeleteUserUsersEmailDeleteErrors];
+
+export type DeleteUserUsersEmailDeleteResponses = {
     /**
      * Successful Response
      */
-    200: Permission;
+    204: void;
 };
 
-export type GetAllRolesUserRolesGetResponse = GetAllRolesUserRolesGetResponses[keyof GetAllRolesUserRolesGetResponses];
+export type DeleteUserUsersEmailDeleteResponse = DeleteUserUsersEmailDeleteResponses[keyof DeleteUserUsersEmailDeleteResponses];
+
+export type GetUserRolesUsersEmailRolesGetData = {
+    body?: never;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles';
+};
+
+export type GetUserRolesUsersEmailRolesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetUserRolesUsersEmailRolesGetError = GetUserRolesUsersEmailRolesGetErrors[keyof GetUserRolesUsersEmailRolesGetErrors];
+
+export type GetUserRolesUsersEmailRolesGetResponses = {
+    /**
+     * Response Get User Roles Users  Email  Roles Get
+     *
+     * Successful Response
+     */
+    200: Array<RoleResponse>;
+};
+
+export type GetUserRolesUsersEmailRolesGetResponse = GetUserRolesUsersEmailRolesGetResponses[keyof GetUserRolesUsersEmailRolesGetResponses];
+
+export type AssignRolesUsersEmailRolesPostData = {
+    body: AssignRolesRequest;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles';
+};
+
+export type AssignRolesUsersEmailRolesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AssignRolesUsersEmailRolesPostError = AssignRolesUsersEmailRolesPostErrors[keyof AssignRolesUsersEmailRolesPostErrors];
+
+export type AssignRolesUsersEmailRolesPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type AssignRolesUsersEmailRolesPostResponse = AssignRolesUsersEmailRolesPostResponses[keyof AssignRolesUsersEmailRolesPostResponses];
+
+export type ReplaceRolesUsersEmailRolesPutData = {
+    body: AssignRolesRequest;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles';
+};
+
+export type ReplaceRolesUsersEmailRolesPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReplaceRolesUsersEmailRolesPutError = ReplaceRolesUsersEmailRolesPutErrors[keyof ReplaceRolesUsersEmailRolesPutErrors];
+
+export type ReplaceRolesUsersEmailRolesPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type ReplaceRolesUsersEmailRolesPutResponse = ReplaceRolesUsersEmailRolesPutResponses[keyof ReplaceRolesUsersEmailRolesPutResponses];
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutData = {
+    body: AssignRolesByNameRequest;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+    };
+    query?: never;
+    url: '/users/{email}/roles/update';
+};
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutError = ReplaceRolesByNameUsersEmailRolesUpdatePutErrors[keyof ReplaceRolesByNameUsersEmailRolesUpdatePutErrors];
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type ReplaceRolesByNameUsersEmailRolesUpdatePutResponse = ReplaceRolesByNameUsersEmailRolesUpdatePutResponses[keyof ReplaceRolesByNameUsersEmailRolesUpdatePutResponses];
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Email
+         */
+        email: string;
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/users/{email}/roles/{role_id}';
+};
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteError = RemoveRoleUsersEmailRolesRoleIdDeleteErrors[keyof RemoveRoleUsersEmailRolesRoleIdDeleteErrors];
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveRoleUsersEmailRolesRoleIdDeleteResponse = RemoveRoleUsersEmailRolesRoleIdDeleteResponses[keyof RemoveRoleUsersEmailRolesRoleIdDeleteResponses];
+
+export type ListRolesRolesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/roles';
+};
+
+export type ListRolesRolesGetResponses = {
+    /**
+     * Response List Roles Roles Get
+     *
+     * Successful Response
+     */
+    200: Array<RoleResponse>;
+};
+
+export type ListRolesRolesGetResponse = ListRolesRolesGetResponses[keyof ListRolesRolesGetResponses];
+
+export type CreateRoleRolesPostData = {
+    body: CreateRoleRequest;
+    path?: never;
+    query?: never;
+    url: '/roles';
+};
+
+export type CreateRoleRolesPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateRoleRolesPostError = CreateRoleRolesPostErrors[keyof CreateRoleRolesPostErrors];
+
+export type CreateRoleRolesPostResponses = {
+    /**
+     * Successful Response
+     */
+    201: RoleResponse;
+};
+
+export type CreateRoleRolesPostResponse = CreateRoleRolesPostResponses[keyof CreateRoleRolesPostResponses];
+
+export type DeleteRoleRolesRoleIdDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/roles/{role_id}';
+};
+
+export type DeleteRoleRolesRoleIdDeleteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteRoleRolesRoleIdDeleteError = DeleteRoleRolesRoleIdDeleteErrors[keyof DeleteRoleRolesRoleIdDeleteErrors];
+
+export type DeleteRoleRolesRoleIdDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteRoleRolesRoleIdDeleteResponse = DeleteRoleRolesRoleIdDeleteResponses[keyof DeleteRoleRolesRoleIdDeleteResponses];
+
+export type GetRoleRolesRoleIdGetData = {
+    body?: never;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/roles/{role_id}';
+};
+
+export type GetRoleRolesRoleIdGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRoleRolesRoleIdGetError = GetRoleRolesRoleIdGetErrors[keyof GetRoleRolesRoleIdGetErrors];
+
+export type GetRoleRolesRoleIdGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleResponse;
+};
+
+export type GetRoleRolesRoleIdGetResponse = GetRoleRolesRoleIdGetResponses[keyof GetRoleRolesRoleIdGetResponses];
+
+export type UpdateRoleRolesRoleIdPutData = {
+    body: UpdateRoleRequest;
+    path: {
+        /**
+         * Role Id
+         */
+        role_id: number;
+    };
+    query?: never;
+    url: '/roles/{role_id}';
+};
+
+export type UpdateRoleRolesRoleIdPutErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateRoleRolesRoleIdPutError = UpdateRoleRolesRoleIdPutErrors[keyof UpdateRoleRolesRoleIdPutErrors];
+
+export type UpdateRoleRolesRoleIdPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: RoleResponse;
+};
+
+export type UpdateRoleRolesRoleIdPutResponse = UpdateRoleRolesRoleIdPutResponses[keyof UpdateRoleRolesRoleIdPutResponses];
+
+export type GetUserinfoUserinfoGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/userinfo';
+};
+
+export type GetUserinfoUserinfoGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserWithRolesResponse;
+};
+
+export type GetUserinfoUserinfoGetResponse = GetUserinfoUserinfoGetResponses[keyof GetUserinfoUserinfoGetResponses];
 
 export type GetUserByEmailUserGetData = {
     body?: never;
@@ -1917,23 +3300,72 @@ export type GetUserByEmailUserGetResponses = {
     200: unknown;
 };
 
-export type ReadProjectsProjectsGetData = {
+export type GetAllRolesUserRolesGetData = {
     body?: never;
     path?: never;
-    query?: {
-        /**
-         * Skip
-         */
-        skip?: number;
-        /**
-         * Limit
-         */
-        limit?: number;
-    };
-    url: '/projects';
+    query?: never;
+    url: '/user/roles';
 };
 
-export type ReadProjectsProjectsGetErrors = {
+export type GetAllRolesUserRolesGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+};
+
+export type GetAllRolesUserRolesGetError = GetAllRolesUserRolesGetErrors[keyof GetAllRolesUserRolesGetErrors];
+
+export type GetAllRolesUserRolesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: Permission;
+};
+
+export type GetAllRolesUserRolesGetResponse = GetAllRolesUserRolesGetResponses[keyof GetAllRolesUserRolesGetResponses];
+
+export type ReadUserPreferencesUserPreferencesGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/preferences';
+};
+
+export type ReadUserPreferencesUserPreferencesGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+};
+
+export type ReadUserPreferencesUserPreferencesGetError = ReadUserPreferencesUserPreferencesGetErrors[keyof ReadUserPreferencesUserPreferencesGetErrors];
+
+export type ReadUserPreferencesUserPreferencesGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserPreferenceDto;
+};
+
+export type ReadUserPreferencesUserPreferencesGetResponse = ReadUserPreferencesUserPreferencesGetResponses[keyof ReadUserPreferencesUserPreferencesGetResponses];
+
+export type UpdateUserPreferencesUserPreferencesPutData = {
+    body: UserPreferenceUpdateDto;
+    path?: never;
+    query?: never;
+    url: '/user/preferences';
+};
+
+export type UpdateUserPreferencesUserPreferencesPutErrors = {
     /**
      * Unauthorized
      */
@@ -1948,23 +3380,87 @@ export type ReadProjectsProjectsGetErrors = {
     422: HttpValidationError;
 };
 
-export type ReadProjectsProjectsGetError = ReadProjectsProjectsGetErrors[keyof ReadProjectsProjectsGetErrors];
+export type UpdateUserPreferencesUserPreferencesPutError = UpdateUserPreferencesUserPreferencesPutErrors[keyof UpdateUserPreferencesUserPreferencesPutErrors];
 
-export type ReadProjectsProjectsGetResponses = {
+export type UpdateUserPreferencesUserPreferencesPutResponses = {
     /**
-     * Response Read Projects Projects Get
-     *
      * Successful Response
      */
-    200: Array<ProjectListDto>;
+    200: UserPreferenceDto;
 };
 
-export type ReadProjectsProjectsGetResponse = ReadProjectsProjectsGetResponses[keyof ReadProjectsProjectsGetResponses];
+export type UpdateUserPreferencesUserPreferencesPutResponse = UpdateUserPreferencesUserPreferencesPutResponses[keyof UpdateUserPreferencesUserPreferencesPutResponses];
 
 export type ReadProjectsSummaryProjectsSummaryGetData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * Search
+         *
+         * Text searched in the title or description
+         */
+        search?: string;
+        /**
+         * 'fuzzy' (typo/accent tolerant, default) or 'exact' (SQL substring)
+         */
+        search_mode?: SearchMode;
+        /**
+         * Search Fields
+         *
+         * Restrict the text search to these project fields (title/description). Both are searched by default, the title being the priority field.
+         */
+        search_fields?: Array<ProjectSearchField>;
+        /**
+         * Min Score
+         *
+         * Minimum similarity score for fuzzy search
+         */
+        min_score?: number;
+        /**
+         * Projects Ids
+         *
+         * Restrict to this set of project ids
+         */
+        projects_ids?: Array<number>;
+        /**
+         * Project status
+         */
+        status?: Status;
+        /**
+         * Created By
+         *
+         * Email of the project's author
+         */
+        created_by?: string;
+        /**
+         * Created From
+         *
+         * Inclusive lower bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_from?: string;
+        /**
+         * Created To
+         *
+         * Inclusive upper bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_to?: string;
+        /**
+         * Updated From
+         *
+         * Inclusive lower bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_from?: string;
+        /**
+         * Updated To
+         *
+         * Inclusive upper bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_to?: string;
+        /**
+         * Ordering of the whole listing, applied before the pagination. Omitted, the ordering the user selected last is restored (or 'newest_first' by default); provided, it becomes the user's new persisted choice.
+         */
+        sort_order?: ProjectSortOrder;
         /**
          * Skip
          */
@@ -2153,7 +3649,7 @@ export type ReadProjectProjectProjectIdGetResponses = {
 export type ReadProjectProjectProjectIdGetResponse = ReadProjectProjectProjectIdGetResponses[keyof ReadProjectProjectProjectIdGetResponses];
 
 export type UpdateProjectProjectProjectIdPutData = {
-    body: ProjectBaseDto;
+    body: ProjectUpdateDto;
     path: {
         /**
          * Project Id
@@ -2382,6 +3878,49 @@ export type UnarchiveProjectProjectIdUnarchivePostResponses = {
 
 export type UnarchiveProjectProjectIdUnarchivePostResponse = UnarchiveProjectProjectIdUnarchivePostResponses[keyof UnarchiveProjectProjectIdUnarchivePostResponses];
 
+export type GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: number;
+    };
+    query?: {
+        /**
+         * User Email
+         *
+         * user_email
+         */
+        user_email?: string;
+    };
+    url: '/project/{project_id}/relevant-task';
+};
+
+export type GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetError = GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetErrors[keyof GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetErrors];
+
+export type GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
 export type DeleteTaskTaskTaskIdDeleteData = {
     body?: never;
     path: {
@@ -2500,6 +4039,153 @@ export type UpdateDataTaskTaskTaskIdPatchResponses = {
 };
 
 export type UpdateDataTaskTaskTaskIdPatchResponse = UpdateDataTaskTaskTaskIdPatchResponses[keyof UpdateDataTaskTaskTaskIdPatchResponses];
+
+export type ReadStepTasksStepStepIdTasksGetData = {
+    body?: never;
+    path: {
+        /**
+         * Step Id
+         */
+        step_id: number;
+    };
+    query?: {
+        /**
+         * Search
+         *
+         * Text searched in name, instruction or documentation
+         */
+        search?: string;
+        /**
+         * 'exact' (SQL substring) or 'fuzzy' (typo/accent tolerant)
+         */
+        search_mode?: SearchMode;
+        /**
+         * Search Fields
+         *
+         * Restrict the text search to these task fields (name/instruction/documentation). Default value is name.
+         */
+        search_fields?: Array<TaskSearchField>;
+        /**
+         * Min Score
+         *
+         * Minimum similarity score for fuzzy search
+         */
+        min_score?: number;
+        /**
+         * Tasks Ids
+         *
+         * Restrict to this set of task ids
+         */
+        tasks_ids?: Array<number>;
+        /**
+         * Task status
+         */
+        status?: Status;
+        /**
+         * Expiration filter: expired, active or all
+         */
+        expiration?: ExpirationFilter;
+        /**
+         * Created From
+         *
+         * Inclusive lower bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_from?: string;
+        /**
+         * Created To
+         *
+         * Inclusive upper bound on the creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        created_to?: string;
+        /**
+         * Updated From
+         *
+         * Inclusive lower bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_from?: string;
+        /**
+         * Updated To
+         *
+         * Inclusive upper bound on the update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        updated_to?: string;
+        /**
+         * Annotation User Email
+         *
+         * Keep tasks having an annotation from this author
+         */
+        annotation_user_email?: string;
+        /**
+         * Keep tasks having an annotation with this status
+         */
+        annotation_status?: Status;
+        /**
+         * Annotation Created From
+         *
+         * Inclusive lower bound on the annotation creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_created_from?: string;
+        /**
+         * Annotation Created To
+         *
+         * Inclusive upper bound on the annotation creation date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_created_to?: string;
+        /**
+         * Annotation Updated From
+         *
+         * Inclusive lower bound on the annotation update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_updated_from?: string;
+        /**
+         * Annotation Updated To
+         *
+         * Inclusive upper bound on the annotation update date. ISO 8601 format, e.g. 2026-06-07 or 2026-06-07T14:30:00
+         */
+        annotation_updated_to?: string;
+        /**
+         * Direction of the annotations the annotation_* filters target
+         */
+        annotation_direction?: InOutEnum;
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/step/{step_id}/tasks';
+};
+
+export type ReadStepTasksStepStepIdTasksGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReadStepTasksStepStepIdTasksGetError = ReadStepTasksStepStepIdTasksGetErrors[keyof ReadStepTasksStepStepIdTasksGetErrors];
+
+export type ReadStepTasksStepStepIdTasksGetResponses = {
+    /**
+     * Response Read Step Tasks Step  Step Id  Tasks Get
+     *
+     * Successful Response
+     */
+    200: Array<TaskListPerStep>;
+};
+
+export type ReadStepTasksStepStepIdTasksGetResponse = ReadStepTasksStepStepIdTasksGetResponses[keyof ReadStepTasksStepStepIdTasksGetResponses];
 
 export type CreateTaskTaskPostData = {
     body: TaskBaseDto;
@@ -2732,6 +4418,44 @@ export type UpdateTaskStatusTaskTaskIdStatusPostResponses = {
 };
 
 export type UpdateTaskStatusTaskTaskIdStatusPostResponse = UpdateTaskStatusTaskTaskIdStatusPostResponses[keyof UpdateTaskStatusTaskTaskIdStatusPostResponses];
+
+export type ActivateTasksTasksActivatePatchData = {
+    /**
+     * Tasks Ids
+     */
+    body: Array<number>;
+    path?: never;
+    query?: never;
+    url: '/tasks/activate';
+};
+
+export type ActivateTasksTasksActivatePatchErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ActivateTasksTasksActivatePatchError = ActivateTasksTasksActivatePatchErrors[keyof ActivateTasksTasksActivatePatchErrors];
+
+export type ActivateTasksTasksActivatePatchResponses = {
+    /**
+     * Response Activate Tasks Tasks Activate Patch
+     *
+     * Successful Response
+     */
+    200: Array<TaskListDto>;
+};
+
+export type ActivateTasksTasksActivatePatchResponse = ActivateTasksTasksActivatePatchResponses[keyof ActivateTasksTasksActivatePatchResponses];
 
 export type UpdateTasksStatusTasksStatusPostData = {
     /**
@@ -3018,6 +4742,44 @@ export type FinishAnnotationAnnotationFinishAnnotationIdPatchResponses = {
 };
 
 export type FinishAnnotationAnnotationFinishAnnotationIdPatchResponse = FinishAnnotationAnnotationFinishAnnotationIdPatchResponses[keyof FinishAnnotationAnnotationFinishAnnotationIdPatchResponses];
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchData = {
+    body: AnnotationStatusUpdate;
+    path: {
+        /**
+         * Annotation Id
+         */
+        annotation_id: number;
+    };
+    query?: never;
+    url: '/annotation/{annotation_id}/status';
+};
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchError = UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchErrors[keyof UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchErrors];
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: AnnotationDto;
+};
+
+export type UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse = UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponses[keyof UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponses];
 
 export type GetAllAnnotationsAnnotationsGetData = {
     body?: never;
@@ -3615,6 +5377,44 @@ export type ReadPluginPluginPluginIdGetResponses = {
 
 export type ReadPluginPluginPluginIdGetResponse = ReadPluginPluginPluginIdGetResponses[keyof ReadPluginPluginPluginIdGetResponses];
 
+export type UpdatePluginPluginPluginIdPatchData = {
+    body: PluginCreate;
+    path: {
+        /**
+         * Plugin Id
+         */
+        plugin_id: number;
+    };
+    query?: never;
+    url: '/plugin/{plugin_id}';
+};
+
+export type UpdatePluginPluginPluginIdPatchErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdatePluginPluginPluginIdPatchError = UpdatePluginPluginPluginIdPatchErrors[keyof UpdatePluginPluginPluginIdPatchErrors];
+
+export type UpdatePluginPluginPluginIdPatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: PluginWithIdDto;
+};
+
+export type UpdatePluginPluginPluginIdPatchResponse = UpdatePluginPluginPluginIdPatchResponses[keyof UpdatePluginPluginPluginIdPatchResponses];
+
 export type CreateStepStepPostData = {
     body: StepCreate;
     path?: never;
@@ -3647,6 +5447,49 @@ export type CreateStepStepPostResponses = {
 };
 
 export type CreateStepStepPostResponse = CreateStepStepPostResponses[keyof CreateStepStepPostResponses];
+
+export type UpdateStepSettingsStepStepIdSettingsPutData = {
+    /**
+     * Settings
+     */
+    body: {
+        [key: string]: unknown;
+    };
+    path: {
+        /**
+         * Step Id
+         */
+        step_id: number;
+    };
+    query?: never;
+    url: '/step/{step_id}/settings';
+};
+
+export type UpdateStepSettingsStepStepIdSettingsPutErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateStepSettingsStepStepIdSettingsPutError = UpdateStepSettingsStepStepIdSettingsPutErrors[keyof UpdateStepSettingsStepStepIdSettingsPutErrors];
+
+export type UpdateStepSettingsStepStepIdSettingsPutResponses = {
+    /**
+     * Successful Response
+     */
+    200: StepDto;
+};
+
+export type UpdateStepSettingsStepStepIdSettingsPutResponse = UpdateStepSettingsStepStepIdSettingsPutResponses[keyof UpdateStepSettingsStepStepIdSettingsPutResponses];
 
 export type ReadStepsStepsGetData = {
     body?: never;
@@ -3691,6 +5534,46 @@ export type ReadStepsStepsGetResponses = {
 };
 
 export type ReadStepsStepsGetResponse = ReadStepsStepsGetResponses[keyof ReadStepsStepsGetResponses];
+
+export type ReadProjectStepsProjectsProjectIdStepsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Project Id
+         */
+        project_id: number;
+    };
+    query?: never;
+    url: '/projects/{project_id}/steps';
+};
+
+export type ReadProjectStepsProjectsProjectIdStepsGetErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ExceptionResponse;
+    /**
+     * Forbidden
+     */
+    403: ExceptionResponse;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReadProjectStepsProjectsProjectIdStepsGetError = ReadProjectStepsProjectsProjectIdStepsGetErrors[keyof ReadProjectStepsProjectsProjectIdStepsGetErrors];
+
+export type ReadProjectStepsProjectsProjectIdStepsGetResponses = {
+    /**
+     * Response Read Project Steps Projects  Project Id  Steps Get
+     *
+     * Successful Response
+     */
+    200: Array<StepSummaryDto>;
+};
+
+export type ReadProjectStepsProjectsProjectIdStepsGetResponse = ReadProjectStepsProjectsProjectIdStepsGetResponses[keyof ReadProjectStepsProjectsProjectIdStepsGetResponses];
 
 export type DeleteTagTagTagKeyDeleteData = {
     body?: never;
@@ -4165,7 +6048,7 @@ export type GetHealthMetricsManagementMetricsGetError = GetHealthMetricsManageme
 
 export type GetHealthMetricsManagementMetricsGetResponses = {
     /**
-     * Prometheus metrics in plain text format.
+     * Prometheus metrics, in OpenMetrics or plain text format.
      */
     200: unknown;
 };

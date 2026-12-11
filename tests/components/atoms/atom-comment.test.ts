@@ -45,8 +45,10 @@ describe('AtomComment', () => {
           isAnnotationEditable: true
         }
       },
+      // mock for v-model:comments="phrase.data.comments"
       props: {
-        phrase: phraseMock,
+        comments: phraseMock.data.comments,
+        'onUpdate:comments': (value: any) => { phraseMock.data.comments = value },
         overlay: overlayMock
       }
     })
@@ -86,8 +88,10 @@ describe('AtomComment', () => {
           isAnnotationEditable: true
         }
       },
+      // mock for v-model:comments="phrase.data.comments"
       props: {
-        phrase: phraseMock,
+        comments: phraseMock.data.comments,
+        'onUpdate:comments': (value: any) => { phraseMock.data.comments = value },
         overlay: overlayMock
       }
     })

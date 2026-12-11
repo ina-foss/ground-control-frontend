@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest'
 import { mount } from '@vue/test-utils'
 import AtomTopicList from '~/components/atoms/topicList/AtomTopicList.vue'
 import ScrollPanel from 'primevue/scrollpanel'
@@ -12,9 +12,6 @@ vi.mock('~/composables/useTopicList', () => ({
   })
 }))
 
-vi.mock('~/utils/colors',()=> ({
-  computeColor: (id: number) => ({ hex: id === 1 ? '#FF0000' : '#00FF00' }),
-}))
 
 
 vi.mock('~/composables/useService', () => ({
@@ -31,7 +28,15 @@ vi.mock('~/composables/useService', () => ({
 describe('AtomTopicList.vue', () => {
   let wrapper: any
 
+  beforeAll(()=>{
+    vi.mock('~/utils/color',()=> ({
+      computeColor: (id: number) => ({ hex: id === 1 ? '#FF0000' : '#00FF00' }),
+    }))
+  })
+
   beforeEach(() => {
+
+
     wrapper = mount(AtomTopicList, {
       global: {
         components: {ScrollPanel}
@@ -50,7 +55,7 @@ describe('AtomTopicList.vue', () => {
 
   it('applique le bon style au cercle', () => {
     const circles = wrapper.findAll('.rounded-full')
-    expect(circles[0].attributes('style')).toContain('rgba(0, 0, 0')
+    expect(circles[0].attributes('style')).toContain('rgba(255, 0, 0')
   })
 
   it('affiche une icône si le topic a des labels', () => {

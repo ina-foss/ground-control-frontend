@@ -59,6 +59,7 @@ describe('Molecule Tabs', ()=>{
 
     wrapper = await mountSuspended(MoleculeTabs,{
       props:{
+        withTC: true,
         data:{
           instruction: '',
           documentation: '',

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useRefreshStore } from '~/stores/refresh'
 import * as dynamicConfig from '~/services/dynamic-configuration-service'
+import {mockedProject} from '../mock.ts'
 
 vi.mock('@/stores/auth-store', () => ({
   useAuth: vi.fn()
@@ -57,8 +58,18 @@ describe('useRefreshStore', () => {
     expect(store.project_number).toBe(42)
   })
 
+  it('should accept 0 as a valid project number (no projects)', () => {
+    store.setProjectNumber(0)
+    expect(store.project_number).toBe(0)
+  })
+
+  it('should reject null/NaN project numbers', () => {
+    expect(() => store.setProjectNumber(null)).toThrow(TypeError)
+    expect(() => store.setProjectNumber(Number.NaN)).toThrow(TypeError)
+  })
+
   it('should fetch tasks and update data', async () => {
-    const mockTasks = [{ task: 'Task 1' }]
+    const mockTasks = mockedProject[0]
     vi.spyOn(Project, 'readProjectProjectProjectIdGet').mockResolvedValue(mockTasks)
 
     const data = await store.fetchTasks(123)
@@ -112,5 +123,28 @@ it('should handle onResponse and update project_number', async () => {
   vi.stubGlobal('window', { innerWidth: 1920 })
   await store.fetchProjects(0, 10)
   expect(store.project_number).toBe(123)
+})
+
+it('should send the search term to the projects summary query', async () => {
+  const getSpy = vi.spyOn(client, 'get').mockResolvedValue([{ id: 1 }] as any)
+  vi.stubGlobal('window', { innerWidth: 1920 })
+
+  await store.fetchProjects(0, 10, 'My Project')
+
+  expect(getSpy).toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: '/projects/summary',
+      query: expect.objectContaining({ search: 'My Project' }),
+    }),
+  )
+})
+
+it('should omit the search param when the term is empty', async () => {
+  const getSpy = vi.spyOn(client, 'get').mockResolvedValue([] as any)
+  vi.stubGlobal('window', { innerWidth: 1920 })
+
+  await store.fetchProjects(0, 10, '   ')
+
+  expect(getSpy.mock.calls[0][0].query).not.toHaveProperty('search')
 })
 })

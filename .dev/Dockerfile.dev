@@ -1,0 +1,21 @@
+# Dev image: installs dependencies only. Source is bind-mounted at runtime
+# so `nuxt dev` picks up changes with hot-reload, without needing node/npm
+# on the host.
+FROM node:22-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+COPY libs ./libs
+
+# Skip postinstall here: it needs the full project (patches/, nuxt.config.ts,
+# theme/, ...) which isn't copied yet — only package.json/libs are, so this
+# layer stays cached unless a dependency actually changes.
+RUN npm install --ignore-scripts
+
+COPY . .
+RUN npm run postinstall
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

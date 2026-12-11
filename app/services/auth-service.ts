@@ -1,8 +1,10 @@
-import type { User} from "oidc-client-ts";
+import type { User, UserManagerSettings} from "oidc-client-ts";
 import { UserManager, WebStorageStateStore } from "oidc-client-ts";
 import { getApplicationConfiguration } from "./dynamic-configuration-service";
 import { useAuth } from "../stores/auth";
 import { useService } from "../composables/useService"
+import { getBasePath } from "../utils/base-path"
+import type { RoleResponse } from "~/api/generate";
 
 export default class AuthService {
     authStore = useAuth();
@@ -16,15 +18,23 @@ export default class AuthService {
     private initializedOidc() {
         try {
             const config = getApplicationConfiguration()
-            const settings = {
+            const origin = globalThis.location.origin
+            const settings: UserManagerSettings = {
                 authority: `${config['authorityUrl']}`,
                 client_id: config['clientId'],
-                redirect_uri: `${window.location.origin}/auth`,
-                silent_redirect_uri: `${window.location.origin}/silent-refresh`,
-                post_logout_redirect_uri: `${window.location.origin}`,
+                // Callback URIs stay at the origin root, independent of the
+                // base path, so the OIDC client only needs exact redirect URIs.
+                // Sub-path deployments announce their base to the serving proxy
+                // through a cookie instead (see `setBasePathCookie`).
+                redirect_uri: `${origin}/auth`,
+                silent_redirect_uri: `${origin}/silent-refresh`,
+                post_logout_redirect_uri: origin,
                 response_type: "code",
                 userStore: new WebStorageStateStore(),
                 loadUserInfo: true,
+                metadataSeed: {
+                  userinfo_endpoint: `${config.apiBasePath}/userinfo`
+                }
             };
             this.userManager = new UserManager(settings);
             const authStore = useAuth();
@@ -38,7 +48,7 @@ export default class AuthService {
 
           // Détecte que le token a expiré (fail du silent renew)
           this.userManager.events.addAccessTokenExpired(() => {
-             
+
             console.warn("⛔ Token expiré et non renouvelé !");
             this.isRenewing = false;
           });
@@ -74,8 +84,17 @@ export default class AuthService {
         }
     }
 
+    // Lets the proxy route the root-level OIDC callbacks back to a sub-path
+    // deployment (e.g. `/IAGC-801/`). No-op when the app is served at `/`.
+    private setBasePathCookie() {
+        const base = getBasePath()
+        if (base === '/') return
+        document.cookie = `gc_base_path=${base}; path=/; max-age=300; SameSite=Lax`
+    }
+
     public signInRedirect(location: string) {
       if (window.location.search.search('state=') === -1) {
+        this.setBasePathCookie();
         return this.userManager.signinRedirect({url_state: location});
       }
     }
@@ -91,6 +110,7 @@ export default class AuthService {
           return Promise.resolve(null);
         }
         this.isRenewing = true;
+        this.setBasePathCookie();
         return this.userManager.signinSilent().catch((err) => {
           this.isRenewing = false;
           throw err;

@@ -3,8 +3,9 @@ import AtomPluginItemslist from "../plugin/pluginItemsList/AtomPluginItemslist.v
 import {usePluginStore} from '~/stores/plugins'
 import {Status, useI18n} from '#imports'
 import AtomDialogFilterGroup from "~/components/atoms/dialogFilterGroup/atom-dialog-filter-group-component";
-import { cleanText } from '~/utils/span';
+import { cleanText, isPluginValueRequired } from '~/utils/span';
 import AtomVerifyToggle from "~/components/atoms/verifyToggle/atom-verify-toggle-component";
+import {inject} from "vue";
 
 
 export default defineNuxtComponent({
@@ -20,6 +21,7 @@ export default defineNuxtComponent({
   },
   setup(props,{emit,expose}) {
     const { segmentModal } = props
+    const isAnnotationEditable = inject('isAnnotationEditable')
     const currentSpan = ref<AnySpan | undefined>()
     const { t } = useI18n()
     const textSpan=ref()
@@ -31,9 +33,17 @@ export default defineNuxtComponent({
     )
     const {getPluginList} = storeToRefs(usePluginStore())
     const { selectComponent } = usePluginStore()
-    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan, defaultLabel ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor } = useSpanService()
-
+    const {readPluginValues,pluginValues,extractTextFromSpanNodes, affectPluginValues, initPluginValues, deleteSpan ,reccursiveSibling ,computeColorByLabel, spanMenuSelected, labelSelected, spanArray, applySpan ,newFocus,isForResearch,deletedNum, mainPluginIndex, applySpanNoColor,mainPlugin } = useSpanService()
+    const defaultLabel = ref()
     const pluginComponent = ref()
+
+    /**
+     * Whether the span cannot be confirmed without a value on the main plugin.
+     * Driven by `display_config.is_required`, see {isPluginValueRequired}
+     */
+    const isMainPluginRequired = computed(()=>isPluginValueRequired(mainPlugin.value))
+    const mainPluginValue = computed(()=> mainPluginIndex.value ? pluginValues[mainPluginIndex.value] : undefined)
+    const isMainPluginValueEmpty = computed(()=> !mainPluginValue.value?.length || mainPluginValue.value[0] == null)
 
     const showContext = computed(()=>nodes.value.length == 0)
     const isGroup = computed(()=>isSpanGroup(currentSpan.value))
@@ -85,7 +95,9 @@ export default defineNuxtComponent({
     function createSpan () {
       if(nodes.value.length > 0){ // real spans
         spanArray.value[currentSpan.value.id] = currentSpan.value
-        segmentModal? applySpanNoColor(currentSpan.value) : applySpan(currentSpan.value)
+        segmentModal
+          ? applySpanNoColor(currentSpan.value, defaultLabel.value)
+          : applySpan(currentSpan.value, defaultLabel.value)
       }
     }
     function createSpanVirtuel(){
@@ -127,53 +139,82 @@ export default defineNuxtComponent({
       spanArray.value[currentSpan.value.id] = currentSpan.value
 
     }
+    const enterKeydown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter") return
+      event.preventDefault()
+      handleConfirmationButton()
+    }
+    /**
+     * Give up the span being edited: an already annotated span is removed, while a span still
+     * being created is simply dropped - it only lands in {spanArray} once confirmed.
+     */
+    function dropCurrentSpan(){
+      const span = currentSpan.value
+      if (!span || spanArray.value[span.id] === undefined) return
+      spanMenuSelected.value = span.id
+      deleteSpan(span)
+      emit('update:spansChanged', true)
+    }
 
+    const pendingVerifiedStatus = ref<Status.PENDING | Status.VERIFIED>(Status.PENDING)
      /**
       * Callback after clicking on the "Confirmed" button
       */
      function handleConfirmationButton (){
-       if(currentSpan.value)
-       {
-         currentSpan.value.plugins = _.cloneDeep(pluginValues)
-         const verifiableKey = Object.keys(pluginComponent.value?.verifyStatus ?? {})[0]
-         currentSpan.value.verified = pluginComponent.value?.verifyStatus[verifiableKey] === Status.VERIFIED
-       }
        showErrorMessage.value = false
 
        // When delete modal, don't check for validation
        if (deleteLayout.value) {
          deleteSpan(currentSpan.value)
-       }
-       else if (
-         //validation for virtual span case (check every plugin in the form with label)
-         (isVirtual.value && (!virtualSpanCategory.value ||  !defaultLabel.value) )
-        ||
-         !Object.values(pluginComponent.value.checkPluginValues({check_all: isGroup.value}) ?? {} ).every(value=>value)
-         ||
-         // validation for deletedNum when isForResearch is false (with suppression plugin selected)
-         (!isForResearch.value  &&  pluginSelected.value !== '' && (nodesCount.value > 1
-           || !deletedNum.value || deletedNum.value === 0))
-       ) {
-         showErrorMessage.value = pluginComponent.value.checkPluginValues({check_all: isGroup.value})
-       }
-       else{
-         if (isGroup.value) {
-           createGroup()
-         } else if(isVirtual.value){
-           createSpanVirtuel()
-         }
-           else {
-           createSpan()
-         }
-           emit('update:spansChanged', true)
-           close()
+         close()
+         return
        }
 
-       // Close the modal if no error
-       if(!showErrorMessage.value) close()
+       const pluginCheck = pluginComponent.value?.checkPluginValues({check_all: isGroup.value}) ?? {}
+
+       // An optional main plugin left without any value means "no annotation": the span being
+       // edited is removed, and a span being created is dropped, without any error displayed.
+       // Only relevant when the main plugin is one of the plugins this form displays
+       const mainPluginName = mainPlugin.value?.name
+       if (!isGroup.value && !isVirtual.value && mainPluginName && mainPluginName in pluginCheck
+         && !isMainPluginRequired.value && isMainPluginValueEmpty.value) {
+         dropCurrentSpan()
+         close()
+         return
+       }
+       //validation for virtual span case (check every plugin in the form with label)
+       const missingVirtualValue = isVirtual.value && (!virtualSpanCategory.value || !defaultLabel.value)
+       // validation for deletedNum when isForResearch is false (with suppression plugin selected)
+       const missingDeletedNum = !isForResearch.value && pluginComponent.value?.pluginSelected !== ''
+         && (nodesCount.value > 1 || !deletedNum.value || deletedNum.value === 0)
+
+       // Keep the form open and leave the span untouched when a value is missing
+       if (missingVirtualValue || missingDeletedNum || !Object.values(pluginCheck).every(value => value)) {
+         showErrorMessage.value = pluginCheck
+         return
+       }
+
+       pluginComponent.value?.cleanupInactiveChildPluginValues()
+
+       if(currentSpan.value) {
+         const hasChanged = !_.isEqual(currentSpan.value.plugins, pluginValues)
+         currentSpan.value.plugins = _.cloneDeep(pluginValues)
+         const verifiableKey = Object.keys(pluginComponent.value?.verifyStatus ?? {})[0]
+         const status = pluginComponent.value?.verifyStatus[verifiableKey]
+         if(hasChanged ||status !== undefined)
+           currentSpan.value.verified = status === Status.VERIFIED
+       }
+
+       if (isGroup.value) {
+         createGroup()
+       } else if(isVirtual.value){
+         createSpanVirtuel()
+       }
+       else {
+         createSpan()
+       }
+       close()
      }
-
-    const pendingVerifiedStatus = ref<Status.PENDING | Status.VERIFIED>(Status.PENDING)
 
     /**
       * Open the span form in a Primevue Dialog
@@ -189,6 +230,7 @@ export default defineNuxtComponent({
       if(role) virtualSpanCategory.value=role.value
       pluginSelected.value=''
       affectPluginValues(span.plugins)
+      showErrorMessage.value = false
       deletedNum.value =  span.deletedItems
       // labelSelected.value = spanArray.value[spanId]?.type ?? []
       nodes.value = span.nodes ?? []
@@ -203,6 +245,17 @@ export default defineNuxtComponent({
       pendingVerifiedStatus.value = span.verified ? Status.VERIFIED : Status.PENDING
       visible.value = true
     }
+    watch(visible, (isVisible) => {
+      if (isVisible) {
+        window.addEventListener("keydown", enterKeydown)
+      } else {
+        window.removeEventListener("keydown", enterKeydown)
+      }
+    })
+
+    onUnmounted(() => {
+      window.removeEventListener("keydown", enterKeydown)
+    })
 
     function close(){
       visible.value = false
@@ -219,7 +272,11 @@ export default defineNuxtComponent({
       nodes.value = []
     }
 
-    expose({open})
+    expose({
+      open,
+      isEditingSpan: (spanId: number): boolean =>
+        Boolean(visible.value) && currentSpan.value?.id === spanId,
+    })
 
     return {
       handleConfirmationButton,
@@ -263,7 +320,7 @@ export default defineNuxtComponent({
       t,
       pendingVerifiedStatus,
       currentSpan,
-      segmentModal
+      isAnnotationEditable
     }
   },
 })

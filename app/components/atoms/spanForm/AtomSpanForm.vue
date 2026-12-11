@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" modal :header="modalHeader" @after-hide="onClose"  >
+  <Dialog v-model:visible="visible" :modal="false" :dismissableMask="false" :header="modalHeader" @after-hide="onClose">
     <div class=" w-[950px] flex flex-col gap-6 " >
       <context-wrapper v-if="!showContext" class="context-wrapper flex flex-col  p-5 transition-all duration-300 gap-2 bg-grey-50 "
 >
@@ -20,7 +20,7 @@
         </context-header>
         <div :class="['w-full  justify-center items-center  gap-1 text-sm/6 ', expandedContext ? 'inline'  : 'flex']"  >
           <span :class="[!expandedContext ?  ' truncate ' : '  text-justify']" :style="{'direction': expandedContext ? 'ltr' : 'rtl'}" style="flex: 0 1 content; min-width: 0px; " > {{ prevNodes.map(n=>n.firstChild?.nodeValue).join(' ') + " " }}</span>
-          <span :class="[ ' max-w-full text-justify rounded px-2 border-2 !border-[--extra-1]  ', expandedContext ? '' : 'truncate' ]" style="flex: 0 0 content; background-color: #86d4ff40 ;" >
+          <span :class="[ ' max-w-full text-justify rounded px-2 border-2 !border-blue-900 !bg-blue-900/10', expandedContext ? '' : 'truncate' ]" style="flex: 0 0 content;" >
             {{extractTextFromSpanNodes(nodes)}}
             </span>
           <span :class="[!expandedContext ?  '  truncate ' : 'text-justify ']" style="flex: 0 1 content;min-width: 0px; "> {{ " " + nextNodes.map(n=>n.firstChild?.nodeValue).join(' ') }} </span>
@@ -40,6 +40,7 @@
                   class="h-[33px] rounded-[6px] "
                   :outlined="!isEqual(category,virtualSpanCategory)"
                   :label="category.label"
+                  :disabled="!isAnnotationEditable"
                   @click="()=>virtualSpanCategory = category"
               />
             </div>
@@ -49,21 +50,22 @@
 
         <MoleculePlugins ref="pluginComponent"
           v-model:error-message="showErrorMessage"
+          v-model:label="defaultLabel"
            :pendingVerifiedStatus="pendingVerifiedStatus"
-            :zone="
+            :zones="
             isGroup
-              ? DisplayZone.GROUP_MODAL
+              ? [DisplayZone.GROUP_MODAL, DisplayZone.SPAN_GROUP]
               : segmentModal
-                ? DisplayZone.SPAN_MODAL_LEFT_SEGMENT
-                : DisplayZone.SPAN_MODAL_LEFT
+                ? [DisplayZone.SPAN_MODAL_LEFT_SEGMENT, DisplayZone.SEGMENT]
+                : [DisplayZone.SPAN_MODAL_LEFT, DisplayZone.SPAN_WORD]
           "
-          :textSpan="textSpan" :currentSpan="currentSpan" />
+          :textSpan="textSpan" :currentSpan="currentSpan"  :isAnnotationEditable="isAnnotationEditable" />
 
         <div v-if="!isForResearch" >
           <div v-if="pluginComponent?.pluginSelected">
             <div v-if="nodesCount === 1"  class=" grid grid-cols-[100px_auto] gap-3 gap-y-5">
               <p  :class="{'pt-2 text-right ': true , 'text-error': showErrorMessage }"> {{t('spanForm.missingWordsLabel')}} </p>
-              <InputNumber v-model="deletedNum" :placeholder="t('spanForm.missingWordsPlaceholder')" class="w-[250px]" showButtons buttonLayout="stacked" :min="0" >
+              <InputNumber :disabled="!isAnnotationEditable" v-model="deletedNum" :placeholder="t('spanForm.missingWordsPlaceholder')" class="w-[250px]" showButtons buttonLayout="stacked" :min="0" >
                 <template #incrementbuttonicon>
                   <span class="pi pi-plus" />
                 </template>
@@ -85,8 +87,21 @@
       </delete-wrapper>
 
       <div class="flex flex-row justify-end gap-4">
-        <Button outlined severity="primary" icon="pi pi-times" :label="t('actions.cancel')" @click=" close()" />
-        <Button :label="t('actions.confirm')" icon="pi pi-check" @click=" handleConfirmationButton() " />
+        <Button 
+          :disabled="!isAnnotationEditable" 
+          outlined severity="primary" 
+          icon="pi pi-times" 
+          :label="t('actions.cancel')" 
+          class="!border-blue-950 !text-blue-950"
+          @click=" close()" 
+        />
+        <Button 
+          :disabled="!isAnnotationEditable" 
+          :label="t('actions.confirm')" 
+          icon="pi pi-check" 
+          class="!bg-blue-800 !border-blue-800"
+          @click=" handleConfirmationButton() " 
+        />
       </div>
 
     </div>

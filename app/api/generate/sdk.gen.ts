@@ -2,7 +2,7 @@
 
 import type { Client, Composable, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ArchiveProjectProjectIdArchivePostData, ArchiveProjectProjectIdArchivePostError, ArchiveProjectProjectIdArchivePostResponse, CreateAnnotationAnnotationPostData, CreateAnnotationAnnotationPostError, CreateAnnotationAnnotationPostResponse, CreateMediaMediaPostData, CreateMediaMediaPostError, CreateMediaMediaPostResponse, CreatePluginPluginPostData, CreatePluginPluginPostError, CreatePluginPluginPostResponse, CreateProjectProjectPostData, CreateProjectProjectPostError, CreateProjectProjectPostResponse, CreateStepStepPostData, CreateStepStepPostError, CreateStepStepPostResponse, CreateTagTagPostData, CreateTagTagPostError, CreateTagTagPostResponse, CreateTaskCommentTaskCommentPostData, CreateTaskCommentTaskCommentPostError, CreateTaskCommentTaskCommentPostResponse, CreateTaskTaskPostData, CreateTaskTaskPostError, CreateTaskTaskPostResponse, CreateUserUserPostData, CreateUserUserPostError, CreateUserUserPostResponse, DeleteMediaMediaMediaIdDeleteData, DeleteMediaMediaMediaIdDeleteError, DeleteMediaMediaMediaIdDeleteResponse, DeletePluginPluginPluginIdDeleteData, DeletePluginPluginPluginIdDeleteError, DeletePluginPluginPluginIdDeleteResponse, DeleteProjectProjectProjectIdDeleteData, DeleteProjectProjectProjectIdDeleteError, DeleteProjectProjectProjectIdDeleteResponse, DeleteStepStepStepIdDeleteData, DeleteStepStepStepIdDeleteError, DeleteStepStepStepIdDeleteResponse, DeleteTagTagTagKeyDeleteData, DeleteTagTagTagKeyDeleteError, DeleteTagTagTagKeyDeleteResponse, DeleteTaskCommentTaskCommentTaskCommentIdDeleteData, DeleteTaskCommentTaskCommentTaskCommentIdDeleteError, DeleteTaskCommentTaskCommentTaskCommentIdDeleteResponse, DeleteTaskTaskTaskIdDeleteData, DeleteTaskTaskTaskIdDeleteError, DeleteTaskTaskTaskIdDeleteResponse, FinishAnnotationAnnotationFinishAnnotationIdPatchData, FinishAnnotationAnnotationFinishAnnotationIdPatchError, FinishAnnotationAnnotationFinishAnnotationIdPatchResponse, FinishProjectProjectIdFinishPostData, FinishProjectProjectIdFinishPostError, FinishProjectProjectIdFinishPostResponse, GetAllAnnotationsAnnotationsGetData, GetAllAnnotationsAnnotationsGetError, GetAllAnnotationsAnnotationsGetResponse, GetAllRolesUserRolesGetData, GetAllRolesUserRolesGetError, GetAllRolesUserRolesGetResponse, GetAnnotationByTaskIdAnnotationsTaskIdGetData, GetAnnotationByTaskIdAnnotationsTaskIdGetError, GetAnnotationByTaskIdAnnotationsTaskIdGetResponse, GetAnnotationsByIdAnnotationAnnotationIdGetData, GetAnnotationsByIdAnnotationAnnotationIdGetError, GetAnnotationsByIdAnnotationAnnotationIdGetResponse, GetHealthManagementHealthGetData, GetHealthManagementHealthGetError, GetHealthManagementHealthGetResponse, GetHealthMetricsManagementMetricsGetData, GetHealthMetricsManagementMetricsGetError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostData, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostResponse, GetTranscriptionTranscriptionGetData, GetTranscriptionTranscriptionGetError, GetUserByEmailUserGetData, GetUserByEmailUserGetError, ReadAllPluginsPluginsStepStepIdDisplayGetData, ReadAllPluginsPluginsStepStepIdDisplayGetError, ReadAllPluginsPluginsStepStepIdDisplayGetResponse, ReadMediaMediaMediaIdGetData, ReadMediaMediaMediaIdGetError, ReadMediaMediaMediaIdGetResponse, ReadMediasMediasGetData, ReadMediasMediasGetError, ReadMediasMediasGetResponse, ReadPluginPluginPluginIdGetData, ReadPluginPluginPluginIdGetError, ReadPluginPluginPluginIdGetResponse, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetData, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetError, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetResponse, ReadProjectBasicProjectProjectIdBasicGetData, ReadProjectBasicProjectProjectIdBasicGetError, ReadProjectBasicProjectProjectIdBasicGetResponse, ReadProjectParametersProjectIdParametersGetData, ReadProjectParametersProjectIdParametersGetError, ReadProjectParametersProjectIdParametersGetResponse, ReadProjectProjectProjectIdGetData, ReadProjectProjectProjectIdGetError, ReadProjectProjectProjectIdGetResponse, ReadProjectsProjectsGetData, ReadProjectsProjectsGetError, ReadProjectsProjectsGetResponse, ReadProjectsSummaryProjectsSummaryGetData, ReadProjectsSummaryProjectsSummaryGetError, ReadProjectsSummaryProjectsSummaryGetResponse, ReadStepsStepsGetData, ReadStepsStepsGetError, ReadStepsStepsGetResponse, ReadStepStepStepIdGetData, ReadStepStepStepIdGetError, ReadStepStepStepIdGetResponse, ReadTagsTagsGetData, ReadTagsTagsGetError, ReadTagsTagsGetResponse, ReadTagTagTagKeyGetData, ReadTagTagTagKeyGetError, ReadTagTagTagKeyGetResponse, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetData, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetError, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetResponse, ReadTaskCommentsTaskCommentsGetData, ReadTaskCommentsTaskCommentsGetError, ReadTaskCommentsTaskCommentsGetResponse, ReadTaskCommentTaskCommentTaskCommentIdGetData, ReadTaskCommentTaskCommentTaskCommentIdGetError, ReadTaskCommentTaskCommentTaskCommentIdGetResponse, ReadTaskTaskTaskIdGetData, ReadTaskTaskTaskIdGetError, ReadTaskTaskTaskIdGetResponse, ReadUsersUsersGetData, ReadUsersUsersGetError, ReadUsersUsersGetResponse, SearchPluginsPluginsPluginIdSearchGetData, SearchPluginsPluginsPluginIdSearchGetError, SearchPluginsPluginsPluginIdSearchGetResponse, SkipAnnotationAnnotationSkipAnnotationIdPatchData, SkipAnnotationAnnotationSkipAnnotationIdPatchError, SkipAnnotationAnnotationSkipAnnotationIdPatchResponse, TaskInjectStepStepIdPostData, TaskInjectStepStepIdPostError, TaskInjectStepStepIdPostResponse, UnarchiveProjectProjectIdUnarchivePostData, UnarchiveProjectProjectIdUnarchivePostError, UnarchiveProjectProjectIdUnarchivePostResponse, UpdateAnnotationResultAnnotationAnnotationIdPatchData, UpdateAnnotationResultAnnotationAnnotationIdPatchError, UpdateAnnotationResultAnnotationAnnotationIdPatchResponse, UpdateDataMediaMediaMediaIdPatchData, UpdateDataMediaMediaMediaIdPatchError, UpdateDataMediaMediaMediaIdPatchResponse, UpdateDataStepStepStepIdPatchData, UpdateDataStepStepStepIdPatchError, UpdateDataStepStepStepIdPatchResponse, UpdateDataTaskTaskTaskIdPatchData, UpdateDataTaskTaskTaskIdPatchError, UpdateDataTaskTaskTaskIdPatchResponse, UpdateProjectProjectProjectIdPutData, UpdateProjectProjectProjectIdPutError, UpdateProjectProjectProjectIdPutResponse, UpdateTagTagTagKeyPatchData, UpdateTagTagTagKeyPatchError, UpdateTagTagTagKeyPatchResponse, UpdateTaskCommentTaskCommentTaskCommentIdPatchData, UpdateTaskCommentTaskCommentTaskCommentIdPatchError, UpdateTaskCommentTaskCommentTaskCommentIdPatchResponse, UpdateTasksStatusTasksStatusPostData, UpdateTasksStatusTasksStatusPostError, UpdateTasksStatusTasksStatusPostResponse, UpdateTaskStatusTaskTaskIdStatusPostData, UpdateTaskStatusTaskTaskIdStatusPostError, UpdateTaskStatusTaskTaskIdStatusPostResponse } from './types.gen';
+import type { ActivateTasksTasksActivatePatchData, ActivateTasksTasksActivatePatchError, ActivateTasksTasksActivatePatchResponse, ArchiveProjectProjectIdArchivePostData, ArchiveProjectProjectIdArchivePostError, ArchiveProjectProjectIdArchivePostResponse, AssignRolesUsersEmailRolesPostData, AssignRolesUsersEmailRolesPostError, AssignRolesUsersEmailRolesPostResponse, BulkCreateUsersUsersBulkPostData, BulkCreateUsersUsersBulkPostError, BulkCreateUsersUsersBulkPostResponse, CreateAnnotationAnnotationPostData, CreateAnnotationAnnotationPostError, CreateAnnotationAnnotationPostResponse, CreateMediaMediaPostData, CreateMediaMediaPostError, CreateMediaMediaPostResponse, CreatePluginPluginPostData, CreatePluginPluginPostError, CreatePluginPluginPostResponse, CreateProjectProjectPostData, CreateProjectProjectPostError, CreateProjectProjectPostResponse, CreateRoleRolesPostData, CreateRoleRolesPostError, CreateRoleRolesPostResponse, CreateStepStepPostData, CreateStepStepPostError, CreateStepStepPostResponse, CreateTagTagPostData, CreateTagTagPostError, CreateTagTagPostResponse, CreateTaskCommentTaskCommentPostData, CreateTaskCommentTaskCommentPostError, CreateTaskCommentTaskCommentPostResponse, CreateTaskTaskPostData, CreateTaskTaskPostError, CreateTaskTaskPostResponse, CreateUserUsersPostData, CreateUserUsersPostError, CreateUserUsersPostResponse, DeleteMediaMediaMediaIdDeleteData, DeleteMediaMediaMediaIdDeleteError, DeleteMediaMediaMediaIdDeleteResponse, DeletePluginPluginPluginIdDeleteData, DeletePluginPluginPluginIdDeleteError, DeletePluginPluginPluginIdDeleteResponse, DeleteProjectProjectProjectIdDeleteData, DeleteProjectProjectProjectIdDeleteError, DeleteProjectProjectProjectIdDeleteResponse, DeleteRoleRolesRoleIdDeleteData, DeleteRoleRolesRoleIdDeleteError, DeleteRoleRolesRoleIdDeleteResponse, DeleteStepStepStepIdDeleteData, DeleteStepStepStepIdDeleteError, DeleteStepStepStepIdDeleteResponse, DeleteTagTagTagKeyDeleteData, DeleteTagTagTagKeyDeleteError, DeleteTagTagTagKeyDeleteResponse, DeleteTaskCommentTaskCommentTaskCommentIdDeleteData, DeleteTaskCommentTaskCommentTaskCommentIdDeleteError, DeleteTaskCommentTaskCommentTaskCommentIdDeleteResponse, DeleteTaskTaskTaskIdDeleteData, DeleteTaskTaskTaskIdDeleteError, DeleteTaskTaskTaskIdDeleteResponse, DeleteUserUsersEmailDeleteData, DeleteUserUsersEmailDeleteError, DeleteUserUsersEmailDeleteResponse, FinishAnnotationAnnotationFinishAnnotationIdPatchData, FinishAnnotationAnnotationFinishAnnotationIdPatchError, FinishAnnotationAnnotationFinishAnnotationIdPatchResponse, FinishProjectProjectIdFinishPostData, FinishProjectProjectIdFinishPostError, FinishProjectProjectIdFinishPostResponse, GetAllAnnotationsAnnotationsGetData, GetAllAnnotationsAnnotationsGetError, GetAllAnnotationsAnnotationsGetResponse, GetAllRolesUserRolesGetData, GetAllRolesUserRolesGetError, GetAllRolesUserRolesGetResponse, GetAnnotationByTaskIdAnnotationsTaskIdGetData, GetAnnotationByTaskIdAnnotationsTaskIdGetError, GetAnnotationByTaskIdAnnotationsTaskIdGetResponse, GetAnnotationsByIdAnnotationAnnotationIdGetData, GetAnnotationsByIdAnnotationAnnotationIdGetError, GetAnnotationsByIdAnnotationAnnotationIdGetResponse, GetHealthManagementHealthGetData, GetHealthManagementHealthGetError, GetHealthManagementHealthGetResponse, GetHealthMetricsManagementMetricsGetData, GetHealthMetricsManagementMetricsGetError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostData, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostError, GetProgressedTasksCountForProjectProjectIdProgressedTasksCountPostResponse, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetData, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetError, GetRoleRolesRoleIdGetData, GetRoleRolesRoleIdGetError, GetRoleRolesRoleIdGetResponse, GetTranscriptionTranscriptionGetData, GetTranscriptionTranscriptionGetError, GetUserByEmailUserGetData, GetUserByEmailUserGetError, GetUserinfoUserinfoGetData, GetUserinfoUserinfoGetResponse, GetUserRolesUsersEmailRolesGetData, GetUserRolesUsersEmailRolesGetError, GetUserRolesUsersEmailRolesGetResponse, ListRolesRolesGetData, ListRolesRolesGetResponse, ListUserEmailsUsersEmailsGetData, ListUserEmailsUsersEmailsGetResponse, ListUsersUsersGetData, ListUsersUsersGetError, ListUsersUsersGetResponse, ReadAllPluginsPluginsStepStepIdDisplayGetData, ReadAllPluginsPluginsStepStepIdDisplayGetError, ReadAllPluginsPluginsStepStepIdDisplayGetResponse, ReadMediaMediaMediaIdGetData, ReadMediaMediaMediaIdGetError, ReadMediaMediaMediaIdGetResponse, ReadMediasMediasGetData, ReadMediasMediasGetError, ReadMediasMediasGetResponse, ReadPluginPluginPluginIdGetData, ReadPluginPluginPluginIdGetError, ReadPluginPluginPluginIdGetResponse, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetData, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetError, ReadPluginsPluginsStepStepIdPluginTypeDisplayZoneGetResponse, ReadProjectBasicProjectProjectIdBasicGetData, ReadProjectBasicProjectProjectIdBasicGetError, ReadProjectBasicProjectProjectIdBasicGetResponse, ReadProjectParametersProjectIdParametersGetData, ReadProjectParametersProjectIdParametersGetError, ReadProjectParametersProjectIdParametersGetResponse, ReadProjectProjectProjectIdGetData, ReadProjectProjectProjectIdGetError, ReadProjectProjectProjectIdGetResponse, ReadProjectsSummaryProjectsSummaryGetData, ReadProjectsSummaryProjectsSummaryGetError, ReadProjectsSummaryProjectsSummaryGetResponse, ReadProjectStepsProjectsProjectIdStepsGetData, ReadProjectStepsProjectsProjectIdStepsGetError, ReadProjectStepsProjectsProjectIdStepsGetResponse, ReadStepsStepsGetData, ReadStepsStepsGetError, ReadStepsStepsGetResponse, ReadStepStepStepIdGetData, ReadStepStepStepIdGetError, ReadStepStepStepIdGetResponse, ReadStepTasksStepStepIdTasksGetData, ReadStepTasksStepStepIdTasksGetError, ReadStepTasksStepStepIdTasksGetResponse, ReadTagsTagsGetData, ReadTagsTagsGetError, ReadTagsTagsGetResponse, ReadTagTagTagKeyGetData, ReadTagTagTagKeyGetError, ReadTagTagTagKeyGetResponse, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetData, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetError, ReadTaskCommentsByTaskIdTaskCommentsTaskCommentTaskIdGetResponse, ReadTaskCommentsTaskCommentsGetData, ReadTaskCommentsTaskCommentsGetError, ReadTaskCommentsTaskCommentsGetResponse, ReadTaskCommentTaskCommentTaskCommentIdGetData, ReadTaskCommentTaskCommentTaskCommentIdGetError, ReadTaskCommentTaskCommentTaskCommentIdGetResponse, ReadTaskTaskTaskIdGetData, ReadTaskTaskTaskIdGetError, ReadTaskTaskTaskIdGetResponse, ReadUserPreferencesUserPreferencesGetData, ReadUserPreferencesUserPreferencesGetError, ReadUserPreferencesUserPreferencesGetResponse, RemoveRoleUsersEmailRolesRoleIdDeleteData, RemoveRoleUsersEmailRolesRoleIdDeleteError, RemoveRoleUsersEmailRolesRoleIdDeleteResponse, ReplaceRolesByNameUsersEmailRolesUpdatePutData, ReplaceRolesByNameUsersEmailRolesUpdatePutError, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse, ReplaceRolesUsersEmailRolesPutData, ReplaceRolesUsersEmailRolesPutError, ReplaceRolesUsersEmailRolesPutResponse, SearchPluginsPluginsPluginIdSearchGetData, SearchPluginsPluginsPluginIdSearchGetError, SearchPluginsPluginsPluginIdSearchGetResponse, SkipAnnotationAnnotationSkipAnnotationIdPatchData, SkipAnnotationAnnotationSkipAnnotationIdPatchError, SkipAnnotationAnnotationSkipAnnotationIdPatchResponse, TaskInjectStepStepIdPostData, TaskInjectStepStepIdPostError, TaskInjectStepStepIdPostResponse, UnarchiveProjectProjectIdUnarchivePostData, UnarchiveProjectProjectIdUnarchivePostError, UnarchiveProjectProjectIdUnarchivePostResponse, UpdateAnnotationResultAnnotationAnnotationIdPatchData, UpdateAnnotationResultAnnotationAnnotationIdPatchError, UpdateAnnotationResultAnnotationAnnotationIdPatchResponse, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchData, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchError, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse, UpdateDataMediaMediaMediaIdPatchData, UpdateDataMediaMediaMediaIdPatchError, UpdateDataMediaMediaMediaIdPatchResponse, UpdateDataStepStepStepIdPatchData, UpdateDataStepStepStepIdPatchError, UpdateDataStepStepStepIdPatchResponse, UpdateDataTaskTaskTaskIdPatchData, UpdateDataTaskTaskTaskIdPatchError, UpdateDataTaskTaskTaskIdPatchResponse, UpdatePluginPluginPluginIdPatchData, UpdatePluginPluginPluginIdPatchError, UpdatePluginPluginPluginIdPatchResponse, UpdateProjectProjectProjectIdPutData, UpdateProjectProjectProjectIdPutError, UpdateProjectProjectProjectIdPutResponse, UpdateRoleRolesRoleIdPutData, UpdateRoleRolesRoleIdPutError, UpdateRoleRolesRoleIdPutResponse, UpdateStepSettingsStepStepIdSettingsPutData, UpdateStepSettingsStepStepIdSettingsPutError, UpdateStepSettingsStepStepIdSettingsPutResponse, UpdateTagTagTagKeyPatchData, UpdateTagTagTagKeyPatchError, UpdateTagTagTagKeyPatchResponse, UpdateTaskCommentTaskCommentTaskCommentIdPatchData, UpdateTaskCommentTaskCommentTaskCommentIdPatchError, UpdateTaskCommentTaskCommentTaskCommentIdPatchResponse, UpdateTasksStatusTasksStatusPostData, UpdateTasksStatusTasksStatusPostError, UpdateTasksStatusTasksStatusPostResponse, UpdateTaskStatusTaskTaskIdStatusPostData, UpdateTaskStatusTaskTaskIdStatusPostError, UpdateTaskStatusTaskTaskIdStatusPostResponse, UpdateUserPreferencesUserPreferencesPutData, UpdateUserPreferencesUserPreferencesPutError, UpdateUserPreferencesUserPreferencesPutResponse } from './types.gen';
 
 export type Options<TComposable extends Composable = '$fetch', TData extends TDataShape = TDataShape, ResT = unknown, DefaultT = undefined> = Options2<TComposable, TData, ResT, DefaultT> & {
     /**
@@ -18,21 +18,28 @@ export type Options<TComposable extends Composable = '$fetch', TData extends TDa
     meta?: Record<string, unknown>;
 };
 
-export class User {
+export class Users {
     /**
-     * Read Users
+     * List Users
      *
-     * Retrieve a list of users with pagination support.
+     * Return a paginated list of all users with their roles.
      *
      * Args:
-     * skip (int): Number of users to skip.
-     * limit (int): Maximum number of users to retrieve.
+     * page: Zero-based page index (default 0).
+     * page_size: Items per page, max 100 (default 20).
+     * sort_by: Field to sort by (``email``, ``firstname``, etc.).
+     * sort_order: ``"asc"`` or ``"desc"``.
+     * search: Optional search string filtered against email/name fields.
+     * roles: Optional list of role names (``?roles=a&roles=b``). Returns users
+     * holding at least one of them.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
      *
      * Returns:
-     * List[UserDto]: A paginated list of user DTOs.
+     * A ``PaginatedUsersResponse`` containing the current page of users.
      */
-    public static readUsersUsersGet<TComposable extends Composable = '$fetch', DefaultT extends ReadUsersUsersGetResponse = ReadUsersUsersGetResponse>(options: Options<TComposable, ReadUsersUsersGetData, ReadUsersUsersGetResponse, DefaultT>) {
-        return (options.client ?? client).get<TComposable, ReadUsersUsersGetResponse | DefaultT, ReadUsersUsersGetError, DefaultT>({
+    public static listUsersUsersGet<TComposable extends Composable = '$fetch', DefaultT extends ListUsersUsersGetResponse = ListUsersUsersGetResponse>(options: Options<TComposable, ListUsersUsersGetData, ListUsersUsersGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ListUsersUsersGetResponse | DefaultT, ListUsersUsersGetError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/users',
             ...options
@@ -42,17 +49,393 @@ export class User {
     /**
      * Create User
      *
-     * Create a new User object in database
+     * Create a single user and optionally assign roles by ID.
+     *
+     * Args:
+     * body: The creation request containing email, name, and optional role IDs.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The newly created user with their roles (HTTP 201).
+     *
+     * Raises:
+     * HTTPException: 409 if the email is already registered.
+     * HTTPException: 404 if any role ID does not exist.
      */
-    public static createUserUserPost<TComposable extends Composable = '$fetch', DefaultT extends CreateUserUserPostResponse = CreateUserUserPostResponse>(options: Options<TComposable, CreateUserUserPostData, CreateUserUserPostResponse, DefaultT>) {
-        return (options.client ?? client).post<TComposable, CreateUserUserPostResponse | DefaultT, CreateUserUserPostError, DefaultT>({
+    public static createUserUsersPost<TComposable extends Composable = '$fetch', DefaultT extends CreateUserUsersPostResponse = CreateUserUsersPostResponse>(options: Options<TComposable, CreateUserUsersPostData, CreateUserUsersPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, CreateUserUsersPostResponse | DefaultT, CreateUserUsersPostError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/user',
+            url: '/users',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
+        });
+    }
+    
+    /**
+     * List User Emails
+     *
+     * Return a flat list of all user email addresses.
+     *
+     * Args:
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * A list of email strings.
+     */
+    public static listUserEmailsUsersEmailsGet<TComposable extends Composable = '$fetch', DefaultT extends ListUserEmailsUsersEmailsGetResponse = ListUserEmailsUsersEmailsGetResponse>(options: Options<TComposable, ListUserEmailsUsersEmailsGetData, ListUserEmailsUsersEmailsGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ListUserEmailsUsersEmailsGetResponse | DefaultT, unknown, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/emails',
+            ...options
+        });
+    }
+    
+    /**
+     * Bulk Create Users
+     *
+     * Create multiple users at once with shared role assignments.
+     *
+     * Args:
+     * body: List of email addresses and optional shared role IDs.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * List of created (or pre-existing) users with their roles (HTTP 201).
+     */
+    public static bulkCreateUsersUsersBulkPost<TComposable extends Composable = '$fetch', DefaultT extends BulkCreateUsersUsersBulkPostResponse = BulkCreateUsersUsersBulkPostResponse>(options: Options<TComposable, BulkCreateUsersUsersBulkPostData, BulkCreateUsersUsersBulkPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, BulkCreateUsersUsersBulkPostResponse | DefaultT, BulkCreateUsersUsersBulkPostError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/bulk',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete User
+     *
+     * Delete a user and all their role assignments.
+     *
+     * Args:
+     * email: The email address of the user to delete.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Raises:
+     * HTTPException: 404 if no user with the given email exists.
+     */
+    public static deleteUserUsersEmailDelete<TComposable extends Composable = '$fetch', DefaultT extends DeleteUserUsersEmailDeleteResponse = DeleteUserUsersEmailDeleteResponse>(options: Options<TComposable, DeleteUserUsersEmailDeleteData, DeleteUserUsersEmailDeleteResponse, DefaultT>) {
+        return (options.client ?? client).delete<TComposable, DeleteUserUsersEmailDeleteResponse | DefaultT, DeleteUserUsersEmailDeleteError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}',
+            ...options
+        });
+    }
+    
+    /**
+     * Get User Roles
+     *
+     * Return all roles assigned to a specific user.
+     *
+     * Args:
+     * email: The user's email address.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * A list of ``RoleResponse`` objects.
+     *
+     * Raises:
+     * HTTPException: 404 if the user does not exist.
+     */
+    public static getUserRolesUsersEmailRolesGet<TComposable extends Composable = '$fetch', DefaultT extends GetUserRolesUsersEmailRolesGetResponse = GetUserRolesUsersEmailRolesGetResponse>(options: Options<TComposable, GetUserRolesUsersEmailRolesGetData, GetUserRolesUsersEmailRolesGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, GetUserRolesUsersEmailRolesGetResponse | DefaultT, GetUserRolesUsersEmailRolesGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles',
+            ...options
+        });
+    }
+    
+    /**
+     * Assign Roles
+     *
+     * Add roles to a user without removing existing assignments.
+     *
+     * Args:
+     * email: The user's email address.
+     * body: The role IDs to assign.
+     * request: The current FastAPI request (used to identify assigned_by).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated user with all current roles.
+     *
+     * Raises:
+     * HTTPException: 404 if the user or any role does not exist.
+     */
+    public static assignRolesUsersEmailRolesPost<TComposable extends Composable = '$fetch', DefaultT extends AssignRolesUsersEmailRolesPostResponse = AssignRolesUsersEmailRolesPostResponse>(options: Options<TComposable, AssignRolesUsersEmailRolesPostData, AssignRolesUsersEmailRolesPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, AssignRolesUsersEmailRolesPostResponse | DefaultT, AssignRolesUsersEmailRolesPostError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Replace Roles
+     *
+     * Replace all of a user's roles with the provided list (by ID).
+     *
+     * Args:
+     * email: The user's email address.
+     * body: The role IDs that should be the user's complete role set.
+     * request: The current FastAPI request (used to identify assigned_by).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated user with the new role set.
+     *
+     * Raises:
+     * HTTPException: 404 if the user or any role does not exist.
+     */
+    public static replaceRolesUsersEmailRolesPut<TComposable extends Composable = '$fetch', DefaultT extends ReplaceRolesUsersEmailRolesPutResponse = ReplaceRolesUsersEmailRolesPutResponse>(options: Options<TComposable, ReplaceRolesUsersEmailRolesPutData, ReplaceRolesUsersEmailRolesPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, ReplaceRolesUsersEmailRolesPutResponse | DefaultT, ReplaceRolesUsersEmailRolesPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Replace Roles By Name
+     *
+     * Replace all of a user's roles using role names, auto-creating missing roles.
+     *
+     * Args:
+     * email: The user's email address.
+     * body: The role names that should be the user's complete role set.
+     * request: The current FastAPI request (used to identify assigned_by).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated user with the new role set.
+     *
+     * Raises:
+     * HTTPException: 404 if the user does not exist.
+     */
+    public static replaceRolesByNameUsersEmailRolesUpdatePut<TComposable extends Composable = '$fetch', DefaultT extends ReplaceRolesByNameUsersEmailRolesUpdatePutResponse = ReplaceRolesByNameUsersEmailRolesUpdatePutResponse>(options: Options<TComposable, ReplaceRolesByNameUsersEmailRolesUpdatePutData, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, ReplaceRolesByNameUsersEmailRolesUpdatePutResponse | DefaultT, ReplaceRolesByNameUsersEmailRolesUpdatePutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles/update',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Remove Role
+     *
+     * Remove a single role assignment from a user.
+     *
+     * Args:
+     * email: The user's email address.
+     * role_id: The ID of the role to remove.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Raises:
+     * HTTPException: 404 if the assignment does not exist.
+     */
+    public static removeRoleUsersEmailRolesRoleIdDelete<TComposable extends Composable = '$fetch', DefaultT extends RemoveRoleUsersEmailRolesRoleIdDeleteResponse = RemoveRoleUsersEmailRolesRoleIdDeleteResponse>(options: Options<TComposable, RemoveRoleUsersEmailRolesRoleIdDeleteData, RemoveRoleUsersEmailRolesRoleIdDeleteResponse, DefaultT>) {
+        return (options.client ?? client).delete<TComposable, RemoveRoleUsersEmailRolesRoleIdDeleteResponse | DefaultT, RemoveRoleUsersEmailRolesRoleIdDeleteError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/users/{email}/roles/{role_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * List Roles
+     *
+     * Return all roles in the system.
+     *
+     * Args:
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * A list of all ``RoleResponse`` objects, ordered by name.
+     */
+    public static listRolesRolesGet<TComposable extends Composable = '$fetch', DefaultT extends ListRolesRolesGetResponse = ListRolesRolesGetResponse>(options: Options<TComposable, ListRolesRolesGetData, ListRolesRolesGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ListRolesRolesGetResponse | DefaultT, unknown, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles',
+            ...options
+        });
+    }
+    
+    /**
+     * Create Role
+     *
+     * Create a new role.
+     *
+     * Args:
+     * body: The role name and optional description.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The newly created ``RoleResponse`` (HTTP 201).
+     *
+     * Raises:
+     * HTTPException: 409 if a role with the given name already exists.
+     */
+    public static createRoleRolesPost<TComposable extends Composable = '$fetch', DefaultT extends CreateRoleRolesPostResponse = CreateRoleRolesPostResponse>(options: Options<TComposable, CreateRoleRolesPostData, CreateRoleRolesPostResponse, DefaultT>) {
+        return (options.client ?? client).post<TComposable, CreateRoleRolesPostResponse | DefaultT, CreateRoleRolesPostError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete Role
+     *
+     * Delete a role and remove all user-role assignments referencing it.
+     *
+     * Args:
+     * role_id: The role's integer primary key.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Raises:
+     * HTTPException: 404 if the role does not exist.
+     */
+    public static deleteRoleRolesRoleIdDelete<TComposable extends Composable = '$fetch', DefaultT extends DeleteRoleRolesRoleIdDeleteResponse = DeleteRoleRolesRoleIdDeleteResponse>(options: Options<TComposable, DeleteRoleRolesRoleIdDeleteData, DeleteRoleRolesRoleIdDeleteResponse, DefaultT>) {
+        return (options.client ?? client).delete<TComposable, DeleteRoleRolesRoleIdDeleteResponse | DefaultT, DeleteRoleRolesRoleIdDeleteError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles/{role_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Get Role
+     *
+     * Retrieve a role by its ID.
+     *
+     * Args:
+     * role_id: The role's integer primary key.
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The matching ``RoleResponse``.
+     *
+     * Raises:
+     * HTTPException: 404 if the role does not exist.
+     */
+    public static getRoleRolesRoleIdGet<TComposable extends Composable = '$fetch', DefaultT extends GetRoleRolesRoleIdGetResponse = GetRoleRolesRoleIdGetResponse>(options: Options<TComposable, GetRoleRolesRoleIdGetData, GetRoleRolesRoleIdGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, GetRoleRolesRoleIdGetResponse | DefaultT, GetRoleRolesRoleIdGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles/{role_id}',
+            ...options
+        });
+    }
+    
+    /**
+     * Update Role
+     *
+     * Update an existing role's name and/or description.
+     *
+     * Args:
+     * role_id: The role's integer primary key.
+     * body: Fields to update (all optional).
+     * _auth: Admin permission check (injected).
+     * db: Database session (injected).
+     *
+     * Returns:
+     * The updated ``RoleResponse``.
+     *
+     * Raises:
+     * HTTPException: 404 if the role does not exist.
+     * HTTPException: 409 if the new name conflicts with an existing role.
+     */
+    public static updateRoleRolesRoleIdPut<TComposable extends Composable = '$fetch', DefaultT extends UpdateRoleRolesRoleIdPutResponse = UpdateRoleRolesRoleIdPutResponse>(options: Options<TComposable, UpdateRoleRolesRoleIdPutData, UpdateRoleRolesRoleIdPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, UpdateRoleRolesRoleIdPutResponse | DefaultT, UpdateRoleRolesRoleIdPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/roles/{role_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Get Userinfo
+     *
+     * Get current user info including DB roles (OIDC-compliant).
+     *
+     * Reads the authenticated user from ``request.scope["user"]`` (populated by
+     * ``map_user_from_jwt``) and returns their profile together with the roles
+     * stored in the database.
+     *
+     * Args:
+     * request: The current FastAPI request.
+     *
+     * Returns:
+     * A ``UserWithRolesResponse`` containing the user's profile and roles.
+     *
+     * Raises:
+     * HTTPException: 401 if no authenticated user is found in the request scope.
+     */
+    public static getUserinfoUserinfoGet<TComposable extends Composable = '$fetch', DefaultT extends GetUserinfoUserinfoGetResponse = GetUserinfoUserinfoGetResponse>(options: Options<TComposable, GetUserinfoUserinfoGetData, GetUserinfoUserinfoGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, GetUserinfoUserinfoGetResponse | DefaultT, unknown, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/userinfo',
+            ...options
+        });
+    }
+}
+
+export class User {
+    /**
+     * Get User By Email
+     */
+    public static getUserByEmailUserGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetUserByEmailUserGetData, unknown, DefaultT>) {
+        return (options.client ?? client).get<TComposable, unknown | DefaultT, GetUserByEmailUserGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/user/',
+            ...options
         });
     }
     
@@ -68,35 +451,52 @@ export class User {
     }
     
     /**
-     * Get User By Email
+     * Read User Preferences
+     *
+     * Return the preferences of the authenticated user.
+     *
+     * The preferences are strictly individual. A user who never saved any choice
+     * gets the defaults, so the endpoint never fails for an existing user.
      */
-    public static getUserByEmailUserGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetUserByEmailUserGetData, unknown, DefaultT>) {
-        return (options.client ?? client).get<TComposable, unknown | DefaultT, GetUserByEmailUserGetError, DefaultT>({
+    public static readUserPreferencesUserPreferencesGet<TComposable extends Composable = '$fetch', DefaultT extends ReadUserPreferencesUserPreferencesGetResponse = ReadUserPreferencesUserPreferencesGetResponse>(options: Options<TComposable, ReadUserPreferencesUserPreferencesGetData, ReadUserPreferencesUserPreferencesGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ReadUserPreferencesUserPreferencesGetResponse | DefaultT, ReadUserPreferencesUserPreferencesGetError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/user/',
+            url: '/user/preferences',
             ...options
+        });
+    }
+    
+    /**
+     * Update User Preferences
+     *
+     * Persist the preferences of the authenticated user.
+     *
+     * The choice is stored per user (keyed by email), so it is restored after a
+     * logout/login and never leaks to another user.
+     */
+    public static updateUserPreferencesUserPreferencesPut<TComposable extends Composable = '$fetch', DefaultT extends UpdateUserPreferencesUserPreferencesPutResponse = UpdateUserPreferencesUserPreferencesPutResponse>(options: Options<TComposable, UpdateUserPreferencesUserPreferencesPutData, UpdateUserPreferencesUserPreferencesPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, UpdateUserPreferencesUserPreferencesPutResponse | DefaultT, UpdateUserPreferencesUserPreferencesPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/user/preferences',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }
 
 export class Project {
     /**
-     * Read Projects
-     *
-     * Retrieve a list of projects with pagination support.
-     */
-    public static readProjectsProjectsGet<TComposable extends Composable = '$fetch', DefaultT extends ReadProjectsProjectsGetResponse = ReadProjectsProjectsGetResponse>(options: Options<TComposable, ReadProjectsProjectsGetData, ReadProjectsProjectsGetResponse, DefaultT>) {
-        return (options.client ?? client).get<TComposable, ReadProjectsProjectsGetResponse | DefaultT, ReadProjectsProjectsGetError, DefaultT>({
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/projects',
-            ...options
-        });
-    }
-    
-    /**
      * Read Projects Summary
      *
-     * Retrieve a list of projects with pagination support (optimized).
+     * Retrieve a list of projects with cumulative filters, sorting and pagination.
+     *
+     * Every filter is cumulative (``AND``) and applied by the database, which then
+     * sorts the whole result set before the ``skip``/``limit`` pagination is
+     * applied, so a page always reflects the global ranking. The total number of
+     * matching projects is exposed through the ``X-Total-Count`` response header.
      */
     public static readProjectsSummaryProjectsSummaryGet<TComposable extends Composable = '$fetch', DefaultT extends ReadProjectsSummaryProjectsSummaryGetResponse = ReadProjectsSummaryProjectsSummaryGetResponse>(options: Options<TComposable, ReadProjectsSummaryProjectsSummaryGetData, ReadProjectsSummaryProjectsSummaryGetResponse, DefaultT>) {
         return (options.client ?? client).get<TComposable, ReadProjectsSummaryProjectsSummaryGetResponse | DefaultT, ReadProjectsSummaryProjectsSummaryGetError, DefaultT>({
@@ -233,6 +633,21 @@ export class Project {
             ...options
         });
     }
+    
+    /**
+     * Get Relevant Task For Project
+     *
+     * Get relevant tasks for a project:
+     * - Admin / debug can pass user_email explicitly
+     * - Otherwise uses authenticated user from token
+     */
+    public static getRelevantTaskForProjectProjectProjectIdRelevantTaskGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetData, unknown, DefaultT>) {
+        return (options.client ?? client).get<TComposable, unknown | DefaultT, GetRelevantTaskForProjectProjectProjectIdRelevantTaskGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/project/{project_id}/relevant-task',
+            ...options
+        });
+    }
 }
 
 export class Task {
@@ -303,6 +718,49 @@ export class Task {
     }
     
     /**
+     * Read Step Tasks
+     *
+     * Retrieve the paginated tasks of a step, with optional cumulative filters.
+     *
+     * Pagination mirrors the projects listing: ``skip``/``limit`` query params and
+     * the total number of matching tasks exposed through the ``X-Total-Count``
+     * response header.
+     *
+     * Args:
+     * step_id (int): The step whose tasks are listed.
+     * search (str): Optional text searched in name/instruction/documentation.
+     * search_mode (SearchMode): ``EXACT`` (SQL substring) or ``FUZZY`` (typo tolerant).
+     * search_fields (list[TaskSearchField]): Task fields the search targets
+     * (defaults to name/instruction/documentation when omitted).
+     * min_score (float): Minimum similarity score for fuzzy search.
+     * tasks_ids (list[int]): Optional restriction to a set of task ids.
+     * status (Status): Optional exact match on the task status.
+     * expiration (ExpirationFilter): Optional expiration restriction.
+     * created_from (datetime): Optional inclusive lower bound on the creation date.
+     * created_to (datetime): Optional inclusive upper bound on the creation date.
+     * updated_from (datetime): Optional inclusive lower bound on the update date.
+     * updated_to (datetime): Optional inclusive upper bound on the update date.
+     * annotation_user_email (str): Optional author of an OUT annotation of the task.
+     * annotation_status (Status): Optional status of an OUT annotation of the task.
+     * annotation_created_from (datetime): Optional lower bound on the annotation creation date.
+     * annotation_created_to (datetime): Optional upper bound on the annotation creation date.
+     * annotation_updated_from (datetime): Optional lower bound on the annotation update date.
+     * annotation_updated_to (datetime): Optional upper bound on the annotation update date.
+     * annotation_direction (InOutEnum): Direction (in/out, default out) of the annotations
+     * targeted by the annotation_* filters.
+     *
+     * Returns:
+     * list[TaskListPerStep]: The matching tasks for the requested page.
+     */
+    public static readStepTasksStepStepIdTasksGet<TComposable extends Composable = '$fetch', DefaultT extends ReadStepTasksStepStepIdTasksGetResponse = ReadStepTasksStepStepIdTasksGetResponse>(options: Options<TComposable, ReadStepTasksStepStepIdTasksGetData, ReadStepTasksStepStepIdTasksGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ReadStepTasksStepStepIdTasksGetResponse | DefaultT, ReadStepTasksStepStepIdTasksGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/step/{step_id}/tasks',
+            ...options
+        });
+    }
+    
+    /**
      * Create Task
      *
      * Create a new task.
@@ -356,6 +814,34 @@ export class Task {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/task/{task_id}/status',
             ...options
+        });
+    }
+    
+    /**
+     * Activate Tasks
+     *
+     * Activate a list of tasks.
+     *
+     * A DRAFT task becomes PENDING, a SKIPPED task is restored to its previous
+     * status along with its annotations.
+     *
+     * Args:
+     * tasks_ids (List[int]): The unique identifiers of the tasks to activate.
+     *
+     * Returns:
+     * List[TaskListDto]: The activated tasks.
+     * Raises:
+     * GroundControlException: If one of the tasks is not found.
+     */
+    public static activateTasksTasksActivatePatch<TComposable extends Composable = '$fetch', DefaultT extends ActivateTasksTasksActivatePatchResponse = ActivateTasksTasksActivatePatchResponse>(options: Options<TComposable, ActivateTasksTasksActivatePatchData, ActivateTasksTasksActivatePatchResponse, DefaultT>) {
+        return (options.client ?? client).patch<TComposable, ActivateTasksTasksActivatePatchResponse | DefaultT, ActivateTasksTasksActivatePatchError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/tasks/activate',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
     
@@ -460,6 +946,36 @@ export class Step {
     }
     
     /**
+     * Update Step Settings
+     *
+     * Update the settings of a step according to its type.
+     *
+     * The step type determines which settings schema is used to validate the
+     * payload and to complete the missing values with the defaults.
+     *
+     * Args:
+     * step_id (int): The unique identifier of the step to update.
+     * settings (dict): The (possibly partial) settings payload.
+     *
+     * Returns:
+     * StepDto: The updated step, including its full settings.
+     * Raises:
+     * GroundControlException: If the step is not found or the settings are
+     * incompatible with the step type.
+     */
+    public static updateStepSettingsStepStepIdSettingsPut<TComposable extends Composable = '$fetch', DefaultT extends UpdateStepSettingsStepStepIdSettingsPutResponse = UpdateStepSettingsStepStepIdSettingsPutResponse>(options: Options<TComposable, UpdateStepSettingsStepStepIdSettingsPutData, UpdateStepSettingsStepStepIdSettingsPutResponse, DefaultT>) {
+        return (options.client ?? client).put<TComposable, UpdateStepSettingsStepStepIdSettingsPutResponse | DefaultT, UpdateStepSettingsStepStepIdSettingsPutError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/step/{step_id}/settings',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
      * Read Steps
      *
      * Retrieve a list of steps with pagination support.
@@ -468,6 +984,17 @@ export class Step {
         return (options.client ?? client).get<TComposable, ReadStepsStepsGetResponse | DefaultT, ReadStepsStepsGetError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/steps',
+            ...options
+        });
+    }
+    
+    /**
+     * Read Project Steps
+     */
+    public static readProjectStepsProjectsProjectIdStepsGet<TComposable extends Composable = '$fetch', DefaultT extends ReadProjectStepsProjectsProjectIdStepsGetResponse = ReadProjectStepsProjectsProjectIdStepsGetResponse>(options: Options<TComposable, ReadProjectStepsProjectsProjectIdStepsGetData, ReadProjectStepsProjectsProjectIdStepsGetResponse, DefaultT>) {
+        return (options.client ?? client).get<TComposable, ReadProjectStepsProjectsProjectIdStepsGetResponse | DefaultT, ReadProjectStepsProjectsProjectIdStepsGetError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/projects/{project_id}/steps',
             ...options
         });
     }
@@ -564,6 +1091,30 @@ export class Annotation {
         return (options.client ?? client).patch<TComposable, FinishAnnotationAnnotationFinishAnnotationIdPatchResponse | DefaultT, FinishAnnotationAnnotationFinishAnnotationIdPatchError, DefaultT>({
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/annotation/finish/{annotation_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+    
+    /**
+     * Update Annotation Status
+     *
+     * Change the status of an ``out`` annotation (``in-progress`` or ``done``).
+     *
+     * An ``in`` annotation (the input data of a task) is rejected. The status of
+     * the task the annotation is the output of is then recalculated against its
+     * redundancy:
+     * e.g. with a redundancy of 1, setting the annotation to ``done`` sets the task
+     * to ``done``, and setting it back to ``in-progress`` sets the task back to
+     * ``in-progress``.
+     */
+    public static updateAnnotationStatusAnnotationAnnotationIdStatusPatch<TComposable extends Composable = '$fetch', DefaultT extends UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse = UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse>(options: Options<TComposable, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchData, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse, DefaultT>) {
+        return (options.client ?? client).patch<TComposable, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchResponse | DefaultT, UpdateAnnotationStatusAnnotationAnnotationIdStatusPatchError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/annotation/{annotation_id}/status',
             ...options,
             headers: {
                 'Content-Type': 'application/json',
@@ -795,6 +1346,23 @@ export class Plugin {
             security: [{ scheme: 'bearer', type: 'http' }],
             url: '/plugin/{plugin_id}',
             ...options
+        });
+    }
+    
+    /**
+     * Update Plugin
+     *
+     * Update an existing plugin by ID.
+     */
+    public static updatePluginPluginPluginIdPatch<TComposable extends Composable = '$fetch', DefaultT extends UpdatePluginPluginPluginIdPatchResponse = UpdatePluginPluginPluginIdPatchResponse>(options: Options<TComposable, UpdatePluginPluginPluginIdPatchData, UpdatePluginPluginPluginIdPatchResponse, DefaultT>) {
+        return (options.client ?? client).patch<TComposable, UpdatePluginPluginPluginIdPatchResponse | DefaultT, UpdatePluginPluginPluginIdPatchError, DefaultT>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/plugin/{plugin_id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }
@@ -1031,10 +1599,15 @@ export class Management {
      * The `/management/metrics` endpoint exposes telemetry metrics that can be consumed
      * by Prometheus or other monitoring systems for observability purposes.
      *
+     * When the `Accept` header asks for `application/openmetrics-text` (Prometheus
+     * scrapes do), the OpenMetrics format is served: it is the only one carrying
+     * the exemplars (TraceID) that link the latency metrics to Tempo.
+     * Otherwise the Prometheus plain text format is served.
+     *
      * Logs errors in case of unexpected issues while generating metrics.
      *
      * Returns:
-     * PlainTextResponse: The Prometheus-compliant telemetry metrics in plain text format.
+     * Response: The telemetry metrics.
      */
     public static getHealthMetricsManagementMetricsGet<TComposable extends Composable = '$fetch', DefaultT = undefined>(options: Options<TComposable, GetHealthMetricsManagementMetricsGetData, unknown, DefaultT>) {
         return (options.client ?? client).get<TComposable, unknown | DefaultT, GetHealthMetricsManagementMetricsGetError, DefaultT>({

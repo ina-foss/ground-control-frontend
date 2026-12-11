@@ -50,7 +50,7 @@
           <!-- ─── Onglet Upload ────────────────────────────────────── -->
           <TabPanel value="upload" class="h-full">
             <div class="flex flex-col gap-4 h-full pt-4">
-              <div class="flex items-start gap-2 rounded-md border border-blue-100 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/40 px-3 py-2 text-sm text-blue-900 dark:text-blue-200">
+              <div class="flex items-start gap-2 rounded-md border border-amber-100 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">
                 <span class="pi pi-info-circle mt-0.5 flex-shrink-0" />
                 <span>{{ t('plugin.dialog.uploadHint') }}</span>
               </div>
@@ -58,13 +58,12 @@
               <FileUpload
                 ref="templateRef"
                 :choose-label="t('actions.upload')"
-                :multiple="false"
+                :multiple="true"
                 accept="application/json"
                 :show-upload-button="false"
                 :show-cancel-button="false"
-                invalid-file-type-message="Type invalide"
+                :invalid-file-type-message="t('plugin.dialog.invalidFileType')"
                 name="file[]"
-                :disabled="isUploadEnabled"
                 @select="onSelect"
                 @error="onSelect"
                 :pt="{
@@ -85,11 +84,8 @@
                       color: #FFFFFF;
                       background-color: #0B7698;
                       white-space: nowrap;
-                      cursor: ${isUploadEnabled ? 'not-allowed' : 'pointer'};
-                    `,
-                    props: {
-                      title: isUploadEnabled ? t('task.uploadLimit') : ''
-                    }
+                      cursor: pointer;
+                    `
                   }
                 }"
               >
@@ -158,7 +154,8 @@
                   icon="pi pi-check"
                   severity="primary"
                   class="!mt-3"
-                  :disabled="!isUploadEnabled"
+                  :disabled="!isUploadEnabled || isConfiguring"
+                  :loading="isConfiguring"
                   @click="onConfigureFromUpload"
                 />
               </div>
@@ -176,7 +173,7 @@
               <div class="flex-1 min-h-0 border border-gray-200 dark:border-surface-700 rounded-md overflow-hidden bg-white dark:bg-surface-900">
                 <ScrollPanel style="height: 100%; width: 100%">
                   <div class="p-3">
-                    <MoleculePluginJsonEditor v-model="editorJson" />
+                    <MoleculePluginJsonEditor v-model="editorJson" :annotation-type="annotationType" />
                   </div>
                 </ScrollPanel>
               </div>
@@ -194,6 +191,8 @@
                   icon="pi pi-check"
                   severity="primary"
                   class="!mt-3"
+                  :disabled="isConfiguring"
+                  :loading="isConfiguring"
                   @click="onConfigureFromEditor"
                 />
               </div>

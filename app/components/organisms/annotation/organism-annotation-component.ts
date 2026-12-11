@@ -16,6 +16,10 @@ import AmaliaPlayerService from "~/services/amalia-player-service";
 import {resetPlayer} from "~/composables/usePlayer";
 import AtomPophover from "~/components/atoms/pophover/AtomPophover.vue";
 import { nextTick } from 'vue'
+import {SegmentNotFoundError} from '~/utils/errors/errors'
+import {scrollSegmentIntoView} from '~/utils/scroll'
+import {markUnsavedChanges} from '~/utils/unsaved-changes'
+import {isAdminOrSuperAdminProfile} from '~/helpers/userProfiles'
 
 export default defineComponent({
   name: "OrganismAnnotation",
@@ -56,13 +60,27 @@ export default defineComponent({
     const { t } = useI18n()
     const authStore = useAuth()
     const optionStore = useOptions()
-    const {$application,$amalia} = useService()
+    const { options } = storeToRefs(optionStore)
+    let $amalia : AmaliaPlayerService | undefined
+    const {$application} = useService()
     const {addTimecodeHistory} = useTimecodeHistory()
-    const { unixToTimestamp  } = $application
     const{setTcOffset}= useTcOffset()
     const refresh = useRefreshStore()
     const { getParameters } = storeToRefs(refresh)
-    const spansChanged = ref(false)
+    const hasAnnotationBeenEdited = ref(false)
+    const spansSignature = computed(() =>
+      JSON.stringify(spanService.spanArray.value, (key, value) =>
+        key === 'nodes' || key === 'text' ? undefined : value,
+      ),
+    )
+    let savedSpansSignature: string | null = null
+    watch(spansSignature, (signature) => {
+      if (savedSpansSignature === null) return
+      if (signature !== savedSpansSignature) {
+        hasAnnotationBeenEdited.value = true
+        markAsModified()
+      }
+    })
     const tabsRef = ref()
     const abondanDialog = ref(false)
     const finishDialog = ref(false)
@@ -74,7 +92,7 @@ export default defineComponent({
     const { getPluginList} = storeToRefs(usePluginStore())
     const handleFocusElement = ({ div }:{div: HTMLDivElement}) => {
         const index = _.findIndex(moleculeAnnotationRef.value.listRefs,(el)=> el == div)
-        index != -1 ? scrollToSegment({bestIndex: index}) : div.scrollIntoView({'behavior': 'smooth', 'block' : 'center'})
+        index != -1 ? scrollToSegment({bestIndex: index}) : scrollSegmentIntoView(div)
     }
     const handleSelection = () => {
       getSelectedSegment()?.classList?.remove('selected-segment')
@@ -83,9 +101,8 @@ export default defineComponent({
         return _.uniq(moleculeAnnotationRef.value?.listRefs)
     });
 
-    const isAdmin = computed(() => {
-      const admin =  $application.hasRole(Permission.GROUND_CONTROL_PROJECT_ADMIN)
-      return admin
+    const isAdminOrSuperAdmin = computed(() => {
+      return isAdminOrSuperAdminProfile((role) => $application.hasRole(role))
     });
     const colors = ref(['#BEBEBE'])
     const topics = ref([])
@@ -93,7 +110,6 @@ export default defineComponent({
     const media_type = ref(annotationsIn.value?.[0]?.result.asset.media_type)
     const moleculeAnnotationLeftPanelRef= ref()
     const { userEmail } = storeToRefs(authStore)
-    const { options } = storeToRefs(optionStore)
     const annotationStatus = Status.DONE
     const config = ref(null)
     const route = useRoute();
@@ -119,8 +135,45 @@ export default defineComponent({
       return result.data.find(block => block.type == type) ?? null
     }
 
+    function restoreTimelineStyles(block: any, original: any) {
+      if (!block || !original || block === original) return block
+
+      const styles = new Map<string, string>()
+
+      for (const segment of original.localisation?.[0]?.sublocalisations?.localisation ?? []) {
+        const data = segment.data
+        if (data?.style && data.inlineOrder != null) {
+          styles.set(`${data.group}:${data.inlineOrder}`, data.style)
+        }
+      }
+
+      const restored = _.cloneDeep(block)
+
+      for (const segment of restored.localisation?.[0]?.sublocalisations?.localisation ?? []) {
+        const data = segment.data
+        if (data && !data.style) {
+          const style = styles.get(`${data.group}:${data.inlineOrder}`)
+          if (style) data.style = style
+        }
+      }
+
+      return restored
+    }
+
     const allow_skip = computed(() => getParameters.value.allow_skip && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
-    const isAnnotationEditable = computed(()=> route.query.mode !='read' && !forbiddenStatuses.includes(data.value.status) && annotationsOut.value?.[0]?.annotation_status != Status.DONE)
+    const isTaskFinished = computed(() => forbiddenStatuses.includes(data.value.status) || annotationsOut.value?.[0]?.annotation_status == Status.DONE)
+    const isAnnotationEditable = computed(()=> route.query.mode == 'edit' && !isTaskFinished.value)
+
+    // `mode=edit` can linger in the URL for a task that's already finished —
+    // e.g. a stale "next task to annotate" pointer, or revisiting a task that
+    // was completed elsewhere. Editing itself is already blocked by
+    // `isAnnotationEditable`, but scrub the query param too so the URL
+    // doesn't keep advertising an edit mode that no longer applies.
+    watch(isTaskFinished, (finished) => {
+      if (finished && route.query.mode === 'edit') {
+        navigateTo({ path: route.path, query: { ...route.query, mode: 'read' } }, { replace: true })
+      }
+    }, { immediate: true })
 
     const annotation_type = data.value.step.annotation_type
 
@@ -164,13 +217,13 @@ export default defineComponent({
       return response
     })
 
-    function normalizeAndSplit(obj) {
+    function normalizeAndSplit(obj,label) {
       const words = obj.data.text[0].split(" ");
       return {
         data: {
           text: [{"text": obj.data.text[0]}],
         },
-        label: obj.label || "",
+        label,
         sublocalisations: {
           localisation: words.map((word, index) => ({
             data: {
@@ -194,9 +247,9 @@ export default defineComponent({
     const locals = computed(() => {
       if (!allFetched.value) return []
       const block = getMetadataBlock(result.value, typeBlock.value)
-
+      const globalSummaryTiltle = annotationsIn.value?.[0]?.result?.data.find((obj) => obj.type == typeBlock.value )?.metadata?.task_request_data?.title
       const globalSummary = block?.localisation?.[0]?.data?.text[0] && block?.localisation?.[0]?.type == "global-summary"
-        ? [normalizeAndSplit(block?.localisation?.[0])]
+        ? [normalizeAndSplit(block?.localisation?.[0],globalSummaryTiltle||block?.label||"")]
         : []
 
       const subLocs = _.sortBy(
@@ -208,7 +261,7 @@ export default defineComponent({
     })
 
     const result = computed(() => {
-      if(allFetched.value){
+      if(allFetched.value) {
       return (annotationInfo.value == null)
         ? annotationsIn.value[0]?.result
         : annotationsOut.value[annotationInfo.value.index]?.result
@@ -216,11 +269,11 @@ export default defineComponent({
       return {}
     })
 
-
   const pureTranscriptions = computed(()=>{
       const block = getMetadataBlock(result.value, typeBlock.value)
+      if(!block) return null
       const transcriptions = block.localisation[0].sublocalisations.localisation
-      const pureTranscription = sortBy(transcriptions.filter(el=>el != null && el.data),(el)=>unixToTimestamp(el.tcin))
+      const pureTranscription = sortBy(transcriptions.filter(el=> el?.data),(el)=>unixToTimestamp(el.tcin))
       return pureTranscription
   })
 
@@ -272,10 +325,12 @@ export default defineComponent({
     return res
   })
 
+
   const tabsProps = computed(()=>{
       return {data: data.value,
               transcriptions: data.value.step?.annotation_type == 'auto-summary' ? transcriptions.value  : undefined,
               userAnnotations: userAnnotations.value,
+              withTC: options.value.last_timecodes,
               algos: algos.value,
               status: annotationsOut.value[annotationInfo.value?.index]?.annotation_status
       }
@@ -323,7 +378,7 @@ export default defineComponent({
         event.index = _.findIndex(locals.value.filter(el => el?.tclevel !== undefined),tr=>tr.tcin == event.tcin || (tr.tcin <= event.tcin && tr.tcout >= event.tcin) )
       }
       bestIndex = event.index
-      if(event.fromSpan||!options.value.player) scrollToSegment({bestIndex: event.index}) // if the sync is enabled, let the player scroll to the right segment
+      if(event.fromSpan||!options.value.player) scrollToSegment({bestIndex: event.index,tcin: event.tcin}) // if the sync is enabled, let the player scroll to the right segment
       if ( options.value.transcription === true ) {
         event.tcin = unixToTimestamp(event.tcin) - options.value.jump_before_offset
         if ( !options.value.ctrlWordClick || event.event?.ctrlKey) {
@@ -348,12 +403,19 @@ export default defineComponent({
         bestIndex = event.bestIndex
         highlightSegment(event.bestIndex)
         if(!event.fromHistory) addTimecodeHistory(event.tcin ?? locals.value[event.bestIndex]?.tcin  )
-        const segmentPosition =   moleculeAnnotationRef.value?.listRefs[event.bestIndex].getBoundingClientRect().top
-        // Auto-scroll if the next segment is near the center of the screen
-        // if the action comes from user, scroll every time
-        if ((Math.abs(window.innerHeight/2 - segmentPosition)   < 200) || !event.fromHistory) {
-          moleculeAnnotationRef.value?.listRefs[event.bestIndex].scrollIntoView({block: 'center', behavior: 'smooth'});
-      }
+
+        const targetWord = (moleculeAnnotationRef.value.listRefs[event.bestIndex] as HTMLDivElement).querySelector(`[tcin="${event.tcin}"]`)
+        // if targerWord is defined (which imply tcin is present), scroll directly to the targetted word
+        if (targetWord) scrollSegmentIntoView(targetWord)
+        else{
+          const segment = moleculeAnnotationRef.value?.listRefs[event.bestIndex]
+          const segmentPosition = segment.getBoundingClientRect().top
+          // Auto-scroll if the next segment is near the center of the screen
+          // if the action comes from user, scroll every time
+          if ((Math.abs(window.innerHeight/2 - segmentPosition)   < 200) || !event.fromHistory) {
+            scrollSegmentIntoView(segment);
+          }
+        }
     }
 
     const jumpToTopic = (event: {topic: number, event?: Event }) => {
@@ -373,8 +435,12 @@ export default defineComponent({
       if(tabsRef.value?.moleculeAnnotationRef) tabsRef.value.sentenceCarouselFunction(firstTopicListIndex)
       moleculeAnnotationLeftPanelRef.value?.updateVideoTimecode({tcin:locals.value[firstTranscriptionIndex].tcin,tcout:locals.value[firstTranscriptionIndex].tcout,})
       moleculeAnnotationLeftPanelRef.value?.videoPlayer.seek()
-      if (firstTranscriptionIndex >= 0) moleculeAnnotationRef.value.listRefs[firstTranscriptionIndex].firstElementChild.scrollIntoView({ behavior: "smooth"})
+      if (firstTranscriptionIndex >= 0) scrollSegmentIntoView(moleculeAnnotationRef.value.listRefs[firstTranscriptionIndex].firstElementChild, 'start')
     }
+
+  const markAsModified = () => {
+    if (isAnnotationEditable.value) markUnsavedChanges()
+  }
 
   const annotationComponent = computed(() => {
     switch (annotation_type) {
@@ -403,31 +469,46 @@ export default defineComponent({
             props: { isAnnotationEditable: isAnnotationEditable.value, isEvaluatedSpan: isEvaluatedSpan.value},
             events:{ 'on-segment-click': handleSegmentClick,
                     'update:spansChanged': (val) => {
-                      spansChanged.value = val
+                      hasAnnotationBeenEdited.value = val
+                      if (val) markAsModified()
                     }
              }
           }
       case 'video-segmentation':
         return {
-          transcription: {
+          transcription:
+                getMetadataBlock(result.value,'transcription') ?
+            {
+
               component: MoleculeSegmentation,
               props:{
                 block: getMetadataBlock(result.value,'transcription'),
                 locals: pureTranscriptions.value,
-                colors: colors.value,
                 topics: topics.value,
                 tcOffset : data.value.media?.player_parameters?.tc_offset ?? 0,
               },
               events:{
                 'on-segment-click': handleSegmentClick,
-                'segmentation': segmentationCallback,
-                'fusion': fusionCallback
+                'segmentation': (event) => useTimeline().emit('transcription-split', event),
+                'fusion': (event) => useTimeline().emit('transcription-fusion', event),
               }
-            },
+            } : null ,
             video : {
               component: MoleculeVideoSegmentation,
               props: {
-                block: getMetadataBlock(result.value,'timeline'),
+                transcription: getMetadataBlock(result.value,'transcription'),
+                block: restoreTimelineStyles(
+                  getMetadataBlock(result.value, 'timeline'),
+                  annotationsIn.value?.[0]?.result
+                    ? getMetadataBlock(annotationsIn.value[0].result, 'timeline')
+                    : null
+                ),
+              },
+              events:{
+                "update:timeline" : (event) => {
+                  hasAnnotationBeenEdited.value = event
+                  if (event) markAsModified()
+                }
               }
             }
         }
@@ -435,9 +516,13 @@ export default defineComponent({
 
 })
 
-    function segmentationCallback(event){
-      const timecodeMs = event.tc * 1000
+    function segmentationCallback(event: {tc: number|string}){
+      const timecodeMs = unixToTimestamp(event.tc) * 1000
       const segment = useTimeline().segmentManager.getSegmentsByTime(timecodeMs,1)[0];
+
+      if (segment == undefined) {
+        throw new SegmentNotFoundError(event.tc)
+      }
 
       useTimeline().segmentManager.splitItem(timecodeMs,segment.id)
     }
@@ -461,9 +546,9 @@ export default defineComponent({
   const handleSkip = () => emit('skip-annotation', { locals: {}, options: { showToast: true } })
 
   onMounted(async () => {
-
+    spanService.tagOverlayPanel.value = tagOverlayPanel.value
     try {
-      const player = await usePlayer()
+      $amalia = await usePlayer()
       const data = amaliaTranscriptionData.value
       if (!data) return
       if (AmaliaPlayerService.TAG_TRANSCRIPTION !== data.id) {
@@ -473,24 +558,25 @@ export default defineComponent({
         return
       }
 
-      const metadataManager = player?.mediaPlayerElement?.metadataManager
+      const metadataManager = $amalia?.mediaPlayerElement?.metadataManager
       metadataManager?.addMetadata(data)
       const isLoaded = metadataManager?.hasMetadataKey(data.id)
 
       if (!transcriptionContainer.value || !isLoaded) return
-      player.createTranscription(transcriptionContainer.value)
+      $amalia.createTranscription(transcriptionContainer.value)
     } catch (err) {
       console.error('Failed to load player metadata:', err)
     }
   })
 
-  let autoSaveInterval = null;
+  let autoSaveInterval: NodeJS.Timeout | null = null
    onMounted(()=>{
     autoSaveInterval = setInterval(() => {
       const lastAutoSave = new Date().toLocaleTimeString('fr-FR')
-      if(spansChanged.value){
-        handleSubmit({ showToast: true, message:  t('annotation.lastAutoSave', { time :lastAutoSave }) })
-        spansChanged.value = false
+      if(hasAnnotationBeenEdited.value && isAnnotationEditable.value){
+        handleSubmit({ showToast: true, message:  t('annotation.toasts.lastAutoSave', { time :lastAutoSave }) })
+        hasAnnotationBeenEdited.value = false
+        savedSpansSignature = spansSignature.value
       }
     }, 60 * 1000)
 
@@ -506,6 +592,9 @@ export default defineComponent({
     })
 
     watch(()=>moleculeAnnotationRef.value,(value)=>{
+        if (value && savedSpansSignature === null){
+          savedSpansSignature = spansSignature.value
+        }
         if (value && annotationsOut.value.length < 1){
           handleSubmit({showToast: false})
         }
@@ -517,13 +606,13 @@ export default defineComponent({
   });
 
   function triggerResize() {
-    window.dispatchEvent(new Event('resize'));
+    globalThis.dispatchEvent(new Event('resize'));
   }
 
   const handleSpacebar = (event) => {
-    if (annotation_type !== 'span') {
+    if (annotation_type !== 'span' &&  annotation_type != 'video-segmentation') {
       // ctrl => création rupture après, sinon avant
-      navigateWithkeyboard(0, !event.ctrlKey);
+      moleculeAnnotationRef.value.handleSegmentation({ index: !event.ctrlKey ? bestIndex : bestIndex - 1})
       return;
     }
     currentTime.value = $amalia.callSeek();
@@ -591,6 +680,10 @@ export default defineComponent({
   }
 
   const navigateWithkeyboard = (param,action) => {
+    // deactivate keybaord navigation on STREAMedia
+    // TODO: Refacto the keybaord shortcut outside of this,
+    // and do something like /utils/vis-timeline/keyboard-shortcuts.ts
+    if(annotation_type === 'video-segmentation' ) return
     const elementWithTestClass  = getSelectedSegment();
     if (bestIndex < 0) return;
 
@@ -605,9 +698,6 @@ export default defineComponent({
     }
     if (bestIndex < 0) {
       bestIndex = 0
-    }
-    if (moleculeAnnotationRef.value && action !== null) {
-      moleculeAnnotationRef.value.handleSegmentation({index: action === true ? bestIndex : bestIndex - 1})
     }
     handleSegmentClick({tcin: locals.value[bestIndex].tcin, tcout: '0', index: bestIndex})
   }
@@ -639,6 +729,7 @@ export default defineComponent({
       if (spanService.tagContextMenuSpan.value) {
         spanService.tagContextMenuSpan.value.verified = newStatus === Status.VERIFIED
         spanService.applySpan(spanService.tagContextMenuSpan.value)
+        tagOverlayPanel.value?.hide()
       }
     }
 
@@ -657,11 +748,11 @@ export default defineComponent({
       tagOverlayPanel.value?.hide()
     }
 
-    const hasSpansToVerify = computed(() => {
+    const spansToVerify = computed(() => {
       const spanService = useSpanService()
       const { spanArray, mainPluginIndex, mainPluginId } = spanService
 
-      return spanArray.value.some((span) => {
+      return spanArray.value.filter((span) => {
         if (!span?.nodes) return false
         if (span.verified) return false
 
@@ -677,6 +768,9 @@ export default defineComponent({
         }
       })
     })
+
+    const spansToVerifyCount = computed(() => spansToVerify.value.length)
+    const hasSpansToVerify = computed(() => spansToVerifyCount.value > 0)
   provide('spanService',spanService)
 
   provide('plugin-config', config)
@@ -705,26 +799,23 @@ export default defineComponent({
 
   return {
     annotationInfo,
-    isAdmin,
+    isAdminOrSuperAdmin,
+    options,
     annotation_type,
     annotationStatus,
     handleSubmit,
     handleFinish,
     handleSkip,
-    allFetched,
     listRefs,
     handleFocusElement,
     handleSelection,
     videoSrc,
-    data,
     locals,
     moleculeAnnotationRef,
     handleVideoTimelineClick,
     annotationComponent,
-    annotationsOut,
     transcriptions,
     pureTranscriptions,
-    annotationsIn,
     sortBy,
     unixToTimestamp,
     moleculeAnnotationLeftPanelRef,
@@ -751,7 +842,8 @@ export default defineComponent({
     tagPluginName,
     onEditFromPophover,
     onRemoveFromPophover,
-    hasSpansToVerify
+    hasSpansToVerify,
+    spansToVerifyCount
   }
 },
 })

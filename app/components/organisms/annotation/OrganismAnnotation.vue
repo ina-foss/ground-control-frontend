@@ -2,7 +2,7 @@
   <!-- Action Buttons -->
   <div
     v-if="isAnnotationEditable"
-    class="right-12 mr-4 absolute flex items-center top-[0px] h-[70px] z-[5]"
+    class="right-12 mr-4 absolute flex items-center top-[0px] h-[56px] z-[5]"
   >
     <Button
       v-if="allow_skip"
@@ -52,24 +52,27 @@
     </div>
   </div>
   <div v-else class="h-full">
-    <div v-if="annotationsOut[annotationInfo?.index]?.updated_at" class="right-45 absolute flex items-center top-[90px] z-[5]">
-          <span class="text-[#0C0052] text-sm">
-            {{ t('annotation.lastUpdated')}}
-          </span>
+    <div class="absolute right-10 top-[56px] h-[49px] z-[5] flex items-center gap-6">
+      <div v-if="annotationsOut[annotationInfo?.index]?.updated_at" class="flex items-center text-[#0C0052] text-sm leading-none whitespace-nowrap">
+        <span>
+          {{ t('annotation.lastUpdated')}}
+        </span>
 
-          <span class="text-[#0C0052] text-sm ml-2">
-            {{ (() => {
-              const d = new Date(annotationsOut[annotationInfo?.index]?.updated_at + "Z");
-              return `${d.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })} - ${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
-            })() }}
-          </span>
+        <span class="ml-2">
+          {{ (() => {
+            const d = new Date(annotationsOut[annotationInfo?.index]?.updated_at + "Z");
+            return `${d.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" })} - ${d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`;
+          })() }}
+        </span>
+      </div>
+      <AtomSearch
+        v-if="annotation_type !== 'video-segmentation' || annotationComponent.transcription"
+        class="flex items-center"
+        :list="listRefs"
+        @find-element="handleFocusElement"
+        @unselect="handleSelection"
+      />
     </div>
-    <AtomSearch
-      class="right-10 absolute flex items-center top-[80px] z-[5]"
-      :list="listRefs"
-      @find-element="handleFocusElement"
-      @unselect="handleSelection"
-    />
       <div
           v-if="hasSpansToVerify && !isEvaluatedSpan && annotation_type === 'span'"
           class="absolute left-1/2 -translate-x-1/2 z-[5] flex items-center gap-2 text-sm font-medium"
@@ -93,6 +96,7 @@
                   <MoleculeAnnotationLeftPanel
                     ref="moleculeAnnotationLeftPanelRef"
                     class="grow"
+                    fit-player
                     :video-src="videoSrc"
                     :media_type="media_type"
                     :media_params="data.media?.player_parameters"
@@ -100,7 +104,7 @@
                     @scroll-to-segment="handleVideoTimelineClick"
                   />
                 </SplitterPanel>
-                  <SplitterPanel class="flex items-center justify-center bg-secondary" :min-size="30">
+                  <SplitterPanel v-if="annotationComponent.transcription" class="flex items-center justify-center bg-secondary" :min-size="30">
                     <component
                       :is="annotationComponent.transcription.component"
                       ref="moleculeAnnotationRef"
@@ -116,6 +120,7 @@
                 :is="annotationComponent.video.component"
                 v-bind="annotationComponent.video.props"
                 :state="annotationsOut[annotationInfo?.index]?.annotation_status"
+                v-on="annotationComponent.video.events"
               />
         </SplitterPanel>
       </Splitter>
@@ -141,7 +146,7 @@
                 :media_params="data.media?.player_parameters"
                 :locals="pureTranscriptions"
                 @scroll-to-segment="handleVideoTimelineClick"
-              ><MoleculeTabs :withTC="false" ref="tabsRef" v-bind="tabsProps" /></MoleculeAnnotationLeftPanel>
+              ><MoleculeTabs ref="tabsRef" v-bind="tabsProps" /></MoleculeAnnotationLeftPanel>
             </SplitterPanel>
             <SplitterPanel class=" min-h-0" :size="70">
               <div
@@ -211,6 +216,7 @@
   <MoleculeDialogConfirm
     v-model:visible="abondanDialog"
     :title="t('annotation.dialogs.abandon.title')"
+    :style="{ width: '40srem' }"
     :with-exclamation="true"
     :message="t('annotation.dialogs.abandon.message')"
     :cancel-button="{
@@ -240,6 +246,7 @@
   <MoleculeDialogConfirm
     v-model:visible="finishDialog"
     :title="t('annotation.dialogs.finish.title')"
+    :style="{ width: '40rem' }"
     :with-exclamation="true"
     :message="t('annotation.dialogs.finish.message')"
     :cancel-button="{
@@ -249,18 +256,17 @@
       outlined: true,
     }"
     :confirm-button="{
-      label: t('actions.confirm'),
+      label: t('annotation.dialogs.finish.confirm_label'),
       icon: 'pi pi-check',
       severity: 'primary',
     }"
     @confirm="handleFinish"
   >
     <template #description>
-      {{ $t("annotation.dialogs.finish.description_part1") }}
-      <strong>
-        {{ $t("annotation.dialogs.finish.description_status") }}
-      </strong>
-      {{ $t("annotation.dialogs.finish.description_part2") }}
+      <div v-if="spansToVerifyCount > 0" class="mb-4">
+        {{t('annotation.dialogs.finish.spans_to_verify_before')}}<strong>{{ t('annotation.dialogs.finish.spans_to_verify_count', spansToVerifyCount) }}</strong>{{t('annotation.dialogs.finish.spans_to_verify_after')}}
+      </div>
+      <strong>{{ t('annotation.dialogs.finish.description_part2') }}</strong>{{ t('annotation.dialogs.finish.description_part3') }}
     </template>
   </MoleculeDialogConfirm>
 

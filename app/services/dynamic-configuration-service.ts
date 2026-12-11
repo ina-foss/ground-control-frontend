@@ -20,6 +20,7 @@ export const initApplicationConfiguration = async () => {
         });
         //console.log("ApplicationConfiguration loaded",  Object.assign({}, runtimeConfig.public), config);
     } catch (error) {
+        console.error(error);
         const runtimeConfig = useRuntimeConfig()
         _.assignInWith(config, runtimeConfig.public, (objValue, srcValue) => {
             return objValue || srcValue;

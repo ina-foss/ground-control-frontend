@@ -6,12 +6,12 @@ import { Tag } from 'primevue';
 import AtomSpanDetail from "~/components/atoms/AtomSpanDetail.vue";
 import AtomSpanOption from "~/components/atoms/AtomSpanOption.vue";
 import AtomSearch from "~/components/atoms/search/AtomSearch.vue";
-import AtomTranscriptionSpan from "../atoms/AtomTranscriptionSpan.vue";
+import AtomTranscriptionSpan from "~/components/atoms/transcriptionSpan/AtomTranscriptionSpan.vue";
 import AtomTaskComment from "../atoms/AtomTaskComment.vue";
 import atomVideoOption from '../atoms/atom-video-option.vue';
 import AtomSpanForm from '../atoms/spanForm/AtomSpanForm.vue'
 import MoleculeSpanControlPanel from './spanControlPanel/MoleculeSpanControlPanel.vue'
-import {Status} from "~/api/generate";
+import {Status, type SpanSettings} from "~/api/generate";
 import { useAnnotationTypeRegistry } from "~/composables/useAnnotationTypeRegistry";
 import { usePlayer } from "~/composables/usePlayer";
 import type AmaliaPlayerService from "~/services/amalia-player-service";
@@ -28,17 +28,28 @@ export default defineComponent({
   },
   async setup(props, { emit, expose }) {
     const { isEvaluatedSpan } = props
-    const { $application } = useService()
-    const { unixToTimestamp } = $application
     const store = useOptions()
     const { options } = storeToRefs(store)
 
+    const refreshStore = useRefreshStore()
+    const {getStepSettings} = storeToRefs(refreshStore)
+
+
     let $amalia : Promise<AmaliaPlayerService> | AmaliaPlayerService
+
+    const settings = computed(()=> getStepSettings.value as SpanSettings)
+
 
     const playerTime = ref()
     let intervalCheckTime : NodeJS.Timeout
 
-    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, handleSelectionV2,  onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged} = useSpanService()
+    const blockArray = ref<HTMLDivElement|null>(null)
+    const listSegment = computed(() => blockArray.value?.children)
+    const {locals} = inject('span')
+
+    const {focusGroup,spanForm, op,spanMenuSelected, spanMenu, spanArray, selectionCallback, onDeleteSpan, loadSpan, saveSpan, contextMenuOptions, mainPluginId, appendAllSpansToDOM, spansChanged, resetSpansChanged ,contextMenuReadOptions,getContextMenuAvailableOptions} = useSpanService()
+
+    const availableContexteMenuOptions = computed(()=>getContextMenuAvailableOptions(props.isAnnotationEditable))
 
     onMounted(async()=>{
       $amalia = await usePlayer()
@@ -53,16 +64,10 @@ export default defineComponent({
 
     const {pluginList } = storeToRefs(usePluginStore())
     const moleculeSpanControlPanelRef = ref()
+    // missing on steps created before the setting existed, so shown by default
+    const showControlPanel = computed(()=>settings.value?.control_panel !== false)
 
 
-    watch(() => spanArray.value.length, () => {
-      emit('update:spansChanged', true)
-    })
-
-    const blockArray = ref<HTMLDivElement|null>(null)
-    const listSegment = computed(() => blockArray.value?.children)
-    const {locals} = inject('span')
-    const isAnnotationEditable = inject('isAnnotationEditable')
 
     const aggregatedLocals = computed(() => {
       const result : any = []
@@ -81,8 +86,9 @@ export default defineComponent({
 
     let doubleClickTimeout : NodeJS.Timeout | null = null
 
-    function handleWordClick (event: {tcin: number | string, event: MouseEvent}){
-        if (options.value.ctrlWordClick) {
+    function handleWordClick (event: {tcin: number | string, event: MouseEvent | KeyboardEvent}){
+        // keyboard activation can't be a double click nor a text selection: emit directly
+        if (options.value.ctrlWordClick || event.event instanceof KeyboardEvent) {
         emit('on-segment-click', event)
       } else {
         if (doubleClickTimeout) {
@@ -132,12 +138,12 @@ export default defineComponent({
     return{
       Status,
       aggregatedLocals,
-      spanForm,
+      spanForm,availableContexteMenuOptions,
       contextMenuOptions,
+      contextMenuReadOptions,
       spanArray,
-      handleSelectionV2,
+      selectionCallback,
       blockArray,
-      isAnnotationEditable,
       AtomTranscriptionSpan,
       AtomSearch,
       filteredLocal,
@@ -155,10 +161,11 @@ export default defineComponent({
       mainPluginId,
       pluginList,
       moleculeSpanControlPanelRef,
+      showControlPanel,
       focusGroup,
       handleWordClick,
       playerTime,
-      isEvaluatedSpan
+      settings
     }
 
   }

@@ -2,8 +2,6 @@ import { client } from '~/api/generate/client.gen'
 import { getApplicationConfiguration } from "./dynamic-configuration-service";
 import { useAuth } from "../stores/auth";
 import { storeToRefs } from "pinia";
-import { floor, padStart, padEnd } from "lodash";
-import {useTcOffset} from "../composables/useTcOffset";
 import { useI18n } from '#imports'
 import { User } from '~/api/generate';
 
@@ -23,8 +21,6 @@ export default class ApplicationService {
    * Constructor that bind the right context
    */
   constructor() {
-    this.unixToTimestamp = this.unixToTimestamp.bind(this)
-    this.timestampToUnix = this.timestampToUnix.bind(this)
     this.extractRGB = this.extractRGB.bind(this)
   }
 
@@ -67,48 +63,6 @@ export default class ApplicationService {
     return rgba.slice(0, 3);
   }
 
-  /**
-   * Convert time in transcription to be used in video jump
-   * @param tc
-   * @returns {number}
-   */
-  public unixToTimestamp(tc: string | number ): number{
-    if (!tc) return 0
-    if (typeof tc == 'number') return tc
-    if (!tc.includes(':')) return parseFloat(tc)
-    const millisecond = tc.split('.')[1]
-    const timeArray = tc.split('.')[0].split(':')
-    const videoTime = parseInt(timeArray[0]) * 3600 + parseInt(timeArray[1]) * 60 + parseInt(timeArray[2]) + floor(parseFloat('0.'+millisecond),4)
-    return videoTime
-  }
-
-  /**
-   * Convert timestamp into readable time code
-   * @param time
-   * @returns {string}
-   */
-  public timestampToUnix(timeArg: number | string, isMillisecond = false): string {
-    const  {getTcOffset} = useTcOffset();
-    let time : number
-    if ( typeof timeArg == "string" ){
-      if (timeArg.includes(':')) time = this.unixToTimestamp(timeArg) // If the time is already at Unix format
-      else time = parseFloat(timeArg) // If the time is a timestamp as a string
-    }
-    else time = timeArg // if the time is a float
-
-    time = time + getTcOffset()
-    const optionalTime : Array<number> = []
-    const timeInSecond = isMillisecond ? time/1000 : time
-    const hour: number = floor(timeInSecond/3600)
-    const minute: number = floor((timeInSecond % 3600 )/60)
-    const second: number = floor(timeInSecond % 60)
-    optionalTime.push(hour)
-    optionalTime.push(minute)
-    optionalTime.push(second)
-    const milli: number = floor(timeInSecond % 1,2)
-    return `${optionalTime.map((el)=> padStart(el.toString(),2,'0')).filter((el,index)=> el != '00' || index != 0 ).join(':')}.${padEnd(milli.toString().split('.')[1],3,'0')}`
-  }
-
   public async checkUser() {
     const { userEmail, user } = storeToRefs(this.authStore);
 
@@ -130,31 +84,21 @@ export default class ApplicationService {
   }
 
   /**
-   * Get user roles from the auth store
-   * @returns {string[]} Array of roles
+   * Rôles applicatifs de l'utilisateur (source unique : /userinfo via le store).
+   * @returns {string[]} Liste des noms de rôles/permissions
    */
-  public getUserRoles(): [] {
-    const { user } = storeToRefs(this.authStore);
-    return user?.value?.profile?.roles ?? [];
+  public getUserRoles(): string[] {
+    const { userRoles } = storeToRefs(this.authStore);
+    return userRoles.value;
   }
 
-  public getUserRolesFromToken(): [] {
-      const parseJwt = (token: string) => {
-        try {
-          return JSON.parse(atob(token.split('.')[1]));
-        } catch (e) {
-          return null;
-        }
-      };
-      const { access_token } = storeToRefs(this.authStore);
-      return parseJwt(access_token.value)?.realm_access?.roles;
-    }
-
-    public hasRole(role: string): boolean {
-      const roles: [] = this.getUserRoles();
-      const rolesFromToken: [] = this.getUserRolesFromToken();
-      return roles?.includes(role) || rolesFromToken?.includes(role);
-    }
+  /**
+   * Vérifie si l'utilisateur possède le rôle / la permission donné.
+   * Délègue au store d'authentification (rôles chargés depuis /userinfo).
+   */
+  public hasRole(role: string): boolean {
+    return this.authStore.hasRole(role);
+  }
 
   public formatDate (dateString)  {
     const { locale } = useI18n()
@@ -168,13 +112,16 @@ export default class ApplicationService {
     )
   }
 
-  public extractTextFromSpan(node: Element | Node |null): string {
+  public extractTextFromSpan(node: Element | Node |null, isTrim = true): string | null {
     if (node !== null && node instanceof Node) {
 
       const clone = node.cloneNode(true) as Element;
 
       if (clone && typeof (clone as Element).querySelectorAll === 'function') {
-        (clone as Element).querySelectorAll("tag, bg1").forEach(el => el.remove());
+        (clone as Element).querySelectorAll("bg, tag").forEach(el => el.remove());
+        (clone as Element).querySelectorAll("*").forEach(el => {
+          if (/^multitag\d+$/i.test(el.localName)) el.remove();
+        });
       }
       // TreeWalker : récupère uniquement les textes
       const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
@@ -182,11 +129,12 @@ export default class ApplicationService {
       let current: Node | null;
 
       while ((current = walker.nextNode())) {
-        const t = current.nodeValue?.trim();
+        const t = isTrim ? current.nodeValue?.trim() : current.nodeValue ;
         if (t) text += t;
       }
 
-      return text.trim();
+      return isTrim ? text.trim() : text ;
     }
+    return null
   }
 }

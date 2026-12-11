@@ -11,13 +11,6 @@ vi.mock('@/composables/useTimecodeHistory', () => ({
   }),
 }));
 
-mockNuxtImport('useService', () => () => ({
-  $application: {
-    timestampToUnix: (val: string) => val,
-    unixToTimestamp: (val: number) => val.toString(),
-  },
-}))
-
 mockNuxtImport('useFetch', () => () => ({
   data: ref('https://mocked-thumbnail-url.com/thumb.jpg'),
 }))

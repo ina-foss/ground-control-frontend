@@ -9,10 +9,8 @@ export default defineComponent({
   },
   setup(props) {
 
-    const { $application } = useService()
     const {spanArray, extractTextFromSpanNodes,onDeleteSpan} = useSpanService()
     const {locals} = inject('span')
-    const { timestampToUnix,unixToTimestamp } = $application
 
     const jumpToTopic = inject('jumpToTopic')
     const { transcriptions } = toRefs(props)
@@ -35,7 +33,7 @@ export default defineComponent({
     })
 
     return {
-       transcriptions,topicList,computeColor,textColorPicker,computeColorByLabel,timestampToUnix,unixToTimestamp,spanArrayByTopic,onDeleteSpan,jumpToTopic,getTopicFromSpan,extractTextFromSpanNodes
+       topicList,computeColor,textColorPicker,computeColorByLabel,timestampToUnix,unixToTimestamp,spanArrayByTopic,onDeleteSpan,jumpToTopic,getTopicFromSpan,extractTextFromSpanNodes
     }
   }
 })

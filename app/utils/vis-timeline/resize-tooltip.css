@@ -1,0 +1,105 @@
+/*
+ * Resize tooltip and snap guides (see resize-tooltip.ts).
+ * Kept global on purpose: the tooltip is appended to <body> and the guide to
+ * the vis-timeline DOM, both outside any Vue scoped style.
+ */
+
+.resize-tooltip {
+  position: absolute;
+  z-index: 1000;
+  pointer-events: none;
+  padding: var(--space-xs);
+  background-color: var(--grey-900);
+  border: 1px solid var(--grey-600);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  font-family: Lato, sans-serif;
+}
+
+.resize-tooltip-img {
+  display: block;
+  width: 260px;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.resize-tooltip-tc {
+  margin-top: 4px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.resize-tooltip-meta {
+  margin-top: 2px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--grey-200);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.resize-tooltip-delta {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.resize-tooltip-hint {
+  display: none;
+  margin-top: 2px;
+  text-align: center;
+  color: var(--success-state);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Precision mode (Alt held) */
+.resize-tooltip--precise {
+  border-color: var(--success-state);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success-state), transparent 50%), 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+.resize-tooltip--precise .resize-tooltip-hint {
+  display: block;
+}
+
+/* Overlap warning */
+.resize-tooltip--overlap {
+  border-color: var(--error-state);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error-state), transparent 40%), 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+.resize-tooltip--overlap .resize-tooltip-tc {
+  color: var(--error-state);
+}
+
+/* Alignment guide (snap line) */
+.snap-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--success-state);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* whole second */
+.snap-guide--second {
+  border-left-color: var(--success-state);
+}
+
+/* neighbour edge */
+.snap-guide--neighbour {
+  border-left-color: var(--cobalt-300);
+  border-left-style: solid;
+}
+
+/* playhead: same colour as the playhead itself */
+.snap-guide--playhead {
+  border-left-color: var(--accent-color);
+  border-left-width: 2px;
+}

@@ -18,8 +18,8 @@
           </div>
         <div>
           label(s):
-          <span v-for="lbl in spanRefArray[focusSpan].label.map(String).join(', ')">
-          {{ lbl }}
+          <span>
+          {{ spanRefArray[focusSpan].label.map(String).join(', ') }}
           </span>
         </div>
         <div class="flex flex-row gap-2">

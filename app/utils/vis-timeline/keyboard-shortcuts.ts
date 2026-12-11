@@ -5,6 +5,8 @@
 export default class KeyboardShortcuts {
 
   public shortcuts: Record<string,()=>void>
+  // Stable handler reference so removeEventListener can actually match it.
+  private readonly boundHandleKeydown = (e: KeyboardEvent) => this.handleKeydown(e)
 
    constructor(shortcuts: Record<string,()=>void>) {
         this.shortcuts = shortcuts;
@@ -12,11 +14,12 @@ export default class KeyboardShortcuts {
     }
 
     init() {
-        // first remove listener
-        document.removeEventListener('keydown', (e) => this.handleKeydown(e));
-        // then add it
-        // OPTIM: delete the listener when no longer needed. Ex: changing page, or when the component is unmounted
-        document.addEventListener('keydown', (e) => this.handleKeydown(e));
+        document.removeEventListener('keydown', this.boundHandleKeydown);
+        document.addEventListener('keydown', this.boundHandleKeydown);
+    }
+
+    destroy() {
+        document.removeEventListener('keydown', this.boundHandleKeydown);
     }
 
     handleKeydown(event: KeyboardEvent) {
